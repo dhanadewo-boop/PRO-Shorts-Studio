@@ -7,10 +7,12 @@
 
 ## 1. Path Toolchain & Struktur Folder ✅
 
-### Toolchain Lokal
+### Toolchain Lokal (terpusat di `config.json`)
 * **Studio Root:** `D:\PROYEK\PRO-Shorts-Studio\`
+* **Config Terpusat:** `D:\PROYEK\PRO-Shorts-Studio\config.json` (dibaca otomatis oleh `engine/config.mjs`, `engine/align.py`, `engine/finish.mjs`, `engine/thumbnail.mjs`, dan `render.mjs`)
 * **Alignment Engine:** `D:\PROYEK\PRO-Shorts-Studio\engine\align.py`
 * **Finishing Engine:** `D:\PROYEK\PRO-Shorts-Studio\engine\finish.mjs`
+* **Thumbnail Generator (9:16 PNG via Chrome CDP):** `D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs` + `engine\templates\daily-psychology-thumb.html`
 * **Model Whisper Lokal:** `D:\PROYEK\PRO-Shorts-Studio\models\faster-whisper-base\` (offline, int8 CPU)
 * **Python `.venv` (punya `faster-whisper`):** `D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Scripts\python.exe`
 * **FFmpeg:** `D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe`
@@ -271,7 +273,21 @@ New-Item -ItemType Directory -Force -Path "$EP_DIR\previews" | Out-Null
 & $FFMPEG -i "$EP_DIR\output\Video<NN>_Final_WithBGM_9x16.mp4" 2>&1 | Select-String "Duration|Stream"
 ```
 
+### Step 5 — Generate Thumbnail 9:16 Bahasa Indonesia (`engine/thumbnail.mjs`)
+```powershell
+node "D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs" `
+  --bg "$MPT\combined-1.mp4" `
+  --frame-time 4.2 `
+  --line1 "Kenapa Kita" `
+  --line2 "Menunda Balas" `
+  --line3 "Pesan Seseorang?" `
+  --badge "Ini karena Avoidance Behavior!" `
+  --out "$EP_DIR\thumbnail_9x16.png"
+```
+> `--bg` menerima gambar (`.png`/`.jpg`/`.webp`) atau video (`.mp4`, otomatis ekstrak frame di `--frame-time`). Opsi tambahan: `--bg-pos "50% 40%"`, `--zoom 1.05`, `--align center`, `--no-brain`, atau `--json <meta.json>`.
+
 ---
 
 ## 8. Catatan Perubahan
 * **v0.1 (2026-11-20):** Spesifikasi teknis awal Daily Psychology Studio — path toolchain lokal, kalibrasi VO ElevenLabs (Video 40), preset MPT, parameter ASS `finish.mjs`, Visual DNA Thumbnail 9:16 (referensi Video 39), template `publish-pack.md` (YT Shorts + FB Reels), dan perintah CLI lengkap.
+

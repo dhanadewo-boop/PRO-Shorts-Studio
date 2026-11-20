@@ -130,13 +130,11 @@ Aturan:
 
 | Item | Status |
 | :--- | :--- |
-| Render clean MP4 (`render.mjs`), preview keyframe, verifikasi FFmpeg | ✅ |
-| Analisis audio / forced alignment → `words.json` | 🛠 |
-| Beat sebagai data (`[{id, start, end}]`) + timing guide otomatis | 🛠 |
-| Caption per kata + pilihan posisi/opacity | 🛠 |
-| Mix backsound + fade out | 🛠 |
-| `--guides` (overlay safe zone), `window.__targets` (cek kursor) | 🛠 |
-| Library bersama `scenes/_lib/`, `config.json` | 🛠 |
+| Render clean MP4 CapCut-safe (`render.mjs`), preview keyframe + `--guides`, verifikasi FFmpeg | ✅ |
+| Analisis audio / forced alignment lokal → `words.json` (`engine/align.py`) | ✅ |
+| Caption per kata + Hook + mix backsound + fade out (`engine/finish.mjs`) | ✅ |
+| Library bersama `scenes/_lib/` (`tokens.css`, `engine.js`, `dummy-data.js`), `config.json` terpusat | ✅ |
+| Beat sebagai data (`[{id, start, end}]`) + timing guide otomatis + cek `window.__targets` otomatis di CLI | 🛠 |
 | Web App studio | 🛠 (setelah CLI stabil) |
 
 ## Evolution Log

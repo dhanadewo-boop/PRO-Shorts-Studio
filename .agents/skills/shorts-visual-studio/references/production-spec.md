@@ -3,16 +3,18 @@
 > Angka, path, token, dan perintah. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
 
-## 1. Path Toolchain Lokal ✅
+## 1. Path Toolchain Lokal ✅ (terpusat di `config.json`)
 * **Studio Root:** `D:\PROYEK\PRO-Shorts-Studio\`
-* **Renderer:** `...\render.mjs` (Node.js v24, CDP WebSocket + Headless Chrome + FFmpeg `image2pipe`)
+* **Config Terpusat:** `...\config.json` (dibaca otomatis via `engine\config.mjs` dan `engine\align.py`)
+* **Renderer:** `...\render.mjs` (Node.js v24, CDP WebSocket + Headless Chrome + FFmpeg `image2pipe`, CapCut-safe H.264/BT.709/silent-AAC + `--guides`)
+* **Shared Library Scene:** `...\scenes\_lib\` (`tokens.css`, `engine.js`, `dummy-data.js`)
 * **Scenes:** `...\scenes\`
 * **Output:** `...\output\`
 * **Preview keyframe:** `...\output\previews\`
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
 * **FFmpeg:** `D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe`
-  * Rapuh karena menumpang di `.venv` proyek lain. 🛠 Salin ke `PRO-Shorts-Studio\tools\` atau pindahkan semua path ke `config.json`.
-* **Input audio (🛠):** `...\audio\` untuk VO dan backsound. Keluaran analisis: `...\audio\<nama>.words.json`.
+  * Path sudah dipusatkan di `config.json`. 🛠 Rencana salin binary ke `PRO-Shorts-Studio\tools\` agar mandiri dari `.venv` proyek lain.
+* **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base`), `...\engine\finish.mjs`, `...\engine\thumbnail.mjs`.
 
 ## 2. Canvas & Zona (`1080 × 1920`, 9:16) — standar tunggal
 
@@ -80,7 +82,7 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
   * Codec: H.264 Main Level 4.1 (`-c:v libx264 -profile:v main -level:v 4.1`), `30 fps`, `1080×1920`, `yuv420p`.
   * Warna & rasio eksplisit: `-vf "setsar=1,scale=1080:1920:out_color_matrix=bt709:out_range=tv"` + `-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv`.
   * Keyframe rapat & streaming-ready: `-g 30 -keyint_min 30 -sc_threshold 0 -bf 2 -movflags +faststart`.
-  * Output **Clean** menyertakan track audio AAC senyap (`anullsrc`, `44100 Hz`, stereo, `128k`) agar editor seperti CapCut tidak menganggap file tanpa audio sebagai media rusak. *(🛠 akan diintegrasikan langsung ke `render.mjs`.)*
+  * Output **Clean** sudah otomatis menyertakan track audio AAC senyap (`anullsrc`, `44100 Hz`, stereo, `128k`) langsung di `render.mjs` ✅ agar editor seperti CapCut tidak menganggap file tanpa audio sebagai media rusak.
 * 🛠 Anti-banding pada gradient gelap: tambahkan grain/dither halus yang deterministik; uji `-crf 16–18`.
 * **Audio final (🛠):**
   * VO sebagai jalur utama (`AAC-LC`, `44100 Hz`, stereo, `192k`).
@@ -91,11 +93,12 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 
 ## 6. Perintah CLI
 
-### ✅ Preview keyframe
+### ✅ Preview keyframe (dengan opsi `--guides` overlay safe zone & kolom kanan)
 ```powershell
 node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
   --scene "d:\PROYEK\PRO-Shorts-Studio\scenes\<scene>.html" `
   --preview `
+  --guides `
   --preview-times 1.0,4.5,9.0,14.5,20.0
 ```
 
