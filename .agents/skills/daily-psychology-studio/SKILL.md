@@ -143,3 +143,4 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 ## Evolution Log
 
 * **v0.1 (2026-11-20):** Pembuatan Skill 2 terpisah `daily-psychology-studio` setelah `engine/align.py` dan `engine/finish.mjs` terbukti sukses merender Video 40 (0% CapCut), dilengkapi standar durasi 25–35 dtk, kompatibilitas input MPT + Google Flow, QA visual, Visual DNA Thumbnail 9:16, serta paket publikasi YouTube Shorts + Facebook Reels.
+

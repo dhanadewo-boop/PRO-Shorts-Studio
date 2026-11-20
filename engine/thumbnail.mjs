@@ -271,3 +271,4 @@ main().catch((err) => {
   console.error('[Thumbnail] ERROR:', err);
   process.exit(1);
 });
+

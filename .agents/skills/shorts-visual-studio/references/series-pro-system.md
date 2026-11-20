@@ -19,3 +19,4 @@
 ## Isian Seri (diisi user saat siap)
 * CTA tetap per platform: _belum ditetapkan_.
 * Gaya hook khusus seri: _belum ditetapkan_.
+

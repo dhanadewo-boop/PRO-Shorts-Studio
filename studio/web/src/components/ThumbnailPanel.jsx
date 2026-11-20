@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { Image, Upload, Sparkles, Crosshair } from 'lucide-react';
 import { mediaUrl } from '../api.js';
 

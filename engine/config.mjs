@@ -71,3 +71,4 @@ export function loadConfig() {
     safeZone: { ...DEFAULTS.safeZone, ...(raw.safeZone || {}) },
   };
 }
+

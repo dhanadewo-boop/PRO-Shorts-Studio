@@ -1,0 +1,13 @@
+{
+  "python.defaultInterpreterPath": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Scripts\\python.exe",
+  "css.lint.unknownAtRules": "ignore",
+  "files.exclude": {
+    "**/.chrome-profile": true,
+    "**/studio/web/dist": true
+  },
+  "search.exclude": {
+    "**/.chrome-profile": true,
+    "**/models": true,
+    "**/studio/web/dist": true
+  }
+}

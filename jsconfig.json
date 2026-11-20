@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "checkJs": false,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true
+  },
+  "include": [
+    "studio/web/src/**/*",
+    "studio/server.mjs",
+    "engine/**/*",
+    "render.mjs"
+  ],
+  "exclude": [
+    "node_modules",
+    "studio/web/dist",
+    ".chrome-profile",
+    "models",
+    "channels",
+    "output"
+  ]
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 
 export default function FontPicker({
@@ -91,3 +91,4 @@ export default function FontPicker({
     </div>
   );
 }
+
