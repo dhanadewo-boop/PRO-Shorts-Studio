@@ -11,6 +11,7 @@ import {
   Cpu,
   Save,
 } from 'lucide-react';
+import FontPicker from './FontPicker.jsx';
 
 const CAP_POSITIONS = [
   { id: 'top', label: 'Top', y: 340 },
@@ -105,20 +106,16 @@ export default function InspectorPanel({
           />
 
           <div className="grid grid-cols-12 gap-2 items-end">
-            <label className="col-span-7 space-y-1">
-              <span className="text-[11px] text-slate-400">Font Hook</span>
-              <select
+            <div className="col-span-7">
+              <FontPicker
+                label="Font Hook"
                 value={project.hookFont || 'Be Vietnam Pro Bold'}
-                onChange={(e) => updateField('hookFont', e.target.value)}
-                className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200"
-              >
-                {fontList.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                fonts={fontList}
+                sampleText={project.hook?.trim() ? project.hook.trim().slice(0, 22) : 'Kenapa Kita Menunda?'}
+                sampleClassName="text-white"
+                onChange={(id) => updateField('hookFont', id)}
+              />
+            </div>
             <label className="col-span-5 space-y-1">
               <div className="flex justify-between text-[11px] text-slate-400">
                 <span>Ukuran</span>
@@ -201,20 +198,16 @@ export default function InspectorPanel({
           </div>
 
           <div className="grid grid-cols-12 gap-2 items-end">
-            <label className="col-span-7 space-y-1">
-              <span className="text-[11px] text-slate-400">Font Caption</span>
-              <select
+            <div className="col-span-7">
+              <FontPicker
+                label="Font Caption"
                 value={project.capFont || 'Be Vietnam Pro Bold'}
-                onChange={(e) => updateField('capFont', e.target.value)}
-                className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200"
-              >
-                {fontList.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                fonts={fontList}
+                sampleText="Avoidance Behavior"
+                sampleClassName="text-yellow-300"
+                onChange={(id) => updateField('capFont', id)}
+              />
+            </div>
             <label className="col-span-5 space-y-1">
               <div className="flex justify-between text-[11px] text-slate-400">
                 <span>Ukuran</span>
