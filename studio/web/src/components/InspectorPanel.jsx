@@ -485,7 +485,7 @@ export default function InspectorPanel({
         <button
           onClick={onRenderFinal}
           disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_8px_28px_rgba(37,99,235,0.45)] transition disabled:opacity-50 cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-linear-to-r from-blue-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_8px_28px_rgba(37,99,235,0.45)] transition disabled:opacity-50 cursor-pointer"
         >
           <Rocket className="w-4 h-4" />
           {isBusy && busyLabel === 'finish' ? 'Sedang Render Final MP4...' : 'Render Final MP4'}

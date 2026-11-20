@@ -160,7 +160,7 @@ export default function ThumbnailPanel({
           <img
             src={mediaUrl(thumbnailFile.path, thumbnailFile.mtime)}
             alt="Thumbnail 9:16"
-            className="max-h-[420px] w-auto rounded-lg shadow-2xl ring-1 ring-slate-700 object-contain"
+            className="max-h-105 w-auto rounded-lg shadow-2xl ring-1 ring-slate-700 object-contain"
           />
         ) : (
           <div className="text-center text-slate-500 text-xs space-y-2">

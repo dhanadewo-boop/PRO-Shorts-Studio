@@ -163,7 +163,7 @@ export default function WaveformTimeline({
       {audioPath ? (
         <div ref={containerRef} className="w-full rounded-lg bg-[#0d1422] border border-slate-800/90 px-1 py-1" />
       ) : (
-        <div className="flex items-center gap-3 h-[68px] px-3 rounded-lg bg-[#0d1422] border border-slate-800/90">
+        <div className="flex items-center gap-3 h-17 px-3 rounded-lg bg-[#0d1422] border border-slate-800/90">
           <input
             type="range"
             min={0}

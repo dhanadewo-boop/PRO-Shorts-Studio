@@ -326,7 +326,7 @@ export default function PreviewStage({
                 ref={iframeRef}
                 src={`/scene-preview/${encodeURIComponent(sceneName)}`}
                 title="HTML Scene Preview"
-                className="w-[1080px] h-[1920px] border-0 pointer-events-none"
+                className="w-270 h-480 border-0 pointer-events-none"
                 onLoad={() => {
                   const win = iframeRef.current?.contentWindow;
                   if (win && typeof win.renderFrame === 'function') {
@@ -381,7 +381,7 @@ export default function PreviewStage({
                   top: `${Number(project.hookY ?? 250)}px`,
                   transform: 'translate(-50%, -50%)',
                 }}
-                className="absolute left-1/2 z-20 w-[940px] text-center pointer-events-none"
+                className="absolute left-1/2 z-20 w-235 text-center pointer-events-none"
               >
                 <div
                   className="font-bold text-white whitespace-pre-line leading-[1.15]"
@@ -406,7 +406,7 @@ export default function PreviewStage({
                   transform: 'translate(-50%, -50%)',
                   opacity: capOpacity,
                 }}
-                className="absolute left-1/2 z-20 w-[940px] text-center pointer-events-none"
+                className="absolute left-1/2 z-20 w-235 text-center pointer-events-none"
               >
                 {activeCap.mode === 'single' ? (
                   <span

@@ -66,7 +66,7 @@ export default function FontPicker({
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-1 z-50 w-[268px] rounded-xl bg-[#0d1424] border border-slate-700/90 shadow-[0_20px_54px_rgba(0,0,0,0.85)] overflow-hidden">
+        <div className="absolute left-0 mt-1 z-50 w-67 rounded-xl bg-[#0d1424] border border-slate-700/90 shadow-[0_20px_54px_rgba(0,0,0,0.85)] overflow-hidden">
           <div className="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-slate-800 bg-[#090e1a]">
             <Search className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             <input
@@ -102,14 +102,14 @@ export default function FontPicker({
                     <div className="min-w-0 flex-1">
                       <div
                         style={{ fontFamily: `'${f.cssFamily || f.id}', 'Inter', sans-serif` }}
-                        className={`text-[16px] leading-tight font-bold truncate ${sampleClassName}`}
+                        className={`text-base leading-tight font-bold truncate ${sampleClassName}`}
                       >
                         {sampleText}
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span className="text-[10px] text-slate-400 truncate">{f.label}</span>
                         {f.tag && (
-                          <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 shrink-0">
+                          <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
                             {f.tag}
                           </span>
                         )}

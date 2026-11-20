@@ -342,7 +342,7 @@ export default function App() {
       <header className="h-12 px-4 flex items-center justify-between border-b border-slate-800/90 bg-[#0a0f1c] shrink-0">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center font-black text-xs text-white shadow">
+            <div className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-600 to-sky-400 flex items-center justify-center font-black text-xs text-white shadow">
               PS
             </div>
             <div>
@@ -391,7 +391,7 @@ export default function App() {
       {/* === 3-PANEL STUDIO WORKSPACE === */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* LEFT PANEL: Episodes + Media + Script */}
-        <aside className="w-[320px] shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
+        <aside className="w-80 shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
           {/* Episode List Header */}
           <div className="flex items-center justify-between px-3 py-2.5 border-b border-slate-800/80 bg-[#0d1117]">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -805,7 +805,7 @@ export default function App() {
           />
 
           {/* Bottom Dock: Word Editor | Thumbnail 9:16 | Live Console */}
-          <div className="h-[240px] shrink-0 flex flex-col border-t border-slate-800/90 bg-[#0a0f1c]">
+          <div className="h-60 shrink-0 flex flex-col border-t border-slate-800/90 bg-[#0a0f1c]">
             <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0">
               <button
                 onClick={() => setBottomTab('words')}
@@ -897,7 +897,7 @@ export default function App() {
         </main>
 
         {/* RIGHT PANEL: Finishing Inspector */}
-        <aside className="w-[330px] shrink-0 min-h-0">
+        <aside className="w-82.5 shrink-0 min-h-0">
           <InspectorPanel
             project={project}
             assets={episodeState?.assets || []}
