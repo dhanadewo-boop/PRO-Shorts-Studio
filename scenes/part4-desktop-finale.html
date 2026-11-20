@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Part 4 (Final) — Desktop Controller &amp; 4-Platform Ecosystem Clean 9:16 Visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #050912;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* === AMBIENT STAGE === */
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 44%, #0b1526 0%, #050912 78%);
+  }
+
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse 78% 68% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(115px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  #orbCyan {
+    width: 780px; height: 780px;
+    left: -140px; top: 180px;
+    background: rgba(14, 165, 233, 0.28);
+  }
+  #orbBlue {
+    width: 720px; height: 720px;
+    right: -140px; bottom: 260px;
+    background: rgba(37, 99, 235, 0.24);
+  }
+  #orbGreen {
+    width: 680px; height: 680px;
+    right: -80px; top: 240px;
+    background: rgba(22, 163, 74, 0.22);
+    opacity: 0;
+  }
+  #orbAmber {
+    width: 680px; height: 680px;
+    left: -80px; bottom: 280px;
+    background: rgba(245, 158, 11, 0.22);
+    opacity: 0;
+  }
+
+  /* === SAFE-ZONE HERO STAGE (y=290..1510, x=70..1010) === */
+  .hero-layer {
+    position: absolute;
+    left: 70px;
+    top: 290px;
+    width: 940px;
+    height: 1220px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .brand-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 21px; color: #fff;
+    flex-shrink: 0;
+  }
+  .brand-icon.blue  { background: linear-gradient(135deg, #2563EB, #3B82F6); box-shadow: 0 0 22px rgba(37,99,235,0.52); }
+  .brand-icon.green { background: linear-gradient(135deg, #16A34A, #22C55E); box-shadow: 0 0 22px rgba(22,163,74,0.52); }
+  .brand-icon.amber { background: linear-gradient(135deg, #D4620A, #F59E0B); box-shadow: 0 0 22px rgba(245,158,11,0.52); }
+  .brand-icon.wa    { background: linear-gradient(135deg, #128C7E, #25D366); box-shadow: 0 0 22px rgba(37,211,102,0.52); }
+  .brand-icon.cyan  { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 24px rgba(56,189,248,0.55); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; width: fit-content;
+  }
+  .pill-green { background: rgba(74,222,128,0.16); color: #4ade80; border: 1px solid rgba(74,222,128,0.34); }
+  .pill-blue  { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.36); }
+  .pill-cyan  { background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.36); }
+  .pill-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.38); }
+
+  .label-sm {
+    font-size: 14px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.9px; color: #94a3b8;
+  }
+
+  /* === ACT 1A: HANDOFF FROM PART 3 === */
+  .arch-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .arch-node {
+    width: 760px;
+    border-radius: 28px;
+    padding: 32px 36px;
+    position: relative;
+    z-index: 5;
+  }
+  .arch-node.amber {
+    background: rgba(24, 18, 10, 0.94);
+    border: 2px solid rgba(245, 158, 11, 0.55);
+    box-shadow: 0 0 60px rgba(212, 98, 10, 0.30);
+  }
+  .arch-node.cyan {
+    background: rgba(11, 18, 28, 0.94);
+    border: 2px solid rgba(56, 189, 248, 0.60);
+    box-shadow: 0 0 64px rgba(14, 165, 233, 0.36);
+  }
+
+  /* === ACT 1B: ELECTRON DESKTOP CONTROLLER === */
+  #desktopLayer { opacity: 0; }
+  .electron-window {
+    width: 940px;
+    height: 1220px;
+    background: #0a101d;
+    border-radius: 30px;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    box-shadow:
+      0 0 0 1px rgba(56, 189, 248, 0.18),
+      0 26px 84px rgba(2, 132, 199, 0.24),
+      0 18px 50px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .win-titlebar {
+    height: 54px;
+    padding: 0 24px;
+    background: #070b14;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .win-dots { display: flex; gap: 10px; }
+  .win-dot { width: 14px; height: 14px; border-radius: 50%; }
+  .desk-header {
+    height: 88px;
+    padding: 0 30px;
+    background: rgba(11, 18, 32, 0.92);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .desk-body {
+    flex: 1;
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .desk-card {
+    background: #111a2b;
+    border: 1px solid rgba(56, 189, 248, 0.20);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pm2-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .pm2-btn {
+    height: 60px;
+    border-radius: 14px;
+    background: #172338;
+    border: 1px solid rgba(255,255,255,0.10);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 18px; font-weight: 700; color: #e2e8f0;
+  }
+  .pm2-btn.active-cyan {
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    border-color: #7dd3fc;
+    color: #fff;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+  }
+  .metrics-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .metric-box {
+    background: #111a2b;
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .console-box {
+    background: #04070e;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 18px;
+    padding: 20px 22px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #94a3b8;
+    flex: 1;
+  }
+  .backup-card {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, #111a2b 65%);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .backup-card.done {
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.20) 0%, #0d1d17 65%);
+    border-color: rgba(74, 222, 128, 0.50);
+    box-shadow: 0 0 32px rgba(34, 197, 94, 0.20);
+  }
+
+  /* === ACT 2: 2x2 QUAD-SCREEN DOMINO CLIMAX === */
+  #quadLayer {
+    opacity: 0;
+    position: absolute;
+    left: 58px;
+    top: 290px;
+    width: 964px;
+    height: 1220px;
+  }
+  .quad-grid {
+    width: 964px;
+    height: 1220px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 28px;
+    position: relative;
+    z-index: 4;
+  }
+  .quad-tile {
+    border-radius: 26px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(13, 18, 29, 0.94);
+    border: 2px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 0 16px 44px rgba(0,0,0,0.55);
+    will-change: transform, border-color, box-shadow;
+  }
+  .quad-tile.lit-blue {
+    border-color: rgba(59, 130, 246, 0.85);
+    box-shadow: 0 0 42px rgba(37, 99, 235, 0.38), inset 0 0 28px rgba(37, 99, 235, 0.12);
+  }
+  .quad-tile.lit-green {
+    border-color: rgba(34, 197, 94, 0.85);
+    box-shadow: 0 0 42px rgba(22, 163, 74, 0.38), inset 0 0 28px rgba(22, 163, 74, 0.12);
+  }
+  .quad-tile.lit-wa {
+    border-color: rgba(37, 211, 102, 0.85);
+    box-shadow: 0 0 42px rgba(37, 211, 102, 0.35), inset 0 0 28px rgba(37, 211, 102, 0.10);
+  }
+  .quad-tile.lit-cyan {
+    border-color: rgba(56, 189, 248, 0.85);
+    box-shadow: 0 0 42px rgba(14, 165, 233, 0.38), inset 0 0 28px rgba(14, 165, 233, 0.12);
+  }
+
+  .quad-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .quad-title { font-size: 21px; font-weight: 800; color: #f8fafc; }
+  .quad-sub   { font-size: 13px; color: #94a3b8; font-weight: 600; }
+
+  .q-btn {
+    height: 60px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563EB, #3B82F6);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: auto;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.42);
+  }
+  .q-btn.saved {
+    background: linear-gradient(135deg, #16A34A, #22C55E);
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.48);
+  }
+
+  /* === ACT 3: 4-PLATFORM CONVERGENCE FINALE === */
+  #finaleLayer {
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+  .eco-hub-wrap {
+    position: relative;
+    width: 900px;
+    height: 820px;
+  }
+  .eco-node {
+    position: absolute;
+    width: 390px;
+    padding: 26px 26px;
+    border-radius: 24px;
+    background: rgba(13, 18, 29, 0.94);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 6;
+  }
+  .eco-node.n1 { left: 10px;  top: 40px;    border: 2px solid rgba(59,130,246,0.62); box-shadow: 0 0 42px rgba(37,99,235,0.28); }
+  .eco-node.n2 { right: 10px; top: 40px;    border: 2px solid rgba(34,197,94,0.62);  box-shadow: 0 0 42px rgba(22,163,74,0.28); }
+  .eco-node.n3 { left: 10px;  bottom: 40px; border: 2px solid rgba(245,158,11,0.62); box-shadow: 0 0 42px rgba(212,98,10,0.28); }
+  .eco-node.n4 { right: 10px; bottom: 40px; border: 2px solid rgba(56,189,248,0.62); box-shadow: 0 0 42px rgba(14,165,233,0.28); }
+
+  .core-hub {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 240px; height: 240px;
+    margin-left: -120px; margin-top: -120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(30, 58, 138, 0.42) 0%, rgba(10, 16, 29, 0.96) 72%);
+    border: 2px solid rgba(96, 165, 250, 0.72);
+    box-shadow: 0 0 70px rgba(56, 189, 248, 0.42), inset 0 0 36px rgba(59, 130, 246, 0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    z-index: 8;
+  }
+
+  .eco-ribbon {
+    padding: 18px 34px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(96, 165, 250, 0.36);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45);
+    display: flex; align-items: center; gap: 18px;
+    font-size: 19px; font-weight: 700; color: #e2e8f0;
+  }
+
+  /* === CURSOR & RIPPLE === */
+  #cursorWrap {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  #clickRipple {
+    position: absolute;
+    width: 84px; height: 84px;
+    margin-left: -42px; margin-top: -42px;
+    border-radius: 50%;
+    border: 4px solid #38bdf8;
+    box-shadow: 0 0 24px rgba(56,189,248,0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-grid"></div>
+  <div class="orb" id="orbCyan"></div>
+  <div class="orb" id="orbBlue"></div>
+  <div class="orb" id="orbGreen"></div>
+  <div class="orb" id="orbAmber"></div>
+
+  <!-- ========== ACT 1A: HANDOFF FROM PART 3 (0.00s - 2.65s) ========== -->
+  <div class="hero-layer arch-stack" id="introBridge">
+    <div class="arch-node amber" id="introBotNode">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon amber" style="width:62px;height:62px;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:30px;font-weight:800;">PantauPRO Bot</div>
+            <div style="font-size:17px;color:#4ade80;margin-top:4px;">Connected &amp; Monitored</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:16px;padding:8px 16px;">ONLINE ✓</span>
+      </div>
+    </div>
+
+    <svg width="200" height="180" viewBox="0 0 200 180" style="overflow:visible;margin:-6px 0;" id="introConduit">
+      <defs>
+        <linearGradient id="gIntro4" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#4ade80"/>
+        </linearGradient>
+      </defs>
+      <line x1="100" y1="0" x2="100" y2="180" stroke="url(#gIntro4)" stroke-width="6" stroke-linecap="round"/>
+      <circle id="inDot1" cx="100" cy="140" r="10" fill="#38bdf8"/>
+      <circle id="inDot2" cx="100" cy="60" r="10" fill="#4ade80"/>
+    </svg>
+
+    <div class="arch-node cyan" id="introDeskNode">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon cyan" style="width:64px;height:64px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div style="font-size:32px;font-weight:800;">Desktop Controller</div>
+            <div style="font-size:18px;color:#7dd3fc;margin-top:4px;">Control Center &amp; Cloud Backup</div>
+          </div>
+        </div>
+        <span class="pill pill-cyan mono" style="font-size:16px;padding:8px 16px;">ELECTRON</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 1B: ELECTRON DESKTOP CONTROLLER (2.15s - 10.25s) ========== -->
+  <div class="hero-layer" id="desktopLayer">
+    <div class="electron-window">
+      <div class="win-titlebar">
+        <div class="win-dots">
+          <span class="win-dot" style="background:#ef4444;"></span>
+          <span class="win-dot" style="background:#f59e0b;"></span>
+          <span class="win-dot" style="background:#22c55e;"></span>
+        </div>
+        <span class="mono" style="font-size:15px;color:#64748b;">PantauPRO-Desktop v2.5 • Local Server</span>
+        <span class="mono" style="font-size:14px;color:#38bdf8;">PM2 DAEMON</span>
+      </div>
+
+      <div class="desk-header">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="brand-icon cyan">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div style="font-size:25px;font-weight:800;">PantauPRO Desktop</div>
+            <div style="font-size:15px;color:#7dd3fc;">Bot Life-Cycle &amp; Backup Engine</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" id="deskStatusPill">● ONLINE • 14d 06h</span>
+      </div>
+
+      <div class="desk-body">
+        <!-- PM2 Controller Buttons -->
+        <div class="desk-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="label-sm">Kontrol Proses Bot (PM2)</span>
+            <span class="mono" id="pm2StateLabel" style="font-size:15px;color:#4ade80;font-weight:700;">PID 4108 • RUNNING</span>
+          </div>
+          <div class="pm2-btns">
+            <div class="pm2-btn">▶ Start</div>
+            <div class="pm2-btn active-cyan" id="btnRestart">↻ Restart</div>
+            <div class="pm2-btn">■ Stop</div>
+          </div>
+        </div>
+
+        <!-- CPU / RAM Live Telemetry -->
+        <div class="metrics-2">
+          <div class="metric-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="label-sm">CPU Load</span>
+              <span class="mono" id="cpuVal" style="font-size:26px;font-weight:800;color:#38bdf8;">4.2%</span>
+            </div>
+            <div style="height:10px;background:#070d18;border-radius:99px;overflow:hidden;">
+              <div id="cpuBar" style="height:100%;width:18%;background:linear-gradient(90deg,#0284c7,#38bdf8);border-radius:99px;"></div>
+            </div>
+          </div>
+          <div class="metric-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="label-sm">Memory RAM</span>
+              <span class="mono" id="ramVal" style="font-size:26px;font-weight:800;color:#4ade80;">68 MB</span>
+            </div>
+            <div style="height:10px;background:#070d18;border-radius:99px;overflow:hidden;">
+              <div id="ramBar" style="height:100%;width:28%;background:linear-gradient(90deg,#16A34A,#4ade80);border-radius:99px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Console Stream -->
+        <div class="console-box mono">
+          <div style="color:#64748b;margin-bottom:6px;font-size:14px;">LIVE LOG STREAM (out.log)</div>
+          <div id="dLog1"><span style="color:#38bdf8;">[09:00:01]</span> PM2 daemon connected • 2 databases</div>
+          <div id="dLog2"><span style="color:#4ade80;">[09:00:02]</span> WhatsApp session authenticated ✓</div>
+          <div id="dLog3" style="opacity:0;"><span style="color:#fbbf24;">[09:01:14]</span> Restarting pantaupro-bot (graceful)...</div>
+          <div id="dLog4" style="opacity:0;"><span style="color:#4ade80;">[09:01:15]</span> Bot ONLINE • Supabase CDC listening</div>
+          <div id="dLog5" style="opacity:0;"><span style="color:#38bdf8;">[09:02:00]</span> Dumping SQL tables → Google Drive...</div>
+          <div id="dLog6" style="opacity:0;"><span style="color:#4ade80;">[09:02:04]</span> Cloud backup verified • 30d retention ✓</div>
+        </div>
+
+        <!-- Auto-Backup Google Drive Card -->
+        <div class="backup-card" id="backupCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon cyan" id="backupIcon" style="width:48px;height:48px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div>
+                <div style="font-size:21px;font-weight:800;">Auto-Backup Database ke Cloud</div>
+                <div class="mono" id="backupFileSub" style="font-size:15px;color:#94a3b8;margin-top:2px;">backup_2026-11-19.sql.gz → Google Drive</div>
+              </div>
+            </div>
+            <span class="pill pill-cyan mono" id="backupPctPill">0%</span>
+          </div>
+          <div style="height:12px;background:#070d18;border-radius:99px;overflow:hidden;">
+            <div id="backupBar" style="height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8);border-radius:99px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 2: 2x2 QUAD-SCREEN DOMINO CLIMAX (10.10s - 18.00s) ========== -->
+  <div id="quadLayer">
+    <!-- Connecting Energy Lines Behind/Across Grid Center -->
+    <svg width="964" height="1220" viewBox="0 0 964 1220" style="position:absolute;inset:0;z-index:10;pointer-events:none;overflow:visible;">
+      <!-- Bolt 1 -> 2 (Top-Left to Top-Right) -->
+      <line id="bolt12" x1="468" y1="295" x2="496" y2="295" stroke="#60a5fa" stroke-width="8" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 14px #60a5fa);"/>
+      <!-- Bolt 2 -> 3 (Top-Right to Bottom-Left via center) -->
+      <path id="bolt23" d="M 720 596 L 720 610 L 240 610 L 240 624" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 14px #4ade80);"/>
+      <!-- Bolt 3 -> 4 (Bottom-Left to Bottom-Right) -->
+      <line id="bolt34" x1="468" y1="925" x2="496" y2="925" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0" style="filter:drop-shadow(0 0 14px #38bdf8);"/>
+    </svg>
+
+    <div class="quad-grid">
+      <!-- TILE 1: ADMINPRO (TOP-LEFT) -->
+      <div class="quad-tile" id="qTile1">
+        <div class="quad-head">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="brand-icon blue" style="width:44px;height:44px;font-size:18px;">AP</div>
+            <div>
+              <div class="quad-title">AdminPRO</div>
+              <div class="quad-sub">Web Transaksi</div>
+            </div>
+          </div>
+          <span class="pill pill-blue mono" id="q1Pill" style="font-size:12px;padding:4px 10px;">WEB</span>
+        </div>
+
+        <div style="background:#161e2e;border-radius:16px;padding:18px;border:1px solid rgba(59,130,246,0.22);display:flex;flex-direction:column;gap:10px;">
+          <div class="label-sm">Order Baru</div>
+          <div class="mono" style="font-size:21px;font-weight:800;color:#60a5fa;">049/XI/26/JKT</div>
+          <div style="font-size:18px;font-weight:700;">CV. Nusantara Jaya</div>
+          <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);" class="mono">
+            <span style="color:#94a3b8;font-size:15px;">Total + PPN</span>
+            <span style="color:#f8fafc;font-weight:800;font-size:19px;">Rp 37,96 Jt</span>
+          </div>
+        </div>
+
+        <div class="mono" style="font-size:15px;color:#94a3b8;display:flex;justify-content:space-between;padding:0 4px;">
+          <span>Status Invoice</span>
+          <span id="q1Status" style="color:#fbbf24;font-weight:700;">DRAFT</span>
+        </div>
+
+        <div class="q-btn" id="q1Btn">Simpan Order #049</div>
+      </div>
+
+      <!-- TILE 2: REKAPPRO (TOP-RIGHT) -->
+      <div class="quad-tile" id="qTile2">
+        <div class="quad-head">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="brand-icon green" style="width:44px;height:44px;font-size:18px;">RP</div>
+            <div>
+              <div class="quad-title">RekapPRO</div>
+              <div class="quad-sub">Analitik Live</div>
+            </div>
+          </div>
+          <span class="pill pill-green mono" id="q2Delta" style="font-size:12px;padding:4px 10px;opacity:0;">↗ +37,9 Jt</span>
+        </div>
+
+        <div>
+          <div class="label-sm">Total Omset</div>
+          <div class="mono" id="q2Omset" style="font-size:34px;font-weight:800;color:#4ade80;margin-top:4px;">Rp 1,28 M</div>
+        </div>
+
+        <!-- Mini Chart that spikes at 13.25s -->
+        <div style="flex:1;background:#08160d;border-radius:16px;border:1px solid rgba(34,197,94,0.22);padding:16px 14px 10px;display:flex;align-items:flex-end;">
+          <svg width="390" height="195" viewBox="0 0 390 195" style="overflow:visible;">
+            <defs>
+              <linearGradient id="qChartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22C55E" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="60" x2="390" y2="60" stroke="rgba(255,255,255,0.06)"/>
+            <line x1="0" y1="125" x2="390" y2="125" stroke="rgba(255,255,255,0.06)"/>
+            <!-- Base curve up to x=280 -->
+            <path id="qAreaPath" d="M 8 165 Q 85 150, 145 125 T 280 96 L 280 185 L 8 185 Z" fill="url(#qChartFill)"/>
+            <path id="qSpikeArea" d="M 280 96 L 280 96 L 280 185 Z" fill="url(#qChartFill)"/>
+            <path id="qLinePath" d="M 8 165 Q 85 150, 145 125 T 280 96" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round"/>
+            <!-- Spike segment (280,96 -> 376,22) -->
+            <path id="qSpikePath" d="M 280 96 L 280 96" fill="none" stroke="#86efac" stroke-width="6" stroke-linecap="round" style="filter:drop-shadow(0 0 12px #4ade80);"/>
+            <circle id="qPeakDot" cx="280" cy="96" r="8" fill="#ffffff" stroke="#22c55e" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- TILE 3: WHATSAPP BOT (BOTTOM-LEFT) -->
+      <div class="quad-tile" id="qTile3">
+        <div class="quad-head">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="brand-icon wa" style="width:44px;height:44px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </div>
+            <div>
+              <div class="quad-title">WhatsApp Bot</div>
+              <div class="quad-sub">PantauPRO Alert</div>
+            </div>
+          </div>
+          <span class="pill pill-green mono" id="q3Pill" style="font-size:12px;padding:4px 10px;">ONLINE</span>
+        </div>
+
+        <div style="flex:1;background:#0b141a;border-radius:16px;padding:18px;border:1px solid rgba(37,211,102,0.22);display:flex;flex-direction:column;gap:14px;">
+          <div style="background:#202c33;border-radius:14px;padding:12px 14px;font-size:15px;color:#94a3b8;">
+            <span class="mono">09:00</span> • Menunggu event transaksi...
+          </div>
+
+          <!-- Pops at 14.80s -->
+          <div id="q3Bubble" style="background:#1c2d27;border:1px solid rgba(37,211,102,0.52);border-radius:16px;padding:16px 18px;opacity:0;box-shadow:0 8px 26px rgba(37,211,102,0.20);">
+            <div style="color:#4ade80;font-weight:800;font-size:16px;margin-bottom:6px;">🔔 ORDER BARU MASUK</div>
+            <div style="font-size:17px;font-weight:700;color:#fff;">CV. Nusantara Jaya</div>
+            <div class="mono" style="font-size:16px;color:#fcd34d;margin-top:4px;font-weight:700;">#049 • Rp 37.962.000</div>
+            <div class="mono" style="font-size:13px;color:#86efac;margin-top:8px;">Terkirim ke 3 grup ✓✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TILE 4: DESKTOP CONTROLLER (BOTTOM-RIGHT) -->
+      <div class="quad-tile" id="qTile4">
+        <div class="quad-head">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="brand-icon cyan" style="width:44px;height:44px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <div class="quad-title">Desktop App</div>
+              <div class="quad-sub">Live Log &amp; Backup</div>
+            </div>
+          </div>
+          <span class="pill pill-cyan mono" id="q4Pill" style="font-size:12px;padding:4px 10px;">PM2 OK</span>
+        </div>
+
+        <div class="mono" style="flex:1;background:#040811;border-radius:16px;padding:16px 18px;border:1px solid rgba(56,189,248,0.24);font-size:15px;line-height:1.75;color:#94a3b8;display:flex;flex-direction:column;gap:4px;">
+          <div><span style="color:#64748b;">$ pm2 logs --live</span></div>
+          <div id="q4L1" style="opacity:0;"><span style="color:#60a5fa;">[CDC]</span> Order #049 captured</div>
+          <div id="q4L2" style="opacity:0;"><span style="color:#4ade80;">[RP]</span> Chart synced (+37.9M)</div>
+          <div id="q4L3" style="opacity:0;"><span style="color:#fbbf24;">[WA]</span> Alert sent (0.4s) ✓</div>
+          <div id="q4L4" style="opacity:0;"><span style="color:#38bdf8;">[CLOUD]</span> SQL backup OK ✓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 3: 4 PLATFORMS, 1 ECOSYSTEM FINALE (17.90s - 23.20s) ========== -->
+  <div class="hero-layer" id="finaleLayer">
+    <div class="eco-hub-wrap">
+      <!-- Interconnected SVG Energy Web -->
+      <svg width="900" height="820" viewBox="0 0 900 820" style="position:absolute;inset:0;z-index:2;overflow:visible;">
+        <!-- Lines from 4 corners to center (450, 410) -->
+        <line x1="205" y1="115" x2="450" y2="410" stroke="rgba(59,130,246,0.45)" stroke-width="4" stroke-dasharray="10 10"/>
+        <line x1="695" y1="115" x2="450" y2="410" stroke="rgba(34,197,94,0.45)"  stroke-width="4" stroke-dasharray="10 10"/>
+        <line x1="205" y1="705" x2="450" y2="410" stroke="rgba(245,158,11,0.45)" stroke-width="4" stroke-dasharray="10 10"/>
+        <line x1="695" y1="705" x2="450" y2="410" stroke="rgba(56,189,248,0.45)" stroke-width="4" stroke-dasharray="10 10"/>
+
+        <!-- Outer ring glow -->
+        <circle id="hubRing" cx="450" cy="410" r="158" fill="none" stroke="rgba(96,165,250,0.35)" stroke-width="2" stroke-dasharray="14 10"/>
+
+        <!-- Flowing Energy Pulses -->
+        <circle id="eDot1" cx="205" cy="115" r="8" fill="#60a5fa"/>
+        <circle id="eDot2" cx="695" cy="115" r="8" fill="#4ade80"/>
+        <circle id="eDot3" cx="205" cy="705" r="8" fill="#fbbf24"/>
+        <circle id="eDot4" cx="695" cy="705" r="8" fill="#38bdf8"/>
+      </svg>
+
+      <!-- 4 Nodes -->
+      <div class="eco-node n1" id="fNode1">
+        <div class="brand-icon blue" style="width:58px;height:58px;font-size:23px;">AP</div>
+        <div>
+          <div style="font-size:24px;font-weight:800;">AdminPRO</div>
+          <div style="font-size:15px;color:#93c5fd;margin-top:3px;">Web App Transaksi</div>
+        </div>
+      </div>
+
+      <div class="eco-node n2" id="fNode2">
+        <div class="brand-icon green" style="width:58px;height:58px;font-size:23px;">RP</div>
+        <div>
+          <div style="font-size:24px;font-weight:800;">RekapPRO</div>
+          <div style="font-size:15px;color:#86efac;margin-top:3px;">Analitik &amp; Audit</div>
+        </div>
+      </div>
+
+      <div class="eco-node n3" id="fNode3">
+        <div class="brand-icon amber" style="width:58px;height:58px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:24px;font-weight:800;">PantauPRO</div>
+          <div style="font-size:15px;color:#fcd34d;margin-top:3px;">WhatsApp Bot &amp; Panel</div>
+        </div>
+      </div>
+
+      <div class="eco-node n4" id="fNode4">
+        <div class="brand-icon cyan" style="width:58px;height:58px;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div>
+          <div style="font-size:24px;font-weight:800;">Desktop App</div>
+          <div style="font-size:15px;color:#7dd3fc;margin-top:3px;">PM2 &amp; Cloud Backup</div>
+        </div>
+      </div>
+
+      <!-- Central Unified Core -->
+      <div class="core-hub" id="coreHub">
+        <div class="mono" style="font-size:14px;font-weight:700;color:#7dd3fc;letter-spacing:1.4px;">UNIFIED</div>
+        <div style="font-size:32px;font-weight:800;color:#ffffff;margin-top:4px;">PRO</div>
+        <div class="mono" style="font-size:15px;font-weight:700;color:#4ade80;margin-top:6px;">● ALL SYNCED</div>
+      </div>
+    </div>
+
+    <div class="eco-ribbon mono" id="ecoRibbon" style="opacity:0;">
+      <span style="color:#60a5fa;">WEB</span>
+      <span style="color:#475569;">•</span>
+      <span style="color:#4ade80;">ANALYTICS</span>
+      <span style="color:#475569;">•</span>
+      <span style="color:#fbbf24;">WHATSAPP</span>
+      <span style="color:#475569;">•</span>
+      <span style="color:#38bdf8;">DESKTOP</span>
+    </div>
+  </div>
+
+  <!-- ========== CURSOR ========== -->
+  <div id="cursorWrap">
+    <div id="clickRipple"></div>
+    <svg width="56" height="56" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 8px 16px rgba(0,0,0,0.6));">
+      <path d="M6 3L29 17.5L18.2 20.2L14 31L6 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeOutBack = (p) => {
+  const c1 = 1.55, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+};
+
+const el = (id) => document.getElementById(id);
+const orbCyan = el('orbCyan'), orbBlue = el('orbBlue'), orbGreen = el('orbGreen'), orbAmber = el('orbAmber');
+const introBridge = el('introBridge'), introBotNode = el('introBotNode'), introConduit = el('introConduit'), introDeskNode = el('introDeskNode');
+const inDot1 = el('inDot1'), inDot2 = el('inDot2');
+const desktopLayer = el('desktopLayer'), deskStatusPill = el('deskStatusPill'), pm2StateLabel = el('pm2StateLabel');
+const btnRestart = el('btnRestart'), cpuVal = el('cpuVal'), cpuBar = el('cpuBar'), ramVal = el('ramVal'), ramBar = el('ramBar');
+const dLog3 = el('dLog3'), dLog4 = el('dLog4'), dLog5 = el('dLog5'), dLog6 = el('dLog6');
+const backupCard = el('backupCard'), backupPctPill = el('backupPctPill'), backupBar = el('backupBar');
+const quadLayer = el('quadLayer');
+const qTile1 = el('qTile1'), qTile2 = el('qTile2'), qTile3 = el('qTile3'), qTile4 = el('qTile4');
+const bolt12 = el('bolt12'), bolt23 = el('bolt23'), bolt34 = el('bolt34');
+const q1Pill = el('q1Pill'), q1Status = el('q1Status'), q1Btn = el('q1Btn');
+const q2Delta = el('q2Delta'), q2Omset = el('q2Omset'), qSpikePath = el('qSpikePath'), qSpikeArea = el('qSpikeArea'), qPeakDot = el('qPeakDot');
+const q3Bubble = el('q3Bubble'), q4L1 = el('q4L1'), q4L2 = el('q4L2'), q4L3 = el('q4L3'), q4L4 = el('q4L4');
+const finaleLayer = el('finaleLayer'), coreHub = el('coreHub'), hubRing = el('hubRing'), ecoRibbon = el('ecoRibbon');
+const fNodes = [el('fNode1'), el('fNode2'), el('fNode3'), el('fNode4')];
+const eDots = [el('eDot1'), el('eDot2'), el('eDot3'), el('eDot4')];
+const cursorWrap = el('cursorWrap'), clickRipple = el('clickRipple');
+
+function renderCursor(t) {
+  let cx = 800, cy = 1200, cop = 0, clickP = -1, rippleColor = '#38bdf8';
+
+  // Click 1: Restart PM2 button in Desktop Controller (4.55s -> x=540, y=545)
+  if (t >= 3.85 && t < 5.65) {
+    if (t < 4.50) {
+      const p = easeOutCubic(prog(t, 3.85, 4.50));
+      cx = lerp(760, 540, p); cy = lerp(740, 545, p); cop = p;
+    } else if (t < 5.15) {
+      cx = 540; cy = 545; cop = 1;
+      if (t >= 4.55 && t <= 5.02) clickP = prog(t, 4.55, 5.02);
+    } else {
+      cx = 540; cy = 545; cop = 1 - prog(t, 5.15, 5.65);
+    }
+  }
+  // Click 2: Domino #1 — Simpan Order #049 in Top-Left AdminPRO Quad Tile (12.05s -> x=292, y=832)
+  else if (t >= 11.20 && t < 13.05) {
+    rippleColor = '#60a5fa';
+    if (t < 12.00) {
+      const p = easeInOutCubic(prog(t, 11.20, 12.00));
+      cx = lerp(520, 292, p); cy = lerp(1040, 832, p); cop = p;
+    } else if (t < 12.60) {
+      cx = 292; cy = 832; cop = 1;
+      if (t >= 12.05 && t <= 12.50) clickP = prog(t, 12.05, 12.50);
+    } else {
+      cx = 292; cy = 832; cop = 1 - prog(t, 12.60, 13.05);
+    }
+  }
+
+  const pressScale = (clickP >= 0 && clickP < 0.25) ? lerp(1, 0.82, clickP / 0.25)
+                   : (clickP >= 0.25 && clickP < 0.5) ? lerp(0.82, 1, (clickP - 0.25) / 0.25) : 1;
+
+  cursorWrap.style.opacity = cop.toFixed(3);
+  cursorWrap.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${pressScale.toFixed(3)})`;
+
+  if (clickP >= 0 && clickP < 1) {
+    const rp = easeOutCubic(clickP);
+    clickRipple.style.opacity = (1 - rp).toFixed(3);
+    clickRipple.style.transform = `scale(${lerp(0.35, 1.85, rp).toFixed(3)})`;
+    clickRipple.style.borderColor = rippleColor;
+  } else {
+    clickRipple.style.opacity = '0';
+  }
+}
+
+window.renderFrame = function renderFrame(t) {
+  // Ambient motion
+  const dx = Math.sin(t * 0.48) * 44;
+  const dy = Math.cos(t * 0.36) * 36;
+  orbCyan.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  orbBlue.style.transform = `translate3d(${(-dx * 0.85).toFixed(1)}px, ${(-dy * 1.05).toFixed(1)}px, 0)`;
+
+  // Multi-color aura blooms during Quad Climax & Finale (13.0s - 23.2s)
+  orbGreen.style.opacity = easeOutCubic(prog(t, 13.0, 14.5)).toFixed(3);
+  orbAmber.style.opacity = easeOutCubic(prog(t, 14.5, 16.0)).toFixed(3);
+
+  // === ACT 1A: HANDOFF FROM PART 3 (0.00s - 2.70s) ===
+  if (t < 2.80) {
+    introBridge.style.display = 'flex';
+    const zoomP = easeInOutCubic(prog(t, 1.65, 2.65));
+    introBotNode.style.opacity = (1 - easeOutCubic(prog(t, 1.65, 2.25))).toFixed(3);
+    introBotNode.style.transform = `translate3d(0, ${(-zoomP * 110).toFixed(1)}px, 0)`;
+    introConduit.style.opacity = (1 - easeOutCubic(prog(t, 1.65, 2.20))).toFixed(3);
+
+    const d1 = ((t * 1.15) % 1);
+    const d2 = (((t + 0.5) * 1.15) % 1);
+    inDot1.setAttribute('cy', (180 - d1 * 180).toFixed(1));
+    inDot1.setAttribute('opacity', Math.sin(d1 * Math.PI).toFixed(3));
+    inDot2.setAttribute('cy', (180 - d2 * 180).toFixed(1));
+    inDot2.setAttribute('opacity', Math.sin(d2 * Math.PI).toFixed(3));
+
+    introDeskNode.style.transform = `translate3d(0, ${lerp(0, -140, zoomP).toFixed(1)}px, 0) scale(${lerp(1, 1.24, zoomP).toFixed(3)})`;
+    introBridge.style.opacity = (1 - easeOutCubic(prog(t, 2.15, 2.70))).toFixed(3);
+  } else {
+    introBridge.style.display = 'none';
+  }
+
+  // === ACT 1B: ELECTRON DESKTOP CONTROLLER (2.15s - 10.35s) ===
+  if (t >= 2.15 && t <= 10.40) {
+    const inP = easeOutCubic(prog(t, 2.15, 2.85));
+    const outP = easeInOutCubic(prog(t, 9.85, 10.35));
+    desktopLayer.style.opacity = (inP * (1 - outP)).toFixed(3);
+    desktopLayer.style.transform = `translate3d(0, ${lerp(42, 0, inP).toFixed(1)}px, 0) scale(${lerp(0.94, 1, inP) * lerp(1, 0.88, outP)})`;
+
+    // Restart click reaction at 4.58s -> brief restarting (4.58s - 5.40s) -> online
+    if (t >= 4.58 && t < 5.45) {
+      pm2StateLabel.textContent = 'PID 4108 • RESTARTING...';
+      pm2StateLabel.style.color = '#fbbf24';
+      deskStatusPill.className = 'pill pill-amber mono';
+      deskStatusPill.textContent = '↻ RESTARTING';
+      btnRestart.textContent = '↻ Restarting...';
+    } else {
+      pm2StateLabel.textContent = 'PID 4108 • RUNNING';
+      pm2StateLabel.style.color = '#4ade80';
+      deskStatusPill.className = 'pill pill-green mono';
+      deskStatusPill.textContent = '● ONLINE • 14d 06h';
+      btnRestart.textContent = '↻ Restart';
+    }
+
+    // Live fluctuating CPU / RAM telemetry
+    const cpu = t >= 4.58 && t < 5.45 ? lerp(4.2, 18.4, Math.sin(prog(t, 4.58, 5.45) * Math.PI))
+              : 4.1 + Math.sin(t * 3.5) * 0.6;
+    const ram = 68 + Math.round(Math.cos(t * 2.4) * 3);
+    cpuVal.textContent = `${cpu.toFixed(1)}%`;
+    cpuBar.style.width = `${clamp(cpu * 3.8, 12, 82).toFixed(1)}%`;
+    ramVal.textContent = `${ram} MB`;
+    ramBar.style.width = `${clamp((ram / 256) * 100, 18, 65).toFixed(1)}%`;
+
+    // Console log progression
+    dLog3.style.opacity = easeOutCubic(prog(t, 4.60, 4.95)).toFixed(3);
+    dLog4.style.opacity = easeOutCubic(prog(t, 5.42, 5.75)).toFixed(3);
+    dLog5.style.opacity = easeOutCubic(prog(t, 7.25, 7.60)).toFixed(3);
+    dLog6.style.opacity = easeOutCubic(prog(t, 8.85, 9.20)).toFixed(3);
+
+    // Cloud Backup progress bar (7.20s -> 8.95s right on "auto-backup database ke cloud tiap hari")
+    const bp = easeInOutCubic(prog(t, 7.20, 8.95));
+    const pct = Math.round(bp * 100);
+    backupBar.style.width = `${pct}%`;
+    if (pct >= 100) {
+      backupCard.classList.add('done');
+      backupPctPill.className = 'pill pill-green mono';
+      backupPctPill.textContent = 'UPLOADED ✓';
+      backupBar.style.background = 'linear-gradient(90deg,#16A34A,#4ade80)';
+    } else {
+      backupCard.classList.remove('done');
+      backupPctPill.className = 'pill pill-cyan mono';
+      backupPctPill.textContent = `${pct}%`;
+      backupBar.style.background = 'linear-gradient(90deg,#0284c7,#38bdf8)';
+    }
+  } else {
+    desktopLayer.style.opacity = '0';
+  }
+
+  // === ACT 2: 2x2 QUAD-SCREEN DOMINO CLIMAX (10.10s - 18.10s) ===
+  if (t >= 10.10 && t <= 18.15) {
+    const inP = easeOutCubic(prog(t, 10.10, 10.75));
+    const outP = easeInOutCubic(prog(t, 17.65, 18.15));
+    quadLayer.style.opacity = (inP * (1 - outP)).toFixed(3);
+    quadLayer.style.transform = `scale(${(lerp(0.92, 1, inP) * lerp(1, 0.84, outP)).toFixed(3)})`;
+
+    // DOMINO 1 (12.05s): "satu klik di web" -> AdminPRO Tile 1
+    const d1 = t >= 12.08;
+    qTile1.classList.toggle('lit-blue', d1);
+    q1Btn.classList.toggle('saved', d1);
+    q1Btn.textContent = d1 ? '✓ Tersimpan & Synced' : 'Simpan Order #049';
+    q1Status.textContent = d1 ? 'SYNCED ✓' : 'DRAFT';
+    q1Status.style.color = d1 ? '#4ade80' : '#fbbf24';
+    q1Pill.className = d1 ? 'pill pill-green mono' : 'pill pill-blue mono';
+    q1Pill.textContent = d1 ? 'SYNCED' : 'WEB';
+    const t1Pop = d1 ? 1 + 0.022 * Math.sin(clamp(prog(t, 12.08, 12.55)) * Math.PI) : 1;
+    qTile1.style.transform = `scale(${t1Pop.toFixed(4)})`;
+
+    // Bolt 1 -> 2 (12.50s -> 13.30s)
+    bolt12.style.opacity = (t >= 12.45 && t <= 13.55 ? Math.sin(prog(t, 12.45, 13.55) * Math.PI) : (t > 13.55 ? 0.55 : 0)).toFixed(3);
+
+    // DOMINO 2 (13.25s): "grafik langsung naik" -> RekapPRO Tile 2
+    const d2p = easeOutCubic(prog(t, 13.22, 14.15));
+    qTile2.classList.toggle('lit-green', t >= 13.22);
+    const omsetVal = lerp(1.28, 1.32, d2p);
+    q2Omset.textContent = `Rp ${omsetVal.toFixed(2).replace('.', ',')} M`;
+    q2Delta.style.opacity = easeOutCubic(prog(t, 13.35, 13.80)).toFixed(3);
+
+    const sx = lerp(280, 376, d2p);
+    const sy = lerp(96, 20, d2p);
+    qSpikePath.setAttribute('d', `M 280 96 L ${sx.toFixed(1)} ${sy.toFixed(1)}`);
+    qSpikeArea.setAttribute('d', `M 280 96 L ${sx.toFixed(1)} ${sy.toFixed(1)} L ${sx.toFixed(1)} 185 L 280 185 Z`);
+    qPeakDot.setAttribute('cx', sx.toFixed(1));
+    qPeakDot.setAttribute('cy', sy.toFixed(1));
+    const t2Pop = t >= 13.22 ? 1 + 0.022 * Math.sin(clamp(prog(t, 13.22, 13.70)) * Math.PI) : 1;
+    qTile2.style.transform = `scale(${t2Pop.toFixed(4)})`;
+
+    // Bolt 2 -> 3 (14.10s -> 14.90s)
+    bolt23.style.opacity = (t >= 14.10 && t <= 15.10 ? Math.sin(prog(t, 14.10, 15.10) * Math.PI) : (t > 15.10 ? 0.45 : 0)).toFixed(3);
+
+    // DOMINO 3 (14.80s): "notif WhatsApp masuk" -> WhatsApp Bot Tile 3
+    const d3p = easeOutBack(prog(t, 14.78, 15.35));
+    qTile3.classList.toggle('lit-wa', t >= 14.78);
+    q3Bubble.style.opacity = clamp(d3p, 0, 1).toFixed(3);
+    q3Bubble.style.transform = `translate3d(0, ${lerp(24, 0, clamp(d3p, 0, 1.06)).toFixed(1)}px, 0) scale(${lerp(0.92, 1, clamp(d3p, 0, 1.05)).toFixed(3)})`;
+    const t3Pop = t >= 14.78 ? 1 + 0.022 * Math.sin(clamp(prog(t, 14.78, 15.25)) * Math.PI) : 1;
+    qTile3.style.transform = `scale(${t3Pop.toFixed(4)})`;
+
+    // Bolt 3 -> 4 (15.55s -> 16.25s)
+    bolt34.style.opacity = (t >= 15.55 && t <= 16.45 ? Math.sin(prog(t, 15.55, 16.45) * Math.PI) : (t > 16.45 ? 0.55 : 0)).toFixed(3);
+
+    // DOMINO 4 (16.12s): "log desktop langsung jalan" -> Desktop Tile 4
+    qTile4.classList.toggle('lit-cyan', t >= 16.10);
+    q4L1.style.opacity = easeOutCubic(prog(t, 16.10, 16.38)).toFixed(3);
+    q4L2.style.opacity = easeOutCubic(prog(t, 16.40, 16.68)).toFixed(3);
+    q4L3.style.opacity = easeOutCubic(prog(t, 16.72, 17.00)).toFixed(3);
+    q4L4.style.opacity = easeOutCubic(prog(t, 17.05, 17.35)).toFixed(3);
+    const t4Pop = t >= 16.10 ? 1 + 0.022 * Math.sin(clamp(prog(t, 16.10, 16.58)) * Math.PI) : 1;
+    qTile4.style.transform = `scale(${t4Pop.toFixed(4)})`;
+  } else {
+    quadLayer.style.opacity = '0';
+  }
+
+  // === ACT 3: GRAND FINALE — 4 PLATFORMS, 1 ECOSYSTEM (17.85s - 23.20s) ===
+  if (t >= 17.85) {
+    const fIn = easeOutCubic(prog(t, 17.85, 18.65));
+    finaleLayer.style.opacity = fIn.toFixed(3);
+
+    // Core hub springs in at center
+    const coreP = easeOutBack(prog(t, 18.00, 18.85));
+    const coreBreath = 1 + 0.025 * Math.sin((t - 18.5) * 4.5);
+    coreHub.style.transform = `scale(${(clamp(coreP, 0, 1.08) * (t > 18.8 ? coreBreath : 1)).toFixed(3)})`;
+
+    // Rotating dashed halo ring
+    hubRing.setAttribute('transform', `rotate(${((t - 17.85) * 24).toFixed(1)} 450 410)`);
+
+    // 4 Ecosystem Nodes stagger in
+    fNodes.forEach((n, i) => {
+      const np = easeOutBack(prog(t, 18.10 + i * 0.12, 18.85 + i * 0.12));
+      n.style.opacity = clamp(np, 0, 1).toFixed(3);
+      n.style.transform = `scale(${lerp(0.86, 1, clamp(np, 0, 1.05)).toFixed(3)})`;
+    });
+
+    // Flowing data dots from all 4 corners <-> central hub
+    const endpoints = [
+      [205, 115], [695, 115], [205, 705], [695, 705]
+    ];
+    eDots.forEach((dot, i) => {
+      const ep = ((t - 18.4 + i * 0.25) % 1.35) / 1.35;
+      const [sx, sy] = endpoints[i];
+      const cx = lerp(sx, 450, ep);
+      const cy = lerp(sy, 410, ep);
+      dot.setAttribute('cx', cx.toFixed(1));
+      dot.setAttribute('cy', cy.toFixed(1));
+      dot.setAttribute('opacity', Math.sin(ep * Math.PI).toFixed(3));
+    });
+
+    // Bottom clean ribbon
+    const ribP = easeOutCubic(prog(t, 18.85, 19.65));
+    ecoRibbon.style.opacity = ribP.toFixed(3);
+    ecoRibbon.style.transform = `translate3d(0, ${lerp(24, 0, ribP).toFixed(1)}px, 0)`;
+  } else {
+    finaleLayer.style.opacity = '0';
+  }
+
+  renderCursor(t);
+};
+
+window.renderFrame(17.2);
+</script>
+</body>
+</html>

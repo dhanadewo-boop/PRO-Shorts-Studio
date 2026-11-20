@@ -1,0 +1,8 @@
+.chrome-profile/
+output/
+audio/
+node_modules/
+*.mp4
+*.mp3
+*.wav
+*.png

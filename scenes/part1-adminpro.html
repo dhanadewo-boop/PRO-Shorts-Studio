@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Part 1 — AdminPRO Clean 9:16 Visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #070b14;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #e2e8f0;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* === CANVAS & AMBIENT BACKGROUND === */
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #0e1729 0%, #070b14 78%);
+  }
+
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    will-change: transform, opacity, background;
+  }
+  #orb1 {
+    width: 760px; height: 760px;
+    left: -140px; top: 180px;
+    background: rgba(37, 99, 235, 0.28);
+  }
+  #orb2 {
+    width: 680px; height: 680px;
+    right: -140px; bottom: 260px;
+    background: rgba(59, 130, 246, 0.20);
+  }
+  #orbAlert {
+    width: 820px; height: 820px;
+    left: 130px; top: 460px;
+    background: rgba(239, 68, 68, 0.28);
+    opacity: 0;
+  }
+  #orbGreen {
+    width: 720px; height: 720px;
+    left: 180px; top: 960px;
+    background: rgba(27, 138, 76, 0.28);
+    opacity: 0;
+  }
+
+  /* === PRIME HERO FRAME (SAFE-ZONE AWARE: y=270..1530) === */
+  .hero-layer {
+    position: absolute;
+    left: 70px;
+    top: 290px;
+    width: 940px;
+    height: 1220px;
+    pointer-events: none;
+    will-change: transform, opacity, clip-path;
+  }
+
+  /* === ACT 1A: MESSY EXCEL SHEET === */
+  #excelLayer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .excel-window {
+    width: 920px;
+    height: 1060px;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 36px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.18);
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+  }
+  .excel-top {
+    background: #1d6f42;
+    color: #fff;
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .excel-top-meta {
+    font-size: 18px;
+    font-weight: 500;
+    opacity: 0.88;
+    background: rgba(0,0,0,0.22);
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+  .excel-formula-bar {
+    background: #f1f5f9;
+    border-bottom: 2px solid #cbd5e1;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 20px;
+    color: #334155;
+  }
+  .excel-fx {
+    font-weight: 800;
+    font-style: italic;
+    color: #1d6f42;
+    background: #e2e8f0;
+    padding: 4px 12px;
+    border-radius: 6px;
+  }
+  .excel-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 56px 190px 215px 155px 150px 154px;
+    grid-auto-rows: 62px;
+    font-size: 19px;
+    overflow: hidden;
+  }
+  .ex-h {
+    background: #e2e8f0;
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 2px solid #94a3b8;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: #475569; font-size: 18px;
+  }
+  .ex-c {
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 12px;
+    display: flex; align-items: center;
+    white-space: nowrap; overflow: hidden;
+    position: relative;
+  }
+  .ex-row-num {
+    background: #f1f5f9;
+    justify-content: center;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .ex-err {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 800;
+  }
+  .ex-err::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    border-top: 12px solid #ef4444;
+    border-right: 12px solid transparent;
+  }
+  .ex-warn {
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+  }
+  .ex-dup {
+    background: #ffedd5;
+    color: #c2410c;
+    font-weight: 700;
+    outline: 2px dashed #ea580c;
+    outline-offset: -2px;
+  }
+  .ex-note-badge {
+    position: absolute;
+    right: 28px;
+    bottom: 28px;
+    background: #dc2626;
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 21px;
+    box-shadow: 0 12px 32px rgba(220,38,38,0.45);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* === LASER WIPE BEAM === */
+  #wipeBeam {
+    position: absolute;
+    top: 240px;
+    width: 10px;
+    height: 1320px;
+    left: -100px;
+    background: linear-gradient(180deg, rgba(96,165,250,0) 0%, #60a5fa 14%, #ffffff 50%, #60a5fa 86%, rgba(96,165,250,0) 100%);
+    filter: drop-shadow(0 0 14px rgba(147, 197, 253, 0.95)) drop-shadow(0 0 38px rgba(37, 99, 235, 0.85));
+    border-radius: 999px;
+    opacity: 0;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  /* === ADMINPRO APP SHELL === */
+  .app-shell {
+    width: 940px;
+    height: 1220px;
+    background: #0d1117;
+    border-radius: 34px;
+    border: 1px solid rgba(59, 130, 246, 0.28);
+    box-shadow:
+      0 0 0 1px rgba(59, 130, 246, 0.20),
+      0 24px 80px rgba(37, 99, 235, 0.24),
+      0 18px 50px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .app-topbar {
+    height: 96px;
+    padding: 0 32px;
+    background: rgba(13, 17, 23, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+    box-shadow: 0 0 22px rgba(37, 99, 235, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .brand-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -0.4px;
+  }
+  .brand-sub {
+    font-size: 16px;
+    color: #64748b;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .live-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    font-size: 16px;
+    font-weight: 700;
+    color: #4ade80;
+    letter-spacing: 0.6px;
+  }
+  .live-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 12px #4ade80;
+  }
+
+  .app-body {
+    flex: 1;
+    padding: 30px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-dock {
+    height: 92px;
+    background: rgba(5, 8, 20, 0.94);
+    border-top: 1px solid rgba(59, 130, 246, 0.14);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 0;
+    border-radius: 14px;
+  }
+  .dock-item.active {
+    color: #ffffff;
+    background: rgba(59, 130, 246, 0.18);
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.28);
+  }
+
+  /* === CARDS & COMPONENTS === */
+  .card {
+    background: #161b22;
+    border-radius: 22px;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    padding: 26px;
+  }
+  .card-glow {
+    border: 1px solid rgba(59, 130, 246, 0.34);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.18), 0 10px 36px rgba(37, 99, 235, 0.20);
+  }
+  .label-sm {
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #94a3b8;
+  }
+
+  /* === SUB-VIEWS INSIDE APP BODY === */
+  .subview {
+    position: absolute;
+    inset: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    will-change: transform, opacity;
+  }
+
+  /* View 1: Dashboard */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .kpi-card {
+    background: #161b22;
+    border-radius: 20px;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kpi-card.wide {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(37,99,235,0.22) 0%, #161b22 65%);
+    border-color: rgba(59, 130, 246, 0.38);
+  }
+  .kpi-val {
+    font-size: 42px;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: -1px;
+  }
+  .kpi-val.sm { font-size: 34px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    width: fit-content;
+  }
+  .pill-green { background: rgba(74,222,128,0.16); color: #4ade80; border: 1px solid rgba(74,222,128,0.28); }
+  .pill-blue  { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.34); }
+  .pill-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.34); }
+  .pill-red   { background: rgba(239,68,68,0.18);  color: #f87171; border: 1px solid rgba(239,68,68,0.38); }
+
+  .activity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background: #1c2230;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* View 2: Sales Order */
+  .so-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .so-num-box {
+    padding: 12px 20px;
+    border-radius: 14px;
+    background: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #60a5fa;
+    font-size: 24px;
+    font-weight: 700;
+    box-shadow: 0 0 24px rgba(37, 99, 235, 0.24);
+  }
+  .field-box {
+    background: #1c2230;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-box.active {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.28);
+  }
+  .field-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .meta-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .mini-meta {
+    background: #161b22;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .mini-meta-k { font-size: 13px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+  .mini-meta-v { font-size: 18px; color: #e2e8f0; font-weight: 700; margin-top: 6px; }
+
+  .item-row {
+    background: #1c2230;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 18px;
+  }
+  .item-name { font-size: 21px; font-weight: 700; color: #f8fafc; }
+  .item-sub { font-size: 16px; color: #94a3b8; margin-top: 4px; }
+  .item-price { font-size: 22px; font-weight: 700; color: #f8fafc; text-align: right; }
+
+  .calc-card {
+    background: linear-gradient(180deg, #161b22 0%, #131a29 100%);
+    border: 1px solid rgba(59, 130, 246, 0.30);
+    border-radius: 20px;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .calc-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+    color: #94a3b8;
+  }
+  .calc-total {
+    border-top: 1px solid rgba(255,255,255,0.10);
+    padding-top: 14px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .calc-total-val {
+    font-size: 36px;
+    font-weight: 800;
+    color: #60a5fa;
+    text-shadow: 0 0 24px rgba(59,130,246,0.45);
+  }
+
+  .btn-primary {
+    height: 76px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45);
+    color: #fff;
+    font-size: 23px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    box-shadow: 0 10px 30px rgba(34, 197, 94, 0.42);
+  }
+  .btn-locked {
+    background: #1f2430;
+    border: 2px solid rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+  }
+
+  .toast-bar {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(74, 222, 128, 0.48);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.6), 0 0 24px rgba(74,222,128,0.2);
+    border-radius: 16px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  /* View 3: Credit Limit */
+  .credit-meter-wrap {
+    background: #161b22;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 24px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .meter-track {
+    position: relative;
+    height: 36px;
+    background: #0d1117;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 58%;
+    background: linear-gradient(90deg, #2563EB, #3B82F6);
+  }
+  .meter-marker {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 3px;
+    background: rgba(255,255,255,0.45);
+  }
+  .stop-alert-card {
+    background: linear-gradient(135deg, rgba(127, 29, 29, 0.52) 0%, rgba(30, 14, 20, 0.92) 100%);
+    border: 2px solid rgba(239, 68, 68, 0.65);
+    box-shadow: 0 0 42px rgba(239, 68, 68, 0.28);
+    border-radius: 22px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* View 4: Faktur Pajak Smart Matching */
+  .imap-pipeline {
+    background: #161b22;
+    border: 1px solid rgba(59, 130, 246, 0.26);
+    border-radius: 22px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+  .pipe-node {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 2;
+  }
+  .pipe-icon {
+    width: 58px; height: 58px;
+    border-radius: 16px;
+    background: rgba(37, 99, 235, 0.20);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    color: #60a5fa;
+  }
+  .match-list-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1;
+  }
+  .match-row {
+    background: #161b22;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .match-row.matched {
+    border-color: rgba(74, 222, 128, 0.42);
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.10) 0%, #161b22 60%);
+  }
+  .match-row.sent {
+    border-color: rgba(59, 130, 246, 0.48);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, #161b22 65%);
+  }
+  .scan-beam {
+    position: absolute;
+    left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #ffffff, #38bdf8, transparent);
+    box-shadow: 0 0 28px 8px rgba(56, 189, 248, 0.7);
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  /* === ACT 5: ARCHITECTURE BRIDGE === */
+  #bridgeLayer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+  .arch-node {
+    width: 740px;
+    border-radius: 28px;
+    padding: 32px 36px;
+    background: rgba(22, 27, 34, 0.92);
+    position: relative;
+    z-index: 5;
+  }
+  .arch-node.blue {
+    border: 2px solid rgba(59, 130, 246, 0.55);
+    box-shadow: 0 0 60px rgba(37, 99, 235, 0.34);
+  }
+  .arch-node.green {
+    border: 2px solid rgba(34, 197, 94, 0.45);
+    box-shadow: 0 0 60px rgba(27, 138, 76, 0.28);
+  }
+
+  /* === ANIMATED CURSOR + CLICK RIPPLE === */
+  #cursorWrap {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  #clickRipple {
+    position: absolute;
+    width: 84px; height: 84px;
+    margin-left: -42px; margin-top: -42px;
+    border-radius: 50%;
+    border: 4px solid #60a5fa;
+    box-shadow: 0 0 24px rgba(96,165,250,0.8);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-grid"></div>
+  <div class="orb" id="orb1"></div>
+  <div class="orb" id="orb2"></div>
+  <div class="orb" id="orbAlert"></div>
+  <div class="orb" id="orbGreen"></div>
+
+  <!-- ========== ACT 1A: CHAOTIC SPREADSHEET ========== -->
+  <div class="hero-layer" id="excelLayer">
+    <div class="excel-window" id="excelWindow">
+      <div class="excel-top">
+        <span>Rekap_Order_FINAL_v9_REVISI_fix.xlsx</span>
+        <span class="excel-top-meta">47 Error</span>
+      </div>
+      <div class="excel-formula-bar">
+        <span class="excel-fx">fx</span>
+        <span class="mono" style="color:#b91c1c;font-weight:600;">=VLOOKUP(C14,'[Invoice_Mei_v3.xlsx]Sheet2'!$A$2:$K$940,8,0)</span>
+      </div>
+      <div class="excel-grid" id="excelGrid"></div>
+      <div class="ex-note-badge" id="excelErrBadge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Circular Reference • 3 Selisih • 2 Duplikat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Laser Wipe Beam -->
+  <div id="wipeBeam"></div>
+
+  <!-- ========== ACT 1B – ACT 4: ADMINPRO DARK MODE SHELL ========== -->
+  <div class="hero-layer" id="appLayer" style="opacity:0;">
+    <div class="app-shell" id="appShell">
+      <!-- Topbar -->
+      <div class="app-topbar">
+        <div class="brand-wrap">
+          <div class="brand-icon">AP</div>
+          <div>
+            <div class="brand-title">AdminPRO</div>
+            <div class="brand-sub" id="appSubTitle">Dashboard Operasional</div>
+          </div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot" id="liveDot"></span>
+          <span>REALTIME</span>
+        </div>
+      </div>
+
+      <!-- Body container holding 4 subviews -->
+      <div class="app-body">
+
+        <!-- SUBVIEW 1: DASHBOARD -->
+        <div class="subview" id="viewDash">
+          <div class="kpi-grid">
+            <div class="kpi-card wide">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="label-sm">Total Omset Bulan Ini</span>
+                <span class="pill pill-green">↗ +14,2% MoM</span>
+              </div>
+              <div class="kpi-val mono" id="dashOmset">Rp 0</div>
+              <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin-top:4px;">
+                <div id="dashOmsetBar" style="height:100%;width:0%;background:linear-gradient(90deg,#2563EB,#60a5fa);border-radius:99px;"></div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <span class="label-sm">Uang Masuk</span>
+              <div class="kpi-val sm mono" id="dashMasuk" style="color:#4ade80;">Rp 0</div>
+              <span class="pill pill-blue">81% Tertagih</span>
+            </div>
+            <div class="kpi-card">
+              <span class="label-sm">Piutang Aktif</span>
+              <div class="kpi-val sm mono" id="dashPiutang" style="color:#fbbf24;">Rp 0</div>
+              <span class="pill pill-amber">4 Jatuh Tempo</span>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="label-sm">Aktivitas Transaksi Realtime</span>
+              <span class="mono" style="font-size:15px;color:#60a5fa;">Sync • 0ms</span>
+            </div>
+            <div class="activity-row" id="actRow1">
+              <div>
+                <div style="font-size:21px;font-weight:700;">INV-047 • PT. Karya Makmur</div>
+                <div style="font-size:16px;color:#94a3b8;margin-top:4px;">Pelunasan Terverifikasi • Otomatis</div>
+              </div>
+              <span class="pill pill-green mono">PAID</span>
+            </div>
+            <div class="activity-row" id="actRow2">
+              <div>
+                <div style="font-size:21px;font-weight:700;">SO-046 • CV. Mitra Sentosa</div>
+                <div style="font-size:16px;color:#94a3b8;margin-top:4px;">Konversi SPB &amp; Faktur Pajak Siap</div>
+              </div>
+              <span class="pill pill-blue mono">SYNCED</span>
+            </div>
+            <div class="activity-row" id="actRow3">
+              <div>
+                <div style="font-size:21px;font-weight:700;">INV-042 • UD. Mandiri Sejahtera</div>
+                <div style="font-size:16px;color:#94a3b8;margin-top:4px;">Pengingat Jatuh Tempo H-3 Terkirim</div>
+              </div>
+              <span class="pill pill-amber mono">PARTIAL</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 2: SALES ORDER AUTO-ENGINE -->
+        <div class="subview" id="viewSO" style="opacity:0;">
+          <div class="so-header-row">
+            <div>
+              <div class="label-sm">Sales Order Baru</div>
+              <div style="font-size:28px;font-weight:800;margin-top:4px;">Auto-Generate &amp; Kalkulasi</div>
+            </div>
+            <div class="so-num-box mono" id="soNumBox">---</div>
+          </div>
+
+          <div class="field-box" id="soCustField">
+            <span class="label-sm">Customer</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="field-val" id="soCustVal" style="color:#64748b;">Pilih Customer...</span>
+              <span class="pill pill-green" id="soAutoBadge" style="opacity:0;">Auto-Populate ✓</span>
+            </div>
+          </div>
+
+          <div class="meta-grid-3" id="soMetaGrid" style="opacity:0;">
+            <div class="mini-meta">
+              <div class="mini-meta-k">Kontak</div>
+              <div class="mini-meta-v">Hendra W.</div>
+            </div>
+            <div class="mini-meta">
+              <div class="mini-meta-k">Area</div>
+              <div class="mini-meta-v">Jakarta Barat</div>
+            </div>
+            <div class="mini-meta" style="border-color:rgba(74,222,128,0.32);">
+              <div class="mini-meta-k" style="color:#4ade80;">Auto-Assign</div>
+              <div class="mini-meta-v">Budi S.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="item-row" id="soItem1" style="opacity:0;">
+              <div>
+                <div class="item-name">Agro Plus Konsentrat 1L</div>
+                <div class="item-sub mono">25 Dus × Rp 600.000</div>
+              </div>
+              <span class="pill pill-blue mono">Disc 5%</span>
+              <div class="item-price mono">Rp 14.250.000</div>
+            </div>
+            <div class="item-row" id="soItem2" style="opacity:0;">
+              <div>
+                <div class="item-name">Nutrisi Max Cair 500ml</div>
+                <div class="item-sub mono">40 Dus × Rp 525.000</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <span class="pill pill-blue mono">Disc 5%</span>
+                <span id="inheritTag" style="font-size:12px;font-weight:700;color:#38bdf8;letter-spacing:0.4px;opacity:0;">AUTO-INHERIT</span>
+              </div>
+              <div class="item-price mono">Rp 19.950.000</div>
+            </div>
+          </div>
+
+          <div class="calc-card" id="soCalcCard">
+            <div class="calc-line">
+              <span>Subtotal (DPP)</span>
+              <span class="mono" id="soDpp" style="color:#e2e8f0;font-weight:600;">Rp 0</span>
+            </div>
+            <div class="calc-line">
+              <span>PPN 11% Otomatis</span>
+              <span class="mono" id="soPpn" style="color:#e2e8f0;font-weight:600;">Rp 0</span>
+            </div>
+            <div class="calc-total">
+              <span style="font-size:22px;font-weight:700;color:#f8fafc;">Grand Total</span>
+              <span class="calc-total-val mono" id="soGrandTotal">Rp 0</span>
+            </div>
+          </div>
+
+          <div class="btn-primary" id="soSubmitBtn">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+            <span id="soSubmitText">Simpan &amp; Konversi SPB</span>
+          </div>
+
+          <div class="toast-bar" id="soToast" style="opacity:0;transform:translateY(30px);">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(74,222,128,0.2);display:flex;align-items:center;justify-content:center;color:#4ade80;flex-shrink:0;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <span>Invoice <strong class="mono" style="color:#60a5fa;">#048</strong> otomatis tersinkronisasi</span>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 3: CREDIT LIMIT GUARDRAIL -->
+        <div class="subview" id="viewCredit" style="opacity:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="label-sm">Proteksi Piutang Otomatis</div>
+              <div style="font-size:28px;font-weight:800;margin-top:4px;">UD. Mandiri Sejahtera</div>
+            </div>
+            <span class="pill pill-blue mono" id="creditStatusPill">AMAN</span>
+          </div>
+
+          <div class="credit-meter-wrap" id="creditMeterCard">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span class="label-sm">Eksposur Limit Kredit</span>
+              <span class="mono" id="creditPctText" style="font-size:58px;font-weight:800;color:#60a5fa;line-height:1;">58%</span>
+            </div>
+
+            <div class="meter-track">
+              <div class="meter-fill" id="creditFill"></div>
+              <div class="meter-marker" style="left:80%;"></div>
+              <div class="meter-marker" style="left:95%;background:#ef4444;"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:#64748b;" class="mono">
+              <span>0%</span>
+              <span style="color:#fbbf24;">80% WARN</span>
+              <span style="color:#f87171;">95% STOP</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+              <div>
+                <div class="label-sm">Plafon Kredit</div>
+                <div class="mono" style="font-size:24px;font-weight:700;margin-top:6px;">Rp 100.000.000</div>
+              </div>
+              <div>
+                <div class="label-sm">Terpakai</div>
+                <div class="mono" id="creditUsedVal" style="font-size:24px;font-weight:700;margin-top:6px;color:#60a5fa;">Rp 58.000.000</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stop-alert-card" id="stopAlertCard" style="opacity:0;">
+            <div style="display:flex;align-items:center;gap:18px;">
+              <div id="stopShieldIcon" style="width:66px;height:66px;border-radius:18px;background:rgba(239,68,68,0.22);border:1px solid rgba(239,68,68,0.55);display:flex;align-items:center;justify-content:center;color:#f87171;flex-shrink:0;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div>
+                <div style="font-size:25px;font-weight:800;color:#fca5a5;letter-spacing:0.3px;">STOP SUPPLY AKTIF</div>
+                <div style="font-size:18px;color:#e2e8f0;margin-top:4px;">Melebihi batas 95% • Sisa plafon hanya <span class="mono" style="color:#f87171;font-weight:700;">Rp 3,6 Jt</span></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid rgba(239,68,68,0.25);">
+              <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(13,17,23,0.65);padding:13px 18px;border-radius:12px;border:1px solid rgba(239,68,68,0.22);">
+                <span class="mono" style="font-size:17px;color:#e2e8f0;">INV-039 • <span style="color:#f87171;">Overdue 18 Hari</span></span>
+                <span class="mono" style="font-size:18px;font-weight:700;color:#fca5a5;">Rp 54.200.000</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(13,17,23,0.65);padding:13px 18px;border-radius:12px;border:1px solid rgba(245,158,11,0.22);">
+                <span class="mono" style="font-size:17px;color:#e2e8f0;">INV-042 • <span style="color:#fbbf24;">Overdue 9 Hari</span></span>
+                <span class="mono" style="font-size:18px;font-weight:700;color:#fde68a;">Rp 42.200.000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-primary" id="creditActionBtn" style="margin-top:auto;">
+            <svg id="creditLockSvg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="creditBtnText">Proses Sales Order Baru</span>
+          </div>
+        </div>
+
+        <!-- SUBVIEW 4: FAKTUR PAJAK IMAP + SMART MATCHING -->
+        <div class="subview" id="viewTax" style="opacity:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="label-sm">Faktur Pajak &amp; Scanner Inbox</div>
+              <div style="font-size:28px;font-weight:800;margin-top:4px;">Smart Matching Engine</div>
+            </div>
+            <span class="pill pill-blue mono" id="taxHeaderPill">IMAP SYNC</span>
+          </div>
+
+          <!-- Email -> Matching Pipeline -->
+          <div class="imap-pipeline">
+            <div class="pipe-node">
+              <div class="pipe-icon" id="imapIcon">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div>
+                <div style="font-size:19px;font-weight:700;">Inbox IMAP</div>
+                <div class="mono" style="font-size:14px;color:#94a3b8;">3 PDF Baru</div>
+              </div>
+            </div>
+
+            <svg width="260" height="32" viewBox="0 0 260 32" style="overflow:visible;">
+              <line x1="0" y1="16" x2="260" y2="16" stroke="rgba(59,130,246,0.35)" stroke-width="3" stroke-dasharray="10 10" />
+              <circle id="packet1" cx="0" cy="16" r="8" fill="#60a5fa" opacity="0" />
+              <circle id="packet2" cx="0" cy="16" r="8" fill="#38bdf8" opacity="0" />
+              <circle id="packet3" cx="0" cy="16" r="8" fill="#4ade80" opacity="0" />
+            </svg>
+
+            <div class="pipe-node">
+              <div class="pipe-icon" style="background:rgba(74,222,128,0.16);border-color:rgba(74,222,128,0.42);color:#4ade80;">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              </div>
+              <div>
+                <div style="font-size:19px;font-weight:700;">Auto-Match</div>
+                <div class="mono" style="font-size:14px;color:#4ade80;">MD5 Verified</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Matched Rows + Scanner Beam -->
+          <div class="match-list-wrap">
+            <div class="scan-beam" id="taxScanBeam"></div>
+
+            <div class="match-row" id="taxRow1">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:20px;font-weight:700;color:#e2e8f0;">FP_010-26-8812.pdf</span>
+                <span class="pill pill-amber mono" id="taxBadge1">MENUNGGU</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#94a3b8;">
+                <span>⟶ <strong style="color:#f8fafc;">INV-048</strong> • CV. Nusantara Jaya</span>
+                <span class="mono" style="color:#60a5fa;">Rp 37,96 Jt</span>
+              </div>
+            </div>
+
+            <div class="match-row" id="taxRow2">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:20px;font-weight:700;color:#e2e8f0;">FP_010-26-8813.pdf</span>
+                <span class="pill pill-amber mono" id="taxBadge2">MENUNGGU</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#94a3b8;">
+                <span>⟶ <strong style="color:#f8fafc;">INV-049</strong> • PT. Sinar Abadi</span>
+                <span class="mono" style="color:#60a5fa;">Rp 24,50 Jt</span>
+              </div>
+            </div>
+
+            <div class="match-row" id="taxRow3">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="mono" style="font-size:20px;font-weight:700;color:#e2e8f0;">FP_010-26-8814.pdf</span>
+                <span class="pill pill-amber mono" id="taxBadge3">MENUNGGU</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;color:#94a3b8;">
+                <span>⟶ <strong style="color:#f8fafc;">INV-050</strong> • Toko Harapan</span>
+                <span class="mono" style="color:#60a5fa;">Rp 18,15 Jt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-primary" id="taxSendBtn">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="taxSendText">Kirim Massal &amp; Arsipkan (3)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation Dock -->
+      <div class="app-dock">
+        <div class="dock-item active" id="dock0">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </div>
+        <div class="dock-item" id="dock1">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Order</span>
+        </div>
+        <div class="dock-item" id="dock2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Limit</span>
+        </div>
+        <div class="dock-item" id="dock3">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Pajak</span>
+        </div>
+        <div class="dock-item" id="dock4">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 5: ARCHITECTURE BRIDGE NODE (PART 1 -> PART 2) ========== -->
+  <div class="hero-layer" id="bridgeLayer">
+    <!-- Node 1: AdminPRO -->
+    <div class="arch-node blue" id="nodeAdmin">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon" style="width:64px;height:64px;font-size:26px;">AP</div>
+          <div>
+            <div style="font-size:32px;font-weight:800;color:#f8fafc;">AdminPRO</div>
+            <div style="font-size:18px;color:#94a3b8;margin-top:4px;">Transaction &amp; Document Engine</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:17px;padding:10px 18px;">ONLINE</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div>
+          <div class="label-sm">Transaksi</div>
+          <div class="mono" style="font-size:26px;font-weight:800;color:#60a5fa;margin-top:6px;">142</div>
+        </div>
+        <div>
+          <div class="label-sm">Faktur Match</div>
+          <div class="mono" style="font-size:26px;font-weight:800;color:#4ade80;margin-top:6px;">100%</div>
+        </div>
+        <div>
+          <div class="label-sm">Sync Stream</div>
+          <div class="mono" style="font-size:26px;font-weight:800;color:#e2e8f0;margin-top:6px;">LIVE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Vertical Data Conduit -->
+    <svg width="200" height="220" viewBox="0 0 200 220" style="overflow:visible;margin:-6px 0;">
+      <defs>
+        <linearGradient id="conduitGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3B82F6"/>
+          <stop offset="100%" stop-color="#22c55e"/>
+        </linearGradient>
+      </defs>
+      <line x1="100" y1="0" x2="100" y2="220" stroke="rgba(148,163,184,0.16)" stroke-width="6" />
+      <line id="conduitLine" x1="100" y1="0" x2="100" y2="0" stroke="url(#conduitGrad)" stroke-width="6" stroke-linecap="round" />
+      <circle id="streamDot1" cx="100" cy="0" r="10" fill="#60a5fa" opacity="0" />
+      <circle id="streamDot2" cx="100" cy="0" r="10" fill="#38bdf8" opacity="0" />
+      <circle id="streamDot3" cx="100" cy="0" r="10" fill="#4ade80" opacity="0" />
+    </svg>
+
+    <!-- Node 2: Next Module (RekapPRO Teaser) -->
+    <div class="arch-node green" id="nodeNext" style="opacity:0.25;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon" style="width:64px;height:64px;font-size:26px;background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:0 0 24px rgba(34,197,94,0.45);">RP</div>
+          <div>
+            <div style="font-size:32px;font-weight:800;color:#f8fafc;">Analytics &amp; Audit</div>
+            <div style="font-size:18px;color:#94a3b8;margin-top:4px;">Cross-Database Reconciliation</div>
+          </div>
+        </div>
+        <span class="pill pill-red mono" id="nextAlertBadge" style="font-size:17px;padding:10px 18px;opacity:0;">! 3 SELISIH</span>
+      </div>
+
+      <!-- Mini animated spark bars -->
+      <div style="position:relative;display:flex;align-items:flex-end;gap:18px;height:142px;margin-top:26px;padding:20px 26px;background:linear-gradient(180deg, rgba(13,17,23,0.95), rgba(13,17,23,0.75));border-radius:18px;border:1px solid rgba(255,255,255,0.08);background-image:linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);background-size:100% 34px;">
+        <div class="spark-bar" id="sb1" style="flex:1;height:20%;background:linear-gradient(180deg,#3B82F6,#1e3a5f);border-radius:10px 10px 4px 4px;"></div>
+        <div class="spark-bar" id="sb2" style="flex:1;height:20%;background:linear-gradient(180deg,#3B82F6,#1e3a5f);border-radius:10px 10px 4px 4px;"></div>
+        <div class="spark-bar" id="sb3" style="flex:1;height:20%;background:linear-gradient(180deg,#60a5fa,#1e40af);border-radius:10px 10px 4px 4px;"></div>
+        <div class="spark-bar" id="sb4" style="flex:1;height:20%;background:linear-gradient(180deg,#4ade80,#15803d);border-radius:10px 10px 4px 4px;"></div>
+        <div class="spark-bar" id="sb5" style="flex:1;height:20%;background:linear-gradient(180deg,#4ade80,#16a34a);border-radius:10px 10px 4px 4px;box-shadow:0 0 18px rgba(74,222,128,0.35);"></div>
+        <div class="spark-bar" id="sb6" style="flex:1;height:20%;background:linear-gradient(180deg,#f87171,#dc2626);border-radius:10px 10px 4px 4px;box-shadow:0 0 22px rgba(239,68,68,0.5);"></div>
+        <div class="spark-bar" id="sb7" style="flex:1;height:20%;background:linear-gradient(180deg,#4ade80,#16a34a);border-radius:10px 10px 4px 4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ANIMATED POINTER CURSOR ========== -->
+  <div id="cursorWrap">
+    <div id="clickRipple"></div>
+    <svg width="56" height="56" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 8px 16px rgba(0,0,0,0.6));">
+      <path d="M6 3L29 17.5L18.2 20.2L14 31L6 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+// === Populate messy Excel grid deterministically ===
+(function buildExcel() {
+  const grid = document.getElementById('excelGrid');
+  const cols = ['', 'A', 'B', 'C', 'D', 'E'];
+  cols.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'ex-h';
+    d.textContent = c;
+    grid.appendChild(d);
+  });
+
+  const rows = [
+    ['No_Nota', 'Customer', 'Total_Rp', 'PPN_11%', 'Status'],
+    ['INV-041', 'CV. Nusantara', '14.250.000', '#VALUE!', 'BELUM?'],
+    ['INV-042', 'UD. Mandiri S.', '48.900.000', '5.379.000', 'OVERDUE'],
+    ['INV-042', 'UD. Mandiri S.', '48.900.000', 'DUPLIKAT', 'CEK!'],
+    ['INV-043', 'PT. Sinar Abadi', '#REF!', '#N/A', 'ERROR'],
+    ['INV-044', 'Toko Harapan', '18.150.000', '1.996.500', 'Lunas?'],
+    ['INV-045', 'CV. Mitra Sentosa', '32.400.000', '#N/A', 'MISSING'],
+    ['INV-046', 'Toko Makmur', '11.800.000', '1.298.000', 'Selisih'],
+    ['INV-047', 'PT. Karya Jaya', '#NAME?', '#REF!', 'CEK ULANG'],
+    ['INV-048', 'CV. Nusantara', '34.200.000', 'Manual...', 'Pending'],
+    ['INV-049', 'UD. Berkah', '#DIV/0!', '#VALUE!', 'ERROR'],
+    ['INV-050', 'PT. Sentra', '27.600.000', '3.036.000', 'DOUBLE'],
+    ['INV-051', 'CV. Jaya Baru', '19.500.000', '#N/A', 'Belum'],
+    ['INV-052', 'Toko Sejahtera', '#REF!', '#REF!', 'HILANG'],
+  ];
+
+  rows.forEach((r, idx) => {
+    const num = document.createElement('div');
+    num.className = 'ex-c ex-row-num';
+    num.textContent = idx + 1;
+    grid.appendChild(num);
+
+    r.forEach((val, ci) => {
+      const cell = document.createElement('div');
+      cell.className = 'ex-c';
+      if (idx === 0) {
+        cell.style.fontWeight = '800';
+        cell.style.background = '#f8fafc';
+      } else {
+        if (val.startsWith('#') || val === 'ERROR' || val === 'HILANG') cell.classList.add('ex-err');
+        else if (val === 'DUPLIKAT' || val === 'DOUBLE' || (idx === 3 && ci < 3)) cell.classList.add('ex-dup');
+        else if (val.includes('?') || val === 'OVERDUE' || val === 'MISSING' || val === 'Selisih' || val === 'CEK!' || val === 'CEK ULANG') cell.classList.add('ex-warn');
+      }
+      cell.textContent = val;
+      grid.appendChild(cell);
+    });
+  });
+})();
+
+// === Math & Easing Helpers ===
+const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeOutBack = (p) => {
+  const c1 = 1.55;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+};
+function fmtRp(n) {
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+
+// === DOM Cache ===
+const el = (id) => document.getElementById(id);
+const orb1 = el('orb1'), orb2 = el('orb2'), orbAlert = el('orbAlert'), orbGreen = el('orbGreen');
+const excelLayer = el('excelLayer'), excelWindow = el('excelWindow'), excelErrBadge = el('excelErrBadge');
+const wipeBeam = el('wipeBeam');
+const appLayer = el('appLayer'), appShell = el('appShell'), appSubTitle = el('appSubTitle'), liveDot = el('liveDot');
+const viewDash = el('viewDash'), viewSO = el('viewSO'), viewCredit = el('viewCredit'), viewTax = el('viewTax');
+const docks = [el('dock0'), el('dock1'), el('dock2'), el('dock3'), el('dock4')];
+const dashOmset = el('dashOmset'), dashOmsetBar = el('dashOmsetBar'), dashMasuk = el('dashMasuk'), dashPiutang = el('dashPiutang');
+const actRows = [el('actRow1'), el('actRow2'), el('actRow3')];
+const soNumBox = el('soNumBox'), soCustField = el('soCustField'), soCustVal = el('soCustVal'), soAutoBadge = el('soAutoBadge');
+const soMetaGrid = el('soMetaGrid'), soItem1 = el('soItem1'), soItem2 = el('soItem2'), inheritTag = el('inheritTag');
+const soDpp = el('soDpp'), soPpn = el('soPpn'), soGrandTotal = el('soGrandTotal');
+const soSubmitBtn = el('soSubmitBtn'), soSubmitText = el('soSubmitText'), soToast = el('soToast');
+const creditMeterCard = el('creditMeterCard'), creditPctText = el('creditPctText'), creditFill = el('creditFill');
+const creditUsedVal = el('creditUsedVal'), creditStatusPill = el('creditStatusPill');
+const stopAlertCard = el('stopAlertCard'), stopShieldIcon = el('stopShieldIcon');
+const creditActionBtn = el('creditActionBtn'), creditBtnText = el('creditBtnText'), creditLockSvg = el('creditLockSvg');
+const taxHeaderPill = el('taxHeaderPill'), taxScanBeam = el('taxScanBeam');
+const taxRows = [el('taxRow1'), el('taxRow2'), el('taxRow3')];
+const taxBadges = [el('taxBadge1'), el('taxBadge2'), el('taxBadge3')];
+const packets = [el('packet1'), el('packet2'), el('packet3')];
+const taxSendBtn = el('taxSendBtn'), taxSendText = el('taxSendText');
+const bridgeLayer = el('bridgeLayer'), nodeAdmin = el('nodeAdmin'), nodeNext = el('nodeNext');
+const conduitLine = el('conduitLine'), nextAlertBadge = el('nextAlertBadge');
+const streamDots = [el('streamDot1'), el('streamDot2'), el('streamDot3')];
+const sparkBars = [el('sb1'), el('sb2'), el('sb3'), el('sb4'), el('sb5'), el('sb6'), el('sb7')];
+const cursorWrap = el('cursorWrap'), clickRipple = el('clickRipple');
+
+function setActiveDock(idx) {
+  docks.forEach((d, i) => d.classList.toggle('active', i === idx));
+}
+
+function renderCursor(t) {
+  // Define smooth cursor keyframes: [time, x, y, opacity, clickTime]
+  let cx = 860, cy = 1280, cop = 0, clickP = -1;
+
+  if (t >= 4.2 && t < 9.5) {
+    // Act 2 cursor: click customer (5.15s) -> click submit (8.70s)
+    if (t < 4.55) {
+      const p = easeOutCubic(prog(t, 4.2, 4.55));
+      cx = lerp(920, 560, p); cy = lerp(1100, 620, p); cop = p;
+    } else if (t < 5.35) {
+      const p = easeInOutCubic(prog(t, 4.55, 5.10));
+      cx = lerp(560, 480, p); cy = lerp(620, 585, p); cop = 1;
+      if (t >= 5.12 && t <= 5.55) clickP = prog(t, 5.12, 5.55);
+    } else if (t < 8.15) {
+      const p = easeInOutCubic(prog(t, 5.4, 8.15));
+      cx = lerp(480, 640, p); cy = lerp(585, 1020, p); cop = lerp(1, 0.7, Math.sin(p * Math.PI) * 0.4);
+    } else if (t < 9.15) {
+      const p = easeInOutCubic(prog(t, 8.15, 8.65));
+      cx = lerp(640, 540, p); cy = lerp(1020, 1172, p); cop = 1;
+      if (t >= 8.70 && t <= 9.15) clickP = prog(t, 8.70, 9.15);
+    } else {
+      const p = prog(t, 9.15, 9.5);
+      cx = 540; cy = 1172; cop = 1 - p;
+    }
+  } else if (t >= 12.6 && t < 14.0) {
+    // Act 3 cursor: tries clicking locked button at 13.15s
+    if (t < 13.10) {
+      const p = easeOutCubic(prog(t, 12.6, 13.10));
+      cx = lerp(780, 540, p); cy = lerp(1180, 1345, p); cop = p;
+    } else if (t < 13.65) {
+      cx = 540; cy = 1345; cop = 1;
+      clickP = prog(t, 13.12, 13.55);
+    } else {
+      cx = 540; cy = 1345; cop = 1 - prog(t, 13.65, 14.0);
+    }
+  } else if (t >= 17.15 && t < 19.2) {
+    // Act 4 cursor: clicks Bulk Send at 17.75s
+    if (t < 17.70) {
+      const p = easeOutCubic(prog(t, 17.15, 17.70));
+      cx = lerp(780, 540, p); cy = lerp(1080, 1345, p); cop = p;
+    } else if (t < 18.6) {
+      cx = 540; cy = 1345; cop = 1;
+      if (t >= 17.75 && t <= 18.22) clickP = prog(t, 17.75, 18.22);
+    } else {
+      cx = 540; cy = 1345; cop = 1 - prog(t, 18.6, 19.2);
+    }
+  }
+
+  const pressScale = (clickP >= 0 && clickP < 0.25) ? lerp(1, 0.82, clickP / 0.25)
+                   : (clickP >= 0.25 && clickP < 0.5) ? lerp(0.82, 1, (clickP - 0.25) / 0.25) : 1;
+
+  cursorWrap.style.opacity = cop.toFixed(3);
+  cursorWrap.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${pressScale.toFixed(3)})`;
+
+  if (clickP >= 0 && clickP < 1) {
+    const rp = easeOutCubic(clickP);
+    clickRipple.style.opacity = (1 - rp).toFixed(3);
+    clickRipple.style.transform = `scale(${lerp(0.35, 1.85, rp).toFixed(3)})`;
+    clickRipple.style.borderColor = (t >= 12.6 && t < 14.0) ? '#ef4444' : '#60a5fa';
+  } else {
+    clickRipple.style.opacity = '0';
+  }
+}
+
+// === MASTER DETERMINISTIC FRAME RENDERER ===
+window.renderFrame = function renderFrame(t) {
+  // 0. Ambient background motion
+  const driftX = Math.sin(t * 0.45) * 45;
+  const driftY = Math.cos(t * 0.35) * 38;
+  orb1.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
+  orb2.style.transform = `translate3d(${(-driftX * 0.9).toFixed(1)}px, ${(-driftY * 1.1).toFixed(1)}px, 0)`;
+
+  // Alert glow during Act 3 (Credit Limit)
+  const alertIn = easeOutCubic(prog(t, 11.4, 12.1));
+  const alertOut = 1 - easeOutCubic(prog(t, 13.8, 14.6));
+  orbAlert.style.opacity = (t >= 11.4 && t <= 14.6 ? alertIn * alertOut * (0.85 + 0.15 * Math.sin(t * 8)) : 0).toFixed(3);
+
+  // Green glow during Act 5 (Bridge to Part 2)
+  const greenIn = easeOutCubic(prog(t, 20.6, 22.0));
+  orbGreen.style.opacity = greenIn.toFixed(3);
+
+  // Live pulse dot
+  const pulse = 0.65 + 0.35 * Math.sin(t * 6);
+  liveDot.style.opacity = pulse.toFixed(3);
+
+  // === ACT 1A & WIPE (0.00s - 2.35s) ===
+  if (t < 2.45) {
+    excelLayer.style.display = 'flex';
+    const wipeP = easeInOutCubic(prog(t, 1.50, 2.30));
+    const tiltY = lerp(-5, 2, prog(t, 0, 1.5));
+    const tiltX = lerp(5, 2, prog(t, 0, 1.5));
+    const scaleE = lerp(0.95, 1.01, easeOutCubic(prog(t, 0, 1.5)));
+    excelWindow.style.transform = `perspective(1400px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scaleE.toFixed(3)})`;
+    excelErrBadge.style.transform = `scale(${(1 + 0.03 * Math.sin(t * 14)).toFixed(3)})`;
+    excelLayer.style.clipPath = `inset(0 0 0 ${(wipeP * 100).toFixed(2)}%)`;
+    excelLayer.style.opacity = wipeP >= 1 ? '0' : '1';
+
+    // Laser wipe beam
+    if (t >= 1.48 && t <= 2.34) {
+      const bx = lerp(40, 1040, wipeP);
+      wipeBeam.style.left = `${bx.toFixed(1)}px`;
+      wipeBeam.style.opacity = (Math.sin(wipeP * Math.PI) * 1.0).toFixed(3);
+    } else {
+      wipeBeam.style.opacity = '0';
+    }
+
+    // Reveal AdminPRO underneath wipe
+    if (t >= 1.50) {
+      appLayer.style.opacity = '1';
+      appLayer.style.clipPath = `inset(0 ${((1 - wipeP) * 100).toFixed(2)}% 0 0)`;
+      appLayer.style.transform = `scale(${lerp(0.97, 1.0, wipeP).toFixed(4)})`;
+    } else {
+      appLayer.style.opacity = '0';
+      appLayer.style.clipPath = 'inset(0 100% 0 0)';
+    }
+  } else {
+    excelLayer.style.display = 'none';
+    wipeBeam.style.opacity = '0';
+    appLayer.style.clipPath = 'none';
+  }
+
+  // === APP SHELL VISIBILITY & ACT 5 PULLBACK (19.55s - 23.00s) ===
+  if (t >= 2.45 && t < 19.60) {
+    appLayer.style.opacity = '1';
+    // Subtle micro-shake at credit limit 96% hit (11.85s - 12.20s)
+    let sx = 0, sy = 0;
+    if (t >= 11.82 && t <= 12.22) {
+      const sp = prog(t, 11.82, 12.22);
+      const amp = (1 - sp) * 8;
+      sx = Math.sin(sp * 38) * amp;
+      sy = Math.cos(sp * 30) * (amp * 0.4);
+    }
+    appLayer.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(1)`;
+    bridgeLayer.style.opacity = '0';
+  } else if (t >= 19.60) {
+    const outP = easeInOutCubic(prog(t, 19.60, 20.35));
+    appLayer.style.opacity = (1 - outP).toFixed(3);
+    appLayer.style.transform = `translate3d(0, ${lerp(0, -180, outP).toFixed(1)}px, 0) scale(${lerp(1, 0.72, outP).toFixed(3)})`;
+
+    const brP = easeOutCubic(prog(t, 19.85, 20.65));
+    bridgeLayer.style.opacity = brP.toFixed(3);
+    nodeAdmin.style.transform = `translate3d(0, ${lerp(50, 0, brP).toFixed(1)}px, 0) scale(${lerp(0.92, 1, brP).toFixed(3)})`;
+
+    // Conduit draw & packets
+    const lineP = easeInOutCubic(prog(t, 20.40, 21.35));
+    conduitLine.setAttribute('y2', (lineP * 220).toFixed(1));
+
+    streamDots.forEach((dot, idx) => {
+      const dp = ((t - 20.65 - idx * 0.38) % 1.15) / 1.15;
+      if (t >= 20.65 + idx * 0.38 && dp >= 0 && dp <= 1) {
+        dot.setAttribute('cy', (dp * 220).toFixed(1));
+        dot.setAttribute('opacity', Math.sin(dp * Math.PI).toFixed(3));
+      } else {
+        dot.setAttribute('opacity', '0');
+      }
+    });
+
+    // Next Node lights up + spark bars + alert badge
+    const nextP = easeOutCubic(prog(t, 21.15, 22.05));
+    nodeNext.style.opacity = lerp(0.22, 1.0, nextP).toFixed(3);
+    nodeNext.style.transform = `translate3d(0, ${lerp(24, 0, nextP).toFixed(1)}px, 0) scale(${lerp(0.95, 1, nextP).toFixed(3)})`;
+
+    const barHeights = [42, 58, 52, 74, 88, 96, 80];
+    sparkBars.forEach((b, i) => {
+      const bp = easeOutBack(prog(t, 21.25 + i * 0.06, 21.85 + i * 0.06));
+      b.style.height = `${(lerp(12, barHeights[i], clamp(bp, 0, 1.12))).toFixed(1)}%`;
+    });
+
+    const alertP = easeOutBack(prog(t, 21.80, 22.35));
+    nextAlertBadge.style.opacity = clamp(alertP, 0, 1).toFixed(3);
+    const alertPulse = 1 + 0.05 * Math.sin((t - 22.0) * 10);
+    nextAlertBadge.style.transform = `scale(${(alertP * (t > 22.1 ? alertPulse : 1)).toFixed(3)})`;
+  }
+
+  // === SUBVIEW TRANSITIONS INSIDE ADMINPRO ===
+  // 1. Dashboard: 1.50s - 3.90s
+  // 2. Sales Order: 3.55s - 10.10s
+  // 3. Credit Limit: 9.75s - 14.50s
+  // 4. Faktur Pajak: 14.15s - 19.80s
+
+  // -- SUBVIEW 1: DASHBOARD --
+  if (t >= 1.4 && t <= 4.1) {
+    const outP = easeInOutCubic(prog(t, 3.55, 4.00));
+    viewDash.style.opacity = (1 - outP).toFixed(3);
+    viewDash.style.transform = `translate3d(${(-outP * 90).toFixed(1)}px, 0, 0) scale(${lerp(1, 0.96, outP).toFixed(3)})`;
+    if (t < 3.7) {
+      appSubTitle.textContent = 'Dashboard Operasional';
+      setActiveDock(0);
+    }
+    const kp = easeOutCubic(prog(t, 1.75, 2.95));
+    dashOmset.textContent = `Rp ${(lerp(0, 1.28, kp)).toFixed(2).replace('.', ',')} M`;
+    dashOmsetBar.style.width = `${(kp * 84).toFixed(1)}%`;
+    dashMasuk.textContent = `Rp ${(lerp(0, 1.04, kp)).toFixed(2).replace('.', ',')} M`;
+    dashPiutang.textContent = `Rp ${Math.round(lerp(0, 240, kp))} Jt`;
+    actRows.forEach((row, i) => {
+      const rp = easeOutCubic(prog(t, 2.15 + i * 0.14, 2.65 + i * 0.14));
+      row.style.opacity = rp.toFixed(3);
+      row.style.transform = `translate3d(0, ${lerp(24, 0, rp).toFixed(1)}px, 0)`;
+    });
+  } else {
+    viewDash.style.opacity = '0';
+  }
+
+  // -- SUBVIEW 2: SALES ORDER --
+  if (t >= 3.55 && t <= 10.30) {
+    const inP = easeOutCubic(prog(t, 3.60, 4.15));
+    const outP = easeInOutCubic(prog(t, 9.75, 10.25));
+    viewSO.style.opacity = (inP * (1 - outP)).toFixed(3);
+    const tx = lerp(90, 0, inP) - outP * 90;
+    viewSO.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+    if (t >= 3.7 && t < 9.9) {
+      appSubTitle.textContent = 'Sales Order & SPB';
+      setActiveDock(1);
+    }
+
+    // Auto SO Number flash (4.25s)
+    if (t < 4.25) {
+      soNumBox.textContent = 'AUTO...';
+      soNumBox.style.transform = 'scale(0.96)';
+    } else {
+      const np = easeOutBack(prog(t, 4.25, 4.70));
+      soNumBox.textContent = '048/XI/26/JKT';
+      soNumBox.style.transform = `scale(${lerp(0.9, 1, clamp(np, 0, 1.08)).toFixed(3)})`;
+    }
+
+    // Customer click + Auto-Populate (5.15s)
+    const custClicked = t >= 5.15;
+    soCustField.classList.toggle('active', t >= 4.95 && t < 5.75);
+    soCustVal.textContent = custClicked ? 'CV. Nusantara Jaya' : 'Pilih Customer...';
+    soCustVal.style.color = custClicked ? '#f8fafc' : '#64748b';
+    soAutoBadge.style.opacity = easeOutCubic(prog(t, 5.20, 5.55)).toFixed(3);
+
+    const mp = easeOutCubic(prog(t, 5.28, 5.75));
+    soMetaGrid.style.opacity = mp.toFixed(3);
+    soMetaGrid.style.transform = `translate3d(0, ${lerp(18, 0, mp).toFixed(1)}px, 0)`;
+
+    // Product rows stagger
+    const i1p = easeOutCubic(prog(t, 5.85, 6.35));
+    soItem1.style.opacity = i1p.toFixed(3);
+    soItem1.style.transform = `translate3d(0, ${lerp(22, 0, i1p).toFixed(1)}px, 0)`;
+
+    const i2p = easeOutCubic(prog(t, 6.45, 6.95));
+    soItem2.style.opacity = i2p.toFixed(3);
+    soItem2.style.transform = `translate3d(0, ${lerp(22, 0, i2p).toFixed(1)}px, 0)`;
+    inheritTag.style.opacity = easeOutCubic(prog(t, 6.80, 7.15)).toFixed(3);
+
+    // Live tax calculation counter (6.20s -> 8.10s)
+    const c1 = easeOutCubic(prog(t, 6.10, 6.60)) * 14250000;
+    const c2 = easeOutCubic(prog(t, 6.75, 7.60)) * 19950000;
+    const dpp = c1 + c2;
+    const ppn = dpp * 0.11;
+    const grand = dpp + ppn;
+    soDpp.textContent = fmtRp(dpp);
+    soPpn.textContent = fmtRp(ppn);
+    soGrandTotal.textContent = fmtRp(grand);
+
+    // Submit click at 8.72s
+    const submitted = t >= 8.75;
+    soSubmitBtn.classList.toggle('btn-success', submitted);
+    soSubmitText.textContent = submitted ? 'Tersimpan • Invoice #048 Synced' : 'Simpan & Konversi SPB';
+
+    const tp = easeOutBack(prog(t, 8.85, 9.30));
+    soToast.style.opacity = clamp(tp, 0, 1).toFixed(3);
+    soToast.style.transform = `translate3d(0, ${lerp(36, 0, clamp(tp, 0, 1.08)).toFixed(1)}px, 0)`;
+  } else {
+    viewSO.style.opacity = '0';
+  }
+
+  // -- SUBVIEW 3: CREDIT LIMIT GUARDRAIL --
+  if (t >= 9.75 && t <= 14.70) {
+    const inP = easeOutCubic(prog(t, 9.80, 10.35));
+    const outP = easeInOutCubic(prog(t, 14.15, 14.65));
+    viewCredit.style.opacity = (inP * (1 - outP)).toFixed(3);
+    const tx = lerp(90, 0, inP) - outP * 90;
+    viewCredit.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+    if (t >= 9.9 && t < 14.3) {
+      appSubTitle.textContent = 'Kontrol Limit Kredit';
+      setActiveDock(2);
+    }
+
+    // Meter sweeps 58% -> 96% (10.35s -> 11.85s)
+    const mp = easeInOutCubic(prog(t, 10.35, 11.85));
+    const pct = lerp(58, 96.4, mp);
+    creditPctText.textContent = `${Math.round(pct)}%`;
+    creditFill.style.width = `${Math.min(pct, 100).toFixed(1)}%`;
+    creditUsedVal.textContent = fmtRp(pct * 1000000);
+
+    if (pct < 80) {
+      creditPctText.style.color = '#60a5fa';
+      creditUsedVal.style.color = '#60a5fa';
+      creditFill.style.background = 'linear-gradient(90deg, #2563EB, #3B82F6)';
+      creditStatusPill.className = 'pill pill-blue mono';
+      creditStatusPill.textContent = 'AMAN';
+      creditMeterCard.style.borderColor = 'rgba(59,130,246,0.22)';
+    } else if (pct < 95) {
+      creditPctText.style.color = '#fbbf24';
+      creditUsedVal.style.color = '#fbbf24';
+      creditFill.style.background = 'linear-gradient(90deg, #d97706, #fbbf24)';
+      creditStatusPill.className = 'pill pill-amber mono';
+      creditStatusPill.textContent = 'WARNING >80%';
+      creditMeterCard.style.borderColor = 'rgba(245,158,11,0.45)';
+    } else {
+      creditPctText.style.color = '#f87171';
+      creditUsedVal.style.color = '#f87171';
+      creditFill.style.background = 'linear-gradient(90deg, #dc2626, #ef4444)';
+      creditStatusPill.className = 'pill pill-red mono';
+      creditStatusPill.textContent = 'STOP SUPPLY';
+      creditMeterCard.style.borderColor = 'rgba(239,68,68,0.58)';
+    }
+
+    // Stop Alert Card springs in at 11.85s
+    const ap = easeOutBack(prog(t, 11.85, 12.35));
+    stopAlertCard.style.opacity = clamp(ap, 0, 1).toFixed(3);
+    stopAlertCard.style.transform = `translate3d(0, ${lerp(28, 0, clamp(ap, 0, 1.08)).toFixed(1)}px, 0) scale(${lerp(0.94, 1, clamp(ap, 0, 1.06)).toFixed(3)})`;
+    stopShieldIcon.style.transform = `scale(${(1 + 0.06 * Math.sin(t * 10)).toFixed(3)})`;
+
+    // Locked Button state
+    const locked = pct >= 95;
+    creditActionBtn.classList.toggle('btn-locked', locked);
+    creditLockSvg.style.display = locked ? 'block' : 'none';
+    creditBtnText.textContent = locked ? 'Order Ditahan • Butuh Approval' : 'Proses Sales Order Baru';
+    // Micro bounce if cursor attempts click at 13.12s
+    if (t >= 13.12 && t <= 13.45) {
+      const bp = prog(t, 13.12, 13.45);
+      creditActionBtn.style.transform = `translate3d(${(Math.sin(bp * Math.PI * 5) * (1 - bp) * 10).toFixed(1)}px, 0, 0)`;
+    } else {
+      creditActionBtn.style.transform = 'none';
+    }
+  } else {
+    viewCredit.style.opacity = '0';
+  }
+
+  // -- SUBVIEW 4: FAKTUR PAJAK SMART MATCHING --
+  if (t >= 14.15 && t <= 20.10) {
+    const inP = easeOutCubic(prog(t, 14.20, 14.75));
+    viewTax.style.opacity = inP.toFixed(3);
+    viewTax.style.transform = `translate3d(0, ${lerp(60, 0, inP).toFixed(1)}px, 0)`;
+    if (t >= 14.3) {
+      appSubTitle.textContent = 'Faktur Pajak • Scanner Inbox';
+      setActiveDock(3);
+    }
+
+    // IMAP packet stream (14.60s -> 16.00s)
+    packets.forEach((pkt, idx) => {
+      const pp = prog(t, 14.55 + idx * 0.28, 15.30 + idx * 0.28);
+      if (pp > 0 && pp < 1) {
+        pkt.setAttribute('cx', (pp * 260).toFixed(1));
+        pkt.setAttribute('opacity', Math.sin(pp * Math.PI).toFixed(3));
+      } else {
+        pkt.setAttribute('opacity', '0');
+      }
+    });
+
+    // Scanner beam sweeps across 3 rows (15.40s -> 17.20s)
+    const scanP = prog(t, 15.40, 17.20);
+    if (scanP > 0 && scanP < 1) {
+      taxScanBeam.style.opacity = Math.sin(scanP * Math.PI).toFixed(3);
+      taxScanBeam.style.top = `${lerp(0, 440, scanP).toFixed(1)}px`;
+    } else {
+      taxScanBeam.style.opacity = '0';
+    }
+
+    // Row states: Pending -> MATCHED -> TERKIRIM & ARSIP
+    const matchTimes = [15.75, 16.30, 16.85];
+    const sendTimes  = [17.85, 18.08, 18.31];
+    let sentCount = 0;
+
+    taxRows.forEach((row, idx) => {
+      const rp = easeOutCubic(prog(t, 14.45 + idx * 0.12, 14.95 + idx * 0.12));
+      row.style.opacity = rp.toFixed(3);
+      row.style.transform = `translate3d(0, ${lerp(20, 0, rp).toFixed(1)}px, 0)`;
+
+      const isSent = t >= sendTimes[idx];
+      const isMatched = t >= matchTimes[idx];
+      if (isSent) sentCount++;
+
+      row.classList.toggle('matched', isMatched && !isSent);
+      row.classList.toggle('sent', isSent);
+
+      if (isSent) {
+        taxBadges[idx].className = 'pill pill-blue mono';
+        taxBadges[idx].textContent = 'TERKIRIM • ARSIP ✓';
+      } else if (isMatched) {
+        taxBadges[idx].className = 'pill pill-green mono';
+        taxBadges[idx].textContent = 'MATCHED ✓';
+      } else {
+        taxBadges[idx].className = 'pill pill-amber mono';
+        taxBadges[idx].textContent = 'SCANNING...';
+      }
+    });
+
+    if (sentCount === 3) {
+      taxHeaderPill.className = 'pill pill-green mono';
+      taxHeaderPill.textContent = '3/3 TERKIRIM';
+    } else if (t >= 16.85) {
+      taxHeaderPill.className = 'pill pill-green mono';
+      taxHeaderPill.textContent = '3 SIAP KIRIM';
+    } else {
+      taxHeaderPill.className = 'pill pill-blue mono';
+      taxHeaderPill.textContent = 'IMAP SYNC';
+    }
+
+    const bulkClicked = t >= 17.78;
+    taxSendBtn.classList.toggle('btn-success', bulkClicked);
+    taxSendText.textContent = bulkClicked ? 'Terkirim & Diarsipkan ke Drive ✓' : 'Kirim Massal & Arsipkan (3)';
+  } else {
+    viewTax.style.opacity = '0';
+  }
+
+  // Cursor layer
+  renderCursor(t);
+};
+
+// Default static preview frame when opened manually
+window.renderFrame(6.8);
+</script>
+</body>
+</html>

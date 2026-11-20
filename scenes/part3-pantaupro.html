@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Part 3 — PantauPRO Clean 9:16 Visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #0b0906;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* === AMBIENT STAGE (WARM OBSIDIAN + AMBER & WA GREEN) === */
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #191309 0%, #090806 78%);
+  }
+
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 48%, rgba(0,0,0,0.95) 20%, transparent 90%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(115px);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  #orb1 {
+    width: 760px; height: 760px;
+    left: -140px; top: 180px;
+    background: rgba(212, 98, 10, 0.28);
+  }
+  #orb2 {
+    width: 700px; height: 700px;
+    right: -140px; bottom: 260px;
+    background: rgba(37, 211, 102, 0.20);
+  }
+  #orbGreenIntro {
+    width: 720px; height: 720px;
+    left: 170px; top: 180px;
+    background: rgba(22, 163, 74, 0.28);
+    opacity: 1;
+  }
+  #orbRedFlash {
+    width: 820px; height: 820px;
+    left: 130px; top: 360px;
+    background: rgba(239, 68, 68, 0.34);
+    opacity: 0;
+  }
+  #orbCyanNext {
+    width: 740px; height: 740px;
+    left: 170px; top: 960px;
+    background: rgba(56, 189, 248, 0.26);
+    opacity: 0;
+  }
+
+  /* === SAFE-ZONE HERO STAGE (y=290..1510, x=70..1010) === */
+  .hero-layer {
+    position: absolute;
+    left: 70px;
+    top: 290px;
+    width: 940px;
+    height: 1220px;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  /* === SHARED ARCHITECTURE NODES === */
+  .arch-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .arch-node {
+    width: 760px;
+    border-radius: 28px;
+    padding: 32px 36px;
+    position: relative;
+    z-index: 5;
+  }
+  .arch-node.green {
+    background: rgba(13, 31, 20, 0.94);
+    border: 2px solid rgba(34, 197, 94, 0.55);
+    box-shadow: 0 0 60px rgba(22, 163, 74, 0.32);
+  }
+  .arch-node.amber {
+    background: rgba(24, 18, 10, 0.94);
+    border: 2px solid rgba(245, 158, 11, 0.58);
+    box-shadow: 0 0 60px rgba(212, 98, 10, 0.32);
+  }
+  .arch-node.amber.offline {
+    border-color: rgba(239, 68, 68, 0.78);
+    box-shadow: 0 0 65px rgba(239, 68, 68, 0.38);
+  }
+  .arch-node.cyan {
+    background: rgba(11, 18, 28, 0.94);
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 64px rgba(14, 165, 233, 0.30);
+  }
+
+  .brand-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 22px; color: #fff;
+  }
+  .brand-icon.green { background: linear-gradient(135deg, #16A34A, #22C55E); box-shadow: 0 0 22px rgba(22,163,74,0.5); }
+  .brand-icon.amber { background: linear-gradient(135deg, #D4620A, #F59E0B); box-shadow: 0 0 22px rgba(245,158,11,0.5); }
+  .brand-icon.wa    { background: linear-gradient(135deg, #128C7E, #25D366); box-shadow: 0 0 22px rgba(37,211,102,0.5); }
+  .brand-icon.cyan  { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 24px rgba(56,189,248,0.5); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 15px; font-weight: 700; width: fit-content;
+  }
+  .pill-green { background: rgba(74,222,128,0.16); color: #4ade80; border: 1px solid rgba(74,222,128,0.34); }
+  .pill-amber { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.38); }
+  .pill-red   { background: rgba(239,68,68,0.20);  color: #f87171; border: 1px solid rgba(239,68,68,0.45); }
+  .pill-cyan  { background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.36); }
+  .pill-blue  { background: rgba(59,130,246,0.18); color: #60a5fa; border: 1px solid rgba(59,130,246,0.36); }
+
+  .label-sm {
+    font-size: 14px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.9px; color: #94a3b8;
+  }
+
+  /* === ACT 1B – ACT 3: REALTIME CDC STRIP + WHATSAPP DARK PHONE === */
+  #waLayer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    opacity: 0;
+  }
+
+  .cdc-strip {
+    width: 840px;
+    height: 92px;
+    background: rgba(22, 18, 12, 0.94);
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    box-shadow: 0 12px 34px rgba(0,0,0,0.48), 0 0 24px rgba(245,158,11,0.16);
+    border-radius: 22px;
+    padding: 0 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    will-change: transform, opacity;
+  }
+
+  .phone-frame {
+    width: 840px;
+    flex: 1;
+    background: #0b141a;
+    border-radius: 42px;
+    border: 3px solid rgba(148, 163, 184, 0.24);
+    box-shadow:
+      0 0 0 1px rgba(37, 211, 102, 0.22),
+      0 28px 80px rgba(0, 0, 0, 0.72),
+      0 0 56px rgba(37, 211, 102, 0.14);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .wa-statusbar {
+    height: 44px;
+    padding: 0 34px;
+    background: #1f2c34;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .wa-header {
+    height: 92px;
+    padding: 0 28px;
+    background: #1f2c34;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wa-chat-area {
+    flex: 1;
+    padding: 26px 28px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(37,211,102,0.05) 0%, transparent 55%),
+      #0b141a;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wa-bubble {
+    max-width: 88%;
+    padding: 18px 22px;
+    border-radius: 20px;
+    font-size: 20px;
+    line-height: 1.48;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    will-change: transform, opacity;
+  }
+  .wa-in {
+    align-self: flex-start;
+    background: #202c33;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-top-left-radius: 6px;
+    color: #e9edef;
+  }
+  .wa-in.highlight {
+    border-color: rgba(37, 211, 102, 0.42);
+    box-shadow: 0 8px 28px rgba(37, 211, 102, 0.16);
+  }
+  .wa-out {
+    align-self: flex-end;
+    background: #005c4b;
+    border-top-right-radius: 6px;
+    color: #ffffff;
+  }
+  .wa-time {
+    font-size: 14px;
+    color: rgba(255,255,255,0.58);
+    text-align: right;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .wa-typing {
+    align-self: flex-start;
+    background: #202c33;
+    border-radius: 18px;
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+  }
+  .tdot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: #25D366;
+  }
+
+  .wa-inputbar {
+    height: 92px;
+    padding: 14px 22px;
+    background: #141f26;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .wa-input-pill {
+    flex: 1;
+    height: 62px;
+    background: #2a3942;
+    border-radius: 999px;
+    padding: 0 26px;
+    display: flex;
+    align-items: center;
+    font-size: 22px;
+    color: #e9edef;
+  }
+  .wa-send-btn {
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    color: #062212;
+    box-shadow: 0 0 20px rgba(37, 211, 102, 0.45);
+    flex-shrink: 0;
+  }
+
+  /* === ACT 4: PANTAUPRO WEB ADMIN PANEL (AMBER DARK GLASS) === */
+  #panelLayer {
+    opacity: 0;
+  }
+  .panel-shell {
+    width: 940px;
+    height: 1220px;
+    background: #100e0b;
+    border-radius: 34px;
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    box-shadow:
+      0 0 0 1px rgba(245, 158, 11, 0.20),
+      0 24px 80px rgba(212, 98, 10, 0.24),
+      0 18px 50px rgba(0, 0, 0, 0.70);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-topbar {
+    height: 96px;
+    padding: 0 32px;
+    background: rgba(20, 16, 10, 0.94);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-body {
+    flex: 1;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .panel-card {
+    background: #18140f;
+    border: 1px solid rgba(245, 158, 11, 0.22);
+    border-radius: 22px;
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1.7fr repeat(3, 1fr);
+    gap: 12px;
+    align-items: center;
+  }
+  .matrix-head {
+    font-size: 14px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    text-align: center;
+    letter-spacing: 0.6px;
+  }
+  .matrix-label {
+    font-size: 19px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .chk-cell {
+    display: flex;
+    justify-content: center;
+  }
+  .chk-box {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: #0e0c09;
+    border: 2px solid rgba(255,255,255,0.14);
+    display: flex; align-items: center; justify-content: center;
+    color: transparent;
+  }
+  .chk-box.on {
+    background: linear-gradient(135deg, #D4620A, #F59E0B);
+    border-color: #fbbf24;
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.48);
+  }
+
+  .tpl-editor {
+    background: #0c0a08;
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    border-radius: 16px;
+    padding: 22px 24px;
+    font-size: 20px;
+    line-height: 1.7;
+    color: #e2e8f0;
+  }
+  .var-chip {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.20);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .var-chip.cyan {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+  .btn-amber {
+    height: 70px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #D4620A 0%, #F59E0B 100%);
+    box-shadow: 0 10px 28px rgba(212, 98, 10, 0.44);
+    color: #fff;
+    font-size: 21px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-amber.saved {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+    box-shadow: 0 10px 28px rgba(34, 197, 94, 0.42);
+  }
+
+  /* === CURSOR & RIPPLE === */
+  #cursorWrap {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  #clickRipple {
+    position: absolute;
+    width: 84px; height: 84px;
+    margin-left: -42px; margin-top: -42px;
+    border-radius: 50%;
+    border: 4px solid #25D366;
+    box-shadow: 0 0 24px rgba(37,211,102,0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-grid"></div>
+  <div class="orb" id="orb1"></div>
+  <div class="orb" id="orb2"></div>
+  <div class="orb" id="orbGreenIntro"></div>
+  <div class="orb" id="orbRedFlash"></div>
+  <div class="orb" id="orbCyanNext"></div>
+
+  <!-- ========== ACT 1A: SEAMLESS HANDOFF FROM PART 2 (0.00s - 2.35s) ========== -->
+  <div class="hero-layer arch-stack" id="introBridge">
+    <div class="arch-node green" id="introRekapNode">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon green" style="width:62px;height:62px;font-size:25px;">RP</div>
+          <div>
+            <div style="font-size:30px;font-weight:800;">RekapPRO</div>
+            <div style="font-size:17px;color:#86efac;margin-top:4px;">Verified Data &amp; Audit Stream</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:16px;padding:8px 16px;">VERIFIED</span>
+      </div>
+    </div>
+
+    <svg width="200" height="190" viewBox="0 0 200 190" style="overflow:visible;margin:-6px 0;" id="introConduit">
+      <defs>
+        <linearGradient id="gIntro3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22c55e"/>
+          <stop offset="100%" stop-color="#F59E0B"/>
+        </linearGradient>
+      </defs>
+      <line x1="100" y1="0" x2="100" y2="190" stroke="url(#gIntro3)" stroke-width="6" stroke-linecap="round"/>
+      <circle id="inDot1" cx="100" cy="40" r="10" fill="#4ade80"/>
+      <circle id="inDot2" cx="100" cy="120" r="10" fill="#fbbf24"/>
+    </svg>
+
+    <div class="arch-node amber" id="introWaNode">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon amber" style="width:64px;height:64px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:32px;font-weight:800;">PantauPRO</div>
+            <div style="font-size:18px;color:#fcd34d;margin-top:4px;">WhatsApp Bot &amp; Realtime Alerts</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:16px;padding:8px 16px;">ONLINE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 1B – ACT 3: REALTIME CDC + WHATSAPP DARK PHONE ========== -->
+  <div class="hero-layer" id="waLayer">
+    <!-- Top Realtime Event Pipeline Strip -->
+    <div class="cdc-strip" id="cdcStrip">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="brand-icon amber" style="width:48px;height:48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:800;">DB Realtime</div>
+          <div class="mono" id="cdcEventText" style="font-size:13px;color:#fbbf24;">LISTENING CDC...</div>
+        </div>
+      </div>
+
+      <svg width="240" height="28" viewBox="0 0 240 28" style="overflow:visible;">
+        <line x1="0" y1="14" x2="240" y2="14" stroke="rgba(245,158,11,0.34)" stroke-width="3" stroke-dasharray="10 10"/>
+        <circle id="cdcPkt1" cx="0" cy="14" r="8" fill="#fbbf24" opacity="0"/>
+        <circle id="cdcPkt2" cx="0" cy="14" r="8" fill="#25D366" opacity="0"/>
+      </svg>
+
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="brand-icon wa" style="width:48px;height:48px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:18px;font-weight:800;">WA Bot</div>
+          <div class="mono" style="font-size:13px;color:#4ade80;">READY • 0.4s</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smartphone WhatsApp UI -->
+    <div class="phone-frame">
+      <div class="wa-statusbar">
+        <span class="mono">09:02</span>
+        <span class="mono">5G • 94%</span>
+      </div>
+
+      <div class="wa-header">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="brand-icon amber" style="width:56px;height:56px;border-radius:50%;font-size:21px;">PP</div>
+          <div>
+            <div style="font-size:24px;font-weight:800;color:#f8fafc;">PantauPRO Bot</div>
+            <div style="font-size:16px;color:#25D366;font-weight:600;" id="waSubStatus">online • real-time database</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:14px;">CONNECTED</span>
+      </div>
+
+      <div class="wa-chat-area">
+        <!-- Message 1: Realtime Auto-Alert from DB CDC (6.30s) -->
+        <div class="wa-bubble wa-in" id="msgAutoAlert" style="opacity:0;">
+          <div style="display:flex;align-items:center;gap:8px;color:#fbbf24;font-weight:800;font-size:18px;margin-bottom:8px;">
+            <span>🔔</span><span>NOTIFIKASI TRANSAKSI REALTIME</span>
+          </div>
+          <div>Invoice <strong class="mono" style="color:#60a5fa;">INV-048</strong> • <strong>CV. Nusantara Jaya</strong></div>
+          <div class="mono" style="margin-top:4px;color:#4ade80;font-weight:700;">Rp 37.962.000 — LUNAS ✓</div>
+          <div class="wa-time mono">09:00</div>
+        </div>
+
+        <!-- Message 2: User Outgoing Command (!limit Mandiri at 9.85s) -->
+        <div class="wa-bubble wa-out" id="msgUserCmd" style="opacity:0;">
+          <div class="mono" style="font-size:24px;font-weight:700;">!limit Mandiri</div>
+          <div class="wa-time mono">09:02 <span style="color:#53bdeb;font-weight:800;">✓✓</span></div>
+        </div>
+
+        <!-- Typing Indicator (9.95s - 10.70s) -->
+        <div class="wa-typing" id="waTyping">
+          <span class="tdot" id="td1"></span>
+          <span class="tdot" id="td2"></span>
+          <span class="tdot" id="td3"></span>
+        </div>
+
+        <!-- Message 3: Instant Bot Reply Card (10.70s) -->
+        <div class="wa-bubble wa-in highlight" id="msgBotReply" style="opacity:0;margin-top:-66px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="color:#4ade80;font-weight:800;font-size:19px;">📊 LAPORAN LIMIT &amp; TAGIHAN</span>
+            <span class="pill pill-red mono" style="font-size:13px;padding:3px 10px;">96% LIMIT</span>
+          </div>
+          <div style="font-weight:700;font-size:21px;color:#ffffff;margin-bottom:8px;">UD. Mandiri Sejahtera</div>
+          <div class="mono" style="font-size:18px;color:#cbd5e1;display:flex;flex-direction:column;gap:5px;">
+            <div>• Plafon&nbsp;&nbsp; : Rp 100.000.000</div>
+            <div>• Terpakai : <span style="color:#f87171;font-weight:700;">Rp 96.400.000</span></div>
+            <div>• Sisa&nbsp;&nbsp;&nbsp;&nbsp; : <span style="color:#fbbf24;font-weight:700;">Rp 3.600.000</span></div>
+          </div>
+          <div style="margin-top:12px;padding:10px 14px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.34);border-radius:12px;font-size:17px;" class="mono">
+            <span style="color:#fca5a5;">Overdue:</span> INV-039 (18 hr) • INV-042 (9 hr)
+          </div>
+          <div class="wa-time mono" style="justify-content:space-between;margin-top:12px;">
+            <span style="color:#4ade80;font-weight:700;">⚡ Dibalas dalam 0.4 dtk</span>
+            <span>09:02</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WhatsApp Input Bar -->
+      <div class="wa-inputbar">
+        <div class="wa-input-pill mono" id="waInputText" style="color:#8696a0;">Ketik perintah (!aging, !limit)...</div>
+        <div class="wa-send-btn" id="waSendBtn">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 4: PANTAUPRO WEB ADMIN PANEL (13.85s - 17.15s) ========== -->
+  <div class="hero-layer" id="panelLayer">
+    <div class="panel-shell">
+      <div class="panel-topbar">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="brand-icon amber">PP</div>
+          <div>
+            <div style="font-size:26px;font-weight:800;">PantauPRO Panel</div>
+            <div style="font-size:16px;color:#fcd34d;opacity:0.78;">Event Matrix &amp; Template Editor</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono">NO-CODE CONFIG</span>
+      </div>
+
+      <div class="panel-body">
+        <!-- Card 1: Event Recipients Matrix -->
+        <div class="panel-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="label-sm">Matriks Penerima Notifikasi</span>
+            <span class="pill pill-amber mono" style="font-size:13px;">REALTIME SYNC</span>
+          </div>
+
+          <div class="matrix-grid">
+            <div class="matrix-head" style="text-align:left;">Event Sistem</div>
+            <div class="matrix-head">Atasan</div>
+            <div class="matrix-head">Keuangan</div>
+            <div class="matrix-head">Sales</div>
+
+            <div class="matrix-label">Order Baru Masuk</div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+
+            <div class="matrix-label">Alert Piutang Aging</div>
+            <div class="chk-cell"><div class="chk-box" id="chkTarget">✓</div></div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+            <div class="chk-cell"><div class="chk-box">✓</div></div>
+
+            <div class="matrix-label">Ringkasan Mingguan</div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+            <div class="chk-cell"><div class="chk-box on">✓</div></div>
+            <div class="chk-cell"><div class="chk-box">✓</div></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Dynamic Template Editor -->
+        <div class="panel-card" style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="label-sm">Editor Template Pesan WhatsApp</span>
+            <span class="mono" style="font-size:14px;color:#fbbf24;">Tanpa Ubah Kode</span>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span class="var-chip mono">{{customerName}}</span>
+            <span class="var-chip cyan mono">{{amount}}</span>
+            <span class="var-chip mono">{{dueDate}}</span>
+            <span class="var-chip cyan mono">{{invoiceNo}}</span>
+          </div>
+
+          <div class="tpl-editor mono">
+            ⚠️ <strong>Pengingat Tagihan</strong><br/>
+            Halo tim, invoice <span class="var-chip cyan">{{invoiceNo}}</span> milik
+            <span class="var-chip">{{customerName}}</span> sebesar
+            <span class="var-chip cyan">{{amount}}</span> jatuh tempo pada
+            <span class="var-chip">{{dueDate}}</span>. Mohon tindak lanjut.
+          </div>
+
+          <div style="background:#14211b;border:1px solid rgba(37,211,102,0.34);border-radius:16px;padding:18px 22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="label-sm" style="color:#4ade80;">Live Preview Output</span>
+              <span class="mono" style="font-size:13px;color:#86efac;">AUTO-PARSED</span>
+            </div>
+            <div style="font-size:18px;line-height:1.55;color:#e9edef;">
+              ⚠️ <strong>Pengingat Tagihan</strong><br/>
+              Halo tim, invoice <strong class="mono" style="color:#7dd3fc;">INV-042</strong> milik <strong>UD. Mandiri Sejahtera</strong> sebesar <strong class="mono" style="color:#4ade80;">Rp 42.200.000</strong> jatuh tempo pada <strong class="mono" style="color:#fcd34d;">22 Nov 2026</strong>.
+            </div>
+          </div>
+
+          <div class="btn-amber" id="panelSaveBtn" style="margin-top:auto;">
+            <span id="panelSaveText">Simpan &amp; Terapkan Template</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ACT 5: SERVER MATI? -> DESKTOP CONTROLLER TEASER (17.10s - 21.20s) ========== -->
+  <div class="hero-layer arch-stack" id="outroBridge" style="opacity:0;">
+    <div class="arch-node amber" id="outroBotNode">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon amber" id="outroBotIcon" style="width:64px;height:64px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div>
+            <div style="font-size:32px;font-weight:800;">PantauPRO Bot</div>
+            <div style="font-size:18px;color:#fcd34d;margin-top:4px;" id="outroBotSub">Background Service • PM2</div>
+          </div>
+        </div>
+        <span class="pill pill-red mono" id="outroBotPill" style="font-size:17px;padding:9px 18px;">OFFLINE</span>
+      </div>
+    </div>
+
+    <svg width="200" height="185" viewBox="0 0 200 185" style="overflow:visible;margin:-6px 0;">
+      <defs>
+        <linearGradient id="gOutro3" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#4ade80"/>
+        </linearGradient>
+      </defs>
+      <line x1="100" y1="0" x2="100" y2="185" stroke="rgba(148,163,184,0.16)" stroke-width="6"/>
+      <line id="outConduitLine" x1="100" y1="185" x2="100" y2="185" stroke="url(#gOutro3)" stroke-width="6" stroke-linecap="round"/>
+      <circle id="outUpDot1" cx="100" cy="185" r="10" fill="#38bdf8" opacity="0"/>
+      <circle id="outUpDot2" cx="100" cy="185" r="10" fill="#4ade80" opacity="0"/>
+    </svg>
+
+    <div class="arch-node cyan" id="outroDesktopNode" style="opacity:0.25;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div class="brand-icon cyan" style="width:64px;height:64px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div>
+            <div style="font-size:32px;font-weight:800;">Desktop Controller</div>
+            <div style="font-size:18px;color:#7dd3fc;margin-top:4px;">PM2 Monitor &amp; Cloud Auto-Backup</div>
+          </div>
+        </div>
+        <span class="pill pill-cyan mono" id="deskBadge" style="font-size:16px;padding:8px 16px;opacity:0;">ELECTRON</span>
+      </div>
+
+      <!-- Mini Live Console Preview -->
+      <div class="mono" style="margin-top:24px;padding:18px 22px;background:#050a12;border-radius:16px;border:1px solid rgba(56,189,248,0.28);font-size:17px;line-height:1.65;color:#94a3b8;">
+        <div id="logL1" style="opacity:0;"><span style="color:#38bdf8;">[PM2]</span> Auto-restarting pantaupro-bot...</div>
+        <div id="logL2" style="opacity:0;"><span style="color:#4ade80;">[OK]</span> Bot recovered • CPU 4% • RAM 68 MB</div>
+        <div id="logL3" style="opacity:0;"><span style="color:#fbbf24;">[BACKUP]</span> SQL Dump → Google Drive ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CURSOR ========== -->
+  <div id="cursorWrap">
+    <div id="clickRipple"></div>
+    <svg width="56" height="56" viewBox="0 0 36 36" fill="none" style="filter:drop-shadow(0 8px 16px rgba(0,0,0,0.6));">
+      <path d="M6 3L29 17.5L18.2 20.2L14 31L6 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<script>
+const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+const prog = (t, t0, t1) => clamp((t - t0) / (t1 - t0), 0, 1);
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+const easeInOutCubic = (p) => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const easeOutBack = (p) => {
+  const c1 = 1.55, c3 = c1 + 1;
+  return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+};
+
+const el = (id) => document.getElementById(id);
+const orb1 = el('orb1'), orb2 = el('orb2'), orbGreenIntro = el('orbGreenIntro'), orbRedFlash = el('orbRedFlash'), orbCyanNext = el('orbCyanNext');
+const introBridge = el('introBridge'), introRekapNode = el('introRekapNode'), introConduit = el('introConduit'), introWaNode = el('introWaNode');
+const inDot1 = el('inDot1'), inDot2 = el('inDot2');
+const waLayer = el('waLayer'), cdcStrip = el('cdcStrip'), cdcEventText = el('cdcEventText');
+const cdcPkt1 = el('cdcPkt1'), cdcPkt2 = el('cdcPkt2');
+const waSubStatus = el('waSubStatus'), msgAutoAlert = el('msgAutoAlert'), msgUserCmd = el('msgUserCmd');
+const waTyping = el('waTyping'), td1 = el('td1'), td2 = el('td2'), td3 = el('td3');
+const msgBotReply = el('msgBotReply'), waInputText = el('waInputText'), waSendBtn = el('waSendBtn');
+const panelLayer = el('panelLayer'), chkTarget = el('chkTarget'), panelSaveBtn = el('panelSaveBtn'), panelSaveText = el('panelSaveText');
+const outroBridge = el('outroBridge'), outroBotNode = el('outroBotNode'), outroBotPill = el('outroBotPill'), outroBotSub = el('outroBotSub');
+const outConduitLine = el('outConduitLine'), outUpDot1 = el('outUpDot1'), outUpDot2 = el('outUpDot2');
+const outroDesktopNode = el('outroDesktopNode'), deskBadge = el('deskBadge');
+const logL1 = el('logL1'), logL2 = el('logL2'), logL3 = el('logL3');
+const cursorWrap = el('cursorWrap'), clickRipple = el('clickRipple');
+
+function renderCursor(t) {
+  let cx = 800, cy = 1200, cop = 0, clickP = -1, rippleColor = '#25D366';
+
+  // Click 1: WhatsApp Send button at t = 9.75s (x=905, y=1464)
+  if (t >= 9.10 && t < 10.60) {
+    if (t < 9.70) {
+      const p = easeOutCubic(prog(t, 9.10, 9.70));
+      cx = lerp(660, 905, p); cy = lerp(1360, 1464, p); cop = p;
+    } else if (t < 10.25) {
+      cx = 905; cy = 1464; cop = 1;
+      if (t >= 9.75 && t <= 10.18) clickP = prog(t, 9.75, 10.18);
+    } else {
+      cx = 905; cy = 1464; cop = 1 - prog(t, 10.25, 10.60);
+    }
+  }
+  // Click 2: Matrix Checkbox (14.85s -> x=508, y=594) -> Save Template (16.15s -> x=540, y=1422)
+  else if (t >= 14.35 && t < 16.95) {
+    rippleColor = '#fbbf24';
+    if (t < 14.82) {
+      const p = easeOutCubic(prog(t, 14.35, 14.82));
+      cx = lerp(740, 508, p); cy = lerp(760, 594, p); cop = p;
+    } else if (t < 15.35) {
+      cx = 508; cy = 594; cop = 1;
+      if (t >= 14.85 && t <= 15.25) clickP = prog(t, 14.85, 15.25);
+    } else if (t < 16.12) {
+      const p = easeInOutCubic(prog(t, 15.35, 16.12));
+      cx = lerp(508, 540, p); cy = lerp(594, 1422, p); cop = 1;
+    } else if (t < 16.65) {
+      cx = 540; cy = 1422; cop = 1;
+      if (t >= 16.15 && t <= 16.58) clickP = prog(t, 16.15, 16.58);
+      rippleColor = '#4ade80';
+    } else {
+      cx = 540; cy = 1422; cop = 1 - prog(t, 16.65, 16.95);
+    }
+  }
+
+  const pressScale = (clickP >= 0 && clickP < 0.25) ? lerp(1, 0.82, clickP / 0.25)
+                   : (clickP >= 0.25 && clickP < 0.5) ? lerp(0.82, 1, (clickP - 0.25) / 0.25) : 1;
+
+  cursorWrap.style.opacity = cop.toFixed(3);
+  cursorWrap.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) scale(${pressScale.toFixed(3)})`;
+
+  if (clickP >= 0 && clickP < 1) {
+    const rp = easeOutCubic(clickP);
+    clickRipple.style.opacity = (1 - rp).toFixed(3);
+    clickRipple.style.transform = `scale(${lerp(0.35, 1.85, rp).toFixed(3)})`;
+    clickRipple.style.borderColor = rippleColor;
+  } else {
+    clickRipple.style.opacity = '0';
+  }
+}
+
+window.renderFrame = function renderFrame(t) {
+  // Ambient motion
+  const driftX = Math.sin(t * 0.50) * 44;
+  const driftY = Math.cos(t * 0.38) * 36;
+  orb1.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0)`;
+  orb2.style.transform = `translate3d(${(-driftX * 0.85).toFixed(1)}px, ${(-driftY * 1.05).toFixed(1)}px, 0)`;
+
+  orbGreenIntro.style.opacity = (1 - easeOutCubic(prog(t, 1.75, 2.75))).toFixed(3);
+
+  // Red flash when "Kalau server mati?" (17.30s - 19.30s)
+  const rIn = easeOutCubic(prog(t, 17.35, 17.75));
+  const rOut = 1 - easeOutCubic(prog(t, 19.25, 19.95));
+  orbRedFlash.style.opacity = (t >= 17.35 && t <= 19.95 ? rIn * rOut * (0.8 + 0.2 * Math.sin(t * 14)) : 0).toFixed(3);
+  orbCyanNext.style.opacity = easeOutCubic(prog(t, 18.60, 19.90)).toFixed(3);
+
+  // === ACT 1A: INTRO HANDOFF (0.00s - 2.55s) ===
+  if (t < 2.65) {
+    introBridge.style.display = 'flex';
+    const zoomP = easeInOutCubic(prog(t, 1.55, 2.50));
+    introRekapNode.style.opacity = (1 - easeOutCubic(prog(t, 1.55, 2.15))).toFixed(3);
+    introRekapNode.style.transform = `translate3d(0, ${(-zoomP * 110).toFixed(1)}px, 0)`;
+    introConduit.style.opacity = (1 - easeOutCubic(prog(t, 1.55, 2.10))).toFixed(3);
+
+    const d1 = ((t * 1.15) % 1);
+    const d2 = (((t + 0.5) * 1.15) % 1);
+    inDot1.setAttribute('cy', (d1 * 190).toFixed(1));
+    inDot1.setAttribute('opacity', Math.sin(d1 * Math.PI).toFixed(3));
+    inDot2.setAttribute('cy', (d2 * 190).toFixed(1));
+    inDot2.setAttribute('opacity', Math.sin(d2 * Math.PI).toFixed(3));
+
+    introWaNode.style.transform = `translate3d(0, ${lerp(0, -140, zoomP).toFixed(1)}px, 0) scale(${lerp(1, 1.24, zoomP).toFixed(3)})`;
+    introBridge.style.opacity = (1 - easeOutCubic(prog(t, 2.05, 2.55))).toFixed(3);
+  } else {
+    introBridge.style.display = 'none';
+  }
+
+  // === ACT 1B – ACT 3: WHATSAPP BOT & REALTIME CDC (2.00s - 14.30s) ===
+  if (t >= 2.00 && t <= 14.35) {
+    const inP = easeOutCubic(prog(t, 2.00, 2.75));
+    const outP = easeInOutCubic(prog(t, 13.75, 14.30));
+    waLayer.style.opacity = (inP * (1 - outP)).toFixed(3);
+    const tx = -outP * 110;
+    const ty = lerp(44, 0, inP);
+    waLayer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${lerp(0.94, 1, inP).toFixed(3)})`;
+
+    // CDC Pipeline pulse (5.10s -> 6.80s: "Saya bikin bot real-time yang memantau setiap transaksi")
+    if (t >= 5.20 && t < 8.50) {
+      cdcEventText.textContent = 'EVENT: PAYMENT_PAID';
+      cdcEventText.style.color = '#4ade80';
+      const p1 = ((t - 5.20) * 1.1) % 1;
+      const p2 = ((t - 5.65) * 1.1) % 1;
+      cdcPkt1.setAttribute('cx', (p1 * 240).toFixed(1));
+      cdcPkt1.setAttribute('opacity', Math.sin(p1 * Math.PI).toFixed(3));
+      if (t >= 5.65) {
+        cdcPkt2.setAttribute('cx', (p2 * 240).toFixed(1));
+        cdcPkt2.setAttribute('opacity', Math.sin(p2 * Math.PI).toFixed(3));
+      } else {
+        cdcPkt2.setAttribute('opacity', '0');
+      }
+    } else if (t >= 9.90 && t <= 10.90) {
+      cdcEventText.textContent = 'QUERY: CREDIT_LIMIT';
+      cdcEventText.style.color = '#38bdf8';
+      const qp = prog(t, 9.90, 10.70);
+      cdcPkt1.setAttribute('cx', ((1 - qp) * 240).toFixed(1));
+      cdcPkt1.setAttribute('opacity', Math.sin(qp * Math.PI).toFixed(3));
+      cdcPkt2.setAttribute('opacity', '0');
+    } else {
+      cdcEventText.textContent = 'LISTENING CDC...';
+      cdcEventText.style.color = '#fbbf24';
+      cdcPkt1.setAttribute('opacity', '0');
+      cdcPkt2.setAttribute('opacity', '0');
+    }
+
+    // Bubble 1: Auto Alert (pops at 6.15s)
+    const m1 = easeOutBack(prog(t, 6.15, 6.70));
+    msgAutoAlert.style.opacity = clamp(m1, 0, 1).toFixed(3);
+    msgAutoAlert.style.transform = `translate3d(0, ${lerp(28, 0, clamp(m1, 0, 1.06)).toFixed(1)}px, 0) scale(${lerp(0.95, 1, clamp(m1, 0, 1.05)).toFixed(3)})`;
+
+    // Typing "!limit Mandiri" in input bar (8.60s -> 9.65s)
+    const cmdFull = '!limit Mandiri';
+    if (t >= 8.60 && t < 9.76) {
+      const charCount = Math.floor(prog(t, 8.60, 9.55) * cmdFull.length);
+      waInputText.textContent = cmdFull.slice(0, Math.max(1, charCount)) + (Math.floor(t * 6) % 2 === 0 ? '|' : '');
+      waInputText.style.color = '#ffffff';
+    } else {
+      waInputText.textContent = 'Ketik perintah (!aging, !limit)...';
+      waInputText.style.color = '#8696a0';
+    }
+
+    // Bubble 2: User Outgoing Command (pops on send click 9.78s)
+    const m2 = easeOutBack(prog(t, 9.78, 10.18));
+    msgUserCmd.style.opacity = clamp(m2, 0, 1).toFixed(3);
+    msgUserCmd.style.transform = `translate3d(0, ${lerp(22, 0, clamp(m2, 0, 1.06)).toFixed(1)}px, 0)`;
+
+    // Typing dots (9.95s -> 10.70s)
+    if (t >= 9.95 && t < 10.72) {
+      waTyping.style.opacity = '1';
+      waSubStatus.textContent = 'mengetik...';
+      [td1, td2, td3].forEach((d, i) => {
+        const y = Math.sin((t - 9.95) * 14 - i * 1.1) * 5;
+        d.style.transform = `translateY(${y.toFixed(1)}px)`;
+      });
+    } else {
+      waTyping.style.opacity = '0';
+      waSubStatus.textContent = 'online • real-time database';
+    }
+
+    // Bubble 3: Rich Bot Reply (pops at 10.72s right on "dua detik laporan tagihan dan limit langsung dibalas rapi")
+    const m3 = easeOutBack(prog(t, 10.72, 11.25));
+    msgBotReply.style.opacity = clamp(m3, 0, 1).toFixed(3);
+    msgBotReply.style.transform = `translate3d(0, ${lerp(30, 0, clamp(m3, 0, 1.06)).toFixed(1)}px, 0) scale(${lerp(0.95, 1, clamp(m3, 0, 1.05)).toFixed(3)})`;
+  } else {
+    waLayer.style.opacity = '0';
+  }
+
+  // === ACT 4: PANTAUPRO WEB ADMIN PANEL (13.80s - 17.55s) ===
+  if (t >= 13.80 && t <= 17.65) {
+    const inP = easeOutCubic(prog(t, 13.80, 14.35));
+    const outP = easeInOutCubic(prog(t, 17.05, 17.60));
+    panelLayer.style.opacity = (inP * (1 - outP)).toFixed(3);
+    const tx = lerp(100, 0, inP);
+    const ty = lerp(0, -160, outP);
+    const sc = lerp(1, 0.74, outP);
+    panelLayer.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+
+    // Checkbox toggle at 14.88s
+    chkTarget.classList.toggle('on', t >= 14.88);
+
+    // Save Template button at 16.18s
+    const saved = t >= 16.18;
+    panelSaveBtn.classList.toggle('saved', saved);
+    panelSaveText.textContent = saved ? 'Template Aktif Secara Real-Time ✓' : 'Simpan & Terapkan Template';
+  } else {
+    panelLayer.style.opacity = '0';
+  }
+
+  // === ACT 5: SERVER MATI? -> DESKTOP CONTROLLER RECOVERY (17.10s - 21.20s) ===
+  if (t >= 17.10) {
+    const brP = easeOutCubic(prog(t, 17.15, 17.75));
+    outroBridge.style.opacity = brP.toFixed(3);
+
+    // Recovered by Desktop Controller at 19.65s!
+    const recovered = t >= 19.65;
+    outroBotNode.classList.toggle('offline', !recovered);
+
+    // Shake briefly when offline hits (17.40s - 17.85s)
+    let sx = 0;
+    if (t >= 17.40 && t <= 17.85) {
+      const sp = prog(t, 17.40, 17.85);
+      sx = Math.sin(sp * 36) * (1 - sp) * 9;
+    }
+    outroBotNode.style.transform = `translate3d(${sx.toFixed(1)}px, ${lerp(36, 0, brP).toFixed(1)}px, 0) scale(${lerp(0.94, 1, brP).toFixed(3)})`;
+
+    if (recovered) {
+      outroBotPill.className = 'pill pill-green mono';
+      outroBotPill.textContent = 'ONLINE ✓';
+      outroBotSub.textContent = 'Auto-Recovered via Desktop Controller';
+      outroBotSub.style.color = '#4ade80';
+    } else {
+      outroBotPill.className = 'pill pill-red mono';
+      outroBotPill.textContent = 'OFFLINE • ERR';
+      outroBotSub.textContent = 'Connection Lost — Waiting Recovery';
+      outroBotSub.style.color = '#f87171';
+    }
+
+    // Desktop Node illuminates at 18.45s right on "Part empat, aplikasi desktopnya"
+    const dp = easeOutCubic(prog(t, 18.40, 19.15));
+    outroDesktopNode.style.opacity = lerp(0.20, 1.0, dp).toFixed(3);
+    outroDesktopNode.style.transform = `translate3d(0, ${lerp(28, 0, dp).toFixed(1)}px, 0) scale(${lerp(0.94, 1, dp).toFixed(3)})`;
+    deskBadge.style.opacity = easeOutCubic(prog(t, 18.75, 19.20)).toFixed(3);
+
+    // Upward recovery conduit from Desktop -> Bot (18.90s -> 19.70s)
+    const lineP = easeInOutCubic(prog(t, 18.85, 19.65));
+    outConduitLine.setAttribute('y2', (185 - lineP * 185).toFixed(1));
+
+    [outUpDot1, outUpDot2].forEach((dot, idx) => {
+      const up = ((t - 19.00 - idx * 0.42) % 0.95) / 0.95;
+      if (t >= 19.00 + idx * 0.42 && up >= 0 && up <= 1) {
+        dot.setAttribute('cy', (185 - up * 185).toFixed(1));
+        dot.setAttribute('opacity', Math.sin(up * Math.PI).toFixed(3));
+      } else {
+        dot.setAttribute('opacity', '0');
+      }
+    });
+
+    // Live console log lines stagger in
+    logL1.style.opacity = easeOutCubic(prog(t, 18.85, 19.20)).toFixed(3);
+    logL2.style.opacity = easeOutCubic(prog(t, 19.55, 19.90)).toFixed(3);
+    logL3.style.opacity = easeOutCubic(prog(t, 20.15, 20.55)).toFixed(3);
+  } else {
+    outroBridge.style.opacity = '0';
+  }
+
+  renderCursor(t);
+};
+
+window.renderFrame(12.0);
+</script>
+</body>
+</html>
