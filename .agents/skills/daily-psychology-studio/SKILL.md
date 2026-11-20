@@ -2,18 +2,18 @@
 name: daily-psychology-studio
 description: >-
   Workflow produksi video pendek vertikal 9:16 khusus channel Daily Psychology
-  (durasi 25-35 detik, 0% CapCut): ide & fenomena psikologi, script & keyword
-  MPT/Pexels, prompt klip Google Flow, forced alignment lokal (engine/align.py),
-  finishing otomatis Hook 2-3 dtk + Auto-Caption kuning menyala + splice Google
-  Flow + BGM fade-out (engine/finish.mjs), QA visual, Thumbnail 9:16, serta
-  paket publikasi YouTube Shorts & Facebook Reels. Gunakan saat user ingin
-  membuat, merevisi, atau menyelesaikan video Daily Psychology di
+  (durasi 25-35 detik): ide & fenomena psikologi anti-duplikat, script 5 beat &
+  keyword MPT/Pexels, prompt klip Google Flow terkunci 6 detik, finishing default
+  di MPT + CapCut (Auto-Caption dari aplikasi) dengan opsi finishing otomatis
+  lokal (engine/align.py + engine/finish.mjs), Thumbnail 9:16, serta paket
+  publikasi YouTube Shorts & Facebook Reels. Gunakan saat user ingin membuat,
+  merevisi, atau menyelesaikan video Daily Psychology di
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.3`)
+# Daily Psychology Studio — Living Workflow (`v0.4`)
 
-> **Status:** Aktif v0.3 (20 Nov 2026). Workflow produksi 0% CapCut khusus channel **Daily Psychology** (CLI + Web App lokal `PSS-start.bat`).
+> **Status:** Aktif v0.4 (20 Nov 2026). Workflow produksi khusus channel **Daily Psychology** — default finishing **MPT + CapCut (Auto-Caption dari aplikasi)**; engine otomatis lokal (`engine/align.py`, `engine/finish.mjs`, `PSS-start.bat`) tersedia sebagai jalur opsional.
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -30,8 +30,8 @@ description: >-
 
 * **Niche & Gaya:** Psikologi sehari-hari dalam bahasa Indonesia yang **relatable, hangat, tenang, dan ilmiah ringan**. Setiap video berangkat dari kebiasaan kecil yang pernah dialami semua orang, lalu menjelaskan 1 nama fenomena psikologi nyata di baliknya.
 * **Durasi Target:** **25–35 detik** (ideal **28–33 detik**). Durasi final selalu mengikuti panjang VO aktual + jeda akhir singkat (detail kalibrasi kata di spec §2).
-* **0% CapCut:** Seluruh finishing (Hook 2–3 detik awal, Auto-Caption per kata kuning menyala, penggantian klip dengan Google Flow, mixing BGM + fade out otomatis, hingga encode siap upload) dilakukan deterministik lewat `engine/align.py` dan `engine/finish.mjs`.
-* **Kompatibilitas Input:** Tetap kompatibel 100% dengan output **MoneyPrinterTurbo (MPT)** (`combined-1.mp4` + `script.json`) serta klip tambahan **Google Flow** (`.mp4`) untuk menggantikan segmen Pexels yang kurang cocok.
+* **Alur Finishing Utama (Preferensi User):** **MPT + CapCut (Auto-Caption dari aplikasi)**. Agent berfokus penuh pada pra-produksi (ide anti-duplikat, script 5 beat 55–72 kata, keyword Pexels anti-nyasar, prompt Google Flow 6 dtk) dan pasca-produksi (Thumbnail 9:16 + Paket Publikasi YT Shorts & FB Reels). Finishing video (susun klip MPT + Google Flow, Hook 2–3 dtk, Auto-Caption, dan BGM) dikerjakan user di **CapCut** agar tipografi/animasi auto-caption aplikasi lebih fleksibel.
+* **Jalur Opsional 0% CapCut:** `engine/align.py` dan `engine/finish.mjs` tetap tersedia dan siap dijalankan **hanya bila user meminta** finishing otomatis via studio lokal.
 * **Paket Akhir Lengkap:** Setiap episode tuntas menghasilkan **MP4 final 9:16**, **Thumbnail 9:16**, dan **Paket Deskripsi YouTube Shorts + Facebook Reels** (`publish-pack.md`).
 
 ## Setting Per Episode
@@ -40,6 +40,7 @@ Ditetapkan di awal tiap episode (nilai default **tebal**, detail teknis di `refe
 
 | Setting | Pilihan / Default |
 | :--- | :--- |
+| `finishing_mode` | **`mpt-capcut`** (default: MPT + CapCut + Auto-Caption aplikasi) \| `auto-engine` (opsional `align.py` + `finish.mjs`) |
 | `duration_target` | **25–35 detik** (target script **55–72 kata**) |
 | `hook_dur` | **2.5–3.0 detik** di awal video |
 | `hook_y` | **250** (zona atas aman, center-aligned) |
@@ -51,7 +52,7 @@ Ditetapkan di awal tiap episode (nilai default **tebal**, detail teknis di `refe
 | `thumbnail_9x16` | **wajib** (PNG 9:16 sesuai Visual DNA Daily Psychology atau prompt siap generate) |
 | `platforms` | **YouTube Shorts + Facebook Reels** (wajib keduanya) |
 
-## Alur Produksi (7 Langkah — 0% CapCut)
+## Alur Produksi (Default: MPT + CapCut + Auto-Caption Aplikasi)
 
 ### Langkah 1 — Ide & Fenomena Psikologi (Gerbang Anti-Duplikat Wajib ✅)
 1. **WAJIB cek anti-duplikat sebelum mengusulkan ide:**
@@ -79,14 +80,12 @@ Berikan seluruh paket pra-produksi ini ke user **sebelum** VO dan MPT dibuat:
    * Buat prompt video 9:16 untuk adegan kunci yang sulit didapat di Pexels (mis. visualisasi jaringan otak menyala, close-up layar chat menggantung, ekspresi spesifik).
    * **Aturan Durasi Minimal 6 Detik (Wajib):** Google Flow menghasilkan klip minimal **6 detik**. Setiap prompt wajib mencantumkan durasi `6-second continuous single-take` dan pembagian alur aksi per fase waktu (`0-2s`, `2-4s`, `4-6s`) agar visual tetap terkunci dan tidak melenceng/berubah adegan di tengah klip (detail format di `references/psychology-spec.md` §4). Sertakan rencana rentang detik penempatan (`--replace`).
 
-### Langkah 3 — Persiapan Aset Input (MPT + VO + Google Flow + BGM)
-User menyiapkan aset di folder task MPT atau langsung di folder episode `channels/daily-psychology/video-<NN>-<slug>/`:
-1. **VO audio (`.mp3`/`.wav`):** Direkam/generate lewat ElevenLabs (preset suara di spec §2).
-2. **Video dasar MPT (`combined-1.mp4` + `script.json`):** Dirender di MPT dalam mode bersih (tanpa suara, tanpa subtitle, tanpa BGM — parameter wajib di spec §2).
-3. **Klip Google Flow (opsional):** File `.mp4` 9:16 untuk menggantikan potongan footage Pexels yang kurang pas.
-4. **BGM (opsional, direkomendasikan):** Track instrumental tenang/hangat yang aman monetisasi (mis. YouTube Audio Library). Lisensi adalah tanggung jawab user.
+### Langkah 3 — Produksi & Finishing di MPT + CapCut (Default ✅)
+1. User membuat **VO audio** di ElevenLabs (preset suara di spec §2) dan merender footage dasar di **MoneyPrinterTurbo (MPT)** (`combined-1.mp4`) menggunakan keyword dari Langkah 2 (+ klip **Google Flow 6 detik** bila dipakai).
+2. User melakukan **finishing di CapCut**: mengganti klip yang kurang cocok dengan Google Flow, menambahkan Hook 2–3 detik awal, **Auto-Caption langsung dari aplikasi CapCut**, dan BGM + fade-out.
+3. Setelah video jadi, lanjut langsung ke **Langkah 7 (Thumbnail 9:16 & Paket Publikasi)**. *(Langkah 4–6 di bawah dilewati secara default dan hanya dijalankan bila user meminta mode `auto-engine` 0% CapCut.)*
 
-### Langkah 4 — Forced Alignment Lokal (`engine/align.py`) ✅
+### Langkah 4 — [Opsional `auto-engine`] Forced Alignment Lokal (`engine/align.py`) ✅
 1. Jalankan `engine/align.py` menggunakan Python `.venv` lokal dan model `models/faster-whisper-base` (perintah di spec §7).
 2. Wajib sertakan `--script` (arahkan langsung ke `script.json` dari MPT atau file `.txt` script) agar istilah bahasa Inggris (seperti *Avoidance Behavior*, *Implicit Memory*) dan kata sehari-hari Indonesia (`nggak`, `cuma`) terselaraskan akurat tanpa typo transkripsi bebas.
 3. Keluaran: `channels/daily-psychology/video-<NN>-<slug>/words.json`.
@@ -94,7 +93,7 @@ User menyiapkan aset di folder task MPT atau langsung di folder episode `channel
    * Pastikan `audio_duration` berada di rentang **25–35 detik**. Bila >36 detik, laporkan ke user apakah ingin lanjut atau pangkas 1 kalimat VO.
    * Periksa `words.json` terutama pada istilah psikologi dan 3 detik awal. Jika ada 1–2 kata meleset, koreksi langsung di `words.json` tanpa perlu ulang transkripsi.
 
-### Langkah 5 — Finishing 0% CapCut (`engine/finish.mjs`) ✅
+### Langkah 5 — [Opsional `auto-engine`] Finishing 0% CapCut (`engine/finish.mjs`) ✅
 Jalankan `engine/finish.mjs` (perintah di spec §7) untuk menggabungkan semua layer dalam 1 kali render:
 1. Video dasar MPT (`--video`) otomatis disesuaikan ke panjang VO + `--pad-end 0.4` (stretch halus bila selisih ≤18%, loop bila lebih panjang).
 2. Splice klip Google Flow (`--replace start-end=clip.mp4`) untuk menimpa segmen Pexels yang kurang relevan (bisa lebih dari satu flag `--replace`).
@@ -103,7 +102,7 @@ Jalankan `engine/finish.mjs` (perintah di spec §7) untuk menggabungkan semua la
 5. Mix VO + BGM (`--bgm`, `--bgm-vol 0.14`, `--fade-out 2.0`).
 6. Output standar siap upload di `channels/daily-psychology/video-<NN>-<slug>/output/Video<NN>_Final_WithBGM_9x16.mp4` (plus file `.ass` untuk audit/revisi cepat).
 
-### Langkah 6 — Gerbang QA Visual Wajib ✅
+### Langkah 6 — [Opsional `auto-engine`] Gerbang QA Visual Wajib ✅
 Jangan nyatakan selesai sebelum memeriksa output secara visual:
 1. Ekstrak minimal **3 frame PNG** ke `channels/daily-psychology/video-<NN>-<slug>/previews/` menggunakan FFmpeg (perintah di spec §7):
    * `t ≈ 1.3s` — verifikasi **Hook 2–3 dtk** + **Caption awal** + klip pembuka.
@@ -154,4 +153,5 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 * **v0.1 (2026-11-20):** Pembuatan Skill 2 terpisah `daily-psychology-studio` setelah `engine/align.py` dan `engine/finish.mjs` terbukti sukses merender Video 40 (0% CapCut), dilengkapi standar durasi 25–35 dtk, kompatibilitas input MPT + Google Flow, QA visual, Visual DNA Thumbnail 9:16, serta paket publikasi YouTube Shorts + Facebook Reels.
 * **v0.2 (2026-11-20):** Ditambahkan Gerbang Anti-Duplikat Wajib (`references/episode-catalog.md` berisi 40 episode MPT + live-scan folder), generator Thumbnail 9:16 lokal (`engine/thumbnail.mjs`), dukungan Mode Video Jadi (`--use-video-audio`), 30 font lokal mandiri di `fonts/`, serta integrasi Web App Studio lokal (`PSS-start.bat`).
 * **v0.3 (2026-11-20):** Ditambahkan aturan wajib prompt Google Flow minimal **6 detik** dengan struktur `single continuous shot` + pembagian fase waktu (`0-2s`, `2-4s`, `4-6s`) agar hasil generasi tidak melenceng/berubah adegan.
+* **v0.4 (2026-11-20):** Menetapkan **MPT + CapCut + Auto-Caption dari aplikasi** sebagai alur finishing default untuk episode Daily Psychology selanjutnya; jalur otomatis `engine/align.py` + `engine/finish.mjs` dipindahkan menjadi mode opsional (`auto-engine`).
 
