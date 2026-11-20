@@ -35,7 +35,8 @@ D:\PROYEK\PRO-Shorts-Studio\channels\daily-psychology\video-<NN>-<slug>\
 │   └── qa_replace.png                      # Opsional: cek splice klip Google Flow
 └── output\
     ├── Video<NN>_Final_WithBGM_9x16.mp4    # Video final siap upload
-    └── Video<NN>_Final_WithBGM_9x16.ass    # Subtitle & Hook ASS (untuk audit/revisi cepat)
+    └── _ass\
+        └── Video<NN>_Final_WithBGM_9x16.ass # Subtitle & Hook ASS (dipisah agar player tidak auto-load ganda)
 ```
 
 ---
@@ -103,8 +104,14 @@ Canvas standar: **`1080 × 1920`** (9:16), **`30 fps`**, margin aman kiri-kanan 
 * **BGM volume default:** `--bgm-vol 0.14` (rentang rekomendasi: `0.10–0.18` tergantung loudness track; loop otomatis jika BGM lebih pendek dari video).
 * **Fade out otomatis:** `--fade-out 2.0` detik di akhir video.
 
-### Penggantian Klip Google Flow (`--replace`)
-* Format flag: `--replace <mulai>-<selesai>=<path_klip.mp4>` (detik float/integer, bisa dipakai berkali-kali).
+### Penggantian Klip Google Flow (`--replace`) & Standar Prompt Minimal 6 Detik
+* **Standar Prompt Google Flow (Minimal 6 Detik — Anti-Melenceng):**
+  * Google Flow menghasilkan klip berdurasi **minimal 6 detik** (umumnya 6–8 detik). Jika prompt tidak menyebut durasi dan alur waktu secara eksplisit, model rentan kehabisan arahan lalu melenceng, memotong adegan, atau mengubah subjek di detik ke-3–6.
+  * **Struktur wajib tiap prompt:**
+    1. Pembuka eksplisit: `6-second continuous single-take vertical 9:16 cinematic video.`
+    2. Timeline 3 fase terkunci (`0-2s`, `2-4s`, `4-6s`) dengan 1 subjek utama dan 1 alur aksi yang tenang/lambat (hindari menumpuk terlalu banyak aksi).
+    3. Pagar penutup wajib: `single continuous shot, no scene cuts, consistent subject and lighting throughout the full 6 seconds, no text, no watermark.`
+* Format flag: `--replace <mulai>-<selesai>=<path_klip.mp4>` (detik float/integer, bisa dipakai berkali-kali; bisa memakai penuh 6 detik atau rentang terpotong 4–6 detik sesuai beat VO).
 * Setiap klip pengganti otomatis di-loop jika terlalu pendek, di-scale `cover` ke `1080×1920`, `30 fps`, SAR `1:1`, dan di-overlay tepat pada rentang `between(t, start, end)`.
 * Penyesuaian durasi video dasar MPT otomatis:
   * Bila `targetDur <= vidDur × 1.18`: video dasar di-stretch halus (`setpts`) agar pas tanpa cut kasar.
@@ -290,4 +297,5 @@ node "D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs" `
 
 ## 8. Catatan Perubahan
 * **v0.1 (2026-11-20):** Spesifikasi teknis awal Daily Psychology Studio — path toolchain lokal, kalibrasi VO ElevenLabs (Video 40), preset MPT, parameter ASS `finish.mjs`, Visual DNA Thumbnail 9:16 (referensi Video 39), template `publish-pack.md` (YT Shorts + FB Reels), dan perintah CLI lengkap.
+* **v0.1.1 (2026-11-20):** Ditambahkan standar prompt Google Flow minimal 6 detik (`6-second continuous single-take`, pembagian fase `0-2s` / `2-4s` / `4-6s`, pagar konsistensi anti-melenceng).
 

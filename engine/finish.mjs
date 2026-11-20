@@ -267,7 +267,11 @@ function main() {
     console.log(`[Finish] Loaded ${words.length} aligned words (${opts.capMode} @ ${opts.capPos}, font="${opts.capFont}", size=${opts.capSize || 'auto'}, glow=${opts.capGlow})`);
   }
 
-  const assPath = opts.out.replace(/\.mp4$/i, '.ass');
+  // Save audit .ass in a dedicated _ass/ subfolder so media players (VLC, PotPlayer, MPC-HC, MPV)
+  // NEVER auto-load it as a sidecar subtitle on top of the burned-in MP4!
+  const assDir = path.join(path.dirname(opts.out), '_ass');
+  fs.mkdirSync(assDir, { recursive: true });
+  const assPath = path.join(assDir, path.basename(opts.out).replace(/\.mp4$/i, '.ass'));
   fs.writeFileSync(assPath, buildAssContent(opts, words), 'utf8');
 
   const inputs = [];

@@ -65,4 +65,5 @@
 
 | # | Slug / Judul | Fenomena / Konsep Inti | Status |
 | :--- | :--- | :--- | :--- |
-| _41_ | _(tambahkan saat ide Video 41 disetujui)_ | | |
+| 41 | `video-41-doorway-effect` — Kenapa Masuk Kamar Langsung Lupa? | Doorway Effect (otak membuat *event boundary* saat melewati pintu sehingga memori ruangan lama diarsipkan) | Selesai |
+

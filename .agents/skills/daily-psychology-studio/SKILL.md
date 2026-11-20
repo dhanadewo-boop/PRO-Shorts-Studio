@@ -11,9 +11,9 @@ description: >-
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.2`)
+# Daily Psychology Studio — Living Workflow (`v0.3`)
 
-> **Status:** Aktif v0.2 (20 Nov 2026). Workflow produksi 0% CapCut khusus channel **Daily Psychology** (CLI + Web App lokal `PSS-start.bat`).
+> **Status:** Aktif v0.3 (20 Nov 2026). Workflow produksi 0% CapCut khusus channel **Daily Psychology** (CLI + Web App lokal `PSS-start.bat`).
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -75,8 +75,9 @@ Berikan seluruh paket pra-produksi ini ke user **sebelum** VO dan MPT dibuat:
 2. **Keyword Pexels untuk MPT (6–8 frasa bahasa Inggris):**
    * Wajib spesifik menggambarkan aksi manusia/objek yang relevan dengan tiap beat.
    * **Aturan Anti-Footage-Nyasar:** Jangan masukkan keyword generik yang berdiri sendiri seperti `"vertical 9:16"`, `"cinematic natural lighting"`, atau `"realistic everyday lifestyle"` ke `video_terms` MPT karena Pexels sering menarik footage acak yang tidak nyambung (mis. sunset pantai atau ice skating).
-3. **Opsional Prompt Klip Google Flow (1–3 klip):**
-   * Buat prompt video 9:16 untuk adegan kunci yang sulit didapat di Pexels (mis. visualisasi jaringan otak menyala, close-up layar chat menggantung, ekspresi spesifik). Sertakan rencana rentang detik penempatan (`--replace`).
+3. **Opsional Prompt Klip Google Flow (1–3 klip, minimal 6 detik):**
+   * Buat prompt video 9:16 untuk adegan kunci yang sulit didapat di Pexels (mis. visualisasi jaringan otak menyala, close-up layar chat menggantung, ekspresi spesifik).
+   * **Aturan Durasi Minimal 6 Detik (Wajib):** Google Flow menghasilkan klip minimal **6 detik**. Setiap prompt wajib mencantumkan durasi `6-second continuous single-take` dan pembagian alur aksi per fase waktu (`0-2s`, `2-4s`, `4-6s`) agar visual tetap terkunci dan tidak melenceng/berubah adegan di tengah klip (detail format di `references/psychology-spec.md` §4). Sertakan rencana rentang detik penempatan (`--replace`).
 
 ### Langkah 3 — Persiapan Aset Input (MPT + VO + Google Flow + BGM)
 User menyiapkan aset di folder task MPT atau langsung di folder episode `channels/daily-psychology/video-<NN>-<slug>/`:
@@ -152,4 +153,5 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 
 * **v0.1 (2026-11-20):** Pembuatan Skill 2 terpisah `daily-psychology-studio` setelah `engine/align.py` dan `engine/finish.mjs` terbukti sukses merender Video 40 (0% CapCut), dilengkapi standar durasi 25–35 dtk, kompatibilitas input MPT + Google Flow, QA visual, Visual DNA Thumbnail 9:16, serta paket publikasi YouTube Shorts + Facebook Reels.
 * **v0.2 (2026-11-20):** Ditambahkan Gerbang Anti-Duplikat Wajib (`references/episode-catalog.md` berisi 40 episode MPT + live-scan folder), generator Thumbnail 9:16 lokal (`engine/thumbnail.mjs`), dukungan Mode Video Jadi (`--use-video-audio`), 30 font lokal mandiri di `fonts/`, serta integrasi Web App Studio lokal (`PSS-start.bat`).
+* **v0.3 (2026-11-20):** Ditambahkan aturan wajib prompt Google Flow minimal **6 detik** dengan struktur `single continuous shot` + pembagian fase waktu (`0-2s`, `2-4s`, `4-6s`) agar hasil generasi tidak melenceng/berubah adegan.
 

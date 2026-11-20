@@ -102,7 +102,7 @@ def align_to_reference(whisper_words, ref_tokens):
                 cur += dur
         elif tag == "insert":
             # Rare missing word in whisper: squeeze briefly after previous or before next
-            prev_end = aligned[-1]["end"] if aligned else (whisper_words[0]["start"] if whisper_words else 0.0)
+            prev_end = aligned[-1]["end"] if aligned else 0.0
             next_start = whisper_words[i1]["start"] if i1 < len(whisper_words) else prev_end + 0.25
             gap = max(0.12, next_start - prev_end)
             seg_refs = ref_tokens[j1:j2]
@@ -171,14 +171,18 @@ def main():
     print(f"[Align] Loading faster-whisper '{model_ref}' ({compute_type} {device})...", flush=True)
     model = WhisperModel(model_ref, device=device, compute_type=compute_type)
 
-    initial_prompt = ref_text[:400] if ref_text else None
+    # Avoid passing full script as initial_prompt (Whisper base can skip the first ~10-15s thinking it was already spoken).
+    # Only pass short *emphasized* terms (e.g. English psychology terms) if present.
+    emph_terms = re.findall(r"\*([^*]{2,40})\*", ref_text) if ref_text else []
+    initial_prompt = (", ".join(emph_terms) + ".") if emph_terms else None
     print(f"[Align] Transcribing {os.path.basename(args.audio)} ({audio_dur}s)...", flush=True)
     try:
         segments, _info = model.transcribe(
             transcribe_src,
             language=args.lang,
             word_timestamps=True,
-            vad_filter=True,
+            vad_filter=False,
+            condition_on_previous_text=False,
             initial_prompt=initial_prompt,
         )
 
