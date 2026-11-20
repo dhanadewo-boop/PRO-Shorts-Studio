@@ -131,6 +131,22 @@ export default function App() {
     })();
   }, [refreshList, loadEpisode, notify]);
 
+  // Inject @font-face rules dynamically for all fonts returned by /api/config
+  useEffect(() => {
+    if (!config?.fonts?.length) return;
+    let styleEl = document.getElementById('studio-dynamic-fonts');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'studio-dynamic-fonts';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = config.fonts
+      .map(
+        (f) => `@font-face { font-family: '${f.cssFamily}'; src: url('${f.url}') format('truetype'); font-weight: 100 900; font-style: normal; font-display: swap; }`
+      )
+      .join('\n');
+  }, [config?.fonts]);
+
   // Auto-scroll live console
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -290,7 +306,8 @@ export default function App() {
   const handleSeek = (sec) => {
     const clamped = Math.max(0, Math.min(sec, duration || 60));
     setCurrentTime(clamped);
-    if (previewSource === 'edit' && project?.audioPath) {
+    const activeAudio = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
+    if (previewSource === 'edit' && activeAudio) {
       seekAudioRef.current?.(clamped);
     }
   };
@@ -315,7 +332,8 @@ export default function App() {
   };
 
   const isDailyPsych = channel === 'daily-psychology';
-  const hasAudioMaster = Boolean(project?.audioPath && previewSource === 'edit');
+  const activeAudioPath = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
+  const hasAudioMaster = Boolean(activeAudioPath && previewSource === 'edit');
   const words = episodeState?.wordsData?.words || [];
 
   return (
@@ -552,109 +570,132 @@ export default function App() {
                 </select>
               </div>
 
-              {/* Audio VO ElevenLabs */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5 text-yellow-400" /> Audio VO ElevenLabs (.mp3)
-                  </label>
-                  <input
-                    ref={audioUploadRef}
-                    type="file"
-                    accept="audio/mpeg,audio/wav,audio/mp4"
-                    className="hidden"
-                    onChange={(e) => {
-                      if (e.target.files?.[0]) handleUpload('audio', e.target.files[0]);
-                      e.target.value = '';
-                    }}
-                  />
-                  <button
-                    onClick={() => audioUploadRef.current?.click()}
-                    className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
-                  >
-                    <Upload className="w-3 h-3" /> Upload
-                  </button>
-                </div>
-                <select
-                  value={project.audioPath || ''}
+              {/* Mode Video Jadi (Audio + BGM sudah tertanam di MP4 — tinggal Hook & Caption) */}
+              <label className="flex items-start gap-2 rounded-xl bg-emerald-500/8 border border-emerald-500/25 p-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(project.useVideoAudio)}
                   onChange={(e) => {
-                    setProject({ ...project, audioPath: e.target.value });
+                    setProject({ ...project, useVideoAudio: e.target.checked });
                     setIsDirty(true);
                   }}
-                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
-                >
-                  <option value="">-- Pilih / Upload VO --</option>
-                  {project.audioPath && (
-                    <option value={project.audioPath}>{project.audioPath.split(/[\\/]/).pop()}</option>
-                  )}
-                  {(episodeState?.assets || [])
-                    .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.audioPath)
-                    .map((a) => (
-                      <option key={a.path} value={a.path}>
-                        [assets] {a.name}
-                      </option>
-                    ))}
-                  {(config?.sharedAudios || [])
-                    .filter((a) => a.path !== project.audioPath)
-                    .map((a) => (
-                      <option key={a.path} value={a.path}>
-                        [output] {a.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
+                  className="mt-0.5 accent-emerald-400"
+                />
+                <div className="text-[11px] leading-snug">
+                  <div className="font-bold text-emerald-300">Mode Video Jadi (Hook + Caption saja)</div>
+                  <div className="text-slate-400">
+                    Centang jika Audio VO, BGM &amp; klip sudah jadi di 1 file MP4 di atas.
+                  </div>
+                </div>
+              </label>
 
-              {/* Backsound BGM */}
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Music className="w-3.5 h-3.5 text-emerald-400" /> Backsound / BGM (.mp3)
-                  </label>
-                  <input
-                    ref={bgmUploadRef}
-                    type="file"
-                    accept="audio/mpeg,audio/wav"
-                    className="hidden"
+              {/* Audio VO ElevenLabs (sembunyikan saat Mode Video Jadi) */}
+              {!project.useVideoAudio && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                      <Mic className="w-3.5 h-3.5 text-yellow-400" /> Audio VO ElevenLabs (.mp3)
+                    </label>
+                    <input
+                      ref={audioUploadRef}
+                      type="file"
+                      accept="audio/mpeg,audio/wav,audio/mp4"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) handleUpload('audio', e.target.files[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      onClick={() => audioUploadRef.current?.click()}
+                      className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                    >
+                      <Upload className="w-3 h-3" /> Upload
+                    </button>
+                  </div>
+                  <select
+                    value={project.audioPath || ''}
                     onChange={(e) => {
-                      if (e.target.files?.[0]) handleUpload('bgm', e.target.files[0]);
-                      e.target.value = '';
+                      setProject({ ...project, audioPath: e.target.value });
+                      setIsDirty(true);
                     }}
-                  />
-                  <button
-                    onClick={() => bgmUploadRef.current?.click()}
-                    className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                    className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
                   >
-                    <Upload className="w-3 h-3" /> Upload
-                  </button>
+                    <option value="">-- Pilih / Upload VO --</option>
+                    {project.audioPath && (
+                      <option value={project.audioPath}>{project.audioPath.split(/[\\/]/).pop()}</option>
+                    )}
+                    {(episodeState?.assets || [])
+                      .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.audioPath)
+                      .map((a) => (
+                        <option key={a.path} value={a.path}>
+                          [assets] {a.name}
+                        </option>
+                      ))}
+                    {(config?.sharedAudios || [])
+                      .filter((a) => a.path !== project.audioPath)
+                      .map((a) => (
+                        <option key={a.path} value={a.path}>
+                          [output] {a.name}
+                        </option>
+                      ))}
+                  </select>
                 </div>
-                <select
-                  value={project.bgmPath || ''}
-                  onChange={(e) => {
-                    setProject({ ...project, bgmPath: e.target.value });
-                    setIsDirty(true);
-                  }}
-                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
-                >
-                  <option value="">-- Tanpa BGM --</option>
-                  {project.bgmPath && (
-                    <option value={project.bgmPath}>{project.bgmPath.split(/[\\/]/).pop()}</option>
-                  )}
-                  {(episodeState?.assets || [])
-                    .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.bgmPath)
-                    .map((a) => (
-                      <option key={a.path} value={a.path}>
-                        [assets] {a.name}
-                      </option>
-                    ))}
-                  {(config?.mptSongs || [])
-                    .filter((s) => s.path !== project.bgmPath)
-                    .map((s) => (
-                      <option key={s.path} value={s.path}>
-                        [songs] {s.name}
-                      </option>
-                    ))}
-                </select>
-              </div>
+              )}
+
+              {/* Backsound BGM (sembunyikan saat Mode Video Jadi) */}
+              {!project.useVideoAudio && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                      <Music className="w-3.5 h-3.5 text-emerald-400" /> Backsound / BGM (.mp3)
+                    </label>
+                    <input
+                      ref={bgmUploadRef}
+                      type="file"
+                      accept="audio/mpeg,audio/wav"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) handleUpload('bgm', e.target.files[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      onClick={() => bgmUploadRef.current?.click()}
+                      className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                    >
+                      <Upload className="w-3 h-3" /> Upload
+                    </button>
+                  </div>
+                  <select
+                    value={project.bgmPath || ''}
+                    onChange={(e) => {
+                      setProject({ ...project, bgmPath: e.target.value });
+                      setIsDirty(true);
+                    }}
+                    className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
+                  >
+                    <option value="">-- Tanpa BGM --</option>
+                    {project.bgmPath && (
+                      <option value={project.bgmPath}>{project.bgmPath.split(/[\\/]/).pop()}</option>
+                    )}
+                    {(episodeState?.assets || [])
+                      .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.bgmPath)
+                      .map((a) => (
+                        <option key={a.path} value={a.path}>
+                          [assets] {a.name}
+                        </option>
+                      ))}
+                    {(config?.mptSongs || [])
+                      .filter((s) => s.path !== project.bgmPath)
+                      .map((s) => (
+                        <option key={s.path} value={s.path}>
+                          [songs] {s.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              )}
 
               {/* Script VO + Analyze Audio CTA */}
               <div className="space-y-1.5 pt-1">
@@ -676,11 +717,15 @@ export default function App() {
                 />
                 <button
                   onClick={() => runJob('align')}
-                  disabled={Boolean(busyJob) || !project.audioPath}
+                  disabled={Boolean(busyJob) || !activeAudioPath}
                   className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition disabled:opacity-45 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  {busyJob === 'align' ? 'Menganalisis Audio...' : 'Analyze Audio (align.py)'}
+                  {busyJob === 'align'
+                    ? 'Menganalisis Audio...'
+                    : project.useVideoAudio
+                    ? 'Analyze Audio dari MP4 (align.py)'
+                    : 'Analyze Audio (align.py)'}
                 </button>
               </div>
 
@@ -725,6 +770,7 @@ export default function App() {
               words={words}
               outputs={episodeState?.outputs || []}
               safeZone={config?.safeZone}
+              fonts={config?.fonts || []}
               currentTime={currentTime}
               duration={duration}
               isPlaying={isPlaying}
@@ -743,7 +789,7 @@ export default function App() {
           </div>
 
           <WaveformTimeline
-            audioPath={project?.audioPath}
+            audioPath={activeAudioPath}
             replaces={project?.replaces || []}
             isDailyPsych={isDailyPsych}
             currentTime={currentTime}
@@ -855,6 +901,7 @@ export default function App() {
           <InspectorPanel
             project={project}
             assets={episodeState?.assets || []}
+            fonts={config?.fonts || []}
             isDirty={isDirty}
             isBusy={Boolean(busyJob)}
             busyLabel={busyJob}

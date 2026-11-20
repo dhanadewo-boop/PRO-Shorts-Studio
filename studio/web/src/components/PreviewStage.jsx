@@ -41,8 +41,8 @@ function getActiveCaption(words, t, mode) {
     for (let i = 0; i < words.length; i++) {
       const w = words[i];
       const nextStart = i + 1 < words.length ? words[i + 1].start : w.end + 0.15;
-      const endT = Math.min(nextStart, Math.max(w.end, w.start + 0.12) + 0.12);
-      if (t >= w.start && t <= endT) {
+      const endT = Math.min(nextStart, Math.max(w.end, w.start + 0.06) + 0.12);
+      if (t >= w.start && t < endT) {
         return { mode: 'single', text: w.word };
       }
     }
@@ -55,7 +55,7 @@ function getActiveCaption(words, t, mode) {
       const w = chunk[k];
       const nextW = chunk[k + 1] || words[g + groupSize];
       const endT = nextW ? Math.min(nextW.start, w.end + 0.15) : w.end + 0.2;
-      if (t >= w.start && t <= Math.max(endT, w.start + 0.1)) {
+      if (t >= w.start && t < endT) {
         return { mode: 'group', chunk, activeIdx: k };
       }
     }
@@ -68,6 +68,7 @@ export default function PreviewStage({
   words,
   outputs,
   safeZone,
+  fonts,
   currentTime,
   duration,
   isPlaying,
@@ -221,6 +222,18 @@ export default function PreviewStage({
 
   const capY = CAP_Y_MAP[project?.capPos || 'lower-mid'] ?? 1330;
   const capOpacity = (Number(project?.capOpacity ?? 100) / 100).toFixed(2);
+  const hookSize = Number(project?.hookSize ?? 66);
+  const capSize = Number(project?.capSize ?? (project?.capMode === 'group' ? 62 : 78));
+  const capGlow = project?.capGlow !== false;
+
+  const resolveFontFamily = (fontId) => {
+    const found = (fonts || []).find((f) => f.id === fontId);
+    const fam = found?.cssFamily || fontId || 'Be Vietnam Pro Bold';
+    return `'${fam}', 'Be Vietnam Pro', 'Inter', 'Segoe UI', sans-serif`;
+  };
+  const hookFontFamily = resolveFontFamily(project?.hookFont || 'Be Vietnam Pro Bold');
+  const capFontFamily = resolveFontFamily(project?.capFont || 'Be Vietnam Pro Bold');
+  const hookWrapChars = Math.max(16, Math.round(24 * (66 / Math.max(32, hookSize))));
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s % 1) * 10)}`;
 
   return (
@@ -371,15 +384,16 @@ export default function PreviewStage({
                 className="absolute left-1/2 z-20 w-[940px] text-center pointer-events-none"
               >
                 <div
-                  className="font-caption font-bold text-white whitespace-pre-line leading-[1.15]"
+                  className="font-bold text-white whitespace-pre-line leading-[1.15]"
                   style={{
-                    fontSize: '66px',
-                    WebkitTextStroke: '4px #000000',
+                    fontFamily: hookFontFamily,
+                    fontSize: `${hookSize}px`,
+                    WebkitTextStroke: `${Math.max(2.5, hookSize * 0.068).toFixed(1)}px #000000`,
                     paintOrder: 'stroke fill',
-                    textShadow: '0 0 28px rgba(0,0,0,0.88), 0 4px 12px rgba(0,0,0,0.95)',
+                    textShadow: '0 0 28px rgba(0,0,0,0.88)',
                   }}
                 >
-                  {wrapHook(project.hook, 24)}
+                  {wrapHook(project.hook, hookWrapChars)}
                 </div>
               </div>
             )}
@@ -396,26 +410,29 @@ export default function PreviewStage({
               >
                 {activeCap.mode === 'single' ? (
                   <span
-                    className="font-caption font-bold inline-block"
+                    className="font-bold inline-block whitespace-nowrap"
                     style={{
-                      fontSize: '78px',
+                      fontFamily: capFontFamily,
+                      fontSize: `${capSize}px`,
                       color: '#FDE047',
-                      WebkitTextStroke: '4.5px #000000',
+                      WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
                       paintOrder: 'stroke fill',
-                      textShadow:
-                        '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45), 0 4px 10px rgba(0,0,0,0.9)',
+                      textShadow: capGlow
+                        ? '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45)'
+                        : '0 4px 10px rgba(0,0,0,0.85)',
                     }}
                   >
                     {activeCap.text}
                   </span>
                 ) : (
                   <span
-                    className="font-caption font-bold inline-flex items-center justify-center gap-4 flex-wrap"
+                    className="font-bold inline-flex items-center justify-center gap-4 flex-wrap"
                     style={{
-                      fontSize: '62px',
-                      WebkitTextStroke: '4px #000000',
+                      fontFamily: capFontFamily,
+                      fontSize: `${capSize}px`,
+                      WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
                       paintOrder: 'stroke fill',
-                      textShadow: '0 4px 12px rgba(0,0,0,0.9)',
+                      textShadow: '0 4px 12px rgba(0,0,0,0.88)',
                     }}
                   >
                     {activeCap.chunk.map((cw, idx) => (
@@ -423,10 +440,10 @@ export default function PreviewStage({
                         key={`${cw.word}-${idx}`}
                         style={{
                           color: idx === activeCap.activeIdx ? '#FDE047' : '#FFFFFF',
-                          transform: idx === activeCap.activeIdx ? 'scale(1.07)' : 'scale(1)',
+                          transform: idx === activeCap.activeIdx ? 'scale(1.06)' : 'scale(1)',
                           textShadow:
-                            idx === activeCap.activeIdx
-                              ? '0 0 24px rgba(250,204,21,0.75), 0 4px 10px rgba(0,0,0,0.9)'
+                            idx === activeCap.activeIdx && capGlow
+                              ? '0 0 24px rgba(250,204,21,0.75)'
                               : undefined,
                         }}
                       >

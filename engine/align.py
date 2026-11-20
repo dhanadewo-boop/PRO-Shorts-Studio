@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from faster_whisper import WhisperModel
 
 STUDIO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -144,6 +145,26 @@ def main():
     ref_text = load_reference_script(args.script)
     ref_tokens = clean_script_tokens(ref_text) if ref_text else []
 
+    # If input is a video file (.mp4/.mov/.mkv/.webm), extract clean 16kHz mono wav via FFmpeg first
+    transcribe_src = args.audio
+    temp_wav = ""
+    ext = os.path.splitext(args.audio)[1].lower()
+    if ext in (".mp4", ".mov", ".mkv", ".webm", ".m4v"):
+        fd, temp_wav = tempfile.mkstemp(prefix="pro_shorts_align_", suffix=".wav")
+        os.close(fd)
+        print(f"[Align] Extracting audio track from video {os.path.basename(args.audio)}...", flush=True)
+        ext_res = subprocess.run(
+            [FFMPEG_PATH, "-y", "-i", args.audio, "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", temp_wav],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="ignore",
+        )
+        if ext_res.returncode != 0 or not os.path.isfile(temp_wav):
+            raise RuntimeError(f"Failed to extract audio from video:\n{ext_res.stderr[-800:]}")
+        transcribe_src = temp_wav
+
     local_model_dir = os.path.join(WHISPER_MODELS_DIR, f"faster-whisper-{args.model}")
     model_ref = local_model_dir if os.path.isfile(os.path.join(local_model_dir, "model.bin")) else args.model
     device = _CFG_WHISPER.get("device", "cpu")
@@ -153,28 +174,35 @@ def main():
 
     initial_prompt = ref_text[:400] if ref_text else None
     print(f"[Align] Transcribing {os.path.basename(args.audio)} ({audio_dur}s)...", flush=True)
-    segments, _info = model.transcribe(
-        args.audio,
-        language=args.lang,
-        word_timestamps=True,
-        vad_filter=True,
-        initial_prompt=initial_prompt,
-    )
+    try:
+        segments, _info = model.transcribe(
+            transcribe_src,
+            language=args.lang,
+            word_timestamps=True,
+            vad_filter=True,
+            initial_prompt=initial_prompt,
+        )
 
-    whisper_words = []
-    for seg in segments:
-        if not seg.words:
-            continue
-        for w in seg.words:
-            tok = w.word.strip()
-            tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$", "", tok)
-            if not tok_clean:
+        whisper_words = []
+        for seg in segments:
+            if not seg.words:
                 continue
-            whisper_words.append({
-                "word": tok_clean,
-                "start": round(float(w.start), 3),
-                "end": round(float(w.end), 3),
-            })
+            for w in seg.words:
+                tok = w.word.strip()
+                tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$", "", tok)
+                if not tok_clean:
+                    continue
+                whisper_words.append({
+                    "word": tok_clean,
+                    "start": round(float(w.start), 3),
+                    "end": round(float(w.end), 3),
+                })
+    finally:
+        if temp_wav and os.path.isfile(temp_wav):
+            try:
+                os.remove(temp_wav)
+            except OSError:
+                pass
 
     final_words = align_to_reference(whisper_words, ref_tokens) if ref_tokens else whisper_words
 

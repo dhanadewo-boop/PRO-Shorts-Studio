@@ -22,6 +22,7 @@ const CAP_POSITIONS = [
 export default function InspectorPanel({
   project,
   assets,
+  fonts,
   isDirty,
   isBusy,
   busyLabel,
@@ -35,6 +36,9 @@ export default function InspectorPanel({
   if (!project) return null;
 
   const isDailyPsych = project.channel === 'daily-psychology';
+  const fontList = fonts?.length
+    ? fonts
+    : [{ id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)' }];
   const videoAssets = (assets || []).filter((a) => /\.(mp4|mov|webm|mkv)$/i.test(a.name));
 
   const updateField = (key, value) => {
@@ -99,6 +103,39 @@ export default function InspectorPanel({
             }
             className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-sky-400 resize-none"
           />
+
+          <div className="grid grid-cols-12 gap-2 items-end">
+            <label className="col-span-7 space-y-1">
+              <span className="text-[11px] text-slate-400">Font Hook</span>
+              <select
+                value={project.hookFont || 'Be Vietnam Pro Bold'}
+                onChange={(e) => updateField('hookFont', e.target.value)}
+                className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200"
+              >
+                {fontList.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="col-span-5 space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Ukuran</span>
+                <span className="font-mono-num text-sky-300">{project.hookSize ?? 66}px</span>
+              </div>
+              <input
+                type="range"
+                min="36"
+                max="96"
+                step="2"
+                value={project.hookSize ?? 66}
+                onChange={(e) => updateField('hookSize', Number(e.target.value))}
+                className="w-full accent-sky-400"
+              />
+            </label>
+          </div>
+
           <div className="grid grid-cols-2 gap-2.5">
             <label className="space-y-1">
               <div className="flex justify-between text-[11px] text-slate-400">
@@ -142,26 +179,68 @@ export default function InspectorPanel({
 
           <div className="grid grid-cols-2 gap-1.5">
             <button
-              onClick={() => updateField('capMode', 'single')}
+              onClick={() => onChangeProject({ ...project, capMode: 'single', capSize: project.capSize === 62 ? 78 : (project.capSize ?? 78) })}
               className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
                 (project.capMode || 'single') === 'single'
                   ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
                   : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
               }`}
             >
-              1 Kata Kuning Glow
+              1 Kata Kuning
             </button>
             <button
-              onClick={() => updateField('capMode', 'group')}
+              onClick={() => onChangeProject({ ...project, capMode: 'group', capSize: project.capSize === 78 ? 62 : (project.capSize ?? 62) })}
               className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
                 project.capMode === 'group'
                   ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
                   : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
               }`}
             >
-              3 Kata Active Group
+              3 Kata Group
             </button>
           </div>
+
+          <div className="grid grid-cols-12 gap-2 items-end">
+            <label className="col-span-7 space-y-1">
+              <span className="text-[11px] text-slate-400">Font Caption</span>
+              <select
+                value={project.capFont || 'Be Vietnam Pro Bold'}
+                onChange={(e) => updateField('capFont', e.target.value)}
+                className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200"
+              >
+                {fontList.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="col-span-5 space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Ukuran</span>
+                <span className="font-mono-num text-yellow-300">{project.capSize ?? 78}px</span>
+              </div>
+              <input
+                type="range"
+                min="40"
+                max="116"
+                step="2"
+                value={project.capSize ?? 78}
+                onChange={(e) => updateField('capSize', Number(e.target.value))}
+                className="w-full accent-yellow-400"
+              />
+            </label>
+          </div>
+
+          <label className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0a0f1a] border border-slate-800 cursor-pointer">
+            <span className="text-[11px] font-semibold text-slate-300">Efek Glow Kuning (Matikan jika ingin outline bersih)</span>
+            <input
+              type="checkbox"
+              checked={project.capGlow !== false}
+              onChange={(e) => updateField('capGlow', e.target.checked)}
+              className="accent-yellow-400 ml-2"
+            />
+          </label>
 
           <div>
             <div className="text-[11px] text-slate-400 mb-1">Posisi Caption</div>
@@ -207,56 +286,64 @@ export default function InspectorPanel({
             <span>BGM &amp; Audio Mixing</span>
           </div>
 
-          <label className="block space-y-1">
-            <div className="flex justify-between text-[11px] text-slate-400">
-              <span>Volume BGM</span>
-              <span className="font-mono-num text-emerald-300">
-                {Math.round(Number(project.bgmVol ?? 0.14) * 100)}% ({Number(project.bgmVol ?? 0.14).toFixed(2)})
-              </span>
+          {project.useVideoAudio ? (
+            <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-[11px] text-emerald-200 leading-relaxed">
+              Mode <b>Video Jadi</b> aktif — audio VO &amp; BGM yang sudah ada di dalam file MP4 dipertahankan utuh (hanya menambahkan Hook &amp; Auto-Caption).
             </div>
-            <input
-              type="range"
-              min="0"
-              max="0.40"
-              step="0.01"
-              value={project.bgmVol ?? 0.14}
-              onChange={(e) => updateField('bgmVol', Number(e.target.value))}
-              className="w-full accent-emerald-400"
-            />
-          </label>
+          ) : (
+            <>
+              <label className="block space-y-1">
+                <div className="flex justify-between text-[11px] text-slate-400">
+                  <span>Volume BGM</span>
+                  <span className="font-mono-num text-emerald-300">
+                    {Math.round(Number(project.bgmVol ?? 0.14) * 100)}% ({Number(project.bgmVol ?? 0.14).toFixed(2)})
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="0.40"
+                  step="0.01"
+                  value={project.bgmVol ?? 0.14}
+                  onChange={(e) => updateField('bgmVol', Number(e.target.value))}
+                  className="w-full accent-emerald-400"
+                />
+              </label>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <label className="space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Fade Out</span>
-                <span className="font-mono-num text-emerald-300">{Number(project.fadeOut ?? 2).toFixed(1)}s</span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="space-y-1">
+                  <div className="flex justify-between text-[11px] text-slate-400">
+                    <span>Fade Out</span>
+                    <span className="font-mono-num text-emerald-300">{Number(project.fadeOut ?? 2).toFixed(1)}s</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="5"
+                    step="0.2"
+                    value={project.fadeOut ?? 2.0}
+                    onChange={(e) => updateField('fadeOut', Number(e.target.value))}
+                    className="w-full accent-emerald-400"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <div className="flex justify-between text-[11px] text-slate-400">
+                    <span>Pad Akhir</span>
+                    <span className="font-mono-num text-emerald-300">{Number(project.padEnd ?? 0.4).toFixed(1)}s</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1.5"
+                    step="0.1"
+                    value={project.padEnd ?? 0.4}
+                    onChange={(e) => updateField('padEnd', Number(e.target.value))}
+                    className="w-full accent-emerald-400"
+                  />
+                </label>
               </div>
-              <input
-                type="range"
-                min="0"
-                max="5"
-                step="0.2"
-                value={project.fadeOut ?? 2.0}
-                onChange={(e) => updateField('fadeOut', Number(e.target.value))}
-                className="w-full accent-emerald-400"
-              />
-            </label>
-            <label className="space-y-1">
-              <div className="flex justify-between text-[11px] text-slate-400">
-                <span>Pad Akhir</span>
-                <span className="font-mono-num text-emerald-300">{Number(project.padEnd ?? 0.4).toFixed(1)}s</span>
-              </div>
-              <input
-                type="range"
-                min="0"
-                max="1.5"
-                step="0.1"
-                value={project.padEnd ?? 0.4}
-                onChange={(e) => updateField('padEnd', Number(e.target.value))}
-                className="w-full accent-emerald-400"
-              />
-            </label>
-          </div>
+            </>
+          )}
         </section>
 
         {/* 4. Slot Replace Klip Google Flow (Daily Psychology) */}

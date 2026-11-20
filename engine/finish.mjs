@@ -12,15 +12,20 @@ function parseArgs() {
   const opts = {
     video: '',
     audio: '',
+    useVideoAudio: false,   // Keep embedded audio from --video (for ready-made MP4: Hook + Caption only)
     words: '',
     out: '',
     hook: '',
     hookDur: 3.0,
     hookY: 250,
-    capMode: 'single',      // 'single' (1-word yellow glow like Video 39/Part 1) | 'group' (3-word active highlight)
+    hookFont: 'Be Vietnam Pro Bold',
+    hookSize: 66,
+    capMode: 'single',      // 'single' (1-word yellow) | 'group' (3-word active highlight)
     capPos: 'lower-mid',    // 'top' | 'upper-mid' | 'lower-mid' | 'bottom'
-    capSize: 0,             // auto based on mode
+    capFont: 'Be Vietnam Pro Bold',
+    capSize: 0,             // auto based on mode (78 single / 62 group)
     capOpacity: 100,        // 0-100
+    capGlow: true,          // yellow halo glow behind caption
     bgm: '',
     bgmVol: 0.14,
     fadeOut: 2.0,
@@ -31,49 +36,66 @@ function parseArgs() {
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--video') opts.video = path.resolve(args[++i]);
-    else if (a === '--audio') opts.audio = path.resolve(args[++i]);
+    else if (a === '--audio') opts.audio = args[++i] ? path.resolve(args[i]) : '';
+    else if (a === '--use-video-audio') opts.useVideoAudio = true;
     else if (a === '--words') opts.words = path.resolve(args[++i]);
     else if (a === '--out') opts.out = path.resolve(args[++i]);
     else if (a === '--hook') opts.hook = args[++i];
     else if (a === '--hook-dur') opts.hookDur = Number(args[++i]);
     else if (a === '--hook-y') opts.hookY = Number(args[++i]);
+    else if (a === '--hook-font') opts.hookFont = args[++i];
+    else if (a === '--hook-size') opts.hookSize = Number(args[++i]);
     else if (a === '--cap-mode') opts.capMode = args[++i];
     else if (a === '--cap-pos') opts.capPos = args[++i];
+    else if (a === '--cap-font') opts.capFont = args[++i];
     else if (a === '--cap-size') opts.capSize = Number(args[++i]);
     else if (a === '--cap-opacity') opts.capOpacity = Number(args[++i]);
+    else if (a === '--cap-glow') opts.capGlow = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
+    else if (a === '--no-cap-glow') opts.capGlow = false;
     else if (a === '--bgm') opts.bgm = args[++i] ? path.resolve(args[i]) : '';
     else if (a === '--bgm-vol') opts.bgmVol = Number(args[++i]);
     else if (a === '--fade-out') opts.fadeOut = Number(args[++i]);
     else if (a === '--pad-end') opts.padEnd = Number(args[++i]);
     else if (a === '--replace') {
-      // format: start-end=clipPath
       const spec = args[++i];
       const eq = spec.indexOf('=');
       const [s, e] = spec.slice(0, eq).split('-').map(Number);
       opts.replaces.push({ start: s, end: e, clip: path.resolve(spec.slice(eq + 1)) });
     }
   }
-  if (!opts.video || !opts.audio || !opts.out) {
-    throw new Error('Required: --video <mp4> --audio <mp3> --out <mp4> [--words <words.json>]');
+
+  // Auto-enable useVideoAudio when --audio is omitted or points to the same file as --video
+  if (!opts.audio || (opts.video && opts.audio.toLowerCase() === opts.video.toLowerCase())) {
+    opts.useVideoAudio = true;
+  }
+
+  if (!opts.video || !opts.out) {
+    throw new Error('Required: --video <mp4> --out <mp4> [--audio <mp3> | --use-video-audio] [--words <words.json>]');
   }
   return opts;
 }
 
-function probeDuration(mediaPath) {
+function probeMedia(mediaPath) {
   const res = spawnSync(FFMPEG_PATH, ['-i', mediaPath], { encoding: 'utf8' });
-  const m = (res.stderr || '').match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
-  if (!m) return 0;
-  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  const stderr = res.stderr || '';
+  const m = stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  const duration = m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0;
+  const hasAudio = /Stream #\d+:\d+.*Audio:/.test(stderr);
+  return { duration, hasAudio };
 }
 
-function fmtAssTime(sec) {
-  const s = Math.max(0, sec);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const rem = s % 60;
-  const whole = Math.floor(rem);
-  const cs = Math.min(99, Math.round((rem - whole) * 100));
-  return `${h}:${String(m).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+function toCs(sec) {
+  return Math.max(0, Math.round(Number(sec || 0) * 100));
+}
+
+function fmtCsTime(totalCs) {
+  const cs = Math.max(0, Math.round(totalCs));
+  const totalSec = Math.floor(cs / 100);
+  const remCs = cs % 100;
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(remCs).padStart(2, '0')}`;
 }
 
 function escAssText(t) {
@@ -94,7 +116,6 @@ function wrapHookLines(text, maxChars = 24) {
 }
 
 function opacityToAssAlpha(pct) {
-  // ASS alpha: 00 = opaque, FF = transparent
   const clamped = Math.max(0, Math.min(100, pct));
   const a = Math.round(((100 - clamped) / 100) * 255);
   return a.toString(16).toUpperCase().padStart(2, '0');
@@ -104,16 +125,25 @@ function buildAssContent(opts, words) {
   const posYMap = {
     'top': 340,
     'upper-mid': 640,
-    'lower-mid': 1330,  // Matches Video 39 Daily Psychology exact visual sweet spot
-    'bottom': 1580,     // Matches Part 1 Solo Builder exact clean bottom zone
+    'lower-mid': 1330,
+    'bottom': 1580,
   };
   const capY = posYMap[opts.capPos] ?? 1330;
   const alphaHex = opacityToAssAlpha(opts.capOpacity);
-  const capSize = opts.capSize || (opts.capMode === 'single' ? 78 : 62);
+  const capSize = opts.capSize > 0 ? opts.capSize : (opts.capMode === 'single' ? 78 : 62);
+  const hookSize = opts.hookSize > 0 ? opts.hookSize : 66;
+  const hookFont = opts.hookFont || 'Be Vietnam Pro Bold';
+  const capFont = opts.capFont || 'Be Vietnam Pro Bold';
+  // Scale glow alpha slightly with caption opacity so glow never overpowers translucent text
+  const glowAlphaVal = Math.min(255, Math.round(0x58 + ((100 - Math.max(0, Math.min(100, opts.capOpacity))) / 100) * 165));
+  const glowAlphaHex = glowAlphaVal.toString(16).toUpperCase().padStart(2, '0');
 
-  // ASS colors are &HAABBGGRR&
-  // Yellow #FDE047 -> BGR = 47E0FD
-  // Warm yellow glow #FACC15 -> BGR = 15CCFA
+  // Scale outline slightly with font size for consistent crispness
+  const capOutline = Number((capSize * 0.056).toFixed(1));
+  const hookOutline = Number((hookSize * 0.068).toFixed(1));
+  // Disable drop-shadow offset when glow is enabled so text never looks doubled/stacked
+  const capShadow = opts.capGlow ? 0 : 2.5;
+
   const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
@@ -123,11 +153,11 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: HookGlow,Be Vietnam Pro Bold,66,&H00FFFFFF,&H00FFFFFF,&H55000000,&H00000000,1,0,0,0,100,100,0,0,1,12,0,5,70,70,40,1
-Style: HookMain,Be Vietnam Pro Bold,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H66000000,1,0,0,0,100,100,0,0,1,4.5,2,5,70,70,40,1
-Style: CapGlow,Be Vietnam Pro Bold,${capSize},&HFF47E0FD,&HFF47E0FD,&H5815CCFA,&H00000000,1,0,0,0,100,100,0,0,1,11,0,5,70,70,40,1
-Style: CapMain,Be Vietnam Pro Bold,${capSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,4.5,1.5,5,70,70,40,1
-Style: CapGroupMain,Be Vietnam Pro Bold,${capSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,4.5,1.5,5,70,70,40,1
+Style: HookGlow,${hookFont},${hookSize},&HFF000000,&HFF000000,&H55000000,&H00000000,1,0,0,0,100,100,0,0,1,12,0,5,70,70,40,1
+Style: HookMain,${hookFont},${hookSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,${hookOutline},0,5,70,70,40,1
+Style: CapGlow,${capFont},${capSize},&HFF47E0FD,&HFF47E0FD,&H${glowAlphaHex}15CCFA,&H00000000,1,0,0,0,100,100,0,0,1,11,0,5,70,70,40,1
+Style: CapMain,${capFont},${capSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,${capOutline},${capShadow},5,70,70,40,1
+Style: CapGroupMain,${capFont},${capSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,${capOutline},2,5,70,70,40,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -135,44 +165,63 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
   const events = [];
 
-  // 1) Teks Hook Besar (2-3s awal, smooth fade in/out)
+  // 1) Teks Hook Besar (2-3s awal, smooth fade in/out, no double shadow)
   if (opts.hook && opts.hook.trim()) {
-    const hookText = wrapHookLines(escAssText(opts.hook), 24);
-    const tEnd = fmtAssTime(opts.hookDur);
+    const hookText = wrapHookLines(escAssText(opts.hook), Math.max(16, Math.round(24 * (66 / hookSize))));
+    const tEnd = fmtCsTime(toCs(opts.hookDur));
     events.push(`Dialogue: 0,0:00:00.00,${tEnd},HookGlow,,0,0,0,,{\\an5\\pos(540,${opts.hookY})\\blur14\\fad(150,280)}${hookText}`);
     events.push(`Dialogue: 1,0:00:00.00,${tEnd},HookMain,,0,0,0,,{\\an5\\pos(540,${opts.hookY})\\fad(150,280)}${hookText}`);
   }
 
-  // 2) Auto-Caption from words.json
+  // 2) Auto-Caption from words.json — strictly non-overlapping in integer centiseconds!
   if (words && words.length > 0) {
+    // Normalize monotonic centisecond boundaries so NO two events can ever overlap on the same frame
+    const slots = [];
+    for (let i = 0; i < words.length; i++) {
+      const prevEnd = i > 0 ? slots[i - 1].endCs : 0;
+      const startCs = Math.max(prevEnd, toCs(words[i].start));
+      const rawEndCs = Math.max(startCs + 4, toCs(words[i].end));
+      slots.push({ word: words[i].word, startCs, endCs: rawEndCs });
+    }
+    // Second pass: clamp each slot's end strictly <= next slot's start
+    for (let i = 0; i < slots.length - 1; i++) {
+      const nextStart = slots[i + 1].startCs;
+      if (slots[i].endCs > nextStart) {
+        slots[i].endCs = nextStart;
+      }
+    }
+
     if (opts.capMode === 'single') {
-      // Exact Video 39 / Part 1 signature: 1 bold yellow glowing word at a time with subtle pop
-      for (let i = 0; i < words.length; i++) {
-        const w = words[i];
-        const nextStart = i + 1 < words.length ? words[i + 1].start : w.end + 0.15;
-        // Bridge tiny pauses (<0.22s) smoothly so caption never flickers
-        const endT = Math.min(nextStart, Math.max(w.end, w.start + 0.12) + 0.12);
-        const sStr = fmtAssTime(w.start);
-        const eStr = fmtAssTime(endT);
-        const txt = escAssText(w.word);
-        const pop = `\\t(0,65,\\fscx106\\fscy106)\\t(65,140,\\fscx100\\fscy100)`;
-        events.push(`Dialogue: 0,${sStr},${eStr},CapGlow,,0,0,0,,{\\an5\\pos(540,${capY})\\blur14${pop}}${txt}`);
-        events.push(`Dialogue: 1,${sStr},${eStr},CapMain,,0,0,0,,{\\an5\\pos(540,${capY})${pop}}${txt}`);
+      for (let i = 0; i < slots.length; i++) {
+        const cur = slots[i];
+        const nextStart = i + 1 < slots.length ? slots[i + 1].startCs : cur.endCs + 15;
+        // Bridge tiny pauses (<12cs) smoothly without ever exceeding nextStart
+        const endCs = Math.min(nextStart, cur.endCs + 12);
+        if (endCs <= cur.startCs) continue;
+        const sStr = fmtCsTime(cur.startCs);
+        const eStr = fmtCsTime(endCs);
+        const txt = escAssText(cur.word);
+        const pop = `\\t(0,60,\\fscx106\\fscy106)\\t(60,130,\\fscx100\\fscy100)`;
+        if (opts.capGlow) {
+          events.push(`Dialogue: 0,${sStr},${eStr},CapGlow,,0,0,0,,{\\an5\\q2\\pos(540,${capY})\\blur14${pop}}${txt}`);
+        }
+        events.push(`Dialogue: 1,${sStr},${eStr},CapMain,,0,0,0,,{\\an5\\q2\\pos(540,${capY})${pop}}${txt}`);
       }
     } else {
-      // Group mode: 3 words displayed, active word highlighted yellow
+      // Group mode: 3 words displayed, active word highlighted yellow — strictly clamped <= nextStart
       const groupSize = 3;
-      for (let g = 0; g < words.length; g += groupSize) {
-        const chunk = words.slice(g, g + groupSize);
+      for (let g = 0; g < slots.length; g += groupSize) {
+        const chunk = slots.slice(g, g + groupSize);
         for (let k = 0; k < chunk.length; k++) {
-          const w = chunk[k];
-          const nextW = chunk[k + 1] || words[g + groupSize];
-          const endT = nextW ? Math.min(nextW.start, w.end + 0.15) : w.end + 0.2;
-          const sStr = fmtAssTime(w.start);
-          const eStr = fmtAssTime(Math.max(endT, w.start + 0.1));
+          const cur = chunk[k];
+          const nextSlot = chunk[k + 1] || slots[g + groupSize];
+          const endCs = nextSlot ? Math.min(nextSlot.startCs, cur.endCs + 15) : cur.endCs + 20;
+          if (endCs <= cur.startCs) continue;
+          const sStr = fmtCsTime(cur.startCs);
+          const eStr = fmtCsTime(endCs);
           const line = chunk.map((cw, idx) => {
             const t = escAssText(cw.word);
-            if (idx === k) return `{\\1c&H${alphaHex}47E0FD&\\fscx106\\fscy106}${t}{\\1c&H${alphaHex}FFFFFF&\\fscx100\\fscy100}`;
+            if (idx === k) return `{\\1c&H${alphaHex}47E0FD&\\fscx105\\fscy105}${t}{\\1c&H${alphaHex}FFFFFF&\\fscx100\\fscy100}`;
             return t;
           }).join(' ');
           events.push(`Dialogue: 1,${sStr},${eStr},CapGroupMain,,0,0,0,,{\\an5\\pos(540,${capY})}${line}`);
@@ -185,7 +234,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 }
 
 function escapeFfmpegFilterPath(p) {
-  // Windows path inside FFmpeg filter: forward slashes + escape colon
   return p.replace(/\\/g, '/').replace(/:/g, '\\:').replace(/'/g, "\\'");
 }
 
@@ -193,52 +241,68 @@ function main() {
   const opts = parseArgs();
   fs.mkdirSync(path.dirname(opts.out), { recursive: true });
 
-  const vidDur = probeDuration(opts.video);
-  const audDur = probeDuration(opts.audio);
-  const targetDur = Number((audDur + opts.padEnd).toFixed(3));
+  const vidInfo = probeMedia(opts.video);
+  const vidDur = vidInfo.duration;
 
-  console.log(`[Finish] Video: ${path.basename(opts.video)} (${vidDur.toFixed(2)}s)`);
-  console.log(`[Finish] Audio: ${path.basename(opts.audio)} (${audDur.toFixed(2)}s) -> Target: ${targetDur.toFixed(2)}s`);
+  let audDur = vidDur;
+  let targetDur = vidDur;
+  if (!opts.useVideoAudio) {
+    audDur = probeMedia(opts.audio).duration;
+    targetDur = Number((audDur + opts.padEnd).toFixed(3));
+  } else {
+    targetDur = Number(vidDur.toFixed(3));
+  }
+
+  console.log(`[Finish] Video: ${path.basename(opts.video)} (${vidDur.toFixed(2)}s, audio=${vidInfo.hasAudio})`);
+  if (opts.useVideoAudio) {
+    console.log(`[Finish] Mode: VIDEO-JADI (keep embedded audio) -> Target: ${targetDur.toFixed(2)}s`);
+  } else {
+    console.log(`[Finish] Audio: ${path.basename(opts.audio)} (${audDur.toFixed(2)}s) -> Target: ${targetDur.toFixed(2)}s`);
+  }
 
   let words = [];
   if (opts.words && fs.existsSync(opts.words)) {
     const data = JSON.parse(fs.readFileSync(opts.words, 'utf8'));
     words = data.words || [];
-    console.log(`[Finish] Loaded ${words.length} aligned words (${opts.capMode} @ ${opts.capPos})`);
+    console.log(`[Finish] Loaded ${words.length} aligned words (${opts.capMode} @ ${opts.capPos}, font="${opts.capFont}", size=${opts.capSize || 'auto'}, glow=${opts.capGlow})`);
   }
 
-  // Generate ASS subtitle + hook file
   const assPath = opts.out.replace(/\.mp4$/i, '.ass');
   fs.writeFileSync(assPath, buildAssContent(opts, words), 'utf8');
 
-  // Build FFmpeg command
   const inputs = [];
   const filterParts = [];
 
-  // Input 0: Main video (loop if significantly shorter than target)
-  const needsLoop = vidDur > 0 && targetDur > vidDur * 1.18;
-  const stretchFactor = (!needsLoop && vidDur > 0 && targetDur > vidDur) ? (targetDur / vidDur) : 1.0;
+  // Input 0: Main video
+  const needsLoop = !opts.useVideoAudio && vidDur > 0 && targetDur > vidDur * 1.18;
+  const stretchFactor = (!opts.useVideoAudio && !needsLoop && vidDur > 0 && targetDur > vidDur) ? (targetDur / vidDur) : 1.0;
 
   if (needsLoop) inputs.push('-stream_loop', '-1');
   inputs.push('-i', opts.video);
 
-  // Input 1: Voiceover audio
-  inputs.push('-i', opts.audio);
+  let nextIdx = 1;
+  let voInputIdx = 0; // default to embedded audio in input 0 when useVideoAudio
+  if (!opts.useVideoAudio) {
+    voInputIdx = nextIdx++;
+    inputs.push('-i', opts.audio);
+  } else if (!vidInfo.hasAudio) {
+    // Fallback silent audio if ready-made video has no audio track
+    voInputIdx = nextIdx++;
+    inputs.push('-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=44100');
+  }
 
-  // Optional Input 2: BGM audio
   let bgmInputIdx = -1;
   if (opts.bgm && fs.existsSync(opts.bgm)) {
-    bgmInputIdx = 2;
+    bgmInputIdx = nextIdx++;
     inputs.push('-stream_loop', '-1', '-i', opts.bgm);
   }
 
-  // Optional Replacement clips (e.g. Google Flow clips)
-  const replaceBaseIdx = bgmInputIdx >= 0 ? 3 : 2;
+  const replaceBaseIdx = nextIdx;
   opts.replaces.forEach((rep) => {
     inputs.push('-stream_loop', '-1', '-i', rep.clip);
   });
 
-  // Video filter chain: normalize 1080x1920 30fps SAR 1:1 + gentle stretch if needed
+  // Video filter chain
   let vChain = `[0:v]`;
   if (stretchFactor > 1.001) {
     vChain += `setpts=${stretchFactor.toFixed(5)}*PTS,`;
@@ -247,7 +311,6 @@ function main() {
   filterParts.push(vChain);
 
   let curV = 'vbase';
-  // Splice Google Flow replacement clips cleanly onto time windows
   opts.replaces.forEach((rep, idx) => {
     const inIdx = replaceBaseIdx + idx;
     const dur = Math.max(0.2, rep.end - rep.start);
@@ -262,16 +325,16 @@ function main() {
     curV = nextLabel;
   });
 
-  // Burn ASS Hook + Auto-Caption using bundled BeVietnamPro-Bold font
+  // Burn ASS Hook + Auto-Caption
   const escAss = escapeFfmpegFilterPath(assPath);
   const escFonts = escapeFfmpegFilterPath(FONTS_DIR);
   filterParts.push(`[${curV}]ass='${escAss}':fontsdir='${escFonts}',format=yuv420p[vout]`);
 
-  // Audio filter chain: VO + optional BGM with smooth fade-out
+  // Audio filter chain
   if (bgmInputIdx >= 0) {
     const fadeStart = Math.max(0, targetDur - opts.fadeOut);
     filterParts.push(
-      `[1:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[vo]`
+      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[vo]`
     );
     filterParts.push(
       `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=duration=${targetDur.toFixed(3)},volume=${opts.bgmVol.toFixed(3)},afade=t=out:st=${fadeStart.toFixed(3)}:d=${opts.fadeOut.toFixed(3)}[bgm]`
@@ -279,7 +342,7 @@ function main() {
     filterParts.push(`[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]`);
   } else {
     filterParts.push(
-      `[1:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[aout]`
+      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[aout]`
     );
   }
 
@@ -328,4 +391,3 @@ function main() {
 }
 
 main();
-

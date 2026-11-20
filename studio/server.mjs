@@ -79,14 +79,20 @@ function defaultProject(channel, slug, epDir) {
     scenePath: '',
     renderDuration: 23.0,
     videoPath: '',
+    useVideoAudio: false,
     audioPath: '',
     bgmPath: '',
     hook: '',
     hookDur: 3.0,
     hookY: 250,
+    hookFont: 'Be Vietnam Pro Bold',
+    hookSize: 66,
     capMode: 'single',
     capPos: isPsych ? 'lower-mid' : 'bottom',
+    capFont: 'Be Vietnam Pro Bold',
+    capSize: 78,
     capOpacity: 100,
+    capGlow: true,
     bgmVol: 0.14,
     fadeOut: 2.0,
     padEnd: 0.4,
@@ -290,10 +296,26 @@ function createJob(type, channel, slug, cmd, args, onComplete) {
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 
-// Serve local fonts directory (e.g., BeVietnamPro-Bold.ttf) so preview matches FFmpeg ASS 1:1
+// Serve local fonts directory (e.g., BeVietnamPro-Bold.ttf) & Windows system fonts for 1:1 preview
 if (CONFIG.paths.fontsDir && fs.existsSync(CONFIG.paths.fontsDir)) {
   app.use('/fonts', express.static(CONFIG.paths.fontsDir));
 }
+const WIN_FONTS_DIR = 'C:\\Windows\\Fonts';
+if (fs.existsSync(WIN_FONTS_DIR)) {
+  app.use('/fonts-win', express.static(WIN_FONTS_DIR));
+}
+
+const FONT_CATALOG = [
+  { id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)', cssFamily: 'Be Vietnam Pro Bold', url: '/fonts/BeVietnamPro-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Bold.ttf') },
+  { id: 'Be Vietnam Pro Medium', label: 'Be Vietnam Pro Medium', cssFamily: 'Be Vietnam Pro Medium', url: '/fonts/BeVietnamPro-Medium.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Medium.ttf') },
+  { id: 'UTM Kabel KT', label: 'UTM Kabel KT (Geometric)', cssFamily: 'UTM Kabel KT', url: '/fonts/UTM Kabel KT.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'UTM Kabel KT.ttf') },
+  { id: 'Charm Bold', label: 'Charm Bold (Script)', cssFamily: 'Charm Bold', url: '/fonts/Charm-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Charm-Bold.ttf') },
+  { id: 'Impact', label: 'Impact (Viral Bold)', cssFamily: 'Impact', url: '/fonts-win/impact.ttf', file: path.join(WIN_FONTS_DIR, 'impact.ttf') },
+  { id: 'Arial', label: 'Arial Bold (Clean)', cssFamily: 'Arial Bold Local', url: '/fonts-win/arialbd.ttf', file: path.join(WIN_FONTS_DIR, 'arialbd.ttf') },
+  { id: 'Segoe UI', label: 'Segoe UI Bold (Modern)', cssFamily: 'Segoe UI Bold Local', url: '/fonts-win/segoeuib.ttf', file: path.join(WIN_FONTS_DIR, 'segoeuib.ttf') },
+  { id: 'Bahnschrift', label: 'Bahnschrift (Condensed)', cssFamily: 'Bahnschrift Local', url: '/fonts-win/bahnschrift.ttf', file: path.join(WIN_FONTS_DIR, 'bahnschrift.ttf') },
+  { id: 'Calibri', label: 'Calibri Bold (Soft)', cssFamily: 'Calibri Bold Local', url: '/fonts-win/calibrib.ttf', file: path.join(WIN_FONTS_DIR, 'calibrib.ttf') },
+];
 
 // Serve scenes directory for live HTML scene preview iframe
 app.use('/scene-preview', express.static(path.join(STUDIO_ROOT, 'scenes')));
@@ -344,10 +366,18 @@ app.get('/api/config', (_req, res) => {
     }
   }
 
+  const fonts = FONT_CATALOG.filter((f) => f.file && fs.existsSync(f.file)).map(({ id, label, cssFamily, url }) => ({
+    id,
+    label,
+    cssFamily,
+    url,
+  }));
+
   res.json({
     channels: CHANNELS,
     safeZone: CONFIG.safeZone,
     video: CONFIG.video,
+    fonts,
     scenes,
     sharedVideos,
     sharedAudios,
@@ -587,14 +617,19 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
     fs.mkdirSync(outDir, { recursive: true });
 
     if (type === 'align') {
-      if (!project.audioPath || !fs.existsSync(project.audioPath)) {
-        return res.status(400).json({ error: 'Pilih atau upload file Audio VO (.mp3/.wav) terlebih dahulu.' });
+      const alignAudioSrc = project.useVideoAudio ? project.videoPath : project.audioPath;
+      if (!alignAudioSrc || !fs.existsSync(alignAudioSrc)) {
+        return res.status(400).json({
+          error: project.useVideoAudio
+            ? 'Pilih atau upload Video Jadi (.mp4) terlebih dahulu.'
+            : 'Pilih atau upload file Audio VO (.mp3/.wav) terlebih dahulu.',
+        });
       }
       const scriptPath = path.join(epDir, 'script.txt');
       const wordsOut = path.join(epDir, 'words.json');
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'align.py'),
-        '--audio', project.audioPath,
+        '--audio', alignAudioSrc,
         '--out', wordsOut,
         '--model', CONFIG.whisper.defaultModel || 'base',
         '--lang', CONFIG.whisper.defaultLang || 'id',
@@ -642,28 +677,38 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (!project.videoPath || !fs.existsSync(project.videoPath)) {
         return res.status(400).json({ error: 'Video sumber belum dipilih atau belum dirender.' });
       }
-      if (!project.audioPath || !fs.existsSync(project.audioPath)) {
+      const useVideoAudio = Boolean(project.useVideoAudio || !project.audioPath);
+      if (!useVideoAudio && !fs.existsSync(project.audioPath)) {
         return res.status(400).json({ error: 'Audio VO belum dipilih.' });
       }
       const wordsPath = path.join(epDir, 'words.json');
-      const hasBgm = Boolean(project.bgmPath && fs.existsSync(project.bgmPath));
+      const hasBgm = Boolean(!project.useVideoAudio && project.bgmPath && fs.existsSync(project.bgmPath));
       const outName = hasBgm ? `${slug}_Final_WithBGM_9x16.mp4` : `${slug}_Final_9x16.mp4`;
       const outFile = path.join(outDir, outName);
 
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'finish.mjs'),
         '--video', project.videoPath,
-        '--audio', project.audioPath,
         '--out', outFile,
         '--hook-dur', String(project.hookDur ?? 3.0),
         '--hook-y', String(project.hookY ?? 250),
+        '--hook-font', project.hookFont || 'Be Vietnam Pro Bold',
+        '--hook-size', String(project.hookSize ?? 66),
         '--cap-mode', project.capMode || 'single',
         '--cap-pos', project.capPos || 'lower-mid',
+        '--cap-font', project.capFont || 'Be Vietnam Pro Bold',
+        '--cap-size', String(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
         '--cap-opacity', String(project.capOpacity ?? 100),
+        '--cap-glow', project.capGlow === false ? 'off' : 'on',
         '--bgm-vol', String(project.bgmVol ?? 0.14),
         '--fade-out', String(project.fadeOut ?? 2.0),
         '--pad-end', String(project.padEnd ?? 0.4),
       ];
+      if (useVideoAudio) {
+        args.push('--use-video-audio');
+      } else {
+        args.push('--audio', project.audioPath);
+      }
       if (project.hook && project.hook.trim()) {
         args.push('--hook', project.hook.trim());
       }
