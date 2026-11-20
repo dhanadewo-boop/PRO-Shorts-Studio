@@ -4,6 +4,7 @@ audio/
 models/
 channels/
 node_modules/
+studio/web/dist/
 __pycache__/
 *.pyc
 *.mp4

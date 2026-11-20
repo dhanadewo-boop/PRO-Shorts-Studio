@@ -1,0 +1,28 @@
+{
+  "name": "pro-shorts-studio",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local Shorts/Reels Production Studio (CapCut-free) for Solo Builder & Daily Psychology",
+  "scripts": {
+    "studio": "node studio/server.mjs",
+    "build:web": "vite build --config studio/web/vite.config.js",
+    "dev:web": "vite --config studio/web/vite.config.js",
+    "dev:api": "node studio/server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "lucide-react": "^0.511.0",
+    "multer": "^2.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "wavesurfer.js": "^7.9.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.7",
+    "vite": "^6.3.5"
+  }
+}
+

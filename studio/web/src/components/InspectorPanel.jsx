@@ -1,0 +1,417 @@
+import React, { useRef } from 'react';
+import {
+  Type,
+  Subtitles,
+  Music2,
+  Scissors,
+  Plus,
+  Trash2,
+  Upload,
+  Rocket,
+  Cpu,
+  Save,
+} from 'lucide-react';
+
+const CAP_POSITIONS = [
+  { id: 'top', label: 'Top', y: 340 },
+  { id: 'upper-mid', label: 'Upper-Mid', y: 640 },
+  { id: 'lower-mid', label: 'Lower-Mid', y: 1330 },
+  { id: 'bottom', label: 'Bottom', y: 1580 },
+];
+
+export default function InspectorPanel({
+  project,
+  assets,
+  isDirty,
+  isBusy,
+  busyLabel,
+  onChangeProject,
+  onSaveProject,
+  onUploadClipForSlot,
+  onRenderClean,
+  onRenderFinal,
+}) {
+  const fileRefs = useRef({});
+  if (!project) return null;
+
+  const isDailyPsych = project.channel === 'daily-psychology';
+  const videoAssets = (assets || []).filter((a) => /\.(mp4|mov|webm|mkv)$/i.test(a.name));
+
+  const updateField = (key, value) => {
+    onChangeProject({ ...project, [key]: value });
+  };
+
+  const updateReplace = (idx, patch) => {
+    const next = (project.replaces || []).map((r, i) => (i === idx ? { ...r, ...patch } : r));
+    updateField('replaces', next);
+  };
+
+  const addReplaceSlot = () => {
+    const existing = project.replaces || [];
+    const lastEnd = existing.length ? Number(existing[existing.length - 1].end || 10) + 2 : 12;
+    updateField('replaces', [...existing, { start: lastEnd, end: lastEnd + 3.5, clip: '' }]);
+  };
+
+  const removeReplaceSlot = (idx) => {
+    updateField(
+      'replaces',
+      (project.replaces || []).filter((_, i) => i !== idx)
+    );
+  };
+
+  return (
+    <div className="flex flex-col h-full min-h-0 bg-[#0b101b] border-l border-slate-800/80">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          Finishing Inspector
+        </span>
+        <button
+          onClick={onSaveProject}
+          disabled={!isDirty || isBusy}
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+            isDirty
+              ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+              : 'bg-slate-800/80 text-slate-500 cursor-not-allowed'
+          }`}
+        >
+          <Save className="w-3.5 h-3.5" />
+          {isDirty ? 'Simpan' : 'Tersimpan'}
+        </button>
+      </div>
+
+      {/* Scrollable Settings */}
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+        {/* 1. Teks Hook Besar */}
+        <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+            <Type className="w-4 h-4 text-sky-400" />
+            <span>Teks Hook Besar (Awal Video)</span>
+          </div>
+          <textarea
+            rows={2}
+            value={project.hook || ''}
+            onChange={(e) => updateField('hook', e.target.value)}
+            placeholder={
+              isDailyPsych
+                ? 'mis. Kenapa Kita Menunda Membalas Pesan?'
+                : 'mis. PART 2/4: Otak Analitik & Audit 2 Database'
+            }
+            className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-sky-400 resize-none"
+          />
+          <div className="grid grid-cols-2 gap-2.5">
+            <label className="space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Durasi Hook</span>
+                <span className="font-mono-num text-sky-300">{Number(project.hookDur ?? 3).toFixed(1)}s</span>
+              </div>
+              <input
+                type="range"
+                min="0.5"
+                max="6.0"
+                step="0.1"
+                value={project.hookDur ?? 3.0}
+                onChange={(e) => updateField('hookDur', Number(e.target.value))}
+                className="w-full accent-sky-400"
+              />
+            </label>
+            <label className="space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Posisi Y</span>
+                <span className="font-mono-num text-sky-300">{project.hookY ?? 250}px</span>
+              </div>
+              <input
+                type="range"
+                min="160"
+                max="420"
+                step="5"
+                value={project.hookY ?? 250}
+                onChange={(e) => updateField('hookY', Number(e.target.value))}
+                className="w-full accent-sky-400"
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* 2. Auto-Caption */}
+        <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+            <Subtitles className="w-4 h-4 text-yellow-400" />
+            <span>Auto-Caption (words.json)</span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => updateField('capMode', 'single')}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                (project.capMode || 'single') === 'single'
+                  ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
+                  : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
+              }`}
+            >
+              1 Kata Kuning Glow
+            </button>
+            <button
+              onClick={() => updateField('capMode', 'group')}
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+                project.capMode === 'group'
+                  ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
+                  : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
+              }`}
+            >
+              3 Kata Active Group
+            </button>
+          </div>
+
+          <div>
+            <div className="text-[11px] text-slate-400 mb-1">Posisi Caption</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {CAP_POSITIONS.map((pos) => (
+                <button
+                  key={pos.id}
+                  onClick={() => updateField('capPos', pos.id)}
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition ${
+                    (project.capPos || 'lower-mid') === pos.id
+                      ? 'bg-blue-600/25 text-blue-200 border-blue-500/60'
+                      : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
+                  }`}
+                >
+                  <span>{pos.label}</span>
+                  <span className="font-mono-num text-[10px] opacity-70">y{pos.y}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[11px] text-slate-400">
+              <span>Opacity Caption</span>
+              <span className="font-mono-num text-yellow-300">{project.capOpacity ?? 100}%</span>
+            </div>
+            <input
+              type="range"
+              min="25"
+              max="100"
+              step="5"
+              value={project.capOpacity ?? 100}
+              onChange={(e) => updateField('capOpacity', Number(e.target.value))}
+              className="w-full accent-yellow-400"
+            />
+          </label>
+        </section>
+
+        {/* 3. BGM & Audio Mix */}
+        <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+            <Music2 className="w-4 h-4 text-emerald-400" />
+            <span>BGM &amp; Audio Mixing</span>
+          </div>
+
+          <label className="block space-y-1">
+            <div className="flex justify-between text-[11px] text-slate-400">
+              <span>Volume BGM</span>
+              <span className="font-mono-num text-emerald-300">
+                {Math.round(Number(project.bgmVol ?? 0.14) * 100)}% ({Number(project.bgmVol ?? 0.14).toFixed(2)})
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="0.40"
+              step="0.01"
+              value={project.bgmVol ?? 0.14}
+              onChange={(e) => updateField('bgmVol', Number(e.target.value))}
+              className="w-full accent-emerald-400"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <label className="space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Fade Out</span>
+                <span className="font-mono-num text-emerald-300">{Number(project.fadeOut ?? 2).toFixed(1)}s</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="5"
+                step="0.2"
+                value={project.fadeOut ?? 2.0}
+                onChange={(e) => updateField('fadeOut', Number(e.target.value))}
+                className="w-full accent-emerald-400"
+              />
+            </label>
+            <label className="space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Pad Akhir</span>
+                <span className="font-mono-num text-emerald-300">{Number(project.padEnd ?? 0.4).toFixed(1)}s</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="1.5"
+                step="0.1"
+                value={project.padEnd ?? 0.4}
+                onChange={(e) => updateField('padEnd', Number(e.target.value))}
+                className="w-full accent-emerald-400"
+              />
+            </label>
+          </div>
+        </section>
+
+        {/* 4. Slot Replace Klip Google Flow (Daily Psychology) */}
+        {isDailyPsych && (
+          <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+                <Scissors className="w-4 h-4 text-amber-400" />
+                <span>Replace Klip Google Flow</span>
+              </div>
+              <button
+                onClick={addReplaceSlot}
+                className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35"
+              >
+                <Plus className="w-3 h-3" /> Slot
+              </button>
+            </div>
+
+            {(!project.replaces || project.replaces.length === 0) && (
+              <p className="text-[11px] text-slate-500">
+                Tambahkan slot untuk mengganti segmen footage Pexels dengan klip Google Flow (bisa juga klik &ldquo;+ Tandai Replace&rdquo; di waveform).
+              </p>
+            )}
+
+            <div className="space-y-2">
+              {(project.replaces || []).map((rep, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-2.5 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-amber-300">Slot #{idx + 1}</span>
+                    <button
+                      onClick={() => removeReplaceSlot(idx)}
+                      className="text-slate-500 hover:text-rose-400"
+                      title="Hapus slot"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="text-[10px] text-slate-400">
+                      Start (detik)
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={rep.start}
+                        onChange={(e) => updateReplace(idx, { start: Number(e.target.value) })}
+                        className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
+                      />
+                    </label>
+                    <label className="text-[10px] text-slate-400">
+                      End (detik)
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={rep.end}
+                        onChange={(e) => updateReplace(idx, { end: Number(e.target.value) })}
+                        className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <select
+                      value={rep.clip || ''}
+                      onChange={(e) => updateReplace(idx, { clip: e.target.value })}
+                      className="flex-1 min-w-0 rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-[11px] text-slate-200 truncate"
+                    >
+                      <option value="">-- Pilih klip .mp4 --</option>
+                      {rep.clip && !videoAssets.some((a) => a.path === rep.clip) && (
+                        <option value={rep.clip}>{rep.clip.split(/[\\/]/).pop()}</option>
+                      )}
+                      {videoAssets.map((a) => (
+                        <option key={a.path} value={a.path}>
+                          {a.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      ref={(el) => {
+                        fileRefs.current[idx] = el;
+                      }}
+                      type="file"
+                      accept="video/mp4,video/quicktime,video/webm"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (!f) return;
+                        await onUploadClipForSlot(idx, f);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      onClick={() => fileRefs.current[idx]?.click()}
+                      className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0"
+                      title="Upload klip Google Flow (.mp4)"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 5. Solo Builder Clean Scene Render Trigger */}
+        {!isDailyPsych && project.scenePath && (
+          <section className="rounded-xl bg-[#111827]/90 border border-cyan-500/30 p-3 space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-bold text-cyan-300">
+              <Cpu className="w-4 h-4" />
+              <span>Render HTML Scene (CapCut-Safe)</span>
+            </div>
+            <label className="block space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Durasi Render Clean (detik)</span>
+                <span className="font-mono-num text-cyan-300">{Number(project.renderDuration ?? 23).toFixed(1)}s</span>
+              </div>
+              <input
+                type="number"
+                step="0.5"
+                min="3"
+                max="120"
+                value={project.renderDuration ?? 23.0}
+                onChange={(e) => updateField('renderDuration', Number(e.target.value))}
+                className="w-full font-mono-num rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-white"
+              />
+            </label>
+            <button
+              onClick={onRenderClean}
+              disabled={isBusy}
+              className="w-full py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition disabled:opacity-50"
+            >
+              {isBusy && busyLabel === 'render-clean' ? 'Merender Clean MP4...' : 'Render Clean MP4 (render.mjs)'}
+            </button>
+          </section>
+        )}
+      </div>
+
+      {/* Primary Action Footer */}
+      <div className="p-3.5 border-t border-slate-800/80 bg-[#0d1117] shrink-0">
+        <button
+          onClick={onRenderFinal}
+          disabled={isBusy}
+          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_8px_28px_rgba(37,99,235,0.45)] transition disabled:opacity-50 cursor-pointer"
+        >
+          <Rocket className="w-4 h-4" />
+          {isBusy && busyLabel === 'finish' ? 'Sedang Render Final MP4...' : 'Render Final MP4'}
+        </button>
+      </div>
+    </div>
+  );
+}
+

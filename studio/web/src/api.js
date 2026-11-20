@@ -1,0 +1,85 @@
+export function mediaUrl(filePath, cacheBust = '') {
+  if (!filePath) return '';
+  const q = new URLSearchParams({ path: filePath });
+  if (cacheBust) q.set('v', String(cacheBust));
+  return `/api/media?${q.toString()}`;
+}
+
+async function reqJson(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+export const api = {
+  getConfig: () => reqJson('/api/config'),
+  getProjects: () => reqJson('/api/projects'),
+  createProject: (channel, title, slug = '') =>
+    reqJson('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel, title, slug }),
+    }),
+  getProject: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}`),
+  saveProject: (channel, slug, { project, script }) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ project, script }),
+    }),
+  saveWords: (channel, slug, words) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/words`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ words }),
+    }),
+  uploadAsset: async (channel, slug, kind, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/upload?kind=${encodeURIComponent(kind)}`,
+      { method: 'POST', body: fd }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
+    return data;
+  },
+  importMpt: (channel, slug, taskName) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/import-mpt`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ taskName }),
+    }),
+  startJob: (channel, slug, type, body = {}) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(type)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  streamJob: (jobId, { onLog, onDone, onError }) => {
+    const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
+    es.addEventListener('log', (ev) => {
+      try {
+        onLog?.(JSON.parse(ev.data));
+      } catch {
+        // ignore
+      }
+    });
+    es.addEventListener('done', (ev) => {
+      es.close();
+      try {
+        onDone?.(JSON.parse(ev.data));
+      } catch {
+        onDone?.({ status: 'done' });
+      }
+    });
+    es.onerror = (err) => {
+      es.close();
+      onError?.(err);
+    };
+    return () => es.close();
+  },
+};
+

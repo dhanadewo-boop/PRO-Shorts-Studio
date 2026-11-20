@@ -1,0 +1,889 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  FolderPlus,
+  FolderOpen,
+  Film,
+  Mic,
+  Music,
+  Code2,
+  Upload,
+  Sparkles,
+  Terminal,
+  Type,
+  Image,
+  Download,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  Wand2,
+} from 'lucide-react';
+import { api, mediaUrl } from './api.js';
+import PreviewStage from './components/PreviewStage.jsx';
+import WaveformTimeline from './components/WaveformTimeline.jsx';
+import WordEditor from './components/WordEditor.jsx';
+import InspectorPanel from './components/InspectorPanel.jsx';
+import ThumbnailPanel from './components/ThumbnailPanel.jsx';
+
+const CHANNEL_META = {
+  'solo-builder': {
+    label: 'Solo Builder',
+    desc: 'HTML Scene → Clean MP4 → Final',
+    accent: 'text-blue-400',
+    badge: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+  },
+  'daily-psychology': {
+    label: 'Daily Psychology',
+    desc: 'MPT + Google Flow → Final + Thumb',
+    accent: 'text-amber-400',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  },
+};
+
+export default function App() {
+  const [config, setConfig] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [channel, setChannel] = useState('daily-psychology');
+  const [activeSlug, setActiveSlug] = useState('');
+  const [episodeState, setEpisodeState] = useState(null);
+
+  // Editable project + script state
+  const [project, setProject] = useState(null);
+  const [script, setScript] = useState('');
+  const [isDirty, setIsDirty] = useState(false);
+
+  // New episode bar
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [selectedMpt, setSelectedMpt] = useState('');
+
+  // Playback & preview state
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(25);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [previewSource, setPreviewSource] = useState('edit');
+  const [outputBust, setOutputBust] = useState(Date.now());
+  const seekAudioRef = useRef(null);
+
+  // Bottom dock & jobs
+  const [bottomTab, setBottomTab] = useState('words');
+  const [logs, setLogs] = useState([]);
+  const [busyJob, setBusyJob] = useState(null);
+  const [toast, setToast] = useState(null);
+  const logEndRef = useRef(null);
+
+  // Hidden upload inputs
+  const videoUploadRef = useRef(null);
+  const audioUploadRef = useRef(null);
+  const bgmUploadRef = useRef(null);
+
+  const notify = useCallback((text, type = 'ok') => {
+    setToast({ text, type, id: Date.now() });
+    setTimeout(() => {
+      setToast((prev) => (prev && Date.now() - prev.id >= 3200 ? null : prev));
+    }, 3500);
+  }, []);
+
+  const refreshList = useCallback(async () => {
+    const [cfg, list] = await Promise.all([api.getConfig(), api.getProjects()]);
+    setConfig(cfg);
+    setProjects(list.projects || []);
+    return list.projects || [];
+  }, []);
+
+  const loadEpisode = useCallback(async (ch, slug) => {
+    if (!ch || !slug) {
+      setEpisodeState(null);
+      setProject(null);
+      setScript('');
+      setIsDirty(false);
+      return;
+    }
+    const st = await api.getProject(ch, slug);
+    setEpisodeState(st);
+    setProject(st.project);
+    setScript(st.script || '');
+    setIsDirty(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setPreviewSource('edit');
+    if (st.wordsData?.audio_duration) {
+      setDuration(st.wordsData.audio_duration);
+    } else {
+      setDuration(st.project?.renderDuration || 25);
+    }
+  }, []);
+
+  // Initial load
+  useEffect(() => {
+    (async () => {
+      try {
+        const list = await refreshList();
+        const firstPsych = list.find((p) => p.channel === 'daily-psychology');
+        const firstAny = firstPsych || list[0];
+        if (firstAny) {
+          setChannel(firstAny.channel);
+          setActiveSlug(firstAny.slug);
+          await loadEpisode(firstAny.channel, firstAny.slug);
+        }
+      } catch (err) {
+        notify(err.message, 'err');
+      }
+    })();
+  }, [refreshList, loadEpisode, notify]);
+
+  // Auto-scroll live console
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [logs]);
+
+  const channelProjects = projects.filter((p) => p.channel === channel);
+
+  const handleSwitchChannel = async (ch) => {
+    setChannel(ch);
+    setShowNewForm(false);
+    const listForCh = projects.filter((p) => p.channel === ch);
+    if (listForCh.length > 0) {
+      setActiveSlug(listForCh[0].slug);
+      await loadEpisode(ch, listForCh[0].slug);
+    } else {
+      setActiveSlug('');
+      await loadEpisode(ch, '');
+    }
+  };
+
+  const handleCreateEpisode = async (e) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    try {
+      const created = await api.createProject(channel, newTitle.trim());
+      setNewTitle('');
+      setShowNewForm(false);
+      await refreshList();
+      setActiveSlug(created.project.slug);
+      await loadEpisode(channel, created.project.slug);
+      notify(`Episode "${created.project.slug}" dibuat di channels/${channel}/`);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleSave = useCallback(async () => {
+    if (!project) return;
+    try {
+      const saved = await api.saveProject(project.channel, project.slug, { project, script });
+      setEpisodeState(saved);
+      setProject(saved.project);
+      setIsDirty(false);
+      await refreshList();
+      notify('Perubahan disimpan ke project.json & script.txt');
+      return saved;
+    } catch (err) {
+      notify(err.message, 'err');
+      throw err;
+    }
+  }, [project, script, refreshList, notify]);
+
+  // Ctrl+S shortcut
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (isDirty) handleSave();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isDirty, handleSave]);
+
+  const handleUpload = async (kind, file) => {
+    if (!project || !file) return;
+    try {
+      const res = await api.uploadAsset(project.channel, project.slug, kind, file);
+      setEpisodeState(res.state);
+      setProject(res.state.project);
+      setIsDirty(false);
+      notify(`Uploaded ${res.uploaded.name}`);
+      return res;
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleUploadClipForSlot = async (slotIdx, file) => {
+    if (!project || !file) return;
+    try {
+      const res = await api.uploadAsset(project.channel, project.slug, 'clip', file);
+      const nextReplaces = (project.replaces || []).map((r, i) =>
+        i === slotIdx ? { ...r, clip: res.uploaded.path } : r
+      );
+      const nextProj = { ...res.state.project, replaces: nextReplaces };
+      setEpisodeState(res.state);
+      setProject(nextProj);
+      setIsDirty(true);
+      notify(`Klip Slot #${slotIdx + 1}: ${res.uploaded.name}`);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleImportMpt = async () => {
+    if (!project || !selectedMpt) return;
+    try {
+      const res = await api.importMpt(project.channel, project.slug, selectedMpt);
+      setEpisodeState(res.state);
+      setProject(res.state.project);
+      setScript(res.state.script || '');
+      setIsDirty(false);
+      notify(`Berhasil import aset dari "${selectedMpt}"`);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const runJob = async (type, extraBody = {}) => {
+    if (!project || busyJob) return;
+    try {
+      if (isDirty) await handleSave();
+      setBusyJob(type);
+      setBottomTab('console');
+      setLogs([{ ts: Date.now(), stream: 'info', text: `>>> Memulai job: ${type} ...` }]);
+
+      const { jobId } = await api.startJob(project.channel, project.slug, type, extraBody);
+      api.streamJob(jobId, {
+        onLog: (entry) => setLogs((prev) => [...prev, entry]),
+        onDone: async (info) => {
+          setBusyJob(null);
+          const fresh = await api.getProject(project.channel, project.slug);
+          setEpisodeState(fresh);
+          setProject(fresh.project);
+          setIsDirty(false);
+          setOutputBust(Date.now());
+          await refreshList();
+
+          if (info.status === 'done') {
+            notify(`Job "${type}" selesai sukses!`);
+            if (type === 'align') setBottomTab('words');
+            if (type === 'finish') setPreviewSource('final');
+            if (type === 'thumbnail') setBottomTab('thumbnail');
+          } else {
+            notify(`Job "${type}" gagal (exit ${info.exitCode}). Cek Console Log.`, 'err');
+          }
+        },
+        onError: () => {
+          setBusyJob(null);
+          notify('Koneksi SSE terputus', 'err');
+        },
+      });
+    } catch (err) {
+      setBusyJob(null);
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleSaveWords = async (words) => {
+    if (!project) return;
+    const res = await api.saveWords(project.channel, project.slug, words);
+    setEpisodeState((prev) => (prev ? { ...prev, wordsData: res.wordsData } : prev));
+    notify('words.json berhasil diperbarui');
+  };
+
+  const handleSeek = (sec) => {
+    const clamped = Math.max(0, Math.min(sec, duration || 60));
+    setCurrentTime(clamped);
+    if (previewSource === 'edit' && project?.audioPath) {
+      seekAudioRef.current?.(clamped);
+    }
+  };
+
+  const handleUpdateReplaceRange = (idx, start, end) => {
+    setProject((prev) => {
+      if (!prev) return prev;
+      const next = (prev.replaces || []).map((r, i) => (i === idx ? { ...r, start, end } : r));
+      return { ...prev, replaces: next };
+    });
+    setIsDirty(true);
+  };
+
+  const handleAddReplaceAtPlayhead = (t) => {
+    const start = Number(t.toFixed(2));
+    const end = Number(Math.min(duration || 35, start + 3.0).toFixed(2));
+    setProject((prev) =>
+      prev ? { ...prev, replaces: [...(prev.replaces || []), { start, end, clip: '' }] } : prev
+    );
+    setIsDirty(true);
+    notify(`Slot Replace ditambahkan (${start}s – ${end}s). Pilih klip .mp4 di Inspector.`);
+  };
+
+  const isDailyPsych = channel === 'daily-psychology';
+  const hasAudioMaster = Boolean(project?.audioPath && previewSource === 'edit');
+  const words = episodeState?.wordsData?.words || [];
+
+  return (
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#070b14] text-slate-100">
+      {/* === TOP HEADER === */}
+      <header className="h-12 px-4 flex items-center justify-between border-b border-slate-800/90 bg-[#0a0f1c] shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center font-black text-xs text-white shadow">
+              PS
+            </div>
+            <div>
+              <div className="text-sm font-extrabold tracking-tight leading-none">PRO-Shorts-Studio</div>
+              <div className="text-[10px] text-slate-400">0% CapCut • Local Shared Workspace</div>
+            </div>
+          </div>
+
+          <div className="h-5 w-px bg-slate-800 mx-1" />
+
+          {/* Channel Switcher */}
+          <div className="flex items-center gap-1 bg-[#111827] p-0.5 rounded-lg border border-slate-800">
+            {Object.entries(CHANNEL_META).map(([key, meta]) => (
+              <button
+                key={key}
+                onClick={() => handleSwitchChannel(key)}
+                className={`px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                  channel === key
+                    ? key === 'daily-psychology'
+                      ? 'bg-amber-500 text-slate-950 shadow'
+                      : 'bg-blue-600 text-white shadow'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {meta.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {project && (
+            <span className="hidden md:inline-flex items-center gap-1.5 font-mono-num text-[11px] text-slate-400 bg-[#111827] px-2.5 py-1 rounded-md border border-slate-800">
+              <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
+              channels/{project.channel}/{project.slug}/
+            </span>
+          )}
+          {busyJob && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/40 animate-pulse">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Running: {busyJob}
+            </span>
+          )}
+        </div>
+      </header>
+
+      {/* === 3-PANEL STUDIO WORKSPACE === */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        {/* LEFT PANEL: Episodes + Media + Script */}
+        <aside className="w-[320px] shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
+          {/* Episode List Header */}
+          <div className="flex items-center justify-between px-3 py-2.5 border-b border-slate-800/80 bg-[#0d1117]">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Episodes ({channelProjects.length})
+            </span>
+            <button
+              onClick={() => setShowNewForm((s) => !s)}
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border border-blue-500/40"
+            >
+              <FolderPlus className="w-3.5 h-3.5" /> Baru
+            </button>
+          </div>
+
+          {showNewForm && (
+            <form onSubmit={handleCreateEpisode} className="p-2.5 border-b border-slate-800 bg-[#111827] flex gap-1.5">
+              <input
+                type="text"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder={isDailyPsych ? 'mis. video-41-doorway-effect' : 'mis. part2-rekappro'}
+                autoFocus
+                className="flex-1 min-w-0 rounded-md bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"
+              />
+              <button
+                type="submit"
+                className="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white"
+              >
+                Buat
+              </button>
+            </form>
+          )}
+
+          {/* Episode selector list */}
+          <div className="max-h-36 overflow-y-auto border-b border-slate-800/80 divide-y divide-slate-800/50">
+            {channelProjects.length === 0 ? (
+              <div className="p-4 text-center text-xs text-slate-500">
+                Belum ada episode di channel ini. Klik <b>+ Baru</b>.
+              </div>
+            ) : (
+              channelProjects.map((ep) => (
+                <button
+                  key={ep.slug}
+                  onClick={() => {
+                    setActiveSlug(ep.slug);
+                    loadEpisode(ep.channel, ep.slug);
+                  }}
+                  className={`w-full text-left px-3 py-2 flex items-center justify-between gap-2 transition cursor-pointer ${
+                    ep.slug === activeSlug
+                      ? 'bg-blue-600/15 border-l-2 border-l-sky-400'
+                      : 'hover:bg-slate-800/40'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-100 truncate">{ep.title}</div>
+                    <div className="text-[10px] font-mono-num text-slate-500 truncate">{ep.slug}</div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {ep.hasWords && (
+                      <span className="w-2 h-2 rounded-full bg-yellow-400" title={`${ep.wordCount} kata aligned`} />
+                    )}
+                    {ep.hasFinal && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" title="Final MP4 tersedia" />
+                    )}
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+
+          {/* Active Episode Assets & Script */}
+          {project ? (
+            <div className="flex-1 overflow-y-auto p-3 space-y-3">
+              {/* Quick MPT Importer (Daily Psychology) */}
+              {isDailyPsych && config?.mptTasks?.length > 0 && (
+                <div className="rounded-xl bg-amber-500/8 border border-amber-500/25 p-2.5 space-y-1.5">
+                  <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+                    <Wand2 className="w-3.5 h-3.5" /> Import Cepat Folder MPT
+                  </div>
+                  <div className="flex gap-1.5">
+                    <select
+                      value={selectedMpt}
+                      onChange={(e) => setSelectedMpt(e.target.value)}
+                      className="flex-1 min-w-0 rounded-md bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200 truncate"
+                    >
+                      <option value="">-- Pilih Task MPT --</option>
+                      {config.mptTasks.map((t) => (
+                        <option key={t.name} value={t.name}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={handleImportMpt}
+                      disabled={!selectedMpt}
+                      className="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] disabled:opacity-40"
+                    >
+                      Import
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* HTML Scene Picker (Solo Builder) */}
+              {!isDailyPsych && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
+                    <Code2 className="w-3.5 h-3.5" /> HTML Scene (scenes/*.html)
+                  </label>
+                  <select
+                    value={project.scenePath || ''}
+                    onChange={(e) => {
+                      setProject({ ...project, scenePath: e.target.value });
+                      setIsDirty(true);
+                    }}
+                    className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200"
+                  >
+                    <option value="">-- Tanpa HTML Scene --</option>
+                    {(config?.scenes || []).map((s) => (
+                      <option key={s.path} value={s.path}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Video Source */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <Film className="w-3.5 h-3.5 text-blue-400" /> Video Sumber (.mp4)
+                  </label>
+                  <input
+                    ref={videoUploadRef}
+                    type="file"
+                    accept="video/mp4,video/quicktime,video/webm"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleUpload('video', e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    onClick={() => videoUploadRef.current?.click()}
+                    className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                  >
+                    <Upload className="w-3 h-3" /> Upload
+                  </button>
+                </div>
+                <select
+                  value={project.videoPath || ''}
+                  onChange={(e) => {
+                    setProject({ ...project, videoPath: e.target.value });
+                    setIsDirty(true);
+                  }}
+                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
+                >
+                  <option value="">-- Pilih / Upload Video --</option>
+                  {project.videoPath && (
+                    <option value={project.videoPath}>{project.videoPath.split(/[\\/]/).pop()}</option>
+                  )}
+                  {(episodeState?.assets || [])
+                    .filter((a) => /\.mp4$/i.test(a.name) && a.path !== project.videoPath)
+                    .map((a) => (
+                      <option key={a.path} value={a.path}>
+                        [assets] {a.name}
+                      </option>
+                    ))}
+                  {(config?.sharedVideos || [])
+                    .filter((v) => v.path !== project.videoPath)
+                    .map((v) => (
+                      <option key={v.path} value={v.path}>
+                        [output] {v.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {/* Audio VO ElevenLabs */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5 text-yellow-400" /> Audio VO ElevenLabs (.mp3)
+                  </label>
+                  <input
+                    ref={audioUploadRef}
+                    type="file"
+                    accept="audio/mpeg,audio/wav,audio/mp4"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleUpload('audio', e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    onClick={() => audioUploadRef.current?.click()}
+                    className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                  >
+                    <Upload className="w-3 h-3" /> Upload
+                  </button>
+                </div>
+                <select
+                  value={project.audioPath || ''}
+                  onChange={(e) => {
+                    setProject({ ...project, audioPath: e.target.value });
+                    setIsDirty(true);
+                  }}
+                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
+                >
+                  <option value="">-- Pilih / Upload VO --</option>
+                  {project.audioPath && (
+                    <option value={project.audioPath}>{project.audioPath.split(/[\\/]/).pop()}</option>
+                  )}
+                  {(episodeState?.assets || [])
+                    .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.audioPath)
+                    .map((a) => (
+                      <option key={a.path} value={a.path}>
+                        [assets] {a.name}
+                      </option>
+                    ))}
+                  {(config?.sharedAudios || [])
+                    .filter((a) => a.path !== project.audioPath)
+                    .map((a) => (
+                      <option key={a.path} value={a.path}>
+                        [output] {a.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {/* Backsound BGM */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+                    <Music className="w-3.5 h-3.5 text-emerald-400" /> Backsound / BGM (.mp3)
+                  </label>
+                  <input
+                    ref={bgmUploadRef}
+                    type="file"
+                    accept="audio/mpeg,audio/wav"
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleUpload('bgm', e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    onClick={() => bgmUploadRef.current?.click()}
+                    className="flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300"
+                  >
+                    <Upload className="w-3 h-3" /> Upload
+                  </button>
+                </div>
+                <select
+                  value={project.bgmPath || ''}
+                  onChange={(e) => {
+                    setProject({ ...project, bgmPath: e.target.value });
+                    setIsDirty(true);
+                  }}
+                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
+                >
+                  <option value="">-- Tanpa BGM --</option>
+                  {project.bgmPath && (
+                    <option value={project.bgmPath}>{project.bgmPath.split(/[\\/]/).pop()}</option>
+                  )}
+                  {(episodeState?.assets || [])
+                    .filter((a) => /\.(mp3|wav)$/i.test(a.name) && a.path !== project.bgmPath)
+                    .map((a) => (
+                      <option key={a.path} value={a.path}>
+                        [assets] {a.name}
+                      </option>
+                    ))}
+                  {(config?.mptSongs || [])
+                    .filter((s) => s.path !== project.bgmPath)
+                    .map((s) => (
+                      <option key={s.path} value={s.path}>
+                        [songs] {s.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {/* Script VO + Analyze Audio CTA */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+                  <span>Script VO (untuk Forced Alignment)</span>
+                  <span className="font-mono-num text-[10px] text-slate-500">
+                    {script.trim() ? script.trim().split(/\s+/).length : 0} kata
+                  </span>
+                </div>
+                <textarea
+                  rows={5}
+                  value={script}
+                  onChange={(e) => {
+                    setScript(e.target.value);
+                    setIsDirty(true);
+                  }}
+                  placeholder="Tempel script VO di sini agar align.py menyelaraskan istilah teknis & psikologi 100% akurat..."
+                  className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-yellow-400 resize-y"
+                />
+                <button
+                  onClick={() => runJob('align')}
+                  disabled={Boolean(busyJob) || !project.audioPath}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition disabled:opacity-45 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {busyJob === 'align' ? 'Menganalisis Audio...' : 'Analyze Audio (align.py)'}
+                </button>
+              </div>
+
+              {/* Output MP4 list */}
+              {episodeState?.outputs?.length > 0 && (
+                <div className="rounded-xl bg-emerald-500/8 border border-emerald-500/25 p-2.5 space-y-1.5">
+                  <div className="text-[11px] font-bold text-emerald-300">Output MP4 Tersedia</div>
+                  {episodeState.outputs.map((out) => (
+                    <div key={out.path} className="flex items-center justify-between gap-2 text-[11px]">
+                      <button
+                        onClick={() => setPreviewSource('final')}
+                        className="text-left text-slate-200 hover:text-emerald-300 truncate"
+                        title="Preview di stage"
+                      >
+                        {out.name} ({(out.size / 1024 / 1024).toFixed(1)} MB)
+                      </button>
+                      <a
+                        href={mediaUrl(out.path, outputBust)}
+                        download={out.name}
+                        className="p-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 shrink-0"
+                        title="Download MP4"
+                      >
+                        <Download className="w-3 h-3" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center p-6 text-center text-xs text-slate-500">
+              Pilih episode atau klik <b>+ Baru</b> di atas.
+            </div>
+          )}
+        </aside>
+
+        {/* CENTER PANEL: Live 9:16 Preview + Waveform + Bottom Dock */}
+        <main className="flex-1 flex flex-col min-w-0 min-h-0">
+          <div className="flex-1 min-h-0">
+            <PreviewStage
+              project={project}
+              words={words}
+              outputs={episodeState?.outputs || []}
+              safeZone={config?.safeZone}
+              currentTime={currentTime}
+              duration={duration}
+              isPlaying={isPlaying}
+              hasAudioMaster={hasAudioMaster}
+              onTogglePlay={() => setIsPlaying((p) => !p)}
+              onSeek={handleSeek}
+              onVideoTimeUpdate={(t) => setCurrentTime(t)}
+              onVideoDuration={(d) => d && setDuration(d)}
+              previewSource={previewSource}
+              onChangePreviewSource={(src) => {
+                setIsPlaying(false);
+                setPreviewSource(src);
+              }}
+              outputBust={outputBust}
+            />
+          </div>
+
+          <WaveformTimeline
+            audioPath={project?.audioPath}
+            replaces={project?.replaces || []}
+            isDailyPsych={isDailyPsych}
+            currentTime={currentTime}
+            duration={duration}
+            isPlaying={isPlaying && previewSource === 'edit'}
+            disabled={previewSource !== 'edit'}
+            onReadyDuration={(d) => d && setDuration(d)}
+            onTimeUpdate={(t) => setCurrentTime(t)}
+            onFinish={() => setIsPlaying(false)}
+            onSeekExternalRef={seekAudioRef}
+            onUpdateReplaceRange={handleUpdateReplaceRange}
+            onAddReplaceAtPlayhead={handleAddReplaceAtPlayhead}
+          />
+
+          {/* Bottom Dock: Word Editor | Thumbnail 9:16 | Live Console */}
+          <div className="h-[240px] shrink-0 flex flex-col border-t border-slate-800/90 bg-[#0a0f1c]">
+            <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0">
+              <button
+                onClick={() => setBottomTab('words')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  bottomTab === 'words'
+                    ? 'bg-slate-800 text-yellow-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Type className="w-3.5 h-3.5" /> Word Editor ({words.length})
+              </button>
+              <button
+                onClick={() => setBottomTab('thumbnail')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  bottomTab === 'thumbnail'
+                    ? 'bg-slate-800 text-amber-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Image className="w-3.5 h-3.5" /> Thumbnail 9:16
+              </button>
+              <button
+                onClick={() => setBottomTab('console')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                  bottomTab === 'console'
+                    ? 'bg-slate-800 text-sky-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Terminal className="w-3.5 h-3.5" /> Live Console ({logs.length})
+              </button>
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-hidden">
+              {bottomTab === 'words' && (
+                <WordEditor
+                  wordsData={episodeState?.wordsData}
+                  currentTime={currentTime}
+                  isDailyPsych={isDailyPsych}
+                  onSeek={handleSeek}
+                  onSaveWords={handleSaveWords}
+                  onAnalyzeAudio={() => runJob('align')}
+                  isBusy={Boolean(busyJob)}
+                />
+              )}
+
+              {bottomTab === 'thumbnail' && project && (
+                <ThumbnailPanel
+                  project={project}
+                  thumbnailFile={episodeState?.thumbnailFile}
+                  currentTime={currentTime}
+                  isBusy={Boolean(busyJob)}
+                  onChangeProject={(next) => {
+                    setProject(next);
+                    setIsDirty(true);
+                  }}
+                  onUploadThumbBg={(f) => handleUpload('thumbBg', f)}
+                  onGenerateThumbnail={() => runJob('thumbnail')}
+                />
+              )}
+
+              {bottomTab === 'console' && (
+                <div className="h-full overflow-y-auto p-3 font-mono-num text-[11px] bg-[#060911] space-y-1">
+                  {logs.length === 0 ? (
+                    <div className="text-slate-600">Log live dari align.py, render.mjs, finish.mjs, dan thumbnail.mjs akan muncul di sini...</div>
+                  ) : (
+                    logs.map((ln, idx) => (
+                      <div
+                        key={idx}
+                        className={
+                          ln.stream === 'stderr'
+                            ? 'text-rose-300'
+                            : ln.stream === 'cmd'
+                            ? 'text-sky-400'
+                            : ln.stream === 'info'
+                            ? 'text-amber-300 font-bold'
+                            : 'text-slate-300'
+                        }
+                      >
+                        {ln.text}
+                      </div>
+                    ))
+                  )}
+                  <div ref={logEndRef} />
+                </div>
+              )}
+            </div>
+          </div>
+        </main>
+
+        {/* RIGHT PANEL: Finishing Inspector */}
+        <aside className="w-[330px] shrink-0 min-h-0">
+          <InspectorPanel
+            project={project}
+            assets={episodeState?.assets || []}
+            isDirty={isDirty}
+            isBusy={Boolean(busyJob)}
+            busyLabel={busyJob}
+            onChangeProject={(next) => {
+              setProject(next);
+              setIsDirty(true);
+            }}
+            onSaveProject={handleSave}
+            onUploadClipForSlot={handleUploadClipForSlot}
+            onRenderClean={() => runJob('render-clean', { duration: project?.renderDuration })}
+            onRenderFinal={() => runJob('finish')}
+          />
+        </aside>
+      </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={`fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xl border ${
+            toast.type === 'err'
+              ? 'bg-rose-950/95 text-rose-200 border-rose-500/50'
+              : 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50'
+          }`}
+        >
+          {toast.type === 'err' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+          <span>{toast.text}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
