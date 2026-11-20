@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Daily Psychology — Thumbnail 9:16 Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800;900&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  @font-face {
+    font-family: 'Be Vietnam Pro Local';
+    src: url('/fonts/BeVietnamPro-Bold.ttf') format('truetype');
+    font-weight: 700 900;
+    font-style: normal;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #070b14;
+    font-family: 'Fredoka', 'Be Vietnam Pro Local', 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  #thumb {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: radial-gradient(circle at 65% 42%, #1e293b 0%, #0b1120 55%, #050811 100%);
+  }
+
+  /* === BACKGROUND PHOTO / VIDEO FRAME === */
+  #bgImg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+    transform-origin: center center;
+    display: none;
+  }
+
+  /* Moody ambient fallback glow when no photo is supplied */
+  #fallbackBackdrop {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 72% 45%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+      radial-gradient(circle at 26% 78%, rgba(37, 99, 235, 0.30) 0%, transparent 48%),
+      radial-gradient(circle at 30% 20%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
+      linear-gradient(160deg, #0b1325 0%, #070b14 60%, #04070e 100%);
+  }
+
+  /* Readability scrims: preserve crisp subject while guaranteeing high text contrast */
+  .scrim-top {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(4, 8, 18, 0.74) 0%, rgba(4, 8, 18, 0.36) 28%, rgba(4, 8, 18, 0.05) 52%, rgba(4, 8, 18, 0.22) 72%, rgba(4, 8, 18, 0.86) 100%),
+      radial-gradient(ellipse 85% 45% at 28% 18%, rgba(4, 8, 18, 0.45) 0%, transparent 72%);
+    pointer-events: none;
+  }
+
+  /* === TOP-LEFT STACKED HEADLINE (VISUAL DNA DAILY PSYCHOLOGY) === */
+  #headlineWrap {
+    position: absolute;
+    top: 138px;
+    left: 46px;
+    right: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    z-index: 20;
+  }
+
+  #headlineWrap.align-center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .brush-row {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 960px;
+  }
+
+  .brush-svg {
+    position: absolute;
+    inset: -14px -34px -16px -34px;
+    width: calc(100% + 68px);
+    height: calc(100% + 30px);
+    z-index: 0;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
+    pointer-events: none;
+  }
+
+  .line1-wrap {
+    transform: rotate(-2.2deg);
+    padding: 12px 34px 14px 34px;
+    margin-left: 10px;
+  }
+
+  #line1Text {
+    position: relative;
+    z-index: 2;
+    font-size: 92px;
+    font-weight: 700;
+    line-height: 1.06;
+    color: #090d16;
+    letter-spacing: -0.5px;
+    white-space: pre-line;
+  }
+
+  .sparks-right {
+    position: absolute;
+    right: -76px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 64px;
+    height: 92px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  }
+
+  .line2-wrap {
+    position: relative;
+    transform: rotate(-1.5deg);
+    padding: 4px 18px 6px 28px;
+    margin-top: 2px;
+    margin-left: 16px;
+  }
+
+  #line2Text {
+    position: relative;
+    z-index: 2;
+    font-size: 104px;
+    font-weight: 700;
+    line-height: 1.04;
+    color: #ffffff;
+    letter-spacing: -0.8px;
+    white-space: pre-line;
+    -webkit-text-stroke: 4px rgba(7, 11, 20, 0.92);
+    paint-order: stroke fill;
+    text-shadow:
+      0 6px 0 rgba(7, 11, 20, 0.95),
+      0 14px 30px rgba(0, 0, 0, 0.72);
+  }
+
+  .sparks-left {
+    position: absolute;
+    left: -34px;
+    top: 18%;
+    width: 44px;
+    height: 120px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  }
+
+  .line3-wrap {
+    transform: rotate(-2.0deg);
+    padding: 14px 36px 16px 36px;
+    margin-top: 6px;
+    margin-left: 8px;
+  }
+
+  #line3Text {
+    position: relative;
+    z-index: 2;
+    font-size: 74px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    white-space: pre-line;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  /* === BOTTOM-LEFT GLOWING NEURAL BRAIN === */
+  #brainWrap {
+    position: absolute;
+    left: -18px;
+    bottom: 108px;
+    width: 550px;
+    height: 540px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* === BOTTOM-RIGHT CALLOUT BADGE + CURVED ARROW === */
+  #badgeArea {
+    position: absolute;
+    right: 44px;
+    bottom: 145px;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .badge-pill {
+    position: relative;
+    padding: 20px 44px 22px 44px;
+    transform: rotate(-1.8deg);
+    max-width: 620px;
+  }
+
+  .badge-svg {
+    position: absolute;
+    inset: -12px -22px -12px -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 24px);
+    z-index: 0;
+    filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.58));
+  }
+
+  #badgeText {
+    position: relative;
+    z-index: 2;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.16;
+    color: #0b1220;
+    text-align: center;
+    white-space: pre;
+  }
+
+  .badge-sparks {
+    position: absolute;
+    right: -28px;
+    top: -34px;
+    width: 72px;
+    height: 72px;
+    z-index: 4;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  }
+
+  #arrowSvg {
+    position: absolute;
+    left: -138px;
+    bottom: -28px;
+    width: 170px;
+    height: 120px;
+    z-index: 4;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="thumb">
+  <div id="fallbackBackdrop"></div>
+  <img id="bgImg" alt="" />
+  <div class="scrim-top"></div>
+
+  <!-- HEADLINE STACK -->
+  <div id="headlineWrap">
+    <div id="row1" class="brush-row line1-wrap">
+      <svg class="brush-svg" viewBox="0 0 600 130" preserveAspectRatio="none">
+        <path d="M22,26 C85,12 220,8 370,11 C468,13 546,16 574,24 C586,28 591,39 583,48 C594,58 592,76 579,84 C586,95 574,108 552,111 C440,122 250,121 96,118 C46,117 16,110 11,96 C4,84 10,70 16,62 C6,52 9,31 22,26 Z" fill="#FDE047" />
+      </svg>
+      <div id="line1Text">Kenapa Kita</div>
+      <svg class="sparks-right" viewBox="0 0 64 92">
+        <path d="M10,24 L36,10" stroke="#FDE047" stroke-width="9" stroke-linecap="round" />
+        <path d="M14,48 L52,44" stroke="#FDE047" stroke-width="9" stroke-linecap="round" />
+        <path d="M12,72 L40,80" stroke="#FDE047" stroke-width="9" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <div id="row2" class="brush-row line2-wrap">
+      <svg class="sparks-left" viewBox="0 0 48 130">
+        <path d="M36,24 L12,18" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+        <path d="M34,44 L10,48" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+        <path d="M36,96 L12,108" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+      </svg>
+      <div id="line2Text">Menunda Balas</div>
+    </div>
+
+    <div id="row3" class="brush-row line3-wrap">
+      <svg class="brush-svg" viewBox="0 0 600 130" preserveAspectRatio="none">
+        <path d="M26,22 C110,11 268,9 432,12 C510,14 562,18 578,28 C590,36 592,50 582,60 C593,71 588,92 572,101 C552,113 446,119 292,120 C158,121 52,114 22,104 C9,99 6,84 14,72 C5,61 9,41 19,33 C17,27 20,23 26,22 Z" fill="#F45B5B" />
+      </svg>
+      <div id="line3Text">Pesan Seseorang?</div>
+    </div>
+  </div>
+
+  <!-- GLOWING NEURAL BRAIN ILLUSTRATION -->
+  <div id="brainWrap">
+    <svg viewBox="0 0 540 540" width="540" height="540" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="brainAura" cx="50%" cy="48%" r="50%">
+          <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.48" />
+          <stop offset="55%" stop-color="#2563EB" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#020617" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="brainBody" cx="46%" cy="40%" r="58%">
+          <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.92" />
+          <stop offset="48%" stop-color="#2563EB" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#0F172A" stop-opacity="0.94" />
+        </radialGradient>
+        <radialGradient id="nodeGold" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+          <stop offset="32%" stop-color="#FEF08A" stop-opacity="0.98" />
+          <stop offset="68%" stop-color="#F59E0B" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+        </radialGradient>
+        <filter id="glowBlue" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="10" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="glowGold" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Outer ambient glow + thin sci-fi halo -->
+      <circle cx="265" cy="272" r="248" fill="url(#brainAura)" />
+      <circle cx="265" cy="272" r="224" fill="none" stroke="rgba(125,211,252,0.52)" stroke-width="3.5" stroke-dasharray="360 110 210 90" />
+      <circle cx="265" cy="272" r="210" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5" />
+
+      <!-- Brain stem -->
+      <path d="M236,374 C236,410 226,448 214,476 L264,484 C272,450 278,414 282,374 Z"
+            fill="url(#brainBody)" stroke="#7DD3FC" stroke-width="3" opacity="0.92" />
+
+      <!-- Cerebellum -->
+      <path d="M266,356 C305,368 352,364 374,342 C394,322 396,292 372,282 C340,284 294,306 266,356 Z"
+            fill="#1D4ED8" stroke="#93C5FD" stroke-width="3" opacity="0.88" />
+
+      <!-- Main cerebral cortex silhouette -->
+      <path d="M108,274
+               C96,244 102,204 128,176
+               C148,140 192,116 244,114
+               C296,112 346,126 382,158
+               C418,186 436,226 426,268
+               C418,302 388,334 346,346
+               C312,356 276,354 252,368
+               C218,376 178,366 154,344
+               C126,326 114,300 108,274 Z"
+            fill="url(#brainBody)" stroke="#7DD3FC" stroke-width="4" filter="url(#glowBlue)" />
+
+      <!-- Stylized sulci / cortical folds -->
+      <g fill="none" stroke="#BAE6FD" stroke-width="3.2" stroke-linecap="round" opacity="0.65">
+        <path d="M148,224 C174,196 218,188 256,204 C284,216 312,206 336,184" />
+        <path d="M174,158 C210,146 254,148 286,168 C316,186 356,174 378,196" />
+        <path d="M138,276 C172,262 214,268 242,292 C272,316 322,318 356,292" />
+        <path d="M214,196 C206,232 222,256 252,264" />
+        <path d="M294,206 C284,242 302,272 338,272" />
+        <path d="M180,316 C208,332 246,334 274,318" />
+        <path d="M352,218 C374,234 384,262 368,286" />
+      </g>
+
+      <!-- Luminous golden neural pathways -->
+      <g fill="none" stroke="#FDE047" stroke-width="3" stroke-linecap="round" filter="url(#glowGold)" opacity="0.92">
+        <path d="M182,216 L248,176 L316,208 L368,248" />
+        <path d="M182,216 L222,286 L296,296 L368,248" />
+        <path d="M248,176 L262,248 L296,296" />
+        <path d="M262,248 L316,208" />
+        <path d="M150,270 L222,286 L252,356" />
+        <path d="M248,176 L292,146" />
+      </g>
+
+      <!-- Synaptic glowing star nodes -->
+      <g>
+        <circle cx="182" cy="216" r="24" fill="url(#nodeGold)" />
+        <circle cx="248" cy="176" r="28" fill="url(#nodeGold)" />
+        <circle cx="316" cy="208" r="24" fill="url(#nodeGold)" />
+        <circle cx="368" cy="248" r="22" fill="url(#nodeGold)" />
+        <circle cx="262" cy="248" r="26" fill="url(#nodeGold)" />
+        <circle cx="222" cy="286" r="30" fill="url(#nodeGold)" />
+        <circle cx="296" cy="296" r="22" fill="url(#nodeGold)" />
+        <circle cx="150" cy="270" r="16" fill="url(#nodeGold)" />
+        <circle cx="292" cy="146" r="16" fill="url(#nodeGold)" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- CALLOUT BADGE + YELLOW CURVED ARROW -->
+  <div id="badgeArea">
+    <div class="badge-pill">
+      <svg class="badge-svg" viewBox="0 0 520 150" preserveAspectRatio="none">
+        <path d="M22,26 C96,10 264,7 418,14 C470,16 498,24 504,36 C512,48 510,68 500,78 C512,92 504,116 484,126 C440,140 248,142 92,138 C36,136 14,124 10,108 C4,94 12,78 18,68 C6,54 10,32 22,26 Z" fill="#93C5FD" />
+      </svg>
+      <div id="badgeText">Ini karena&#10;Avoidance Behavior!</div>
+
+      <svg class="badge-sparks" viewBox="0 0 72 72">
+        <path d="M18,46 L26,14" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+        <path d="M36,48 L56,24" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+        <path d="M42,60 L64,54" stroke="#FDE047" stroke-width="8" stroke-linecap="round" />
+      </svg>
+
+      <svg id="arrowSvg" viewBox="0 0 170 120" fill="none">
+        <path d="M154,68 C118,98 66,94 28,46" stroke="#FDE047" stroke-width="10" stroke-linecap="round" />
+        <path d="M24,78 L24,40 L60,44" stroke="#FDE047" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+window.applyThumbnailConfig = function applyThumbnailConfig(cfg) {
+  const bgImg = document.getElementById('bgImg');
+  const fallback = document.getElementById('fallbackBackdrop');
+  if (cfg.bgUrl) {
+    bgImg.src = cfg.bgUrl;
+    bgImg.style.display = 'block';
+    bgImg.style.objectPosition = cfg.bgPos || '50% 42%';
+    const zoom = Number(cfg.zoom || 1);
+    bgImg.style.transform = zoom !== 1 ? `scale(${zoom})` : 'none';
+    fallback.style.display = 'none';
+  }
+
+  const headlineWrap = document.getElementById('headlineWrap');
+  if (cfg.align === 'center') headlineWrap.classList.add('align-center');
+
+  const setLine = (rowId, textId, value, baseSize, maxCharsBeforeShrink) => {
+    const row = document.getElementById(rowId);
+    const txt = document.getElementById(textId);
+    if (!value || !String(value).trim()) {
+      row.style.display = 'none';
+      return;
+    }
+    const clean = String(value).replace(/\\n|\|/g, '\n').trim();
+    txt.textContent = clean;
+    const longest = Math.max(...clean.split('\n').map((s) => s.length));
+    if (longest > maxCharsBeforeShrink) {
+      const ratio = Math.max(0.68, maxCharsBeforeShrink / longest);
+      txt.style.fontSize = `${Math.round(baseSize * ratio)}px`;
+    } else {
+      txt.style.fontSize = `${baseSize}px`;
+    }
+  };
+
+  setLine('row1', 'line1Text', cfg.line1, 92, 14);
+  setLine('row2', 'line2Text', cfg.line2, 108, 13);
+  setLine('row3', 'line3Text', cfg.line3, 74, 18);
+
+  const brainWrap = document.getElementById('brainWrap');
+  const arrowSvg = document.getElementById('arrowSvg');
+  if (cfg.noBrain) {
+    brainWrap.style.display = 'none';
+    arrowSvg.style.display = 'none';
+  }
+
+  const badgeArea = document.getElementById('badgeArea');
+  const badgeText = document.getElementById('badgeText');
+  if (!cfg.badge || !String(cfg.badge).trim()) {
+    badgeArea.style.display = 'none';
+  } else {
+    let bText = String(cfg.badge).replace(/\\n|\|/g, '\n').trim();
+    if (!bText.includes('\n') && bText.length > 18) {
+      // Auto-wrap nicely after "Ini karena" or near midpoint
+      const m = bText.match(/^(Ini karena)\s+(.+)$/i);
+      if (m) {
+        bText = `${m[1]}\n${m[2]}`;
+      } else {
+        const words = bText.split(/\s+/);
+        const mid = Math.ceil(words.length / 2);
+        bText = `${words.slice(0, mid).join(' ')}\n${words.slice(mid).join(' ')}`;
+      }
+    }
+    badgeText.textContent = bText;
+    const longest = Math.max(...bText.split('\n').map((s) => s.length));
+    if (longest > 20) {
+      badgeText.style.fontSize = `${Math.round(46 * Math.max(0.74, 20 / longest))}px`;
+    } else {
+      badgeText.style.fontSize = '46px';
+    }
+  }
+
+  return new Promise((resolve) => {
+    if (!cfg.bgUrl || bgImg.complete) return resolve(true);
+    bgImg.onload = () => resolve(true);
+    bgImg.onerror = () => resolve(false);
+  });
+};
+</script>
+</body>
+</html>
