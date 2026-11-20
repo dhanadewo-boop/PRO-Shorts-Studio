@@ -63,9 +63,9 @@ function isAllowedPath(targetPath) {
     CONFIG.paths.mptTasksDir ? path.resolve(CONFIG.paths.mptTasksDir) : '',
     CONFIG.paths.fontsDir ? path.resolve(CONFIG.paths.fontsDir) : '',
   ].filter(Boolean);
-  // Also allow parent MPT resource folder (e.g. resource/songs)
-  if (CONFIG.paths.fontsDir) {
-    allowedRoots.push(path.resolve(CONFIG.paths.fontsDir, '..'));
+  // Also allow MPT resource/songs folder for BGM playback
+  if (CONFIG.paths.mptTasksDir) {
+    allowedRoots.push(path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'resource'));
   }
   return allowedRoots.some((root) => resolved.toLowerCase().startsWith(root.toLowerCase()));
 }
@@ -306,15 +306,45 @@ if (fs.existsSync(WIN_FONTS_DIR)) {
 }
 
 const FONT_CATALOG = [
-  { id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)', cssFamily: 'Be Vietnam Pro Bold', url: '/fonts/BeVietnamPro-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Bold.ttf') },
-  { id: 'Be Vietnam Pro Medium', label: 'Be Vietnam Pro Medium', cssFamily: 'Be Vietnam Pro Medium', url: '/fonts/BeVietnamPro-Medium.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Medium.ttf') },
-  { id: 'UTM Kabel KT', label: 'UTM Kabel KT (Geometric)', cssFamily: 'UTM Kabel KT', url: '/fonts/UTM Kabel KT.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'UTM Kabel KT.ttf') },
-  { id: 'Charm Bold', label: 'Charm Bold (Script)', cssFamily: 'Charm Bold', url: '/fonts/Charm-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Charm-Bold.ttf') },
-  { id: 'Impact', label: 'Impact (Viral Bold)', cssFamily: 'Impact', url: '/fonts-win/impact.ttf', file: path.join(WIN_FONTS_DIR, 'impact.ttf') },
-  { id: 'Arial', label: 'Arial Bold (Clean)', cssFamily: 'Arial Bold Local', url: '/fonts-win/arialbd.ttf', file: path.join(WIN_FONTS_DIR, 'arialbd.ttf') },
-  { id: 'Segoe UI', label: 'Segoe UI Bold (Modern)', cssFamily: 'Segoe UI Bold Local', url: '/fonts-win/segoeuib.ttf', file: path.join(WIN_FONTS_DIR, 'segoeuib.ttf') },
-  { id: 'Bahnschrift', label: 'Bahnschrift (Condensed)', cssFamily: 'Bahnschrift Local', url: '/fonts-win/bahnschrift.ttf', file: path.join(WIN_FONTS_DIR, 'bahnschrift.ttf') },
-  { id: 'Calibri', label: 'Calibri Bold (Soft)', cssFamily: 'Calibri Bold Local', url: '/fonts-win/calibrib.ttf', file: path.join(WIN_FONTS_DIR, 'calibrib.ttf') },
+  // Signature & Modern Sans
+  { id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold', tag: 'Signature', cssFamily: 'Be Vietnam Pro Bold', url: '/fonts/BeVietnamPro-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Bold.ttf') },
+  { id: 'Montserrat Black', label: 'Montserrat Black', tag: 'Viral #1', cssFamily: 'Montserrat Black', url: '/fonts/Montserrat-Black.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Montserrat-Black.ttf') },
+  { id: 'Montserrat ExtraBold', label: 'Montserrat ExtraBold', tag: 'Modern', cssFamily: 'Montserrat ExtraBold', url: '/fonts/Montserrat-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Montserrat-ExtraBold.ttf') },
+  { id: 'Poppins Black', label: 'Poppins Black', tag: 'Viral', cssFamily: 'Poppins Black', url: '/fonts/Poppins-Black.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Poppins-Black.ttf') },
+  { id: 'Poppins ExtraBold', label: 'Poppins ExtraBold', tag: 'Modern', cssFamily: 'Poppins ExtraBold', url: '/fonts/Poppins-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Poppins-ExtraBold.ttf') },
+  { id: 'Plus Jakarta Sans ExtraBold', label: 'Plus Jakarta Sans ExtraBold', tag: 'Modern', cssFamily: 'Plus Jakarta Sans ExtraBold', url: '/fonts/PlusJakartaSans-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'PlusJakartaSans-ExtraBold.ttf') },
+  { id: 'Outfit ExtraBold', label: 'Outfit ExtraBold', tag: 'Tech', cssFamily: 'Outfit ExtraBold', url: '/fonts/Outfit-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Outfit-ExtraBold.ttf') },
+  { id: 'Rubik ExtraBold', label: 'Rubik ExtraBold', tag: 'Rounded', cssFamily: 'Rubik ExtraBold', url: '/fonts/Rubik-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Rubik-ExtraBold.ttf') },
+  { id: 'Kanit ExtraBold', label: 'Kanit ExtraBold', tag: 'Energetic', cssFamily: 'Kanit ExtraBold', url: '/fonts/Kanit-ExtraBold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Kanit-ExtraBold.ttf') },
+  { id: 'Be Vietnam Pro Medium', label: 'Be Vietnam Pro Medium', tag: 'Clean', cssFamily: 'Be Vietnam Pro Medium', url: '/fonts/BeVietnamPro-Medium.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BeVietnamPro-Medium.ttf') },
+
+  // Viral Impact & Tall Condensed
+  { id: 'Anton', label: 'Anton', tag: 'Viral Tall', cssFamily: 'Anton Local', url: '/fonts/Anton-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Anton-Regular.ttf') },
+  { id: 'Bebas Neue', label: 'Bebas Neue', tag: 'Cinematic', cssFamily: 'Bebas Neue Local', url: '/fonts/BebasNeue-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'BebasNeue-Regular.ttf') },
+  { id: 'Oswald', label: 'Oswald Bold', tag: 'Editorial', cssFamily: 'Oswald Bold Local', url: '/fonts/Oswald-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Oswald-Bold.ttf') },
+  { id: 'Impact', label: 'Impact', tag: 'Classic Viral', cssFamily: 'Impact Local', url: '/fonts-win/impact.ttf', file: path.join(WIN_FONTS_DIR, 'impact.ttf') },
+  { id: 'Bahnschrift', label: 'Bahnschrift', tag: 'Condensed', cssFamily: 'Bahnschrift Local', url: '/fonts-win/bahnschrift.ttf', file: path.join(WIN_FONTS_DIR, 'bahnschrift.ttf') },
+
+  // Playful, Rounded & Comic Pop
+  { id: 'Fredoka', label: 'Fredoka Bold', tag: 'Playful', cssFamily: 'Fredoka Bold Local', url: '/fonts/Fredoka-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Fredoka-Bold.ttf') },
+  { id: 'Lilita One', label: 'Lilita One', tag: 'Chunky Pop', cssFamily: 'Lilita One Local', url: '/fonts/LilitaOne-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'LilitaOne-Regular.ttf') },
+  { id: 'Luckiest Guy', label: 'Luckiest Guy', tag: 'Fun Bold', cssFamily: 'Luckiest Guy Local', url: '/fonts/LuckiestGuy-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'LuckiestGuy-Regular.ttf') },
+  { id: 'Bangers', label: 'Bangers', tag: 'Comic', cssFamily: 'Bangers Local', url: '/fonts/Bangers-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Bangers-Regular.ttf') },
+  { id: 'Bungee', label: 'Bungee', tag: 'Blocky', cssFamily: 'Bungee Local', url: '/fonts/Bungee-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Bungee-Regular.ttf') },
+
+  // Editorial, Script & Coding Tech
+  { id: 'Playfair Display Black', label: 'Playfair Display Black', tag: 'Luxury Serif', cssFamily: 'Playfair Display Black', url: '/fonts/PlayfairDisplay-Black.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'PlayfairDisplay-Black.ttf') },
+  { id: 'Permanent Marker', label: 'Permanent Marker', tag: 'Marker', cssFamily: 'Permanent Marker Local', url: '/fonts/PermanentMarker-Regular.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'PermanentMarker-Regular.ttf') },
+  { id: 'Charm', label: 'Charm Bold', tag: 'Script', cssFamily: 'Charm Bold Local', url: '/fonts/Charm-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'Charm-Bold.ttf') },
+  { id: 'UTM Kabel KT', label: 'UTM Kabel KT', tag: 'Geometric', cssFamily: 'UTM Kabel KT', url: '/fonts/UTM Kabel KT.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'UTM Kabel KT.ttf') },
+  { id: 'JetBrains Mono', label: 'JetBrains Mono Bold', tag: 'Coding', cssFamily: 'JetBrains Mono Bold Local', url: '/fonts/JetBrainsMono-Bold.ttf', file: path.join(CONFIG.paths.fontsDir || '', 'JetBrainsMono-Bold.ttf') },
+
+  // Windows System Classics
+  { id: 'Arial Black', label: 'Arial Black', tag: 'Heavy', cssFamily: 'Arial Black Local', url: '/fonts-win/ariblk.ttf', file: path.join(WIN_FONTS_DIR, 'ariblk.ttf') },
+  { id: 'Segoe UI Black', label: 'Segoe UI Black', tag: 'Heavy', cssFamily: 'Segoe UI Black Local', url: '/fonts-win/seguibl.ttf', file: path.join(WIN_FONTS_DIR, 'seguibl.ttf') },
+  { id: 'Trebuchet MS', label: 'Trebuchet MS Bold', tag: 'Classic', cssFamily: 'Trebuchet Bold Local', url: '/fonts-win/trebucbd.ttf', file: path.join(WIN_FONTS_DIR, 'trebucbd.ttf') },
+  { id: 'Verdana', label: 'Verdana Bold', tag: 'Classic', cssFamily: 'Verdana Bold Local', url: '/fonts-win/verdanab.ttf', file: path.join(WIN_FONTS_DIR, 'verdanab.ttf') },
+  { id: 'Georgia', label: 'Georgia Bold', tag: 'Serif', cssFamily: 'Georgia Bold Local', url: '/fonts-win/georgiab.ttf', file: path.join(WIN_FONTS_DIR, 'georgiab.ttf') },
 ];
 
 // Serve scenes directory for live HTML scene preview iframe
@@ -357,8 +387,8 @@ app.get('/api/config', (_req, res) => {
   }
 
   let mptSongs = [];
-  if (CONFIG.paths.fontsDir) {
-    const songsDir = path.resolve(CONFIG.paths.fontsDir, '..', 'songs');
+  if (CONFIG.paths.mptTasksDir) {
+    const songsDir = path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'resource', 'songs');
     if (fs.existsSync(songsDir)) {
       mptSongs = fs.readdirSync(songsDir)
         .filter((f) => f.toLowerCase().endsWith('.mp3') || f.toLowerCase().endsWith('.wav'))
@@ -366,9 +396,10 @@ app.get('/api/config', (_req, res) => {
     }
   }
 
-  const fonts = FONT_CATALOG.filter((f) => f.file && fs.existsSync(f.file)).map(({ id, label, cssFamily, url }) => ({
+  const fonts = FONT_CATALOG.filter((f) => f.file && fs.existsSync(f.file)).map(({ id, label, tag, cssFamily, url }) => ({
     id,
     label,
+    tag,
     cssFamily,
     url,
   }));
