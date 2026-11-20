@@ -1,0 +1,214 @@
+/* ==========================================================================
+   PRO-Shorts-Studio — Design Tokens & Shared Base Styles
+   Turunan UI Polish Design System v2.0 (production-spec.md §2 & §3)
+   ========================================================================== */
+
+:root {
+  /* Canvas & Safe Zone (1080 × 1920, 9:16) */
+  --canvas-w: 1080px;
+  --canvas-h: 1920px;
+  --safe-top: 250px;
+  --safe-bottom: 1520px;
+  --safe-x: 70px;
+  --hero-top: 270px;
+  --hero-bottom: 1510px;
+  --hero-w: 940px;
+  --hero-h: 1240px;
+
+  /* Background & Obsidian Surfaces */
+  --bg-obsidian-deep: #070b14;
+  --bg-obsidian-mid: #0e1729;
+  --surface-0: #0d1117;
+  --surface-1: #161b22;
+  --surface-2: #1c2230;
+  --surface-border: rgba(148, 163, 184, 0.16);
+  --surface-border-strong: rgba(148, 163, 184, 0.28);
+
+  /* Typography */
+  --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', ui-monospace, monospace;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  /* Module Accents — PRO-System */
+  --admin-primary: #2563EB;
+  --admin-bright: #3B82F6;
+  --admin-glow: rgba(59, 130, 246, 0.28);
+
+  --rekap-primary: #1B8A4C;
+  --rekap-bright: #22C55E;
+  --rekap-glow: rgba(34, 197, 94, 0.28);
+
+  --pantau-primary: #D4620A;
+  --pantau-bright: #F59E0B;
+  --pantau-glow: rgba(245, 158, 11, 0.28);
+  --wa-green: #25D366;
+  --wa-dark: #128C7E;
+
+  --desktop-primary: #0284C7;
+  --desktop-bright: #38BDF8;
+  --desktop-glow: rgba(56, 189, 248, 0.28);
+
+  /* Semantic Status */
+  --status-ok: #4ade80;
+  --status-warn: #fbbf24;
+  --status-err: #f87171;
+  --status-err-strong: #ef4444;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 32px 80px rgba(0, 0, 0, 0.62), 0 0 0 1px var(--surface-border);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  background: var(--bg-obsidian-deep);
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === STAGE & AMBIENT BACKDROP === */
+#stage {
+  position: relative;
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--bg-obsidian-mid) 0%, var(--bg-obsidian-deep) 78%);
+}
+
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(ellipse 76% 66% at 50% 48%, rgba(0, 0, 0, 0.95) 20%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 66% at 50% 48%, rgba(0, 0, 0, 0.95) 20%, transparent 90%);
+  pointer-events: none;
+}
+
+/* Deterministic micro-dither overlay to reduce H.264 8-bit gradient banding */
+.bg-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* === SAFE-ZONE HERO STAGE (x 70..1010, y 270..1510) === */
+.hero-layer {
+  position: absolute;
+  left: var(--safe-x);
+  top: var(--hero-top);
+  width: var(--hero-w);
+  height: var(--hero-h);
+  pointer-events: none;
+  will-change: transform, opacity, clip-path;
+}
+
+/* === REUSABLE PRO-SYSTEM UI PRIMITIVES === */
+.surface-card {
+  background: var(--surface-1);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 21px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.brand-icon.blue  { background: linear-gradient(135deg, var(--admin-primary), var(--admin-bright)); box-shadow: 0 0 22px rgba(37, 99, 235, 0.5); }
+.brand-icon.green { background: linear-gradient(135deg, var(--rekap-primary), var(--rekap-bright)); box-shadow: 0 0 22px rgba(27, 138, 76, 0.5); }
+.brand-icon.amber { background: linear-gradient(135deg, var(--pantau-primary), var(--pantau-bright)); box-shadow: 0 0 22px rgba(245, 158, 11, 0.5); }
+.brand-icon.wa    { background: linear-gradient(135deg, var(--wa-dark), var(--wa-green)); box-shadow: 0 0 22px rgba(37, 211, 102, 0.5); }
+.brand-icon.cyan  { background: linear-gradient(135deg, var(--desktop-primary), var(--desktop-bright)); box-shadow: 0 0 22px rgba(56, 189, 248, 0.5); }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  width: fit-content;
+}
+.pill-green { background: rgba(74, 222, 128, 0.16); color: var(--status-ok); border: 1px solid rgba(74, 222, 128, 0.34); }
+.pill-blue  { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.36); }
+.pill-cyan  { background: rgba(56, 189, 248, 0.16); color: var(--desktop-bright); border: 1px solid rgba(56, 189, 248, 0.36); }
+.pill-amber { background: rgba(245, 158, 11, 0.18); color: var(--status-warn); border: 1px solid rgba(245, 158, 11, 0.38); }
+.pill-red   { background: rgba(239, 68, 68, 0.18); color: var(--status-err); border: 1px solid rgba(239, 68, 68, 0.38); }
+
+.label-sm {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: var(--text-muted);
+}
+
+/* === DETERMINISTIC CURSOR & CLICK RIPPLE === */
+.cursor-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 900;
+  opacity: 0;
+  transform-origin: 4px 4px;
+  will-change: transform, opacity;
+}
+
+.click-ripple {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--admin-bright);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
