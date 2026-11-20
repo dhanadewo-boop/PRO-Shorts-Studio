@@ -8,10 +8,10 @@ description: >-
   atau merender video pendek di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.2`)
+# Shorts Visual Studio — Living Workflow (`v0.3`)
 
-> **Status:** Aktif v0.2 (20 Nov 2026). Mengganti v0.1.
-> **Penanda status:** ✅ = sudah berjalan sekarang. 🛠 = rencana, belum diimplementasi di `render.mjs`. Jangan memperlakukan item 🛠 seolah sudah ada.
+> **Status:** Aktif v0.3 (20 Nov 2026). Mengganti v0.2.
+> **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi. Jangan memperlakukan item 🛠 seolah sudah ada.
 
 ## Aturan Dokumen Hidup
 
@@ -19,6 +19,7 @@ description: >-
    * `SKILL.md` (ini): alur kerja dan aturan. Jarang berubah.
    * `references/production-spec.md`: angka, path, token, perintah. Sering berubah.
    * `references/series-<nama>.md`: aturan khusus satu seri (mis. PRO-System).
+   * `references/episode-log.md`: log episode yang sudah dibuat + bank pilar ide (gerbang anti-duplikat).
 2. **Satu fakta, satu tempat.** Angka (safe zone, warna, path, data dummy) hanya ditulis di spec. File lain merujuk, tidak menyalin.
 3. **Git dari hari pertama.** Satu commit per perubahan, tag versi skill (`skill-v0.2`).
 4. **Perubahan aturan** menaikkan versi dan mendapat satu baris di Evolution Log. **Perubahan angka teknis** cukup di-commit.
@@ -55,8 +56,13 @@ Ditetapkan di awal tiap video (nilai default tebal):
 
 ## Alur Produksi
 
-### Langkah 1 — Ide
-Ide video muncul dulu. Tentukan topik, sudut pandang, hook, dan preset durasi. Fokuskan pada kemampuan yang ingin dipamerkan, bukan tutorial kering.
+### Langkah 1 — Ide (Gerbang Anti-Duplikat & Bank Pilar ✅)
+1. **WAJIB cek anti-duplikat sebelum mengusulkan ide:**
+   * Baca `references/episode-log.md` (daftar episode selesai + 4 Pilar Ide).
+   * Lakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/` agar tidak mengulang topik/sudut pandang yang sudah pernah dirender.
+2. Jika user datang tanpa ide spesifik, tawarkan **3–5 opsi ide segar** dari rotasi 4 pilar di `references/episode-log.md` (Tooling Kreator, Sistem Bisnis, Bot & Otomatisasi, Behind-the-Scene Engineering).
+3. Tentukan topik, sudut pandang, hook, dan preset durasi. Fokuskan pada kemampuan yang ingin dipamerkan (*show don't tell*), bukan tutorial kering.
+4. Setelah ide disetujui/selesai, **catat 1 baris baru di `references/episode-log.md`**.
 
 ### Langkah 2 — Script + Keyword Visual
 1. Tulis script dengan **target jumlah kata**, bukan target detik. Berdasarkan uji nyata ElevenLabs (Part 1–4), kalibrasi tempo bahasa Indonesia adalah **~2,1–2,3 kata/detik**: untuk preset `short` (20–23 detik di kecepatan `1.0x`), targetkan **45–50 kata** dalam **1 paragraf padat tanpa baris kosong** (baris kosong menambah jeda napas ~0,5–0,7 detik di ElevenLabs).
@@ -130,17 +136,19 @@ Aturan:
 
 | Item | Status |
 | :--- | :--- |
+| Log episode anti-duplikat & Bank Pilar Ide (`references/episode-log.md`) | ✅ |
 | Render clean MP4 CapCut-safe (`render.mjs`), preview keyframe + `--guides`, verifikasi FFmpeg | ✅ |
-| Analisis audio / forced alignment lokal → `words.json` (`engine/align.py`) | ✅ |
-| Caption per kata + Hook + mix backsound + fade out (`engine/finish.mjs`) | ✅ |
+| Analisis audio / forced alignment lokal → `words.json` (`engine/align.py`, mendukung `.mp3` & video jadi `.mp4`) | ✅ |
+| Caption per kata (30 font lokal, ukuran, glow/clean) + Hook + mix backsound + fade out + Mode Video Jadi (`engine/finish.mjs`) | ✅ |
 | Library bersama `scenes/_lib/` (`tokens.css`, `engine.js`, `dummy-data.js`), `config.json` terpusat | ✅ |
+| Web App studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`, shared workspace `channels/solo-builder/<slug>/`) | ✅ |
 | Beat sebagai data (`[{id, start, end}]`) + timing guide otomatis + cek `window.__targets` otomatis di CLI | 🛠 |
-| Web App studio | 🛠 (setelah CLI stabil) |
 
 ## Evolution Log
 
 * **v0.1 (2026-11-19):** skill awal setelah Part 1.
 * **v0.2 (2026-11-20):** urutan produksi VO-dulu; kalibrasi tempo ElevenLabs nyata (`2,1–2,3 kata/detik`); standar data dummy `PT. ONE PIECE INDONESIA`; standar encode CapCut-safe; setting per video; keyword visual; caption per kata dan backsound sebagai fitur wajib (rencana); preset durasi; lingkup diperluas ke "apa yang bisa saya bangun"; pemisahan SKILL / spec / series; safe zone distandarkan; git + tag `skill-v0.2`.
+* **v0.3 (2026-11-20):** ditambah Gerbang Anti-Duplikat & Bank Pilar Ide (`references/episode-log.md`), sinkronisasi status selesai untuk `engine/align.py`, `engine/finish.mjs` (30 font lokal + Mode Video Jadi), `render.mjs` CapCut-safe + `--guides`, `scenes/_lib/`, `config.json`, dan Web App Studio lokal (`PSS-start.bat`).
 
 ## Keputusan Terbuka
 

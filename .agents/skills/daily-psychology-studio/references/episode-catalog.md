@@ -1,0 +1,68 @@
+# Katalog Episode Daily Psychology (Anti-Duplikat)
+
+> **Aturan Wajib:** Sebelum mengusulkan ide baru di Langkah 1 (`SKILL.md`), agent **WAJIB**:
+> 1. Membaca katalog ini agar tidak mengulang **topik maupun fenomena psikologi inti** (meski beda bahasa Inggris/Indonesia).
+> 2. Melakukan **live-scan** ke `config.json → paths.mptTasksDir` (`MoneyPrinterTurbo\storage\tasks\`) dan `channels\daily-psychology\` untuk menangkap episode terbaru yang mungkin belum tercatat di sini.
+> 3. Menambahkan 1 baris baru di bawah setiap kali episode baru selesai ditetapkan/diproduksi.
+
+---
+
+## Episode 1–14 (Seri Awal — Fokus Bias & Efek Psikologi)
+
+| # | Nama Folder / Judul | Fenomena / Konsep Inti | Bahasa |
+| :--- | :--- | :--- | :--- |
+| 1 | Anchoring Bias | Anchoring Bias (terpaku harga/angka pertama) | EN |
+| 2 | The Availability Heuristic | Availability Heuristic (menilai risiko dari ingatan paling mudah muncul) | EN |
+| 3 | The Bandwagon Effect | Bandwagon Effect (ikut tren / mayoritas) | EN |
+| 4 | The Bystander Effect | Bystander Effect (tidak menolong saat ramai karena merasa orang lain akan bertindak) | EN |
+| 5 | The Decoy Effect | Decoy Effect (pilihan umpan untuk mengarahkan keputusan) | EN |
+| 6 | The Dopamine Loop | Dopamine Loop (scrolling HP terus-menerus / "satu lagi") | EN |
+| 7 | The Endowment Effect | Endowment Effect (menilai barang milik sendiri lebih tinggi) | EN |
+| 8 | The Framing Effect | Framing Effect (90% bebas lemak vs 10% lemak) | EN |
+| 9 | The Halo Effect | Halo Effect (kesan pertama / percaya diri membuat dianggap lebih pintar) | EN |
+| 10 | The Left-Digit Effect | Left-Digit Effect (harga $9.99 terasa jauh lebih murah dari $10) | EN |
+| 11 | The Negativity Bias | Negativity Bias (1 komentar buruk mengalahkan 10 pujian) | EN |
+| 12 | The Spotlight Effect | Spotlight Effect (merasa semua orang memperhatikan kesalahan kecil kita) | EN |
+| 13 | The Sunk Cost Fallacy | Sunk Cost Fallacy (bertahan di hal buruk karena sudah telanjur keluar biaya/waktu) | EN |
+| 14 | The Zeigarnik Effect | Zeigarnik Effect (otak terus mengingat tugas yang belum selesai saat mau tidur) | EN |
+
+---
+
+## Episode 15–40 (Seri Relatable Everyday Psychology)
+
+| # | Nama Folder / Judul | Fenomena / Konsep Inti | Bahasa |
+| :--- | :--- | :--- | :--- |
+| 15 | Video 15 - Why You Say Yes When You Want to Say No | People Pleasing / takut mengecewakan orang lain | EN |
+| 16 | Video 16 - Why Can't You Find Something That's Right in Front of You | Inattentional Blindness (kunci di depan mata tapi tidak terlihat) | EN |
+| 17 | Video 17 - Why We Avoid Things That Could Help Us | Experiential Avoidance (menghindari hal baik karena rasa tidak nyaman/ketidakpastian) | EN |
+| 18 | Video 18 - Why Waiting Makes Everything Feel Longer | Persepsi waktu saat menunggu *(mirip Video 32)* | EN |
+| 19 | Video 19 - Why Deadlines Suddenly Make Us Productive | Urgency / Parkinson's Law & deadline-driven focus | EN |
+| 20 | Video 20 - Why Having Too Many Choices Makes You Unhappy | Choice Overload / Paradox of Choice | EN |
+| 21 | Video 21 - Why We Keep Checking Things We Already Checked | Compulsive Checking / keraguan memori & rasa aman | EN |
+| 22 | Video 22 - Why You Need to Be Alone After Socializing | Social Battery / kelelahan energi mental pasca-interaksi sosial | EN |
+| 23 | Video 23 - Why You Feel Awkward When Someone Compliments You | Canggung menerima pujian / self-image & modesty discomfort | EN |
+| 24 | Video 24 - Why You Sometimes Pretend to Be Okay | Emotional Suppression (pura-pura baik-baik saja) | EN |
+| 25 | Video 25 - Mengapa Kita Justru Menjauh dari Orang yang Peduli pada Kita | Fear of Intimacy / Avoidant Attachment (kedekatan emosional terasa mengancam) | EN/ID |
+| 26 | Video 26 - Why Some People Feel Lonely Even When They're Not Alone | Emotional Loneliness in a Crowd (kesepian meski di keramaian) | ID |
+| 27 | Video 27 - Why You Forget What You Were About to Say | Working Memory (lupa apa yang baru saja mau diucapkan) | ID |
+| 28 | Video 28 - Why Music Can Bring Back Memories So Vividly | Music-Evoked Autobiographical Memories (MEAMs / nostalgia lagu lama) | ID |
+| 29 | Video 29 - Kenapa Kita Sering Lupa Nama Orang yang Baru Dikenal | Encoding Failure (lupa nama orang baru kenalan) | ID |
+| 30 | Video 30 - Merasa HP bergetar di saku padahal tidak ada notifikasi | Phantom Vibration Syndrome | ID |
+| 31 | Video 31 - Lagu yang terus berputar di kepala seharian dan susah berhenti | Earworm / Involuntary Musical Imagery | ID |
+| 32 | Video 32 - Kenapa Waktu Terasa Lebih Lama Saat Kita Menunggu | Subjective Time Perception (waktu terasa lambat saat menunggu) | ID |
+| 33 | Video 33 - Kenapa Hidup Orang Lain Terlihat Lebih Menyenangkan | Social Comparison Theory (membandingkan hidup di medsos) | ID |
+| 34 | Video 34 - Kenapa Kita Kepikiran Terus Saat Chat Tak Kunjung Dibalas | Intolerance of Uncertainty (kepikiran chat tak dibalas) | ID |
+| 35 | Video 35 - Apa sih FOMO itu | Fear of Missing Out (FOMO) | ID |
+| 36 | Video 36 - Kenapa Kita Ikut Menguap Saat Melihat Orang Lain Menguap | Contagious Yawning (menguap menular / empati) | ID |
+| 37 | Video 37 - Cute Aggression | Cute Aggression (gemas ingin mencubit bayi/hewan lucu) | ID |
+| 38 | Video 38 - Cliffhanger Effect | Cliffhanger Effect (nonton "satu episode lagi" sampai pagi) | ID |
+| 39 | Video 39 - Kenapa Kita Bisa Ikut Bernyanyi Meski Tidak Hafal Liriknya | Implicit Memory (hafal reff lagu tanpa sadar) | ID |
+| 40 | Video 40 - Kenapa Kita Menunda Membalas Pesan | Avoidance Behavior (menunda balas pesan sampai lupa/canggung) | ID |
+
+---
+
+## Episode 41+ (Produksi di PRO-Shorts-Studio)
+
+| # | Slug / Judul | Fenomena / Konsep Inti | Status |
+| :--- | :--- | :--- | :--- |
+| _41_ | _(tambahkan saat ide Video 41 disetujui)_ | | |

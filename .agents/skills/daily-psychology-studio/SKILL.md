@@ -11,19 +11,20 @@ description: >-
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.1`)
+# Daily Psychology Studio — Living Workflow (`v0.2`)
 
-> **Status:** Aktif v0.1 (20 Nov 2026). Workflow produksi 0% CapCut khusus channel **Daily Psychology**.
-> **Penanda status:** ✅ = sudah berjalan penuh di `engine/align.py` & `engine/finish.mjs`. 🛠 = rencana pengembangan lanjutan.
+> **Status:** Aktif v0.2 (20 Nov 2026). Workflow produksi 0% CapCut khusus channel **Daily Psychology** (CLI + Web App lokal `PSS-start.bat`).
+> **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
 
 1. **Pembagian file (stabil vs teknis):**
    * `SKILL.md` (ini): alur kerja, struktur narasi, dan standar kualitas. Jarang berubah.
    * `references/psychology-spec.md`: path toolchain, angka posisi/warna, preset MPT, template prompt thumbnail 9:16, template deskripsi YT+FB, dan perintah CLI. Sering diperbarui.
+   * `references/episode-catalog.md`: daftar seluruh episode & fenomena psikologi yang sudah pernah dibuat (gerbang anti-duplikat).
 2. **Satu fakta, satu tempat.** Angka teknis (koordinat `y`, warna hex/ASS, path folder, flag CLI) hanya ditulis di `references/psychology-spec.md`. File ini merujuk, tidak menyalin.
-3. **Git dari hari pertama.** Perubahan aturan menaikkan versi di Evolution Log; perubahan angka/template teknis cukup di-commit.
-4. **Terpisah dari `shorts-visual-studio`.** Skill ini khusus video edukasi psikologi berbasis footage nyata (MPT/Pexels + Google Flow) dengan durasi 25–35 detik; skill `shorts-visual-studio` khusus video motion-graphics HTML ("apa yang bisa saya bangun"). Keduanya berbagi engine finishing yang sama (`engine/align.py` & `engine/finish.mjs`).
+3. **Git dari hari pertama.** Perubahan aturan menaikkan versi di Evolution Log; perubahan angka/template/katalog cukup di-commit.
+4. **Terpisah dari `shorts-visual-studio`.** Skill ini khusus video edukasi psikologi berbasis footage nyata (MPT/Pexels + Google Flow) dengan durasi 25–35 detik; skill `shorts-visual-studio` khusus video motion-graphics HTML ("apa yang bisa saya bangun"). Keduanya berbagi engine finishing (`engine/`) dan Web App lokal (`PSS-start.bat` → `http://127.0.0.1:4321`, shared workspace `channels/<channel>/<slug>/`).
 
 ## Identitas Channel & Prinsip Inti
 
@@ -52,10 +53,15 @@ Ditetapkan di awal tiap episode (nilai default **tebal**, detail teknis di `refe
 
 ## Alur Produksi (7 Langkah — 0% CapCut)
 
-### Langkah 1 — Ide & Fenomena Psikologi
-1. Pilih 1 **momen sehari-hari yang sangat relatable** (mis. menunda balas pesan, ikut nyanyi tanpa hafal lirik, lupa alasan masuk kamar).
-2. Padankan dengan **1 istilah psikologi ilmiah yang akurat** (mis. *Avoidance Behavior*, *Implicit Memory*, *Doorway Effect*). Jangan mengarang istilah palsu.
-3. Tentukan **Teks Hook 2–3 detik awal** (maksimal ~4–7 kata, berupa pertanyaan pemicu rasa penasaran, mis. `Kenapa Kita Menunda Membalas Pesan?`).
+### Langkah 1 — Ide & Fenomena Psikologi (Gerbang Anti-Duplikat Wajib ✅)
+1. **WAJIB cek anti-duplikat sebelum mengusulkan ide:**
+   * Baca `references/episode-catalog.md`.
+   * Lakukan **live-scan** nama folder di `config.json → paths.mptTasksDir` (`MoneyPrinterTurbo\storage\tasks\`) **dan** `channels/daily-psychology/` untuk memastikan episode terbaru yang dibuat manual di MPT ikut terdeteksi.
+   * **Dilarang mengusulkan topik maupun fenomena psikologi inti yang sudah pernah dibuat** (meski judul sebelumnya berbahasa Inggris dan ide baru berbahasa Indonesia), kecuali user secara eksplisit meminta *Part 2* atau *remake*.
+2. Pilih 1 **momen sehari-hari yang sangat relatable** yang belum ada di katalog (mis. lupa alasan masuk kamar saat lewat pintu, merasa waktu liburan cepat habis saat pulang, dll.).
+3. Padankan dengan **1 istilah psikologi ilmiah yang akurat** (mis. *Doorway Effect*, *Return Trip Effect*, *Baader-Meinhof Phenomenon*). Jangan mengarang istilah palsu.
+4. Tentukan **Teks Hook 2–3 detik awal** (maksimal ~4–7 kata, berupa pertanyaan pemicu rasa penasaran, mis. `Kenapa Kita Menunda Membalas Pesan?`).
+5. Setelah ide disetujui/selesai, **catat 1 baris baru di `references/episode-catalog.md`**.
 
 ### Langkah 2 — Script, Keyword MPT & Prompt Google Flow
 Berikan seluruh paket pra-produksi ini ke user **sebelum** VO dan MPT dibuat:
@@ -131,16 +137,19 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 
 | Item | Status |
 | :--- | :--- |
-| Forced alignment lokal `faster-whisper-base` + sinkronisasi `script.json` (`engine/align.py`) | ✅ |
-| Finishing 0% CapCut: Hook 2–3 dtk, Auto-Caption kuning menyala, BGM + fade out (`engine/finish.mjs`) | ✅ |
+| Katalog episode anti-duplikat (`references/episode-catalog.md`) + live-scan MPT | ✅ |
+| Forced alignment lokal `faster-whisper-base` + sinkronisasi `script.json` (`engine/align.py`, mendukung audio `.mp3` maupun video jadi `.mp4`) | ✅ |
+| Finishing 0% CapCut: Hook 2–3 dtk, Auto-Caption (30 font lokal, ukuran, glow/clean), BGM + fade out, Mode Video Jadi (`engine/finish.mjs`) | ✅ |
 | Penggantian segmen footage MPT dengan klip Google Flow (`--replace`) | ✅ |
 | QA visual keyframe via FFmpeg + verifikasi stream | ✅ |
-| Paket publikasi YT Shorts & FB Reels (`publish-pack.md`) + Thumbnail 9:16 | ✅ |
+| Generator Thumbnail 9:16 Bahasa Indonesia via Chrome CDP (`engine/thumbnail.mjs`) + paket publikasi (`publish-pack.md`) | ✅ |
+| Web App Studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`, shared workspace `channels/daily-psychology/<slug>/`, Wavesurfer region drag) | ✅ |
 | Pemindaian otomatis semua segmen 3 detik MPT untuk mendeteksi klip Pexels nyasar (contact sheet QA) | 🛠 |
 | Normalisasi loudness audio otomatis (`loudnorm`) & auto-ducking BGM saat VO bicara | 🛠 |
-| Memindahkan binary FFmpeg & font ke `PRO-Shorts-Studio\tools\` agar tidak bergantung pada `.venv` MPT | 🛠 |
+| Memindahkan binary FFmpeg ke `PRO-Shorts-Studio\tools\` agar sepenuhnya mandiri dari `.venv` MPT | 🛠 |
 
 ## Evolution Log
 
 * **v0.1 (2026-11-20):** Pembuatan Skill 2 terpisah `daily-psychology-studio` setelah `engine/align.py` dan `engine/finish.mjs` terbukti sukses merender Video 40 (0% CapCut), dilengkapi standar durasi 25–35 dtk, kompatibilitas input MPT + Google Flow, QA visual, Visual DNA Thumbnail 9:16, serta paket publikasi YouTube Shorts + Facebook Reels.
+* **v0.2 (2026-11-20):** Ditambahkan Gerbang Anti-Duplikat Wajib (`references/episode-catalog.md` berisi 40 episode MPT + live-scan folder), generator Thumbnail 9:16 lokal (`engine/thumbnail.mjs`), dukungan Mode Video Jadi (`--use-video-audio`), 30 font lokal mandiri di `fonts/`, serta integrasi Web App Studio lokal (`PSS-start.bat`).
 
