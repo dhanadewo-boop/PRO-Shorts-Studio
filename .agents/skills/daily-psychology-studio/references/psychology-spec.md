@@ -154,6 +154,10 @@ Clean composition, high contrast, ultra crisp text spelling exact Indonesian wor
 
 ## 6. Template Paket Publikasi (`publish-pack.md`) ✅
 
+> **Aturan Copywriting Deskripsi & Caption (Wajib):**
+> * **JANGAN mengulang isi script video secara mentah.** Penonton sudah mendengar narasinya di video.
+> * Buat **ringkas & memberi nilai tambah baru** yang tidak disebut di video: misalnya 1 konteks riset/peneliti singkat atau 1 trik praktis sehari-hari, lalu langsung pancing interaksi (pertanyaan ringan / ajakan tag teman).
+
 Setiap episode wajib memiliki file `channels/daily-psychology/video-<NN>-<slug>/publish-pack.md` dengan format standar berikut:
 
 ```markdown
@@ -165,7 +169,7 @@ Setiap episode wajib memiliki file `channels/daily-psychology/video-<NN>-<slug>/
 - **Durasi / Spesifikasi:** `<XX.XX>s` | `1080×1920` | `30 fps` | H.264 + AAC 192k
 - **Teks Hook (0–3 dtk):** `<Teks Hook>`
 - **BGM:** `<Nama Track>` (vol `0.14`, fade out `2.0s`)
-- **Splice Google Flow:** `<daftar --replace atau "Tidak ada">`
+- **Splice Google Flow:** `<daftar --replace atau "CapCut / Tidak ada">`
 
 ---
 
@@ -177,32 +181,31 @@ Setiap episode wajib memiliki file `channels/daily-psychology/video-<NN>-<slug>/
 3. <Judul alternatif — fokus cara kerja otak>
 
 ### Deskripsi YouTube Shorts
-<1–2 kalimat hook relatable + penjelasan singkat nama fenomena psikologi.>
+<1 kalimat ringkas penyebutan fenomena + konteks riset/peneliti singkat — TIDAK mengulang script.>
 
-<1 kalimat takeaway praktis yang hangat.>
+<1 kalimat trik praktis / bonus insight yang tidak disebut di video.>
 
-Pernah ngalamin hal yang sama? Cerita di kolom komentar 👇
-Subscribe untuk fakta psikologi sehari-hari lainnya!
+<1 pertanyaan ringan pemicu komentar 👇>
 
-#psikologi #dailypsychology #faktapsikologi #carakerjaotak #shorts #<namafenomena>
+#psikologi #dailypsychology #faktapsikologi #<namafenomena> #carakerjaotak #shorts
 
 ---
 
 ## Facebook Reels
 
 ### Caption & Deskripsi Facebook Reels
-<Baris 1: Hook pertanyaan pendek yang langsung terlihat sebelum "Lihat selengkapnya">
+<Baris 1: Pertanyaan/hook santai yang langsung terlihat sebelum "Lihat selengkapnya" — beda dari kalimat pembuka script>
 
-<Paragraf 2: Penjelasan singkat fenomena psikologi dalam 2 kalimat pendek.>
+<Paragraf 2: 1–2 kalimat singkat berisi nama fenomena + 1 trik cepat / fakta bonus yang tidak disebut di video.>
 
-<Paragraf 3: Takeaway + ajakan interaksi (tag teman / komen pengalaman).>
+<Paragraf 3: Ajakan interaksi ringan (tag teman / cerita singkat di komentar 👇).>
 
-#psikologi #psikologiseharihari #faktapsikologi #edukasipsikologi #reelsindonesia #dailypsychology
+#psikologi #psikologiseharihari #faktapsikologi #<namafenomena> #reelsindonesia #dailypsychology
 
 ---
 
 ## Pinned Comment (YT Shorts & FB Reels)
-<1 pertanyaan ringan yang mudah dijawab singkat oleh penonton, mis. "Rekor terlama kamu nunda balas pesan berapa hari? Jujur di bawah 👇">
+<1 pertanyaan ringan yang mudah dijawab singkat oleh penonton, mis. "Paling sering kejadian pas masuk kamar atau buka kulkas? Jujur di bawah 👇">
 ```
 
 ---
@@ -298,4 +301,5 @@ node "D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs" `
 ## 8. Catatan Perubahan
 * **v0.1 (2026-11-20):** Spesifikasi teknis awal Daily Psychology Studio — path toolchain lokal, kalibrasi VO ElevenLabs (Video 40), preset MPT, parameter ASS `finish.mjs`, Visual DNA Thumbnail 9:16 (referensi Video 39), template `publish-pack.md` (YT Shorts + FB Reels), dan perintah CLI lengkap.
 * **v0.1.1 (2026-11-20):** Ditambahkan standar prompt Google Flow minimal 6 detik (`6-second continuous single-take`, pembagian fase `0-2s` / `2-4s` / `4-6s`, pagar konsistensi anti-melenceng).
+* **v0.1.2 (2026-11-20):** Memperbarui standar `publish-pack.md` (§6) agar deskripsi YT Shorts & caption FB Reels bersifat ringkas, tidak mengulang script, serta memberi nilai tambah baru (fakta riset singkat atau trik praktis).
 
