@@ -1,0 +1,174 @@
+import argparse
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+from faster_whisper import WhisperModel
+
+FFMPEG_PATH = r"D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe"
+
+
+def get_audio_duration(audio_path: str) -> float:
+    cmd = [FFMPEG_PATH, "-i", audio_path]
+    proc = subprocess.run(cmd, stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="ignore")
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
+    if not m:
+        return 0.0
+    h, mn, s = int(m.group(1)), int(m.group(2)), float(m.group(3))
+    return round(h * 3600 + mn * 60 + s, 3)
+
+
+def load_reference_script(script_arg: str) -> str:
+    if not script_arg:
+        return ""
+    if os.path.isfile(script_arg):
+        with open(script_arg, "r", encoding="utf-8") as f:
+            raw = f.read()
+        if script_arg.lower().endswith(".json"):
+            data = json.loads(raw)
+            return data.get("script") or data.get("params", {}).get("video_script") or ""
+        return raw
+    return script_arg
+
+
+def clean_script_tokens(script_text: str):
+    # Strip markdown emphasis (*word*) and ellipsis punctuation artifacts while preserving clean display words
+    text = script_text.replace("*", "").replace("…", " ").replace("...", " ").replace("—", " ")
+    raw_tokens = re.findall(r"[A-Za-z0-9À-ÿ'-]+", text)
+    # Strip standalone hyphens
+    return [t.strip("-") for t in raw_tokens if t.strip("-")]
+
+
+def norm(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def align_to_reference(whisper_words, ref_tokens):
+    if not ref_tokens or not whisper_words:
+        return whisper_words
+
+    w_norms = [norm(w["word"]) for w in whisper_words]
+    r_norms = [norm(r) for r in ref_tokens]
+
+    sm = difflib.SequenceMatcher(None, w_norms, r_norms, autojunk=False)
+    aligned = []
+
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for wi, ri in zip(range(i1, i2), range(j1, j2)):
+                aligned.append({
+                    "word": ref_tokens[ri],
+                    "start": round(whisper_words[wi]["start"], 3),
+                    "end": round(whisper_words[wi]["end"], 3),
+                })
+        elif tag == "replace":
+            # Span total time of replaced whisper tokens and distribute proportionally by char length of ref tokens
+            t_start = whisper_words[i1]["start"]
+            t_end = whisper_words[i2 - 1]["end"]
+            seg_refs = ref_tokens[j1:j2]
+            weights = [max(1, len(r)) for r in seg_refs]
+            total_w = sum(weights)
+            cur = t_start
+            for r_tok, wt in zip(seg_refs, weights):
+                dur = (t_end - t_start) * (wt / total_w)
+                aligned.append({
+                    "word": r_tok,
+                    "start": round(cur, 3),
+                    "end": round(cur + dur, 3),
+                })
+                cur += dur
+        elif tag == "insert":
+            # Rare missing word in whisper: squeeze briefly after previous or before next
+            prev_end = aligned[-1]["end"] if aligned else (whisper_words[0]["start"] if whisper_words else 0.0)
+            next_start = whisper_words[i1]["start"] if i1 < len(whisper_words) else prev_end + 0.25
+            gap = max(0.12, next_start - prev_end)
+            seg_refs = ref_tokens[j1:j2]
+            step = gap / len(seg_refs)
+            cur = prev_end
+            for r_tok in seg_refs:
+                aligned.append({
+                    "word": r_tok,
+                    "start": round(cur, 3),
+                    "end": round(cur + step, 3),
+                })
+                cur += step
+        elif tag == "delete":
+            # Extra hallucinated token in whisper not present in script -> skip
+            continue
+
+    # Clean monotonic bounds (min 0.08s per word, no overlaps)
+    for idx in range(len(aligned)):
+        if aligned[idx]["end"] <= aligned[idx]["start"]:
+            aligned[idx]["end"] = round(aligned[idx]["start"] + 0.10, 3)
+        if idx > 0 and aligned[idx]["start"] < aligned[idx - 1]["end"]:
+            aligned[idx]["start"] = aligned[idx - 1]["end"]
+            if aligned[idx]["end"] <= aligned[idx]["start"]:
+                aligned[idx]["end"] = round(aligned[idx]["start"] + 0.08, 3)
+
+    return aligned
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Word-level alignment for Indonesian VO using faster-whisper")
+    parser.add_argument("--audio", required=True, help="Path to VO audio (.mp3/.wav)")
+    parser.add_argument("--out", required=True, help="Output words.json path")
+    parser.add_argument("--script", default="", help="Reference script text or path (.txt/.json)")
+    parser.add_argument("--model", default="small", help="Whisper model size (base/small/medium)")
+    parser.add_argument("--lang", default="id", help="Language code (default: id)")
+    args = parser.parse_args()
+
+    audio_dur = get_audio_duration(args.audio)
+    ref_text = load_reference_script(args.script)
+    ref_tokens = clean_script_tokens(ref_text) if ref_text else []
+
+    local_model_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", f"faster-whisper-{args.model}")
+    model_ref = local_model_dir if os.path.isfile(os.path.join(local_model_dir, "model.bin")) else args.model
+    print(f"[Align] Loading faster-whisper '{model_ref}' (int8 CPU)...", flush=True)
+    model = WhisperModel(model_ref, device="cpu", compute_type="int8")
+
+    initial_prompt = ref_text[:400] if ref_text else None
+    print(f"[Align] Transcribing {os.path.basename(args.audio)} ({audio_dur}s)...", flush=True)
+    segments, _info = model.transcribe(
+        args.audio,
+        language=args.lang,
+        word_timestamps=True,
+        vad_filter=True,
+        initial_prompt=initial_prompt,
+    )
+
+    whisper_words = []
+    for seg in segments:
+        if not seg.words:
+            continue
+        for w in seg.words:
+            tok = w.word.strip()
+            tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$", "", tok)
+            if not tok_clean:
+                continue
+            whisper_words.append({
+                "word": tok_clean,
+                "start": round(float(w.start), 3),
+                "end": round(float(w.end), 3),
+            })
+
+    final_words = align_to_reference(whisper_words, ref_tokens) if ref_tokens else whisper_words
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    payload = {
+        "audio": os.path.abspath(args.audio),
+        "audio_duration": audio_dur,
+        "word_count": len(final_words),
+        "aligned_with_script": bool(ref_tokens),
+        "words": final_words,
+    }
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    print(f"[Align] Done! {len(final_words)} words saved -> {args.out}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
+
