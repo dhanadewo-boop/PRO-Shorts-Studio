@@ -1,9 +1,11 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadConfig } from './config.mjs';
 
-const FFMPEG_PATH = 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe';
-const FONTS_DIR = 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\resource\\fonts';
+const CONFIG = loadConfig();
+const FFMPEG_PATH = CONFIG.paths.ffmpeg;
+const FONTS_DIR = CONFIG.paths.fontsDir;
 
 function parseArgs() {
   const args = process.argv.slice(2);

@@ -7,7 +7,28 @@ import subprocess
 import sys
 from faster_whisper import WhisperModel
 
-FFMPEG_PATH = r"D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe"
+STUDIO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_studio_config() -> dict:
+    cfg_path = os.path.join(STUDIO_ROOT, "config.json")
+    if os.path.isfile(cfg_path):
+        with open(cfg_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+CONFIG = load_studio_config()
+_CFG_PATHS = CONFIG.get("paths", {})
+_CFG_WHISPER = CONFIG.get("whisper", {})
+
+FFMPEG_PATH = _CFG_PATHS.get(
+    "ffmpeg",
+    r"D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe",
+)
+WHISPER_MODELS_DIR = _CFG_PATHS.get("whisperModelsDir", "models")
+if not os.path.isabs(WHISPER_MODELS_DIR):
+    WHISPER_MODELS_DIR = os.path.join(STUDIO_ROOT, WHISPER_MODELS_DIR)
 
 
 def get_audio_duration(audio_path: str) -> float:
@@ -115,18 +136,20 @@ def main():
     parser.add_argument("--audio", required=True, help="Path to VO audio (.mp3/.wav)")
     parser.add_argument("--out", required=True, help="Output words.json path")
     parser.add_argument("--script", default="", help="Reference script text or path (.txt/.json)")
-    parser.add_argument("--model", default="small", help="Whisper model size (base/small/medium)")
-    parser.add_argument("--lang", default="id", help="Language code (default: id)")
+    parser.add_argument("--model", default=_CFG_WHISPER.get("defaultModel", "base"), help="Whisper model size (base/small/medium)")
+    parser.add_argument("--lang", default=_CFG_WHISPER.get("defaultLang", "id"), help="Language code (default: id)")
     args = parser.parse_args()
 
     audio_dur = get_audio_duration(args.audio)
     ref_text = load_reference_script(args.script)
     ref_tokens = clean_script_tokens(ref_text) if ref_text else []
 
-    local_model_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", f"faster-whisper-{args.model}")
+    local_model_dir = os.path.join(WHISPER_MODELS_DIR, f"faster-whisper-{args.model}")
     model_ref = local_model_dir if os.path.isfile(os.path.join(local_model_dir, "model.bin")) else args.model
-    print(f"[Align] Loading faster-whisper '{model_ref}' (int8 CPU)...", flush=True)
-    model = WhisperModel(model_ref, device="cpu", compute_type="int8")
+    device = _CFG_WHISPER.get("device", "cpu")
+    compute_type = _CFG_WHISPER.get("computeType", "int8")
+    print(f"[Align] Loading faster-whisper '{model_ref}' ({compute_type} {device})...", flush=True)
+    model = WhisperModel(model_ref, device=device, compute_type=compute_type)
 
     initial_prompt = ref_text[:400] if ref_text else None
     print(f"[Align] Transcribing {os.path.basename(args.audio)} ({audio_dur}s)...", flush=True)
