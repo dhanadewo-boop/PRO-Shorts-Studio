@@ -4,6 +4,8 @@ audio/
 models/
 channels/
 node_modules/
+__pycache__/
+*.pyc
 *.mp4
 *.mp3
 *.wav
