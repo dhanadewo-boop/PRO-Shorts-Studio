@@ -250,6 +250,15 @@ function readProjectState(channel, slug) {
     ? { path: thumbPath, mtime: fs.statSync(thumbPath).mtimeMs }
     : null;
 
+  const publishPackPath = path.join(epDir, 'publish-pack.md');
+  const publishPack = fs.existsSync(publishPackPath)
+    ? {
+        path: publishPackPath,
+        content: fs.readFileSync(publishPackPath, 'utf8'),
+        mtime: fs.statSync(publishPackPath).mtimeMs,
+      }
+    : null;
+
   // Backfill lastFinishSignature for episodes already rendered before signature tracking existed
   const latestFinal = outputs.find((o) => /final/i.test(o.name));
   if (latestFinal && !project.lastFinishSignature) {
@@ -267,6 +276,7 @@ function readProjectState(channel, slug) {
     assets,
     outputs,
     thumbnailFile,
+    publishPack,
     epDir,
   };
 }
@@ -482,6 +492,7 @@ app.get('/api/projects', (_req, res) => {
         audioDuration: state.wordsData?.audio_duration || 0,
         hasFinal: state.outputs.length > 0,
         hasThumbnail: Boolean(state.thumbnailFile),
+        hasPublishPack: Boolean(state.publishPack?.content?.trim()),
         updatedAt: state.project.updatedAt,
       });
     }
@@ -585,6 +596,28 @@ app.put('/api/projects/:channel/:slug/words', (req, res) => {
     };
     fs.writeFileSync(wordsPath, JSON.stringify(payload, null, 2), 'utf8');
     res.json({ wordsData: payload });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// === API: UPDATE PUBLISH-PACK.MD ===
+app.put('/api/projects/:channel/:slug/publish-pack', (req, res) => {
+  try {
+    const { channel, slug } = req.params;
+    const epDir = getEpisodeDir(channel, slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+
+    const content = typeof req.body?.content === 'string' ? req.body.content : '';
+    const publishPackPath = path.join(epDir, 'publish-pack.md');
+    fs.writeFileSync(publishPackPath, content, 'utf8');
+    res.json({
+      publishPack: {
+        path: publishPackPath,
+        content,
+        mtime: fs.statSync(publishPackPath).mtimeMs,
+      },
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

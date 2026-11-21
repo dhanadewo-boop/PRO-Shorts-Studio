@@ -35,6 +35,12 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ words }),
     }),
+  savePublishPack: (channel, slug, content) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/publish-pack`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    }),
   uploadAsset: async (channel, slug, kind, file) => {
     const fd = new FormData();
     fd.append('file', file);

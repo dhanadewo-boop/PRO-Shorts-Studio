@@ -11,6 +11,7 @@ import {
   Terminal,
   Type,
   Image,
+  FileText,
   RefreshCw,
   CheckCircle2,
   AlertCircle,
@@ -22,6 +23,7 @@ import WaveformTimeline from './components/WaveformTimeline.jsx';
 import WordEditor from './components/WordEditor.jsx';
 import InspectorPanel from './components/InspectorPanel.jsx';
 import ThumbnailPanel from './components/ThumbnailPanel.jsx';
+import PublishPackPanel from './components/PublishPackPanel.jsx';
 
 const CHANNEL_META = {
   'solo-builder': {
@@ -369,6 +371,30 @@ export default function App() {
     if (!targetPath) return;
     try {
       await api.openFolder(targetPath);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleRefreshPublishPack = async () => {
+    if (!project) return;
+    try {
+      const fresh = await api.getProject(project.channel, project.slug);
+      setEpisodeState((prev) =>
+        prev ? { ...prev, publishPack: fresh.publishPack } : fresh
+      );
+      notify(fresh.publishPack ? 'publish-pack.md dimuat ulang' : 'publish-pack.md belum ditemukan');
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
+  const handleSavePublishPack = async (content) => {
+    if (!project) return;
+    try {
+      const res = await api.savePublishPack(project.channel, project.slug, content);
+      setEpisodeState((prev) => (prev ? { ...prev, publishPack: res.publishPack } : prev));
+      notify('publish-pack.md disimpan');
     } catch (err) {
       notify(err.message, 'err');
     }
@@ -884,6 +910,19 @@ export default function App() {
                 <Image className="w-3.5 h-3.5" /> Thumbnail 9:16
               </button>
               <button
+                onClick={() => setBottomTab('publish')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
+                  bottomTab === 'publish'
+                    ? 'bg-slate-800 text-emerald-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" /> Publish Pack
+                {episodeState?.publishPack?.content?.trim() && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="publish-pack.md tersedia" />
+                )}
+              </button>
+              <button
                 onClick={() => setBottomTab('console')}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
                   bottomTab === 'console'
@@ -920,6 +959,16 @@ export default function App() {
                   }}
                   onUploadThumbBg={(f) => handleUpload('thumbBg', f)}
                   onGenerateThumbnail={() => runJob('thumbnail')}
+                />
+              )}
+
+              {bottomTab === 'publish' && project && (
+                <PublishPackPanel
+                  publishPack={episodeState?.publishPack}
+                  onRefresh={handleRefreshPublishPack}
+                  onSave={handleSavePublishPack}
+                  onOpenFolder={handleOpenFolder}
+                  onNotify={notify}
                 />
               )}
 

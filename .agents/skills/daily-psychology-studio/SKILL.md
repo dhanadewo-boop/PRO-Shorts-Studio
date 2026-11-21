@@ -11,9 +11,9 @@ description: >-
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.5`)
+# Daily Psychology Studio — Living Workflow (`v0.6`)
 
-> **Status:** Aktif v0.5 (21 Nov 2026). Workflow produksi khusus channel **Daily Psychology** — default finishing **MPT + CapCut (Auto-Caption dari aplikasi)**; engine otomatis lokal (`engine/align.py`, `engine/finish.mjs`, `PSS-start.bat`) tersedia sebagai jalur opsional.
+> **Status:** Aktif v0.6 (21 Nov 2026). Workflow produksi khusus channel **Daily Psychology** — default finishing **MPT + CapCut (Auto-Caption dari aplikasi)**; engine otomatis lokal (`engine/align.py`, `engine/finish.mjs`, `PSS-start.bat`) tersedia sebagai jalur opsional.
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -80,6 +80,9 @@ Berikan seluruh paket pra-produksi ini ke user **sebelum** VO dan MPT dibuat:
 3. **Opsional Prompt Klip Google Flow (1–3 klip, minimal 6 detik):**
    * Buat prompt video 9:16 untuk adegan kunci yang sulit didapat di Pexels (mis. visualisasi jaringan otak menyala, close-up layar chat menggantung, ekspresi spesifik).
    * **Aturan Durasi Minimal 6 Detik (Wajib):** Google Flow menghasilkan klip minimal **6 detik**. Setiap prompt wajib mencantumkan durasi `6-second continuous single-take` dan pembagian alur aksi per fase waktu (`0-2s`, `2-4s`, `4-6s`) agar visual tetap terkunci dan tidak melenceng/berubah adegan di tengah klip (detail format di `references/psychology-spec.md` §4). Sertakan rencana rentang detik penempatan (`--replace`).
+4. **Siapkan `publish-pack.md` Sekaligus di Folder Episode (Wajib — Zero Alt+Tab):**
+   * Segera setelah ide disetujui (bersamaan dengan script), langsung tulis `channels/daily-psychology/video-<NN>-<slug>/publish-pack.md` berisi 3 Opsi Judul YT Shorts (<65 karakter), Deskripsi YT Shorts bernilai tambah (tidak mengulang script), Caption FB Reels, dan Pinned Comment sesuai spec §6.
+   * File ini langsung terbaca oleh tab **Publish Pack** di Web App Studio (`PSS-start.bat`) sehingga begitu render selesai, user cukup 1-klik Copy tanpa perlu bolak-balik Alt+Tab ke chat. (Ringkasan teknis file di bagian atas `publish-pack.md` boleh diperbarui setelah render final selesai.)
 
 ### Langkah 3 — Produksi & Finishing di MPT + CapCut (Default ✅)
 1. User membuat **VO audio** di ElevenLabs (preset suara di spec §2) dan merender footage dasar di **MoneyPrinterTurbo (MPT)** (`combined-1.mp4`) menggunakan keyword dari Langkah 2 (+ klip **Google Flow 6 detik** bila dipakai).
@@ -156,4 +159,5 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 * **v0.3 (2026-11-20):** Ditambahkan aturan wajib prompt Google Flow minimal **6 detik** dengan struktur `single continuous shot` + pembagian fase waktu (`0-2s`, `2-4s`, `4-6s`) agar hasil generasi tidak melenceng/berubah adegan.
 * **v0.4 (2026-11-20):** Menetapkan **MPT + CapCut + Auto-Caption dari aplikasi** sebagai alur finishing default untuk episode Daily Psychology selanjutnya; jalur otomatis `engine/align.py` + `engine/finish.mjs` dipindahkan menjadi mode opsional (`auto-engine`).
 * **v0.5 (2026-11-21):** Menambahkan aturan wajib format **pemisah koma (`, `) satu baris** untuk keyword Pexels (`video_terms`) MPT agar tidak gagal generate video saat di-copy-paste.
+* **v0.6 (2026-11-21):** Menetapkan pembuatan `publish-pack.md` otomatis sejak Langkah 2 (bersamaan script) agar langsung terbaca & siap 1-klik Copy di tab **Publish Pack** Web App Studio tanpa Alt+Tab.
 
