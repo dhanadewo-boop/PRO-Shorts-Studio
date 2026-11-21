@@ -102,6 +102,7 @@ export default function App() {
 
   // Bottom dock & jobs
   const [bottomTab, setBottomTab] = useState('words');
+  const [showPublishModal, setShowPublishModal] = useState(false);
   const [logs, setLogs] = useState([]);
   const [busyJob, setBusyJob] = useState(null);
   const [toast, setToast] = useState(null);
@@ -451,7 +452,24 @@ export default function App() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          {project && (
+            <button
+              onClick={() => setShowPublishModal(true)}
+              title="Buka Publish Pack (Judul, Deskripsi YT, Caption FB, Pinned Comment)"
+              className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-md border transition cursor-pointer ${
+                episodeState?.publishPack?.content?.trim()
+                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/40'
+                  : 'bg-[#111827] hover:bg-slate-800 text-slate-400 border-slate-800'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Publish Pack
+              {episodeState?.publishPack?.content?.trim() && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              )}
+            </button>
+          )}
           {project && (
             <button
               onClick={() => handleOpenFolder(episodeState?.epDir)}
@@ -910,12 +928,9 @@ export default function App() {
                 <Image className="w-3.5 h-3.5" /> Thumbnail 9:16
               </button>
               <button
-                onClick={() => setBottomTab('publish')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
-                  bottomTab === 'publish'
-                    ? 'bg-slate-800 text-emerald-300'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
+                onClick={() => setShowPublishModal(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer text-emerald-300 hover:bg-emerald-500/15"
+                title="Buka Publish Pack dalam modal layar penuh"
               >
                 <FileText className="w-3.5 h-3.5" /> Publish Pack
                 {episodeState?.publishPack?.content?.trim() && (
@@ -959,16 +974,6 @@ export default function App() {
                   }}
                   onUploadThumbBg={(f) => handleUpload('thumbBg', f)}
                   onGenerateThumbnail={() => runJob('thumbnail')}
-                />
-              )}
-
-              {bottomTab === 'publish' && project && (
-                <PublishPackPanel
-                  publishPack={episodeState?.publishPack}
-                  onRefresh={handleRefreshPublishPack}
-                  onSave={handleSavePublishPack}
-                  onOpenFolder={handleOpenFolder}
-                  onNotify={notify}
                 />
               )}
 
@@ -1023,6 +1028,20 @@ export default function App() {
           />
         </aside>
       </div>
+
+      {/* Publish Pack Modal */}
+      {project && (
+        <PublishPackPanel
+          open={showPublishModal}
+          episodeTitle={project.title}
+          publishPack={episodeState?.publishPack}
+          onClose={() => setShowPublishModal(false)}
+          onRefresh={handleRefreshPublishPack}
+          onSave={handleSavePublishPack}
+          onOpenFolder={handleOpenFolder}
+          onNotify={notify}
+        />
+      )}
 
       {/* Toast Notification */}
       {toast && (
