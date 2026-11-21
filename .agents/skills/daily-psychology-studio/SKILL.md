@@ -11,9 +11,9 @@ description: >-
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.4`)
+# Daily Psychology Studio — Living Workflow (`v0.5`)
 
-> **Status:** Aktif v0.4 (20 Nov 2026). Workflow produksi khusus channel **Daily Psychology** — default finishing **MPT + CapCut (Auto-Caption dari aplikasi)**; engine otomatis lokal (`engine/align.py`, `engine/finish.mjs`, `PSS-start.bat`) tersedia sebagai jalur opsional.
+> **Status:** Aktif v0.5 (21 Nov 2026). Workflow produksi khusus channel **Daily Psychology** — default finishing **MPT + CapCut (Auto-Caption dari aplikasi)**; engine otomatis lokal (`engine/align.py`, `engine/finish.mjs`, `PSS-start.bat`) tersedia sebagai jalur opsional.
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -74,6 +74,7 @@ Berikan seluruh paket pra-produksi ini ke user **sebelum** VO dan MPT dibuat:
    * **Beat 5 — Refleksi + CTA Ringan (25–33 dtk):** Kalimat penutup reflektif + ajakan subscribe/follow singkat.
    * *Catatan tempo:* Baris kosong antar paragraf di ElevenLabs memberi jeda napas ~0,5–0,7 detik. Itu memang bagus untuk ritme tenang Daily Psychology, tetapi jaga total kata di **55–72 kata** agar durasi VO tidak lewat 35 detik (lihat kalibrasi di spec §2).
 2. **Keyword Pexels untuk MPT (6–8 frasa bahasa Inggris):**
+   * **Format Wajib Pemisah Koma:** Selalu tulis dalam **1 baris dipisahkan koma (`, `)** (contoh: `keyword satu, keyword dua, keyword tiga`), **bukan** daftar per baris (*newline*), karena kolom `video_terms` di MPT hanya mem-parsing pemisah koma — format per baris membuat MPT gagal menghasilkan video.
    * Wajib spesifik menggambarkan aksi manusia/objek yang relevan dengan tiap beat.
    * **Aturan Anti-Footage-Nyasar:** Jangan masukkan keyword generik yang berdiri sendiri seperti `"vertical 9:16"`, `"cinematic natural lighting"`, atau `"realistic everyday lifestyle"` ke `video_terms` MPT karena Pexels sering menarik footage acak yang tidak nyambung (mis. sunset pantai atau ice skating).
 3. **Opsional Prompt Klip Google Flow (1–3 klip, minimal 6 detik):**
@@ -154,4 +155,5 @@ Setiap episode wajib menghasilkan dua keluaran publikasi berikut di folder episo
 * **v0.2 (2026-11-20):** Ditambahkan Gerbang Anti-Duplikat Wajib (`references/episode-catalog.md` berisi 40 episode MPT + live-scan folder), generator Thumbnail 9:16 lokal (`engine/thumbnail.mjs`), dukungan Mode Video Jadi (`--use-video-audio`), 30 font lokal mandiri di `fonts/`, serta integrasi Web App Studio lokal (`PSS-start.bat`).
 * **v0.3 (2026-11-20):** Ditambahkan aturan wajib prompt Google Flow minimal **6 detik** dengan struktur `single continuous shot` + pembagian fase waktu (`0-2s`, `2-4s`, `4-6s`) agar hasil generasi tidak melenceng/berubah adegan.
 * **v0.4 (2026-11-20):** Menetapkan **MPT + CapCut + Auto-Caption dari aplikasi** sebagai alur finishing default untuk episode Daily Psychology selanjutnya; jalur otomatis `engine/align.py` + `engine/finish.mjs` dipindahkan menjadi mode opsional (`auto-engine`).
+* **v0.5 (2026-11-21):** Menambahkan aturan wajib format **pemisah koma (`, `) satu baris** untuk keyword Pexels (`video_terms`) MPT agar tidak gagal generate video saat di-copy-paste.
 

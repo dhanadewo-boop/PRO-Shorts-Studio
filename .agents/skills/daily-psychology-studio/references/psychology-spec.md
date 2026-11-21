@@ -62,6 +62,7 @@ Saat merender video dasar `combined-1.mp4` di MPT agar siap masuk `engine/finish
 | `subtitle_enabled` | `false` | Auto-Caption dibuat di `finish.mjs` |
 | `bgm_volume` | `0.0` | BGM + fade out di-mix di `finish.mjs` |
 | `match_materials_to_script` | `true` | Relevansi visual terhadap narasi |
+| `video_terms` (UI MPT) | `frasa 1, frasa 2, ...` | **WAJIB 1 baris dipisahkan koma (`, `)**, bukan *newline* — format per baris membuat MPT gagal menarik materi video |
 
 ---
 
@@ -302,4 +303,5 @@ node "D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs" `
 * **v0.1 (2026-11-20):** Spesifikasi teknis awal Daily Psychology Studio — path toolchain lokal, kalibrasi VO ElevenLabs (Video 40), preset MPT, parameter ASS `finish.mjs`, Visual DNA Thumbnail 9:16 (referensi Video 39), template `publish-pack.md` (YT Shorts + FB Reels), dan perintah CLI lengkap.
 * **v0.1.1 (2026-11-20):** Ditambahkan standar prompt Google Flow minimal 6 detik (`6-second continuous single-take`, pembagian fase `0-2s` / `2-4s` / `4-6s`, pagar konsistensi anti-melenceng).
 * **v0.1.2 (2026-11-20):** Memperbarui standar `publish-pack.md` (§6) agar deskripsi YT Shorts & caption FB Reels bersifat ringkas, tidak mengulang script, serta memberi nilai tambah baru (fakta riset singkat atau trik praktis).
+* **v0.1.3 (2026-11-21):** Menambahkan aturan wajib format pemisah koma (`, `) satu baris untuk kolom `video_terms` di UI MPT (§2).
 

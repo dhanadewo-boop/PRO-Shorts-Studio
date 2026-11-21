@@ -66,4 +66,5 @@
 | # | Slug / Judul | Fenomena / Konsep Inti | Status |
 | :--- | :--- | :--- | :--- |
 | 41 | `video-41-doorway-effect` — Kenapa Masuk Kamar Langsung Lupa? | Doorway Effect (otak membuat *event boundary* saat melewati pintu sehingga memori ruangan lama diarsipkan) | Selesai |
+| 42 | `video-42-pareidolia` — Pernah Kepikiran Kenapa Colokan Listrik Terlihat Seperti Wajah? | Pareidolia (otak berevolusi super peka mendeteksi wajah hingga pola acak pada benda mati terlihat seperti wajah) | Pra-produksi |
 
