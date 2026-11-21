@@ -58,6 +58,12 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
+  openFolder: (filePath) =>
+    reqJson('/api/open-folder', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: filePath }),
+    }),
   streamJob: (jobId, { onLog, onDone, onError }) => {
     const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
     es.addEventListener('log', (ev) => {

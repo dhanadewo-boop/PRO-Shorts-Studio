@@ -10,6 +10,7 @@ import {
   Rocket,
   Cpu,
   Save,
+  CheckCircle2,
 } from 'lucide-react';
 import FontPicker from './FontPicker.jsx';
 
@@ -27,6 +28,8 @@ export default function InspectorPanel({
   isDirty,
   isBusy,
   busyLabel,
+  hasFinalOutput,
+  isFinalUpToDate,
   onChangeProject,
   onSaveProject,
   onUploadClipForSlot,
@@ -481,15 +484,35 @@ export default function InspectorPanel({
       </div>
 
       {/* Primary Action Footer */}
-      <div className="p-3.5 border-t border-slate-800/80 bg-[#0d1117] shrink-0">
+      <div className="p-3.5 border-t border-slate-800/80 bg-[#0d1117] shrink-0 space-y-1.5">
         <button
           onClick={onRenderFinal}
-          disabled={isBusy}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-linear-to-r from-blue-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white font-extrabold text-sm shadow-[0_8px_28px_rgba(37,99,235,0.45)] transition disabled:opacity-50 cursor-pointer"
+          disabled={isBusy || isFinalUpToDate}
+          title={
+            isFinalUpToDate
+              ? 'Video final sudah sesuai dengan parameter saat ini. Ubah parameter untuk render ulang.'
+              : 'Render Final MP4'
+          }
+          className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-extrabold text-sm transition ${
+            isFinalUpToDate
+              ? 'bg-slate-800/90 text-emerald-300/85 border border-emerald-500/30 cursor-not-allowed'
+              : 'bg-linear-to-r from-blue-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white shadow-[0_8px_28px_rgba(37,99,235,0.45)] disabled:opacity-50 cursor-pointer'
+          }`}
         >
-          <Rocket className="w-4 h-4" />
-          {isBusy && busyLabel === 'finish' ? 'Sedang Render Final MP4...' : 'Render Final MP4'}
+          {isFinalUpToDate ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Rocket className="w-4 h-4" />}
+          {isBusy && busyLabel === 'finish'
+            ? 'Sedang Render Final MP4...'
+            : isFinalUpToDate
+            ? 'Sudah Dirender Final'
+            : hasFinalOutput
+            ? 'Render Ulang Final MP4'
+            : 'Render Final MP4'}
         </button>
+        {isFinalUpToDate && (
+          <div className="text-[10px] text-center text-slate-500">
+            Ubah parameter atau caption untuk mengaktifkan render ulang.
+          </div>
+        )}
       </div>
     </div>
   );

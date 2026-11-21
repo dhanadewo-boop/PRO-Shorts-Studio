@@ -70,6 +70,41 @@ function isAllowedPath(targetPath) {
   return allowedRoots.some((root) => resolved.toLowerCase().startsWith(root.toLowerCase()));
 }
 
+function buildFinishSignature(project, wordsData) {
+  if (!project) return '';
+  const payload = {
+    videoPath: project.videoPath || '',
+    useVideoAudio: Boolean(project.useVideoAudio),
+    audioPath: project.useVideoAudio ? '' : (project.audioPath || ''),
+    bgmPath: project.useVideoAudio ? '' : (project.bgmPath || ''),
+    hook: (project.hook || '').trim(),
+    hookDur: Number(project.hookDur ?? 3.0),
+    hookY: Number(project.hookY ?? 250),
+    hookFont: project.hookFont || 'Be Vietnam Pro Bold',
+    hookSize: Number(project.hookSize ?? 66),
+    capMode: project.capMode || 'single',
+    capPos: project.capPos || 'lower-mid',
+    capFont: project.capFont || 'Be Vietnam Pro Bold',
+    capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
+    capOpacity: Number(project.capOpacity ?? 100),
+    capGlow: project.capGlow !== false,
+    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.14),
+    fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
+    padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
+    replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
+      start: Number(Number(r.start || 0).toFixed(2)),
+      end: Number(Number(r.end || 0).toFixed(2)),
+      clip: r.clip || '',
+    })),
+    words: (wordsData?.words || []).map((w) => [
+      String(w.word || ''),
+      Number(Number(w.start || 0).toFixed(3)),
+      Number(Number(w.end || 0).toFixed(3)),
+    ]),
+  };
+  return JSON.stringify(payload);
+}
+
 function defaultProject(channel, slug, epDir) {
   const isPsych = channel === 'daily-psychology';
   const proj = {
@@ -214,6 +249,16 @@ function readProjectState(channel, slug) {
   const thumbnailFile = fs.existsSync(thumbPath)
     ? { path: thumbPath, mtime: fs.statSync(thumbPath).mtimeMs }
     : null;
+
+  // Backfill lastFinishSignature for episodes already rendered before signature tracking existed
+  const latestFinal = outputs.find((o) => /final/i.test(o.name));
+  if (latestFinal && !project.lastFinishSignature) {
+    const updatedMs = project.updatedAt ? new Date(project.updatedAt).getTime() : 0;
+    if (latestFinal.mtime >= updatedMs - 5000) {
+      project.lastFinishSignature = buildFinishSignature(project, wordsData);
+      project.lastFinishFile = latestFinal.path;
+    }
+  }
 
   return {
     project,
@@ -757,8 +802,14 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         }
       }
 
+      const renderSig = buildFinishSignature(project, state.wordsData);
       const job = createJob('finish', channel, slug, process.execPath, args, (code) => {
         if (code === 0 && fs.existsSync(outFile)) {
+          const fresh = readProjectState(channel, slug);
+          fresh.project.lastFinishSignature = renderSig;
+          fresh.project.lastFinishFile = outFile;
+          fresh.project.lastFinishAt = new Date().toISOString();
+          fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(fresh.project, null, 2), 'utf8');
           return { outFile };
         }
         return null;
@@ -826,6 +877,42 @@ app.get('/api/jobs/:jobId/stream', (req, res) => {
   req.on('close', () => {
     job.clients.delete(res);
   });
+});
+
+// === API: OPEN FOLDER / REVEAL FILE IN OS FILE EXPLORER ===
+app.post('/api/open-folder', (req, res) => {
+  try {
+    const rawPath = String(req.body?.path || '');
+    if (!rawPath || !isAllowedPath(rawPath) || !fs.existsSync(rawPath)) {
+      return res.status(404).json({ error: 'File atau folder tidak ditemukan' });
+    }
+    const resolved = path.resolve(rawPath);
+    const stat = fs.statSync(resolved);
+    if (process.platform === 'win32') {
+      if (stat.isFile()) {
+        const child = spawn('explorer.exe', [`/select,"${resolved}"`], {
+          detached: true,
+          stdio: 'ignore',
+          windowsVerbatimArguments: true,
+        });
+        child.unref();
+      } else {
+        const child = spawn('explorer.exe', [resolved], {
+          detached: true,
+          stdio: 'ignore',
+        });
+        child.unref();
+      }
+    } else {
+      const targetDir = stat.isFile() ? path.dirname(resolved) : resolved;
+      const opener = process.platform === 'darwin' ? 'open' : 'xdg-open';
+      const child = spawn(opener, [targetDir], { detached: true, stdio: 'ignore' });
+      child.unref();
+    }
+    res.json({ ok: true, opened: resolved });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // === API: LOCAL MEDIA STREAMING WITH HTTP RANGE (206) ===

@@ -11,13 +11,12 @@ import {
   Terminal,
   Type,
   Image,
-  Download,
   RefreshCw,
   CheckCircle2,
   AlertCircle,
   Wand2,
 } from 'lucide-react';
-import { api, mediaUrl } from './api.js';
+import { api } from './api.js';
 import PreviewStage from './components/PreviewStage.jsx';
 import WaveformTimeline from './components/WaveformTimeline.jsx';
 import WordEditor from './components/WordEditor.jsx';
@@ -38,6 +37,41 @@ const CHANNEL_META = {
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
   },
 };
+
+function buildFinishSignature(project, wordsData) {
+  if (!project) return '';
+  const payload = {
+    videoPath: project.videoPath || '',
+    useVideoAudio: Boolean(project.useVideoAudio),
+    audioPath: project.useVideoAudio ? '' : (project.audioPath || ''),
+    bgmPath: project.useVideoAudio ? '' : (project.bgmPath || ''),
+    hook: (project.hook || '').trim(),
+    hookDur: Number(project.hookDur ?? 3.0),
+    hookY: Number(project.hookY ?? 250),
+    hookFont: project.hookFont || 'Be Vietnam Pro Bold',
+    hookSize: Number(project.hookSize ?? 66),
+    capMode: project.capMode || 'single',
+    capPos: project.capPos || 'lower-mid',
+    capFont: project.capFont || 'Be Vietnam Pro Bold',
+    capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
+    capOpacity: Number(project.capOpacity ?? 100),
+    capGlow: project.capGlow !== false,
+    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.14),
+    fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
+    padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
+    replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
+      start: Number(Number(r.start || 0).toFixed(2)),
+      end: Number(Number(r.end || 0).toFixed(2)),
+      clip: r.clip || '',
+    })),
+    words: (wordsData?.words || []).map((w) => [
+      String(w.word || ''),
+      Number(Number(w.start || 0).toFixed(3)),
+      Number(Number(w.end || 0).toFixed(3)),
+    ]),
+  };
+  return JSON.stringify(payload);
+}
 
 export default function App() {
   const [config, setConfig] = useState(null);
@@ -331,10 +365,28 @@ export default function App() {
     notify(`Slot Replace ditambahkan (${start}s – ${end}s). Pilih klip .mp4 di Inspector.`);
   };
 
+  const handleOpenFolder = async (targetPath) => {
+    if (!targetPath) return;
+    try {
+      await api.openFolder(targetPath);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
   const isDailyPsych = channel === 'daily-psychology';
   const activeAudioPath = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
   const hasAudioMaster = Boolean(activeAudioPath && previewSource === 'edit');
   const words = episodeState?.wordsData?.words || [];
+  const hasFinalOutput = Boolean(
+    (episodeState?.outputs || []).some((o) => /final/i.test(o.name))
+  );
+  const currentFinishSig = buildFinishSignature(project, episodeState?.wordsData);
+  const isFinalUpToDate = Boolean(
+    hasFinalOutput &&
+      project?.lastFinishSignature &&
+      project.lastFinishSignature === currentFinishSig
+  );
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#070b14] text-slate-100">
@@ -375,10 +427,14 @@ export default function App() {
 
         <div className="flex items-center gap-3">
           {project && (
-            <span className="hidden md:inline-flex items-center gap-1.5 font-mono-num text-[11px] text-slate-400 bg-[#111827] px-2.5 py-1 rounded-md border border-slate-800">
+            <button
+              onClick={() => handleOpenFolder(episodeState?.epDir)}
+              title="Buka folder episode di File Explorer"
+              className="hidden md:inline-flex items-center gap-1.5 font-mono-num text-[11px] text-slate-400 hover:text-sky-300 bg-[#111827] hover:bg-slate-800 px-2.5 py-1 rounded-md border border-slate-800 transition cursor-pointer"
+            >
               <FolderOpen className="w-3.5 h-3.5 text-sky-400" />
               channels/{project.channel}/{project.slug}/
-            </span>
+            </button>
           )}
           {busyJob && (
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/40 animate-pulse">
@@ -742,14 +798,14 @@ export default function App() {
                       >
                         {out.name} ({(out.size / 1024 / 1024).toFixed(1)} MB)
                       </button>
-                      <a
-                        href={mediaUrl(out.path, outputBust)}
-                        download={out.name}
-                        className="p-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 shrink-0"
-                        title="Download MP4"
+                      <button
+                        onClick={() => handleOpenFolder(out.path)}
+                        className="inline-flex items-center gap-1 px-1.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 text-[10px] font-bold shrink-0 cursor-pointer"
+                        title="Buka Lokasi Folder (Open Folder Location)"
                       >
-                        <Download className="w-3 h-3" />
-                      </a>
+                        <FolderOpen className="w-3 h-3" />
+                        <span>Folder</span>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -905,6 +961,8 @@ export default function App() {
             isDirty={isDirty}
             isBusy={Boolean(busyJob)}
             busyLabel={busyJob}
+            hasFinalOutput={hasFinalOutput}
+            isFinalUpToDate={isFinalUpToDate}
             onChangeProject={(next) => {
               setProject(next);
               setIsDirty(true);
