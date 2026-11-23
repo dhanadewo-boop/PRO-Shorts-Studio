@@ -68,13 +68,21 @@
 
 ---
 
-## 3. Antrean Episode PRO-System (Clean Sudah Dirender di `output/`)
+## 3. Antrean & Episode Dalam Produksi
+
+### Antrean PRO-System (Clean Sudah Dirender di `output/`)
 
 | Part | Slug | Fokus | Status | Catatan Optimasi dari Analitik |
 | :--- | :--- | :--- | :--- | :--- |
 | Part 2/4 | `part2-rekappro` | RekapPRO — Grafik omset live & audit selisih 2 database | Clean siap finishing | Pertimbangkan hook berbasis pain point (*"Lembur cari selisih Rp 500 di 2 file Excel?"*) agar lebih kena di audiens FB |
 | Part 3/4 | `part3-pantaupro` | PantauPRO — Bot WA + Web Panel edit template tanpa coding | Clean siap finishing | Topik Bot WA terbukti pemenang #1 & #2 di halaman ini! |
 | Part 4/4 | `part4-desktop-finale` | Desktop Controller PM2, Auto-Backup Cloud & Efek Domino 4 Platform | Clean siap finishing | Sorot rasa aman *"Data kantor gak bakal hilang meski laptop/server mati"* |
+
+### Episode Baru Dalam Produksi
+
+| Tanggal | Slug | Pilar | Durasi | Status | Topik / Sudut Pandang |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 21 Nov 2026 | `bot-wa-bukti-transfer` | Pilar A | `short` (19.2s) | Clean + Final MP4 siap publikasi | Anti-hilang bukti transfer di grup WA: 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan |
 
 ---
 

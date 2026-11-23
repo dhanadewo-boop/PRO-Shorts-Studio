@@ -280,7 +280,7 @@ async function main() {
       }
       for (const t of opts.previewTimes) {
         const updateGuide = opts.guides
-          ? `const gt = document.getElementById('__guides-time'); if (gt) gt.textContent = 't = ${t.toFixed(2)}s';`
+          ? `{ const gt = document.getElementById('__guides-time'); if (gt) gt.textContent = 't = ${t.toFixed(2)}s'; }`
           : '';
         await cdp.send('Runtime.evaluate', {
           expression: `window.renderFrame(${t.toFixed(4)}); ${updateGuide} void document.body.offsetHeight;`,

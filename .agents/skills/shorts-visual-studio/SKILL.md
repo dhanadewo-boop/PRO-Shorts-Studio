@@ -99,10 +99,10 @@ Angka dan perintah ada di `references/production-spec.md`.
 6. 🛠 Render final: tambahkan caption per kata dan backsound sesuai setting.
 
 ### Langkah 7 — Paket Pengiriman Pasca-Render (otomatis)
-Karena script dan VO sudah dikirim lebih awal, paket pasca-render berisi:
+Karena script dan VO sudah dikirim lebih awal, paket pasca-render **WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** (agar otomatis muncul di tab Publish Pack Web App Studio) sekaligus diringkas di chat, berisi:
 1. Link file MP4 + spesifikasi (resolusi, fps, durasi, ukuran).
 2. Scene Timing Guide (tabel per detik, selaras beat VO dan titik face-cam bila ada).
-3. Publishing copy: YouTube Shorts (opsi judul, deskripsi SEO, hashtag), Instagram Reels & TikTok (caption hook-first + hashtag), pinned comment (sesuai platform yang diminta user).
+3. Publishing copy: Facebook/Instagram Reels (caption hook-first + hashtag), YouTube Shorts (opsi judul < 65 karakter, deskripsi SEO, hashtag), TikTok, dan pinned comment (sesuai platform yang diminta user).
 
 ## Keyword Visual (format)
 
