@@ -70,6 +70,24 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: filePath }),
     }),
+  getEpisodeStock: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/stock`),
+  searchStock: ({ q, source = 'both', orientation = 'portrait', page = 1 }) => {
+    const qs = new URLSearchParams({ q, source, orientation, page: String(page) });
+    return reqJson(`/api/stock/search?${qs.toString()}`);
+  },
+  downloadStockClip: (channel, slug, payload) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/stock/download`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  deleteStockClip: (channel, slug, name) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/stock/clip`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    }),
   streamJob: (jobId, { onLog, onDone, onError }) => {
     const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
     es.addEventListener('log', (ev) => {

@@ -1,6 +1,6 @@
-# Daily Psychology Technical Spec — PRO-Shorts-Studio (`v0.1`)
+# Daily Psychology Technical Spec — PRO-Shorts-Studio (`v0.2`)
 
-> Satu sumber kebenaran untuk angka, path, preset MPT, gaya ASS, Visual DNA Thumbnail 9:16, template deskripsi YT+FB, dan perintah CLI. Alur kerja ada di `SKILL.md`.
+> Satu sumber kebenaran untuk angka, path, kalibrasi 18–24 dtk (`v0.7`), gaya ASS, Visual DNA Thumbnail 9:16, template deskripsi YT+FB, dan perintah CLI. Alur kerja ada di `SKILL.md`.
 > Penanda: ✅ = aktif dipakai sekarang, 🛠 = rencana peningkatan.
 
 ---
@@ -41,28 +41,38 @@ D:\PROYEK\PRO-Shorts-Studio\channels\daily-psychology\video-<NN>-<slug>\
 
 ---
 
-## 2. Standar Durasi, Tempo VO & Preset MPT ✅
+## 2. Standar Durasi, Tempo VO & Visual Flow-First (`v0.2`) ✅
 
-### Kalibrasi Durasi & VO
-* **Target durasi video final:** **25–35 detik** (zona ideal: **28–33 detik**).
-* **Voice default ElevenLabs:** `Mahaputra - Neutral, Calm and Gravelly` (`1.0x`, stability/similarity standar).
-* **Kalibrasi nyata (referensi Video 40):** 78 kata dengan jeda antar-paragraf = **36,68 detik** (~2,13 kata/detik termasuk jeda napas).
-* **Target jumlah kata script:** **55–72 kata** (termasuk CTA subscribe singkat di akhir) agar jatuh nyaman di **26–34 detik**.
+### Kalibrasi Durasi & VO (Format Padat 18–24 Detik)
+* **Target durasi video final:** **18–24 detik** (zona ideal: **19–22 detik**).
+* **Voice default ElevenLabs:** `Mahaputra - Neutral, Calm and Gravelly` — **naikkan speed ke `1.08x – 1.12x`** (atau trimming jeda napas di CapCut) agar tempo sigap dan tidak mengantuk.
+* **Aturan Paragraf:** Tulis **1 paragraf padat tanpa baris kosong** (baris kosong menambah jeda ~0,5–0,7 detik per jeda yang memicu *swipe*).
+* **Kalibrasi nyata:** Pada speed `1.08x–1.10x` tanpa baris kosong (~2,35–2,5 kata/detik), target **40–50 kata** jatuh presisi di **18–22 detik**.
+* **Aturan Loop & Detik Awal:**
+  * **Detik `0.00`:** suara VO harus langsung masuk (potong seluruh jeda hening awal >0,05 detik).
+  * **Akhir video:** potong rapat tepat di akhir suku kata terakhir (`--pad-end 0.05` atau 0 dtk di CapCut) dan **tanpa fade-out BGM panjang** agar transisi *seamless loop* kembali ke detik `0.00` tidak terasa putus.
 
-### Preset Input MoneyPrinterTurbo (MPT)
-Saat merender video dasar `combined-1.mp4` di MPT agar siap masuk `engine/finish.mjs` tanpa konflik audio/teks:
+### Standar Visual Utama: `flow-first` (Tanpa MPT)
+* **Jumlah klip per video (18–24 dtk):** **3–4 klip Google Flow** (masing-masing 6 detik), dipotong menjadi 4,5–6 detik sesuai beat VO.
+* **Aturan *Visual Shift* Tiap 2–3 Detik:** Jangan biarkan 1 klip berjalan polos 6 detik penuh. Terapkan **cut** atau **punch-in zoom `112%–118%`** di titik ~2,5–3 detik pada tiap klip agar mata tetap terikat.
+* **Klip Terkuat di Detik 0–3:** Klip dengan gerakan/ekspresi paling dramatis wajib ditaruh di **Beat 1 (0–3 dtk)** untuk mengangkat metrik *Stayed to Watch*.
+* **SFX Mikro Wajib (2–3 titik):** *whoosh/pop* tipis di detik `0.00` saat teks hook muncul, dan *ding/chime* ringan saat nama fenomena psikologi muncul di detik 3–7.
+* **Teks Hook Layar (0–2.5 dtk):** Maksimal **3–5 kata** kapital/kontras di zona atas (`y=250`), bukan kalimat pertanyaan panjang.
+
+### Preset Cadangan MoneyPrinterTurbo (Opsional — Hanya Jika Diminta)
+Bila suatu saat user memilih mode `mpt-fallback`:
 
 | Parameter `script.json` | Nilai Wajib | Alasan |
 | :--- | :--- | :--- |
 | `video_aspect` | `"9:16"` | Vertikal `1080×1920` |
 | `video_fit_mode` | `"cover"` | Full-bleed tanpa black bar |
-| `video_clip_duration` | `3` | Ritme visual cepat (ganti adegan tiap ~3 dtk) |
+| `video_clip_duration` | `2` | Ritme visual cepat (ganti adegan tiap ~2 dtk) |
 | `video_concat_mode` | `"sequential"` | Mengikuti urutan `search_terms` script |
 | `voice_name` | `"no-voice"` | VO direkam terpisah di ElevenLabs |
-| `subtitle_enabled` | `false` | Auto-Caption dibuat di `finish.mjs` |
-| `bgm_volume` | `0.0` | BGM + fade out di-mix di `finish.mjs` |
+| `subtitle_enabled` | `false` | Auto-Caption dibuat terpisah |
+| `bgm_volume` | `0.0` | BGM di-mix di CapCut / `finish.mjs` |
 | `match_materials_to_script` | `true` | Relevansi visual terhadap narasi |
-| `video_terms` (UI MPT) | `frasa 1, frasa 2, ...` | **WAJIB 1 baris dipisahkan koma (`, `)**, bukan *newline* — format per baris membuat MPT gagal menarik materi video |
+| `video_terms` (UI MPT) | `frasa 1, frasa 2, ...` | **WAJIB 1 baris dipisahkan koma (`, `)** |
 
 ---
 

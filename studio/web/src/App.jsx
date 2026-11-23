@@ -24,6 +24,7 @@ import WordEditor from './components/WordEditor.jsx';
 import InspectorPanel from './components/InspectorPanel.jsx';
 import ThumbnailPanel from './components/ThumbnailPanel.jsx';
 import PublishPackPanel from './components/PublishPackPanel.jsx';
+import StockPickerModal from './components/StockPickerModal.jsx';
 
 const CHANNEL_META = {
   'solo-builder': {
@@ -104,6 +105,7 @@ export default function App() {
   // Bottom dock & jobs
   const [bottomTab, setBottomTab] = useState('words');
   const [showPublishModal, setShowPublishModal] = useState(false);
+  const [showStockModal, setShowStockModal] = useState(false);
   const [logs, setLogs] = useState([]);
   const [busyJob, setBusyJob] = useState(null);
   const [toast, setToast] = useState(null);
@@ -457,6 +459,16 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {project && (
+            <button
+              onClick={() => setShowStockModal(true)}
+              title="Cari & pilih klip stok vertikal 9:16 dari Pexels + Pixabay berdasarkan thumbnail"
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-md border transition cursor-pointer bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border-violet-500/40"
+            >
+              <Film className="w-3.5 h-3.5" />
+              Stock Picker
+            </button>
+          )}
           {project && (
             <button
               onClick={() => setShowPublishModal(true)}
@@ -923,6 +935,13 @@ export default function App() {
                 <Image className="w-3.5 h-3.5" /> Thumbnail 9:16
               </button>
               <button
+                onClick={() => setShowStockModal(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer text-violet-300 hover:bg-violet-500/15"
+                title="Cari & pilih video stok Pexels + Pixabay dari thumbnail"
+              >
+                <Film className="w-3.5 h-3.5" /> Stock Picker
+              </button>
+              <button
                 onClick={() => setShowPublishModal(true)}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer text-emerald-300 hover:bg-emerald-500/15"
                 title="Buka Publish Pack dalam modal layar penuh"
@@ -1048,6 +1067,19 @@ export default function App() {
           />
         </section>
       </div>
+
+      {/* Stock Picker Modal (Pexels + Pixabay) */}
+      {project && (
+        <StockPickerModal
+          open={showStockModal}
+          channel={project.channel}
+          slug={project.slug}
+          episodeTitle={project.title}
+          onClose={() => setShowStockModal(false)}
+          onOpenFolder={handleOpenFolder}
+          onNotify={notify}
+        />
+      )}
 
       {/* Publish Pack Modal */}
       {project && (
