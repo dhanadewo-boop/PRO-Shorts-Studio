@@ -91,12 +91,12 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 3. Finishing di Web App Studio (`4321`) atau `engine/finish.mjs`: masukkan B-roll wajah audioless ke **Replace `0.0–3.0s`**, caption per kata, hook teks atas, dan BGM.
 
 ### Langkah 6 — Paket Publikasi Multi-Platform & Monetisasi (`publish-pack.md`) ✅
-**WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** berisi:
-1. Ringkasan teknis file MP4 + Scene Timing Guide (termasuk tanda segmen 3 detik Face-Hook).
-2. **Copy Facebook Reels (`Dhana`):** Hook 1 baris bahasa admin + 3 poin hasil + pemicu share + hashtag **masalah admin/UMKM** (JANGAN pakai `#webdev` / `#softwareengineering`!).
-3. **Copy TikTok (`Dhana | Uleg Kode`):** Super ringkas (2 kalimat + hashtag admin/UMKM/Bot WA/Excel).
-4. **Pinned Comment Monetisasi (Wajib di FB & TikTok):**
-   * *Untuk Video Demo (Pilar A/B):* Buka pintu **Jasa Setup UMKM/Kantor** (halus, bukan hard-sell): mis. *"Kantor atau usahamu masih rekap & simpan foto nota manual di grup WA? DM aja kalau mau tanya alurnya atau dibantu bikinin versi kantormu 👇"*
+**WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** menggunakan heading standar yang identik dengan Daily Psychology agar **100% terbaca otomatis sebagai kartu 1-klik Copy** di modal **Publish Pack** Web App Studio:
+1. `## Ringkasan Output`: file MP4, durasi, resolusi, platform, data dummy.
+2. `## Facebook Reels` → `### Caption Facebook Reels`: hook 1 baris bahasa admin + 3 poin hasil + pemicu share + hashtag **masalah admin/UMKM** (JANGAN pakai `#webdev` / `#softwareengineering`!).
+3. `## TikTok` → `### Caption TikTok`: super ringkas (2 kalimat + hashtag admin/UMKM/Bot WA/Excel).
+4. `## Pinned Comment (FB Reels & TikTok)`: **teks murni siap 1-klik copy tanpa catatan meta/blockquote!**
+   * *Untuk Video Demo (Pilar A/B):* Buka pintu **Jasa Setup UMKM/Kantor** (halus, bukan hard-sell): mis. *"Kantor atau usahamu masih rekap & simpan foto nota manual di grup WA? Komen 'MAU' atau DM aja kalau mau tanya alurnya atau dibantu bikinin versi kantormu 👇"*
    * *Untuk Video Storytelling Rabu (Pilar D):* Validasi **Produk Digital**: mis. *"Buat admin non-IT yang pengen belajar mulai bangun alat kerja sendiri pakai AI dari nol, komen 'MAU' — kalau banyak aku buatkan panduan lengkapnya 👇"*
 
 ## Status Implementasi

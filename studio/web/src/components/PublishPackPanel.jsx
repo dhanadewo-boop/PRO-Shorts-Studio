@@ -39,6 +39,13 @@ function extractSection(md, headingRegex) {
   return buf.join('\n').trim();
 }
 
+function extractNestedSection(md, parentRegex, childRegex) {
+  const parentBlock = extractSection(md, parentRegex);
+  if (!parentBlock) return '';
+  if (!childRegex) return parentBlock;
+  return extractSection(parentBlock, childRegex) || parentBlock;
+}
+
 function parsePublishPack(md) {
   if (!md || !md.trim()) return null;
 
@@ -51,11 +58,17 @@ function parsePublishPack(md) {
     : [];
 
   const ytDesc = extractSection(md, /deskripsi youtube/i);
-  const fbCaption = extractSection(md, /caption.*facebook|deskripsi facebook/i);
+  const fbCaption =
+    extractSection(md, /caption.*facebook|deskripsi facebook/i) ||
+    extractNestedSection(md, /^facebook reels/i, /caption|deskripsi/i);
+  const tiktokCaption =
+    extractSection(md, /caption.*tiktok/i) ||
+    extractNestedSection(md, /^tiktok/i, /caption/i);
   const pinned = extractSection(md, /pinned comment/i);
 
-  const hasStructured = titles.length > 0 || Boolean(ytDesc || fbCaption || pinned);
-  return { hasStructured, titles, ytDesc, fbCaption, pinned };
+  const hasStructured =
+    titles.length > 0 || Boolean(ytDesc || fbCaption || tiktokCaption || pinned);
+  return { hasStructured, titles, ytDesc, fbCaption, tiktokCaption, pinned };
 }
 
 export default function PublishPackPanel({
@@ -133,7 +146,7 @@ export default function PublishPackPanel({
                 Publish Pack — {episodeTitle || 'Episode'}
               </h2>
               <div className="text-[11px] font-mono-num text-slate-400">
-                publish-pack.md • Siap 1-klik Copy ke YouTube Shorts &amp; Facebook Reels
+                publish-pack.md • Siap 1-klik Copy ke YouTube Shorts, Facebook Reels &amp; TikTok
               </div>
             </div>
           </div>
@@ -324,6 +337,30 @@ export default function PublishPackPanel({
                   </pre>
                 </section>
               )}
+
+              {parsed.tiktokCaption && (
+                <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+                      Caption TikTok
+                    </span>
+                    <button
+                      onClick={() => copyText('tiktok', parsed.tiktokCaption, 'Caption TikTok')}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-xs font-bold cursor-pointer border border-cyan-500/30"
+                    >
+                      {copiedKey === 'tiktok' ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                      Copy Caption TikTok
+                    </button>
+                  </div>
+                  <pre className="flex-1 whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-slate-800 rounded-xl p-4 leading-relaxed select-all">
+                    {parsed.tiktokCaption}
+                  </pre>
+                </section>
+              )}
             </div>
 
             {/* Row 3: Pinned Comment */}
@@ -331,7 +368,7 @@ export default function PublishPackPanel({
               <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                    Pinned Comment (YT Shorts &amp; FB Reels)
+                    Pinned Comment
                   </span>
                   <button
                     onClick={() => copyText('pinned', parsed.pinned, 'Pinned Comment')}
