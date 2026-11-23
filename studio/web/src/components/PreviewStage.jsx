@@ -106,8 +106,8 @@ export default function PreviewStage({
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect) return;
-      const sx = (rect.width - 16) / 1080;
-      const sy = (rect.height - 16) / 1920;
+      const sx = (rect.width - 10) / 1080;
+      const sy = (rect.height - 10) / 1920;
       setScale(Math.max(0.12, Math.min(sx, sy)));
     });
     ro.observe(el);
@@ -238,35 +238,35 @@ export default function PreviewStage({
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Preview Toolbar */}
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-800/80 bg-[#0d1117]/90 shrink-0">
-        <div className="flex items-center gap-1 bg-[#161b22] p-0.5 rounded-lg border border-slate-800">
+      {/* Preview Toolbar (compact for dedicated Panel 4) */}
+      <div className="flex items-center justify-between gap-1.5 px-2.5 py-2 border-b border-slate-800/80 bg-[#0d1117]/90 shrink-0">
+        <div className="flex items-center gap-0.5 bg-[#161b22] p-0.5 rounded-lg border border-slate-800">
           <button
             onClick={() => onChangePreviewSource('edit')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
               previewSource === 'edit'
                 ? 'bg-blue-600 text-white shadow'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" /> Live Edit
+            <Layers className="w-3 h-3" /> Live
           </button>
           {project?.channel === 'solo-builder' && sceneName && (
             <button
               onClick={() => onChangePreviewSource('scene')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+              className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
                 previewSource === 'scene'
                   ? 'bg-cyan-600 text-white shadow'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Code2 className="w-3.5 h-3.5" /> HTML Scene
+              <Code2 className="w-3 h-3" /> Scene
             </button>
           )}
           <button
             onClick={() => onChangePreviewSource('final')}
             disabled={!latestOutput}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
               previewSource === 'final'
                 ? 'bg-emerald-600 text-white shadow'
                 : latestOutput
@@ -275,25 +275,26 @@ export default function PreviewStage({
             }`}
             title={latestOutput ? latestOutput.name : 'Belum ada MP4 Final'}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" /> Final MP4
+            <CheckCircle2 className="w-3 h-3" /> Final
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           {activeReplace && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-              Replace #{activeReplace.index + 1} aktif
+            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Rep #{activeReplace.index + 1}
             </span>
           )}
           <button
             onClick={() => setShowGuides((g) => !g)}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
               showGuides
                 ? 'bg-sky-500/15 text-sky-300 border-sky-500/40'
                 : 'bg-[#161b22] text-slate-400 border-slate-800 hover:text-slate-200'
             }`}
+            title="Toggle Safe-Zone Guides"
           >
-            <Grid className="w-3.5 h-3.5" /> Safe-Zone
+            <Grid className="w-3 h-3" /> Guides
           </button>
         </div>
       </div>

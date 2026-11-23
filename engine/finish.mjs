@@ -28,6 +28,7 @@ function parseArgs() {
     capGlow: true,          // yellow halo glow behind caption
     bgm: '',
     bgmVol: 0.14,
+    bgmStart: 0,
     fadeOut: 2.0,
     padEnd: 0.4,
     replaces: [],           // { start, end, clip }
@@ -54,6 +55,7 @@ function parseArgs() {
     else if (a === '--no-cap-glow') opts.capGlow = false;
     else if (a === '--bgm') opts.bgm = args[++i] ? path.resolve(args[i]) : '';
     else if (a === '--bgm-vol') opts.bgmVol = Number(args[++i]);
+    else if (a === '--bgm-start') opts.bgmStart = Math.max(0, Number(args[++i]) || 0);
     else if (a === '--fade-out') opts.fadeOut = Number(args[++i]);
     else if (a === '--pad-end') opts.padEnd = Number(args[++i]);
     else if (a === '--replace') {
@@ -337,11 +339,13 @@ function main() {
   // Audio filter chain
   if (bgmInputIdx >= 0) {
     const fadeStart = Math.max(0, targetDur - opts.fadeOut);
+    const bgmStart = Math.max(0, Number(opts.bgmStart) || 0);
+    const fadeFilter = opts.fadeOut > 0 ? `,afade=t=out:st=${fadeStart.toFixed(3)}:d=${opts.fadeOut.toFixed(3)}` : '';
     filterParts.push(
       `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[vo]`
     );
     filterParts.push(
-      `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=duration=${targetDur.toFixed(3)},volume=${opts.bgmVol.toFixed(3)},afade=t=out:st=${fadeStart.toFixed(3)}:d=${opts.fadeOut.toFixed(3)}[bgm]`
+      `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=start=${bgmStart.toFixed(3)}:duration=${targetDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${opts.bgmVol.toFixed(3)}${fadeFilter}[bgm]`
     );
     filterParts.push(`[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]`);
   } else {

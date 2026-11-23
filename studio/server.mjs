@@ -88,7 +88,8 @@ function buildFinishSignature(project, wordsData) {
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
-    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.14),
+    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
+    bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
     fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
     padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
     replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
@@ -128,7 +129,8 @@ function defaultProject(channel, slug, epDir) {
     capSize: 78,
     capOpacity: 100,
     capGlow: true,
-    bgmVol: 0.14,
+    bgmVol: 0.2,
+    bgmStart: 0,
     fadeOut: 2.0,
     padEnd: 0.4,
     replaces: [],
@@ -653,7 +655,10 @@ app.post('/api/projects/:channel/:slug/upload', upload.single('file'), (req, res
 
     if (kind === 'video') proj.videoPath = filePath;
     else if (kind === 'audio') proj.audioPath = filePath;
-    else if (kind === 'bgm') proj.bgmPath = filePath;
+    else if (kind === 'bgm') {
+      proj.bgmPath = filePath;
+      proj.bgmStart = 0;
+    }
     else if (kind === 'thumbBg') proj.thumbnail.bgPath = filePath;
 
     proj.updatedAt = new Date().toISOString();
@@ -809,7 +814,8 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--cap-size', String(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
         '--cap-opacity', String(project.capOpacity ?? 100),
         '--cap-glow', project.capGlow === false ? 'off' : 'on',
-        '--bgm-vol', String(project.bgmVol ?? 0.14),
+        '--bgm-vol', String(project.bgmVol ?? 0.2),
+        '--bgm-start', String(project.bgmStart ?? 0),
         '--fade-out', String(project.fadeOut ?? 2.0),
         '--pad-end', String(project.padEnd ?? 0.4),
       ];

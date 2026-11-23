@@ -58,7 +58,8 @@ function buildFinishSignature(project, wordsData) {
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
-    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.14),
+    bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
+    bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
     fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
     padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
     replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
@@ -255,6 +256,9 @@ export default function App() {
       setEpisodeState(res.state);
       setProject(res.state.project);
       setIsDirty(false);
+      if (kind === 'bgm' || kind === 'audio') {
+        setPreviewSource('edit');
+      }
       notify(`Uploaded ${res.uploaded.name}`);
       return res;
     } catch (err) {
@@ -488,10 +492,10 @@ export default function App() {
         </div>
       </header>
 
-      {/* === 3-PANEL STUDIO WORKSPACE === */}
+      {/* === 4-PANEL STUDIO WORKSPACE (Panel 1: Assets | Panel 2: Timeline & Editor | Panel 3: Inspector | Panel 4: Full-Height 9:16 Preview) === */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* LEFT PANEL: Episodes + Media + Script */}
-        <aside className="w-80 shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
+        {/* PANEL 1: Episodes + Media + Script */}
+        <aside className="w-64 xl:w-72 shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
           {/* Episode List Header */}
           <div className="flex items-center justify-between px-3 py-2.5 border-b border-slate-800/80 bg-[#0d1117]">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -770,8 +774,9 @@ export default function App() {
                   <select
                     value={project.bgmPath || ''}
                     onChange={(e) => {
-                      setProject({ ...project, bgmPath: e.target.value });
+                      setProject({ ...project, bgmPath: e.target.value, bgmStart: 0 });
                       setIsDirty(true);
+                      if (e.target.value) setPreviewSource('edit');
                     }}
                     className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200 truncate"
                   >
@@ -862,34 +867,16 @@ export default function App() {
           )}
         </aside>
 
-        {/* CENTER PANEL: Live 9:16 Preview + Waveform + Bottom Dock */}
-        <main className="flex-1 flex flex-col min-w-0 min-h-0">
-          <div className="flex-1 min-h-0">
-            <PreviewStage
-              project={project}
-              words={words}
-              outputs={episodeState?.outputs || []}
-              safeZone={config?.safeZone}
-              fonts={config?.fonts || []}
-              currentTime={currentTime}
-              duration={duration}
-              isPlaying={isPlaying}
-              hasAudioMaster={hasAudioMaster}
-              onTogglePlay={() => setIsPlaying((p) => !p)}
-              onSeek={handleSeek}
-              onVideoTimeUpdate={(t) => setCurrentTime(t)}
-              onVideoDuration={(d) => d && setDuration(d)}
-              previewSource={previewSource}
-              onChangePreviewSource={(src) => {
-                setIsPlaying(false);
-                setPreviewSource(src);
-              }}
-              outputBust={outputBust}
-            />
-          </div>
-
+        {/* PANEL 2: Waveform Timeline (VO + Live BGM) + Full-Height Editor Dock */}
+        <main className="flex-1 flex flex-col min-w-72 min-h-0 bg-[#0a0f1c]">
           <WaveformTimeline
             audioPath={activeAudioPath}
+            bgmPath={project?.bgmPath || ''}
+            bgmVol={project?.bgmVol ?? 0.2}
+            bgmStart={project?.bgmStart ?? 0}
+            fadeOut={project?.fadeOut ?? 2.0}
+            padEnd={project?.padEnd ?? 0.4}
+            useVideoAudio={Boolean(project?.useVideoAudio)}
             replaces={project?.replaces || []}
             isDailyPsych={isDailyPsych}
             currentTime={currentTime}
@@ -902,14 +889,22 @@ export default function App() {
             onSeekExternalRef={seekAudioRef}
             onUpdateReplaceRange={handleUpdateReplaceRange}
             onAddReplaceAtPlayhead={handleAddReplaceAtPlayhead}
+            onChangeBgmVol={(v) => {
+              setProject((prev) => (prev ? { ...prev, bgmVol: v } : prev));
+              setIsDirty(true);
+            }}
+            onChangeBgmStart={(s) => {
+              setProject((prev) => (prev ? { ...prev, bgmStart: s } : prev));
+              setIsDirty(true);
+            }}
           />
 
-          {/* Bottom Dock: Word Editor | Thumbnail 9:16 | Live Console */}
-          <div className="h-60 shrink-0 flex flex-col border-t border-slate-800/90 bg-[#0a0f1c]">
-            <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0">
+          {/* Editor Tabs: Word Editor | Thumbnail 9:16 | Publish Pack | Live Console */}
+          <div className="flex-1 min-h-0 flex flex-col border-t border-slate-800/90 bg-[#0a0f1c]">
+            <div className="flex items-center gap-1 px-3 py-1.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0 overflow-x-auto">
               <button
                 onClick={() => setBottomTab('words')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
                   bottomTab === 'words'
                     ? 'bg-slate-800 text-yellow-300'
                     : 'text-slate-400 hover:text-slate-200'
@@ -919,7 +914,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setBottomTab('thumbnail')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
                   bottomTab === 'thumbnail'
                     ? 'bg-slate-800 text-amber-300'
                     : 'text-slate-400 hover:text-slate-200'
@@ -929,7 +924,7 @@ export default function App() {
               </button>
               <button
                 onClick={() => setShowPublishModal(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer text-emerald-300 hover:bg-emerald-500/15"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer text-emerald-300 hover:bg-emerald-500/15"
                 title="Buka Publish Pack dalam modal layar penuh"
               >
                 <FileText className="w-3.5 h-3.5" /> Publish Pack
@@ -939,13 +934,13 @@ export default function App() {
               </button>
               <button
                 onClick={() => setBottomTab('console')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
                   bottomTab === 'console'
                     ? 'bg-slate-800 text-sky-300'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <Terminal className="w-3.5 h-3.5" /> Live Console ({logs.length})
+                <Terminal className="w-3.5 h-3.5" /> Console ({logs.length})
               </button>
             </div>
 
@@ -1006,8 +1001,8 @@ export default function App() {
           </div>
         </main>
 
-        {/* RIGHT PANEL: Finishing Inspector */}
-        <aside className="w-82.5 shrink-0 min-h-0">
+        {/* PANEL 3: Finishing Inspector */}
+        <aside className="w-72 xl:w-76 shrink-0 min-h-0">
           <InspectorPanel
             project={project}
             assets={episodeState?.assets || []}
@@ -1027,6 +1022,31 @@ export default function App() {
             onRenderFinal={() => runJob('finish')}
           />
         </aside>
+
+        {/* PANEL 4: Dedicated Full-Height 9:16 Live Preview Stage */}
+        <section className="w-[350px] lg:w-[390px] xl:w-[440px] 2xl:w-[500px] shrink-0 min-h-0 border-l border-slate-800/90 bg-[#070b14]">
+          <PreviewStage
+            project={project}
+            words={words}
+            outputs={episodeState?.outputs || []}
+            safeZone={config?.safeZone}
+            fonts={config?.fonts || []}
+            currentTime={currentTime}
+            duration={duration}
+            isPlaying={isPlaying}
+            hasAudioMaster={hasAudioMaster}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onSeek={handleSeek}
+            onVideoTimeUpdate={(t) => setCurrentTime(t)}
+            onVideoDuration={(d) => d && setDuration(d)}
+            previewSource={previewSource}
+            onChangePreviewSource={(src) => {
+              setIsPlaying(false);
+              setPreviewSource(src);
+            }}
+            outputBust={outputBust}
+          />
+        </section>
       </div>
 
       {/* Publish Pack Modal */}

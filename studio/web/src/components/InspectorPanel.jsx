@@ -286,23 +286,56 @@ export default function InspectorPanel({
             <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-[11px] text-emerald-200 leading-relaxed">
               Mode <b>Video Jadi</b> aktif — audio VO &amp; BGM yang sudah ada di dalam file MP4 dipertahankan utuh (hanya menambahkan Hook &amp; Auto-Caption).
             </div>
+          ) : !project.bgmPath ? (
+            <div className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-2.5 text-[11px] text-slate-400 leading-relaxed">
+              Belum ada BGM dipilih. Upload atau pilih file <b>Backsound / BGM</b> di panel kiri untuk memunculkan waveform BGM, penggeser awalan, dan pengaturan volume di Live Edit.
+            </div>
           ) : (
             <>
               <label className="block space-y-1">
-                <div className="flex justify-between text-[11px] text-slate-400">
-                  <span>Volume BGM</span>
-                  <span className="font-mono-num text-emerald-300">
-                    {Math.round(Number(project.bgmVol ?? 0.14) * 100)}% ({Number(project.bgmVol ?? 0.14).toFixed(2)})
-                  </span>
+                <div className="flex justify-between items-center text-[11px] text-slate-400">
+                  <span>Volume BGM (0–100%)</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={Math.round(Number(project.bgmVol ?? 0.2) * 100)}
+                      onChange={(e) => {
+                        const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                        updateField('bgmVol', Number((pct / 100).toFixed(2)));
+                      }}
+                      className="w-14 font-mono-num text-right rounded bg-[#0a0f1a] border border-slate-700 px-1.5 py-0.5 text-[11px] text-emerald-300"
+                    />
+                    <span className="font-mono-num text-emerald-300">%</span>
+                  </div>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max="0.40"
+                  max="1"
                   step="0.01"
-                  value={project.bgmVol ?? 0.14}
+                  value={Number(project.bgmVol ?? 0.2)}
                   onChange={(e) => updateField('bgmVol', Number(e.target.value))}
                   className="w-full accent-emerald-400"
+                />
+              </label>
+
+              <label className="block space-y-1">
+                <div className="flex justify-between items-center text-[11px] text-slate-400">
+                  <span>Mulai BGM (Skip Awalan)</span>
+                  <span className="font-mono-num text-emerald-300">
+                    {Number(project.bgmStart ?? 0).toFixed(1)}s
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={Number(project.bgmStart ?? 0)}
+                  onChange={(e) => updateField('bgmStart', Math.max(0, Number(e.target.value) || 0))}
+                  className="w-full font-mono-num rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-emerald-200"
                 />
               </label>
 
