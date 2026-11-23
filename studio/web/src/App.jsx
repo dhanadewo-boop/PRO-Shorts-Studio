@@ -268,6 +268,17 @@ export default function App() {
     }
   };
 
+  const handleUploadBroll = async (file) => {
+    if (!file) return;
+    try {
+      const res = await api.uploadBroll(file);
+      setConfig((prev) => (prev ? { ...prev, brollClips: res.brollClips } : prev));
+      notify(`B-Roll ditambahkan ke _broll/: ${res.uploaded.name}`);
+    } catch (err) {
+      notify(err.message, 'err');
+    }
+  };
+
   const handleUploadClipForSlot = async (slotIdx, file) => {
     if (!project || !file) return;
     try {
@@ -1025,6 +1036,8 @@ export default function App() {
           <InspectorPanel
             project={project}
             assets={episodeState?.assets || []}
+            brollClips={config?.brollClips || []}
+            brollDir={config?.brollDir || ''}
             fonts={config?.fonts || []}
             isDirty={isDirty}
             isBusy={Boolean(busyJob)}
@@ -1037,6 +1050,8 @@ export default function App() {
             }}
             onSaveProject={handleSave}
             onUploadClipForSlot={handleUploadClipForSlot}
+            onUploadBroll={handleUploadBroll}
+            onOpenFolder={handleOpenFolder}
             onRenderClean={() => runJob('render-clean', { duration: project?.renderDuration })}
             onRenderFinal={() => runJob('finish')}
           />

@@ -7,6 +7,7 @@ import {
   Plus,
   Trash2,
   Upload,
+  FolderOpen,
   Rocket,
   Cpu,
   Save,
@@ -24,6 +25,8 @@ const CAP_POSITIONS = [
 export default function InspectorPanel({
   project,
   assets,
+  brollClips,
+  brollDir,
   fonts,
   isDirty,
   isBusy,
@@ -33,10 +36,13 @@ export default function InspectorPanel({
   onChangeProject,
   onSaveProject,
   onUploadClipForSlot,
+  onUploadBroll,
+  onOpenFolder,
   onRenderClean,
   onRenderFinal,
 }) {
   const fileRefs = useRef({});
+  const brollUploadRef = useRef(null);
   if (!project) return null;
 
   const isDailyPsych = project.channel === 'daily-psychology';
@@ -44,6 +50,7 @@ export default function InspectorPanel({
     ? fonts
     : [{ id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)' }];
   const videoAssets = (assets || []).filter((a) => /\.(mp4|mov|webm|mkv)$/i.test(a.name));
+  const sharedBrolls = brollClips || [];
 
   const updateField = (key, value) => {
     onChangeProject({ ...project, [key]: value });
@@ -56,6 +63,10 @@ export default function InspectorPanel({
 
   const addReplaceSlot = () => {
     const existing = project.replaces || [];
+    if (!isDailyPsych && existing.length === 0) {
+      updateField('replaces', [{ start: 0, end: 3.0, clip: sharedBrolls[0]?.path || '' }]);
+      return;
+    }
     const lastEnd = existing.length ? Number(existing[existing.length - 1].end || 10) + 2 : 12;
     updateField('replaces', [...existing, { start: lastEnd, end: lastEnd + 3.5, clip: '' }]);
   };
@@ -375,113 +386,169 @@ export default function InspectorPanel({
           )}
         </section>
 
-        {/* 4. Slot Replace Klip Google Flow (Daily Psychology) */}
-        {isDailyPsych && (
-          <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-                <Scissors className="w-4 h-4 text-amber-400" />
-                <span>Replace Klip Google Flow</span>
-              </div>
-              <button
-                onClick={addReplaceSlot}
-                className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35"
-              >
-                <Plus className="w-3 h-3" /> Slot
-              </button>
+        {/* 4. Slot Replace Klip (Daily Psychology: Flow/Stok | Solo Builder: B-Roll Wajah 0-3s) */}
+        <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-200 min-w-0">
+              <Scissors className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="truncate">
+                {isDailyPsych ? 'Replace Klip Flow / Stok' : 'B-Roll Wajah (Slot 0–3s)'}
+              </span>
             </div>
+            <button
+              onClick={addReplaceSlot}
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3 h-3" /> {!isDailyPsych && !(project.replaces?.length) ? '0–3s' : 'Slot'}
+            </button>
+          </div>
 
-            {(!project.replaces || project.replaces.length === 0) && (
-              <p className="text-[11px] text-slate-500">
-                Tambahkan slot untuk mengganti segmen footage Pexels dengan klip Google Flow (bisa juga klik &ldquo;+ Tandai Replace&rdquo; di waveform).
-              </p>
-            )}
-
-            <div className="space-y-2">
-              {(project.replaces || []).map((rep, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-2.5 space-y-2"
+          {!isDailyPsych && (
+            <div className="flex items-center justify-between gap-1.5 rounded-lg bg-[#0a0f1a] border border-slate-800 px-2.5 py-1.5 text-[10px]">
+              <span className="text-slate-400 truncate" title={brollDir || 'channels/solo-builder/_broll/'}>
+                Bank B-Roll: <b className="text-sky-300">{sharedBrolls.length} klip</b>
+              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                <input
+                  ref={brollUploadRef}
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (f) await onUploadBroll?.(f);
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  onClick={() => brollUploadRef.current?.click()}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold border border-sky-500/30 cursor-pointer"
+                  title="Upload klip B-roll audioless ke folder bersama channels/solo-builder/_broll/"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-amber-300">Slot #{idx + 1}</span>
-                    <button
-                      onClick={() => removeReplaceSlot(idx)}
-                      className="text-slate-500 hover:text-rose-400"
-                      title="Hapus slot"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <Upload className="w-2.5 h-2.5" /> Tambah
+                </button>
+                {brollDir && (
+                  <button
+                    onClick={() => onOpenFolder?.(brollDir)}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold border border-slate-700 cursor-pointer"
+                    title="Buka folder channels/solo-builder/_broll/"
+                  >
+                    <FolderOpen className="w-2.5 h-2.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="text-[10px] text-slate-400">
-                      Start (detik)
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        value={rep.start}
-                        onChange={(e) => updateReplace(idx, { start: Number(e.target.value) })}
-                        className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
-                      />
-                    </label>
-                    <label className="text-[10px] text-slate-400">
-                      End (detik)
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        value={rep.end}
-                        onChange={(e) => updateReplace(idx, { end: Number(e.target.value) })}
-                        className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
-                      />
-                    </label>
-                  </div>
+          {(!project.replaces || project.replaces.length === 0) && (
+            <p className="text-[11px] text-slate-500">
+              {isDailyPsych
+                ? 'Tambahkan slot untuk mengganti segmen footage dengan klip Google Flow / stok.'
+                : 'Klik "+ 0–3s" untuk menempel klip B-roll wajah audioless di detik 0–3 (VO ElevenLabs tetap jalan penuh, demo HTML mulai detik 3.0).'}
+            </p>
+          )}
 
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={rep.clip || ''}
-                      onChange={(e) => updateReplace(idx, { clip: e.target.value })}
-                      className="flex-1 min-w-0 rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-[11px] text-slate-200 truncate"
-                    >
-                      <option value="">-- Pilih klip .mp4 --</option>
-                      {rep.clip && !videoAssets.some((a) => a.path === rep.clip) && (
+          <div className="space-y-2">
+            {(project.replaces || []).map((rep, idx) => (
+              <div
+                key={idx}
+                className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-2.5 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-amber-300">
+                    {!isDailyPsych && idx === 0 ? 'B-Roll Hook #1' : `Slot #${idx + 1}`}
+                  </span>
+                  <button
+                    onClick={() => removeReplaceSlot(idx)}
+                    className="text-slate-500 hover:text-rose-400 cursor-pointer"
+                    title="Hapus slot"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-[10px] text-slate-400">
+                    Start (detik)
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={rep.start}
+                      onChange={(e) => updateReplace(idx, { start: Number(e.target.value) })}
+                      className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
+                    />
+                  </label>
+                  <label className="text-[10px] text-slate-400">
+                    End (detik)
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={rep.end}
+                      onChange={(e) => updateReplace(idx, { end: Number(e.target.value) })}
+                      className="mt-0.5 w-full font-mono-num rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-xs text-white"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={rep.clip || ''}
+                    onChange={(e) => updateReplace(idx, { clip: e.target.value })}
+                    className="flex-1 min-w-0 rounded bg-[#161b22] border border-slate-700 px-2 py-1 text-[11px] text-slate-200 truncate"
+                  >
+                    <option value="">-- Pilih klip .mp4 --</option>
+                    {rep.clip &&
+                      !videoAssets.some((a) => a.path === rep.clip) &&
+                      !sharedBrolls.some((b) => b.path === rep.clip) && (
                         <option value={rep.clip}>{rep.clip.split(/[\\/]/).pop()}</option>
                       )}
-                      {videoAssets.map((a) => (
-                        <option key={a.path} value={a.path}>
-                          {a.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      ref={(el) => {
-                        fileRefs.current[idx] = el;
-                      }}
-                      type="file"
-                      accept="video/mp4,video/quicktime,video/webm"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        await onUploadClipForSlot(idx, f);
-                        e.target.value = '';
-                      }}
-                    />
-                    <button
-                      onClick={() => fileRefs.current[idx]?.click()}
-                      className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0"
-                      title="Upload klip Google Flow (.mp4)"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    {!isDailyPsych && sharedBrolls.length > 0 && (
+                      <optgroup label="Bank B-Roll Bersama (_broll)">
+                        {sharedBrolls.map((b) => (
+                          <option key={b.path} value={b.path}>
+                            [B-Roll] {b.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {videoAssets.length > 0 && (
+                      <optgroup label="Aset Episode Ini">
+                        {videoAssets.map((a) => (
+                          <option key={a.path} value={a.path}>
+                            {a.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <input
+                    ref={(el) => {
+                      fileRefs.current[idx] = el;
+                    }}
+                    type="file"
+                    accept="video/mp4,video/quicktime,video/webm"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      await onUploadClipForSlot(idx, f);
+                      e.target.value = '';
+                    }}
+                  />
+                  <button
+                    onClick={() => fileRefs.current[idx]?.click()}
+                    className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0 cursor-pointer"
+                    title="Upload klip khusus untuk slot ini (.mp4)"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* 5. Solo Builder Clean Scene Render Trigger */}
         {!isDailyPsych && project.scenePath && (

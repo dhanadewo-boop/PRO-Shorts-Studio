@@ -14,10 +14,12 @@ const CHANNELS = ['solo-builder', 'daily-psychology'];
 const CHANNELS_ROOT = path.join(STUDIO_ROOT, 'channels');
 const DIST_DIR = path.join(__dirname, 'web', 'dist');
 
-// Ensure base channel directories exist
+// Ensure base channel directories & shared Solo Builder B-roll bank exist
+const SOLO_BROLL_DIR = path.join(CHANNELS_ROOT, 'solo-builder', '_broll');
 for (const ch of CHANNELS) {
   fs.mkdirSync(path.join(CHANNELS_ROOT, ch), { recursive: true });
 }
+fs.mkdirSync(SOLO_BROLL_DIR, { recursive: true });
 
 const MIME_MAP = {
   '.mp4': 'video/mp4',
@@ -461,6 +463,13 @@ app.get('/api/config', (_req, res) => {
     url,
   }));
 
+  const brollClips = fs.existsSync(SOLO_BROLL_DIR)
+    ? fs.readdirSync(SOLO_BROLL_DIR)
+        .filter((f) => /\.(mp4|mov|webm|mkv)$/i.test(f))
+        .sort()
+        .map((f) => ({ name: f, path: path.join(SOLO_BROLL_DIR, f) }))
+    : [];
+
   res.json({
     channels: CHANNELS,
     safeZone: CONFIG.safeZone,
@@ -469,9 +478,43 @@ app.get('/api/config', (_req, res) => {
     scenes,
     sharedVideos,
     sharedAudios,
+    brollDir: SOLO_BROLL_DIR,
+    brollClips,
     mptTasks,
     mptSongs,
   });
+});
+
+// === API: UPLOAD TO SHARED SOLO BUILDER B-ROLL BANK ===
+const brollUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      fs.mkdirSync(SOLO_BROLL_DIR, { recursive: true });
+      cb(null, SOLO_BROLL_DIR);
+    },
+    filename: (_req, file, cb) => {
+      const safe = file.originalname.replace(/[^\w.\-()]+/g, '_');
+      cb(null, safe);
+    },
+  }),
+  limits: { fileSize: 500 * 1024 * 1024 },
+});
+
+app.post('/api/broll/upload', brollUpload.single('file'), (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Tidak ada file B-roll diupload' });
+    const brollClips = fs.readdirSync(SOLO_BROLL_DIR)
+      .filter((f) => /\.(mp4|mov|webm|mkv)$/i.test(f))
+      .sort()
+      .map((f) => ({ name: f, path: path.join(SOLO_BROLL_DIR, f) }));
+    res.json({
+      ok: true,
+      uploaded: { name: req.file.filename, path: req.file.path },
+      brollClips,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // === API: LIST PROJECTS ===
@@ -481,6 +524,7 @@ app.get('/api/projects', (_req, res) => {
     const chDir = path.join(CHANNELS_ROOT, channel);
     if (!fs.existsSync(chDir)) continue;
     for (const slug of fs.readdirSync(chDir)) {
+      if (slug.startsWith('_')) continue;
       const epDir = path.join(chDir, slug);
       if (!fs.statSync(epDir).isDirectory()) continue;
       const state = readProjectState(channel, slug);

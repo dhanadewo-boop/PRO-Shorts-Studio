@@ -52,6 +52,14 @@ export const api = {
     if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
     return data;
   },
+  uploadBroll: async (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch('/api/broll/upload', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload B-roll gagal (${res.status})`);
+    return data;
+  },
   importMpt: (channel, slug, taskName) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/import-mpt`, {
       method: 'POST',

@@ -367,14 +367,12 @@ export default function WaveformTimeline({
               </span>
             )}
           </div>
-          {isDailyPsych && (
-            <button
-              onClick={() => onAddReplaceAtPlayhead?.(currentTime)}
-              className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer"
-            >
-              <Scissors className="w-2.5 h-2.5" /> + Replace {currentTime.toFixed(1)}s
-            </button>
-          )}
+          <button
+            onClick={() => onAddReplaceAtPlayhead?.(currentTime)}
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition cursor-pointer"
+          >
+            <Scissors className="w-2.5 h-2.5" /> {isDailyPsych ? '+ Replace' : '+ B-Roll'} {currentTime.toFixed(1)}s
+          </button>
         </div>
 
         {audioPath ? (

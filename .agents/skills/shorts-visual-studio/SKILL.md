@@ -75,8 +75,9 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 3. Kirim script + panduan ekspresi B-roll 3 detik + Keyword Visual ke user sebelum VO dibuat.
 
 ### Langkah 3 — B-Roll Wajah Audioless 3 Detik (Default Mode B ✅)
-* User merekam klip HP vertikal `9:16` **audioless** berdurasi **3–4 detik** (atau memilih dari bank 5–6 klip B-roll meja kerja yang sudah direkam sebelumnya: *pusing lihat HP, ketik Excel, geleng kepala lihat tumpukan kertas, senyum santai tutup laptop*).
-* Di Web App Studio (`4321`) / `engine/finish.mjs`, klip B-roll dimasukkan ke **Slot Replace `0.0 – 3.0s`** (`--replace 0-3=broll.mp4`) sehingga otomatis tersambung mulus dengan VO ElevenLabs + demo HTML mulai `3.0s` + Caption + BGM dalam 1 klik.
+* **Lokasi Bank B-Roll Bersama:** `D:\PROYEK\PRO-Shorts-Studio\channels\solo-builder\_broll\` (otomatis dibuat & terbaca di Inspector Web App Studio → **B-Roll Wajah (Slot 0–3s)**).
+* User merekam klip HP vertikal `9:16` **audioless** berdurasi **3–4 detik** dan menyimpannya ke folder `_broll\` (bisa upload langsung lewat tombol **`Tambah`** atau copy-paste lewat tombol **`Folder`** di Inspector): mis. *pusing lihat HP, ketik Excel, geleng kepala lihat tumpukan kertas, senyum santai tutup laptop*.
+* Di Web App Studio (`4321`), klik **`+ 0–3s`** → pilih klip dari dropdown `[B-Roll]` → klik **Render Final** (`--replace 0-3=...`), otomatis tersambung mulus dengan VO ElevenLabs + demo HTML mulai `3.0s` + Caption + BGM dalam 1 klik.
 * *Fallback Mode A (faceless):* hanya dipakai bila sedang tidak memakai klip B-roll, tapi hook 2 detik pertama tetap wajib 100% bahasa masalah admin.
 
 ### Langkah 4 — VO & Forced Alignment (`engine/align.py`) ✅
