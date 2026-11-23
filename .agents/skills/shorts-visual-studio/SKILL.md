@@ -68,25 +68,26 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 4. Setelah ide disetujui, **catat 1 baris baru di `references/episode-log.md`**.
 
 ### Langkah 2 — Script ("3+18 Face-Hook Sandwich") + Keyword Visual
-1. Tulis script **45–52 kata** dalam **1 paragraf padat tanpa baris kosong** (terbagi jelas menjadi 2 bagian):
-   * **Segmen Face-Hook (0–3 dtk, ~8–12 kata — diucapkan langsung oleh Dhana ke kamera HP di meja kerja):** Kalimat *pain point* admin/bos yang langsung bikin berhenti scroll (contoh: *"Paling pusing kalau bukti transfer dari sales ketimbun ribuan chat grup WA, kan?"*).
-   * **Segmen Demo HTML (3–21 dtk, ~35–42 kata — VO ElevenLabs atau suara asli Dhana):** Tunjukkan 1 tombol/perintah → hasil instan → tutup dengan 1 kalimat pemicu **share** (*"Kirim ke admin atau bosmu yang masih cek manual."*).
-2. Buat tabel **Keyword Visual** untuk setiap beat demo HTML.
-3. Kirim **kalimat 3 detik on-camera** + **script VO demo** + **Keyword Visual** ke user **sebelum** rekam/VO.
+1. Tulis script **45–52 kata** dalam **1 paragraf padat tanpa baris kosong** (VO di-generate **1 kali penuh** di ElevenLabs dari detik `0.00` sampai selesai — tidak perlu rekam audio mic terpisah):
+   * **Beat 1 — Hook Masalah Admin (0–3 dtk, ~8–12 kata):** Kalimat *pain point* admin/bos yang langsung bikin berhenti scroll (contoh: *"Paling pusing kalau bukti transfer dari sales ketimbun ribuan chat grup WA, kan?"*). Visualnya diisi **B-roll wajah audioless Dhana** di meja kerja.
+   * **Beat 2–5 — Demo HTML (3–21 dtk, ~35–42 kata):** Tunjukkan 1 tombol/perintah → hasil instan → tutup dengan 1 kalimat pemicu **share** (*"Kirim ke admin atau bosmu yang masih cek manual."*).
+2. Buat tabel **Keyword Visual** — pastikan **seluruh aksi UI HTML penting baru dimulai di detik `3.0s`** (detik `0.0–3.0s` dikosongkan khusus untuk slot B-roll wajah agar **0% footage HTML hilang**).
+3. Kirim script + panduan ekspresi B-roll 3 detik + Keyword Visual ke user sebelum VO dibuat.
 
-### Langkah 3 — Rekam 3 Detik Face-Hook (Default Mode B ✅)
-* User merekam klip HP vertikal 9:16 berdurasi **3–4 detik** di meja kerja/kantor/rumah (pencahayaan natural, tidak perlu studio mewah — keaslian justru menaikkan *trust*!).
-* *Fallback Mode A (faceless):* hanya dipakai bila user sedang tidak sempat rekam wajah hari itu, tapi hook teks & suara 2 detik pertama tetap wajib 100% bahasa masalah admin.
+### Langkah 3 — B-Roll Wajah Audioless 3 Detik (Default Mode B ✅)
+* User merekam klip HP vertikal `9:16` **audioless** berdurasi **3–4 detik** (atau memilih dari bank 5–6 klip B-roll meja kerja yang sudah direkam sebelumnya: *pusing lihat HP, ketik Excel, geleng kepala lihat tumpukan kertas, senyum santai tutup laptop*).
+* Di Web App Studio (`4321`) / `engine/finish.mjs`, klip B-roll dimasukkan ke **Slot Replace `0.0 – 3.0s`** (`--replace 0-3=broll.mp4`) sehingga otomatis tersambung mulus dengan VO ElevenLabs + demo HTML mulai `3.0s` + Caption + BGM dalam 1 klik.
+* *Fallback Mode A (faceless):* hanya dipakai bila sedang tidak memakai klip B-roll, tapi hook 2 detik pertama tetap wajib 100% bahasa masalah admin.
 
 ### Langkah 4 — VO & Forced Alignment (`engine/align.py`) ✅
-1. User membuat VO demo (ElevenLabs) atau memakai audio langsung dari rekaman.
+1. User membuat VO penuh (ElevenLabs) dari script 1 paragraf.
 2. Jalankan `engine/align.py` dengan `--script` → keluaran `words.json`.
-3. Kalibrasi durasi total agar tetap di **20–24 detik** (potong hening awal `0.00s`).
+3. Kalibrasi durasi total agar tetap di **20–24 detik** (potong hening awal `0.00s`) dan catat titik tepat berakhirnya kalimat Beat 1 (`~2.8–3.2s`) sebagai batas awal animasi UI HTML.
 
 ### Langkah 5 — Visual HTML: Build, QA, Render (`render.mjs`) ✅
-1. Buat scene deterministik `scenes/<nama>.html` (`window.renderFrame(t)`), 100% data dummy `PT. ONE PIECE INDONESIA`.
+1. Buat scene deterministik `scenes/<nama>.html` (`window.renderFrame(t)`), 100% data dummy `PT. ONE PIECE INDONESIA`. **Wajib:** jangan menaruh informasi/animasi UI penting di detik `0.0 – 3.0s` (cadangkan area waktu itu untuk Slot Replace B-roll wajah audioless).
 2. **Gerbang QA visual wajib:** render preview keyframe dengan `--guides` dulu, periksa PNG (clipping, alignment, kursor, kolom kanan `x ≤ 930`), baru render penuh CapCut-safe MP4.
-3. Gabungkan **3 detik Face-Hook** di depan + **Demo HTML** (di CapCut atau via FFmpeg concat) → finishing caption & BGM (`engine/finish.mjs` atau CapCut).
+3. Finishing di Web App Studio (`4321`) atau `engine/finish.mjs`: masukkan B-roll wajah audioless ke **Replace `0.0–3.0s`**, caption per kata, hook teks atas, dan BGM.
 
 ### Langkah 6 — Paket Publikasi Multi-Platform & Monetisasi (`publish-pack.md`) ✅
 **WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** berisi:
@@ -112,3 +113,4 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 
 * **v0.1–v0.3 (2026-11-19 – 2026-11-20):** Workflow awal motion-graphics HTML deterministik, tempo VO ElevenLabs, data dummy `PT. ONE PIECE INDONESIA`, anti-duplikat `episode-log.md`, `align.py`, `finish.mjs`, dan Web App Studio lokal.
 * **v0.4 (2026-11-23):** **Rombakan strategis berbasis audit CSV FB Reels (21 Okt – 22 Nov 2026) untuk percepatan side income:** ubah default `face_mode` dari `A` → **`B` (3 detik face-hook di awal)**; larang jargon programmer di 5 detik pertama & hashtag; tetapkan distribusi **FB Pribadi + TikTok**; susun **rotasi mingguan** (Sabtu–Minggu topik terkuat Pilar A/B, Rabu storytelling Pilar D); wajibkan pemicu **share** & **Pinned Comment monetisasi** (Jasa Setup UMKM di video demo + cek minat Produk Digital di video Rabu).
+* **v0.4.1 (2026-11-23):** Klarifikasi Mode B untuk alur **B-roll wajah audioless + VO ElevenLabs 1 kali penuh**: detik `0.0–3.0s` pada scene HTML sengaja dicadangkan untuk Slot Replace B-roll wajah di Web App Studio (`--replace 0-3=...`), dan animasi UI HTML penting dimulai di `3.0s` agar 0% footage hilang & 0 kredit VO terbuang.
