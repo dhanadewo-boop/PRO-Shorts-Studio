@@ -5,27 +5,29 @@
 > 2. Melakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/`.
 > 3. Menambahkan 1 baris baru di tabel Episode setiap kali episode baru disetujui/diproduksi.
 >
-> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 20 Nov 2026`, Halaman `Dhana` / `Uleg Kode`).
+> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 22 Nov 2026`, Halaman `Dhana` / `Uleg Kode`, 33 Reels, Total `24.749 views`, `34 saves`, `87 komentar`, `0 shares`).
 
 ---
 
 ## 1. Pola Performa Nyata (Data-Driven Insights)
 
 ### Top Performers (Terbukti Menang di Audiens Facebook)
-| Rank | Tgl | Durasi | Views (Pemirsa) | Avg Watch | Sinyal Kuat | Topik Pemenang |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **#1** | 15 Nov | **21s** | **5.973** (5.219) | 6.79s | **10 Saves** (tertinggi!) | Foto surat jalan ketimbun grup WA → 1 perintah bot → auto-rename & masuk Google Drive |
-| **#2** | 14 Nov | **24s** | **2.271** (1.982) | 6.67s | Reach organik tinggi | Kiriman macet nunggu ttd basah bos → cek risiko & approve order lewat chat WA |
-| **#3** | 24 Okt | 66s | **1.305** (1.119) | 10.39s | **+2.0x Distribusi** | Reveal "buka isi" 6 dokumen harian admin dalam 1 halaman |
-| **#4** | 21 Okt | **28s** | **785** (409) | **12.16s (43%)** | **+2.8x Distribusi, 25 Komen** | Story otentik: admin pagi-sore, belajar vibecoding malam hari |
-| **#5** | 08 Nov | 30s | **772** (707) | 5.52s | 1 Save | Komplain customer 10 menit buku+Excel → 1 memo 2 menit |
-| **#6** | 28 Okt | 77s | 294 (166) | **17.81s** | **+1.6x Distribusi, 2 Saves** | Cerita titik balik: 1 rumus Excel error → nekat bikin sistem sendiri |
+| Rank | Tgl | Hari | Durasi | Views (Pemirsa) | Avg Watch | Sinyal Kuat | Topik Pemenang |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **#1** | 15 Nov | Min | **21s** | **6.004** (5.230) | 6.79s | **10 Saves** | Foto surat jalan ketimbun grup WA → 1 perintah bot → auto-rename & masuk Google Drive |
+| **#2** | 21 Nov | Sab | **22s** | **5.812** (5.185) | 3.95s | **14 Saves (REKOR!)** | **PRO-System Part 3/4:** PantauPRO — cek database/limit & tagihan lewat chat WA pas gak pegang laptop |
+| **#3** | 14 Nov | Sab | **24s** | **2.290** (2.000) | 6.66s | Reach organik tinggi | Kiriman macet nunggu ttd basah bos → cek risiko & approve order lewat chat WA |
+| **#4** | 24 Okt | Sab | 66s | **1.313** (1.124) | 10.42s | **+2.0x Distribusi** | Reveal "buka isi" 6 dokumen harian admin dalam 1 halaman |
+| **#5** | 21 Okt | Rab | **28s** | **785** (409) | **12.16s (43%)** | **+2.6x Distribusi, 25 Komen** | Story otentik: admin pagi-sore, belajar vibecoding malam hari |
+| **#6** | 08 Nov | Min | 30s | **774** (710) | 5.56s | 1 Save | Komplain customer 10 menit buku+Excel → 1 memo 2 menit |
+| **#7** | 28 Okt | Rab | 77s | 294 (166) | **17.81s** | **+1.5x Distribusi, 2 Saves** | Cerita titik balik: 1 rumus Excel error → nekat bikin sistem sendiri |
 
-### Formula Menang untuk Brainstorm Berikutnya
+### Formula Menang untuk Produksi & Monetisasi (`v0.4`)
 1. **1 Video = 1 Masalah Kantor yang Sangat Spesifik & Menyebalkan** (bukan menjejali 3–4 fitur sekaligus).
-2. **Hook Berbahasa Masalah Admin/Bos/UMKM**, bukan jargon developer (`#webdev`/`#softwareengineering` di Part 1/4 membuat avg watch turun ke `3.84s` karena audiens utama halaman ini adalah admin kantoran, logistik, dan pebisnis).
-3. **Demo Hasil Instan (1 Klik / 1 Perintah)** — format **Bot WA**, **Auto-Arsip Google Drive**, **Approval Cepat**, dan **Anti-Ribet Excel** terbukti paling banyak di-save & ditonton.
-4. **Durasi Sweet Spot:** **21–28 detik** untuk demo 1 solusi tajam; selingi rutin dengan **storytelling personal** (*lulusan SMA, 14 tahun admin → bangun sistem sendiri pakai AI*) yang memicu komentar & retensi tertinggi (`+2.8x`).
+2. **Default Mode B (3 Detik Wajah di Awal) + 0 Jargon Programmer:** Part 1 (`328 views`), Part 2 (`358 views`), dan Part 4 (`251 views`, bahkan tayang hari Minggu!) jatuh karena dibuka dengan bahasa programmer (`ekosistem, otak analitik, PM2, desktop controller`) + `#webdev`/`#softwareengineering`. Begitu kembali ke bahasa pusing admin (`Part 3: 5.812 views & 14 saves`), langsung meledak.
+3. **Efek Hari Tayang (Amplifier 6x Lipat):** Upload **Sabtu–Minggu** rata-rata **1.812–2.010 views** vs **Senin–Jumat 239–357 views**. Taruh video jagoan (Pilar A & B) di Sabtu–Minggu; Rabu khusus **storytelling personal** (Pilar D).
+4. **Wajib Pemicu Share & Monetisasi:** Dari 33 Reels masih **`0 shares`** — tambahkan 1 kalimat *"Kirim ke admin/bosmu..."* dan pasang **Pinned Comment** pembuka DM Jasa Setup UMKM (video demo) atau cek minat Produk Digital (video Rabu).
+5. **Cross-Post FB Pribadi + TikTok:** Jangan kurung video pemenang di FB Pribadi saja — upload file MP4 bersih yang sama ke TikTok (`Dhana | Uleg Kode`).
 
 ---
 
@@ -62,7 +64,10 @@
 | 25 | 15 Nov | 21s | **5.973** | 6.8s | Bot WA tarik foto surat jalan dari grup, auto-rename, & simpan ke Google Drive |
 | 26 | 16 Nov | 22s | 361 | 4.2s | Bot WA `!ringkasan` tutup buku mingguan (REVISI vs VALID otomatis) |
 | 27 | 17 Nov | 45s | 87 | — | Remix WA Bot Series (ajakan tanya setup) |
-| 28 | 19 Nov | 24s | 275 | 3.8s | **PRO-System Part 1/4:** AdminPRO (auto-order, kunci limit 95%, tarik PDF faktur pajak email) |
+| 28 | 19 Nov | 24s | 328 | 4.8s | **PRO-System Part 1/4:** AdminPRO (auto-order, kunci limit 95%, tarik PDF faktur pajak email) |
+| 29 | 20 Nov | 24s | 358 | 4.2s | **PRO-System Part 2/4:** RekapPRO (grafik omset live & audit selisih 2 database) |
+| 30 | 21 Nov | 22s | **5.812** | 3.9s | **PRO-System Part 3/4:** PantauPRO (Bot WA cek limit/tagihan pas gak pegang laptop — **14 saves!**) |
+| 31 | 22 Nov | 24s | 251 | 4.8s | **PRO-System Part 4/4:** Desktop Controller PM2, auto-backup cloud & efek domino 4 platform |
 
 *(Catatan: Postingan non-builder/personal seperti Ayam Serama, Ultah, foto status tidak dimasukkan ke daftar topik.)*
 
@@ -70,19 +75,11 @@
 
 ## 3. Antrean & Episode Dalam Produksi
 
-### Antrean PRO-System (Clean Sudah Dirender di `output/`)
-
-| Part | Slug | Fokus | Status | Catatan Optimasi dari Analitik |
-| :--- | :--- | :--- | :--- | :--- |
-| Part 2/4 | `part2-rekappro` | RekapPRO — Grafik omset live & audit selisih 2 database | Clean siap finishing | Pertimbangkan hook berbasis pain point (*"Lembur cari selisih Rp 500 di 2 file Excel?"*) agar lebih kena di audiens FB |
-| Part 3/4 | `part3-pantaupro` | PantauPRO — Bot WA + Web Panel edit template tanpa coding | Clean siap finishing | Topik Bot WA terbukti pemenang #1 & #2 di halaman ini! |
-| Part 4/4 | `part4-desktop-finale` | Desktop Controller PM2, Auto-Backup Cloud & Efek Domino 4 Platform | Clean siap finishing | Sorot rasa aman *"Data kantor gak bakal hilang meski laptop/server mati"* |
-
-### Episode Baru Dalam Produksi
+### Episode Dalam Produksi / Upgrade (`v0.4`)
 
 | Tanggal | Slug | Pilar | Durasi | Status | Topik / Sudut Pandang |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 21 Nov 2026 | `bot-wa-bukti-transfer` | Pilar A | `short` (19.2s) | Clean + Final MP4 siap publikasi | Anti-hilang bukti transfer di grup WA: 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan |
+| 23 Nov 2026 | `bot-wa-bukti-transfer` | Pilar A | `short` (~22s) | **Upgrade Mode B (+3 dtk face-hook)** | Anti-hilang bukti transfer di grup WA: 3 dtk wajah masalah admin + 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan (FB Pribadi + TikTok + Pinned Comment Jasa Setup) |
 
 ---
 

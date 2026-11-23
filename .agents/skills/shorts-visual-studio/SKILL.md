@@ -1,160 +1,114 @@
 ---
 name: shorts-visual-studio
 description: >-
-  Workflow produksi video pendek vertikal (Shorts/Reels/TikTok, 9:16) untuk
-  memamerkan "apa yang bisa saya bangun": ide, script, VO, analisis audio,
-  render visual motion-graphics deterministik dari HTML, caption per kata,
-  backsound, serta paket publikasi. Gunakan saat user ingin brainstorm, merancang,
-  atau merender video pendek di D:\PROYEK\PRO-Shorts-Studio.
+  Workflow produksi video pendek vertikal (FB Reels & TikTok, 9:16) khusus
+  channel Solo Builder (Dhana / Uleg Kode): default Mode B (3 detik face-hook
+  masalah admin tanpa jargon + 18-20 detik demo HTML deterministik), distribusi
+  FB Pribadi + TikTok, rotasi mingguan berbasis data CSV, serta Pinned Comment
+  pemicu share & side income (Jasa Setup UMKM & cek minat Produk Digital).
+  Gunakan saat user ingin brainstorm, merancang, atau merender video pendek di
+  D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.3`)
+# Shorts Visual Studio — Living Workflow (`v0.4` — Face-Hook, Multi-Platform & Side Income)
 
-> **Status:** Aktif v0.3 (20 Nov 2026). Mengganti v0.2.
-> **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi. Jangan memperlakukan item 🛠 seolah sudah ada.
+> **Status:** Aktif v0.4 (23 Nov 2026). Mengganti v0.3 berdasarkan audit CSV FB Reels (21 Okt – 22 Nov 2026).
+> **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
 
 1. **Pembagian file (stabil vs sering berubah):**
-   * `SKILL.md` (ini): alur kerja dan aturan. Jarang berubah.
-   * `references/production-spec.md`: angka, path, token, perintah. Sering berubah.
+   * `SKILL.md` (ini): alur kerja, formula 3+18 Face-Hook, rotasi mingguan, dan aturan monetisasi.
+   * `references/production-spec.md`: angka, path, token, perintah.
    * `references/series-<nama>.md`: aturan khusus satu seri (mis. PRO-System).
-   * `references/episode-log.md`: log episode yang sudah dibuat + bank pilar ide (gerbang anti-duplikat).
-2. **Satu fakta, satu tempat.** Angka (safe zone, warna, path, data dummy) hanya ditulis di spec. File lain merujuk, tidak menyalin.
-3. **Git dari hari pertama.** Satu commit per perubahan, tag versi skill (`skill-v0.2`).
-4. **Perubahan aturan** menaikkan versi dan mendapat satu baris di Evolution Log. **Perubahan angka teknis** cukup di-commit.
-5. **Aturan yang tidak berlaku lagi dihapus** dari badan dokumen, bukan ditumpuk.
+   * `references/episode-log.md`: log episode sudah tayang + pola performa CSV + bank pilar ide (gerbang anti-duplikat).
+2. **Satu fakta, satu tempat.** Angka (safe zone, warna, path, data dummy) hanya ditulis di spec.
+3. **Git dari hari pertama.** Satu commit per perubahan, tag versi skill bila ada perubahan aturan besar.
+4. **Aturan yang tidak berlaku lagi dihapus** dari badan dokumen, bukan ditumpuk.
 
-## Posisi & Preferensi Inti
+## Posisi, Audiens & Tujuan Inti (`v0.4`)
 
-* **Tujuan:** konten pendek ber-retensi tinggi untuk monetisasi cepat, sekaligus memamerkan **"apa yang bisa saya bangun"** (brand solo-builder, tenang dan percaya diri, *show don't tell*).
-* **Lingkup:** tidak terbatas pada PRO-System. **Ide video harus muncul dulu**, baru script. Aturan khusus PRO-System ada di `references/series-pro-system.md`.
-* **Durasi (preset):**
-  * `short` **20–25 detik** (default, demi menjaga retensi).
-  * `medium` 25–30 detik.
-  * `long` hingga 2 menit (rencana, setelah format pendek stabil).
-  * Durasi akhir video = durasi VO + jeda (lihat Langkah 5), bukan angka yang diketik manual.
-* **Output:**
-  * **Clean** (tanpa caption/hook/musik) selalu dibuat sebagai cadangan.
-  * **Final** (caption per kata + backsound + fade out) ditambahkan bertahap. Selama fitur final belum ada (🛠), caption/musik tetap dikerjakan di CapCut.
-* **Data privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (daftar perusahaan, pelanggan, staff, area, dan barang standar ada di `references/production-spec.md` §3.5). Tidak boleh ada data internal asli di scene.
-* **Prinsip produksi:** **KISS**. Proses produksi harus singkat. Satu preset gaya, sisanya lewat setting.
+* **Tujuan Utama:** Menghasilkan **side income nyata** (bukan sekadar menunggu AdSense) melalui 2 jalur:
+  1. **Jalur Jasa Setup / Custom Mini-System UMKM & Kantor** (dipancing halus lewat Pinned Comment & DM pada video demo solusi Pilar A/B).
+  2. **Jalur Produk Digital (Template / Panduan Admin Non-IT Bangun Sistem Pakai AI)** (divalidasi minatnya lewat Pinned Comment pada video storytelling Pilar D).
+* **Audiens Inti (Bukti CSV):** **Admin kantoran, staff gudang/logistik, dan pemilik UMKM/bos** — **BUKAN programmer**.
+* **Aturan Keras 0 Jargon di 5 Detik Pertama:** **DILARANG** membuka video atau caption dengan istilah developer (`ekosistem, otak analitik, PM2, CPU/RAM, Electron, database SQL, webdev, software engineering`). Selalu mulai dari **rasa sakit admin/bos** (foto ketimbun WA, lembur cari selisih, bos minta data pas di jalan, ttd basah macet).
+* **Platform Aktif:** **Facebook Pribadi (`Dhana`) + TikTok (khusus Solo Builder / `Dhana | Uleg Kode`)** — 1 file MP4 bersih (tanpa watermark) di-upload ke keduanya.
+* **Durasi Target:** `short` **20–24 detik** (default: **3 detik face-hook + 17–20 detik demo HTML**). Untuk video storytelling Rabu (Pilar D), boleh `medium` **25–35 detik**.
+* **Rotasi Mingguan (Memanfaatkan Efek 6x Lipat Sabtu–Minggu dari CSV):**
+  * **Sabtu & Minggu (2 Video Jagoan / Mesin Viral & Saves):** Topik terkuat **Pilar A & B** (Bot WA, Auto-Arsip Google Drive, Approval Bos lewat WA, Anti-Lembur Excel).
+  * **Senin, Selasa, Kamis, Jumat (4 Video Masalah Spesifik 20–24s):** 1 video = 1 masalah kantor yang menyebalkan → 1 perintah/klik → 1 hasil instan.
+  * **Rabu (1 Video Storytelling Personal — Dominan Wajah):** Cerita otentik *lulusan SMA, 14 tahun admin Excel, belajar bangun alat sendiri pakai AI* (terbukti `+2.6x` distribusi & 25 komen → mesin *trust* untuk konversi pembeli).
+* **Pemicu Share (Wajib):** Karena data CSV 33 Reels masih `0 shares`, tutup video atau caption dengan 1 kalimat ringan pemicu kirim ke rekan/atasan (mis. *"Kirim ke admin atau bosmu yang masih cek manual tiap sore."*).
+* **Data privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`references/production-spec.md` §3.5). Tidak boleh ada data internal asli di scene.
 
-## Setting Per Video
+## Setting Per Video (`v0.4`)
 
-Ditetapkan di awal tiap video (nilai default tebal):
+Ditetapkan di awal tiap video (nilai default **tebal**):
 
 | Setting | Pilihan |
 | :--- | :--- |
-| `duration_preset` | **short**, medium, long |
-| `face_mode` | **A (faceless)**, B, C, D, E (lihat Langkah 3) |
-| `caption_position` | **top**, **bottom** (wajib tersedia); opsional: upper-mid, lower-mid |
-| `caption_opacity` | angka 0–100%, default ditentukan saat uji |
-| `caption_style` | default: 3–4 kata tampil, kata aktif di-highlight (satu preset dulu) |
-| `backsound` | **none**, atau path file yang di-upload user |
-| `output` | clean, final (clean selalu ikut dibuat) |
+| `duration_preset` | **short (20–24s)**, medium (25–35s untuk storytelling Rabu), long |
+| `face_mode` | **B (3 detik face-hook di awal)**, A (faceless), C (face CTA akhir), D (sandwich), E (PiP) |
+| `caption_position` | **bottom** / **lower-mid** (wajib aman dari UI FB & TikTok) |
+| `caption_opacity` | **100%** (glow kuning / kontras tinggi) |
+| `caption_style` | default: `single` (1 kata aktif) atau `group` (3 kata, kata aktif highlight) |
+| `backsound` | **file minimal tech / bebas klaim** (`bgmVol: 0.12–0.16`, fade out `1.5–2.0s`) \| `none` |
+| `platforms` | **FB Pribadi + TikTok** (wajib keduanya, tanpa watermark) |
+| `monetization_cta` | **Jasa Setup (video demo Pilar A/B)** \| **Cek Minat Produk Digital (video storytelling Rabu)** |
 
-## Alur Produksi
+## Alur Produksi (`v0.4`)
 
 ### Langkah 1 — Ide (Gerbang Anti-Duplikat & Bank Pilar ✅)
 1. **WAJIB cek anti-duplikat sebelum mengusulkan ide:**
-   * Baca `references/episode-log.md` (daftar episode selesai + 4 Pilar Ide).
-   * Lakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/` agar tidak mengulang topik/sudut pandang yang sudah pernah dirender.
-2. Jika user datang tanpa ide spesifik, tawarkan **3–5 opsi ide segar** dari rotasi 4 pilar di `references/episode-log.md` (Tooling Kreator, Sistem Bisnis, Bot & Otomatisasi, Behind-the-Scene Engineering).
-3. Tentukan topik, sudut pandang, hook, dan preset durasi. Fokuskan pada kemampuan yang ingin dipamerkan (*show don't tell*), bukan tutorial kering.
-4. Setelah ide disetujui/selesai, **catat 1 baris baru di `references/episode-log.md`**.
+   * Baca `references/episode-log.md` (daftar episode selesai + 4 Pilar Ide + data CSV).
+   * Lakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/`.
+2. Tentukan **slot hari tayang** (Sabtu–Minggu = Pilar A/B terkuat; Rabu = Storytelling Pilar D; hari kerja lain = 1 masalah admin tajam).
+3. Pastikan **1 video = 1 masalah kantor spesifik**, 0 jargon programmer di 5 detik pertama.
+4. Setelah ide disetujui, **catat 1 baris baru di `references/episode-log.md`**.
 
-### Langkah 2 — Script + Keyword Visual
-1. Tulis script dengan **target jumlah kata**, bukan target detik. Berdasarkan uji nyata ElevenLabs (Part 1–4), kalibrasi tempo bahasa Indonesia adalah **~2,1–2,3 kata/detik**: untuk preset `short` (20–23 detik di kecepatan `1.0x`), targetkan **45–50 kata** dalam **1 paragraf padat tanpa baris kosong** (baris kosong menambah jeda napas ~0,5–0,7 detik di ElevenLabs).
-2. Buat **Keyword Visual** (lihat bagian khusus di bawah) untuk tiap beat.
-3. Script dan Keyword Visual diberikan ke user **sebelum** VO dibuat.
+### Langkah 2 — Script ("3+18 Face-Hook Sandwich") + Keyword Visual
+1. Tulis script **45–52 kata** dalam **1 paragraf padat tanpa baris kosong** (terbagi jelas menjadi 2 bagian):
+   * **Segmen Face-Hook (0–3 dtk, ~8–12 kata — diucapkan langsung oleh Dhana ke kamera HP di meja kerja):** Kalimat *pain point* admin/bos yang langsung bikin berhenti scroll (contoh: *"Paling pusing kalau bukti transfer dari sales ketimbun ribuan chat grup WA, kan?"*).
+   * **Segmen Demo HTML (3–21 dtk, ~35–42 kata — VO ElevenLabs atau suara asli Dhana):** Tunjukkan 1 tombol/perintah → hasil instan → tutup dengan 1 kalimat pemicu **share** (*"Kirim ke admin atau bosmu yang masih cek manual."*).
+2. Buat tabel **Keyword Visual** untuk setiap beat demo HTML.
+3. Kirim **kalimat 3 detik on-camera** + **script VO demo** + **Keyword Visual** ke user **sebelum** rekam/VO.
 
-### Langkah 3 — Opsi Face-Cam
-Default **Mode A (faceless)**. Tidak ditanyakan tiap video. Tambahkan face-cam hanya bila hook dinilai kurang. Pemicu: **penilaian manual**, dibandingkan dengan **metrik performa** (mis. retensi 3 detik pertama video sebelumnya).
-* **A:** faceless penuh.
-* **B:** face hook (2–3 detik) di awal.
-* **C:** face CTA (2–4 detik) di akhir.
-* **D:** hook + CTA (sandwich).
-* **E:** PiP, satu sudut dikosongkan untuk bubble wajah.
-Untuk B/C/D, durasi render menyesuaikan dan agent memberi kalimat ucap segmen on-camera.
+### Langkah 3 — Rekam 3 Detik Face-Hook (Default Mode B ✅)
+* User merekam klip HP vertikal 9:16 berdurasi **3–4 detik** di meja kerja/kantor/rumah (pencahayaan natural, tidak perlu studio mewah — keaslian justru menaikkan *trust*!).
+* *Fallback Mode A (faceless):* hanya dipakai bila user sedang tidak sempat rekam wajah hari itu, tapi hook teks & suara 2 detik pertama tetap wajib 100% bahasa masalah admin.
 
-### Langkah 4 — VO
-1. User membuat VO (mis. ElevenLabs) dari script dan meng-upload file audio.
-2. Agent mengukur durasi aslinya. Bila terlalu panjang: **pangkas script dan generate ulang**. Speed-up dibatasi sekitar 5–8% agar tetap natural.
-3. Bila hanya satu kalimat yang berubah, generate kalimat itu saja lalu sambung, supaya titik beat lain tidak bergeser.
+### Langkah 4 — VO & Forced Alignment (`engine/align.py`) ✅
+1. User membuat VO demo (ElevenLabs) atau memakai audio langsung dari rekaman.
+2. Jalankan `engine/align.py` dengan `--script` → keluaran `words.json`.
+3. Kalibrasi durasi total agar tetap di **20–24 detik** (potong hening awal `0.00s`).
 
-### Langkah 5 — Analisis Audio 🛠
-1. Agent menganalisis file VO yang di-upload. Karena teks script sudah dipegang agent, gunakan **forced alignment** (mencocokkan script ke audio), bukan transkripsi bebas. Hasilnya akurat untuk istilah seperti "AdminPRO".
-2. Keluaran: `words.json` berisi `[{kata, mulai, selesai}]`.
-3. Dari `words.json` ditetapkan: **titik beat visual**, durasi video (= durasi VO + jeda awal ~0,5 s dan jeda akhir ~0,5–1 s), serta data caption per kata.
-4. Sampai tahap ini terotomasi, titik beat ditandai manual dari hasil dengar / deteksi jeda FFmpeg (`silencedetect`).
+### Langkah 5 — Visual HTML: Build, QA, Render (`render.mjs`) ✅
+1. Buat scene deterministik `scenes/<nama>.html` (`window.renderFrame(t)`), 100% data dummy `PT. ONE PIECE INDONESIA`.
+2. **Gerbang QA visual wajib:** render preview keyframe dengan `--guides` dulu, periksa PNG (clipping, alignment, kursor, kolom kanan `x ≤ 930`), baru render penuh CapCut-safe MP4.
+3. Gabungkan **3 detik Face-Hook** di depan + **Demo HTML** (di CapCut atau via FFmpeg concat) → finishing caption & BGM (`engine/finish.mjs` atau CapCut).
 
-### Langkah 6 — Visual: Build, QA, Render
-Angka dan perintah ada di `references/production-spec.md`.
-1. Buat scene deterministik `scenes/<nama>.html` yang mengekspos `window.renderFrame(t)`.
-2. **Keyword Visual dipakai sebagai instruksi.** Bila ada, visual mengikuti. Bila tidak ada, agent bebas memutuskan.
-3. Hormati safe zone dan hero zone di spec.
-4. **Gerbang QA visual wajib:** render preview keyframe dulu, periksa PNG, perbaiki clipping, ruang kosong, misalignment, offset kursor. Baru render penuh. (🛠 `--guides` untuk overlay safe zone di preview.)
-5. Render clean MP4, lalu verifikasi stream lewat FFmpeg (H.264 `yuv420p`, resolusi, durasi).
-6. 🛠 Render final: tambahkan caption per kata dan backsound sesuai setting.
-
-### Langkah 7 — Paket Pengiriman Pasca-Render (otomatis)
-Karena script dan VO sudah dikirim lebih awal, paket pasca-render **WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** (agar otomatis muncul di tab Publish Pack Web App Studio) sekaligus diringkas di chat, berisi:
-1. Link file MP4 + spesifikasi (resolusi, fps, durasi, ukuran).
-2. Scene Timing Guide (tabel per detik, selaras beat VO dan titik face-cam bila ada).
-3. Publishing copy: Facebook/Instagram Reels (caption hook-first + hashtag), YouTube Shorts (opsi judul < 65 karakter, deskripsi SEO, hashtag), TikTok, dan pinned comment (sesuai platform yang diminta user).
-
-## Keyword Visual (format)
-
-Instruksi apa yang harus tampil/di-highlight di tiap beat. Diberikan **sebelum render**. Kolom waktu diisi dari `words.json` setelah VO dianalisis.
-
-| Beat | Frasa VO | Tampilkan | Highlight | Catatan |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | (kutipan frasa) | mis. daftar invoice | mis. kolom status | mis. kursor klik tombol simpan |
-
-Aturan:
-* Satu baris per beat (sekitar 3–5 detik).
-* Tulis konkret: elemen UI apa, data dummy apa, apa yang disorot.
-* Bila kosong, agent merancang sendiri dan mencatat keputusannya di timing guide.
-
-## Caption Per Kata (wajib) 🛠
-
-* Sumber waktu: `words.json` dari Langkah 5.
-* **Posisi:** top dan bottom wajib tersedia. Posisi di antara (upper-mid, lower-mid) opsional.
-* **Opacity** dapat diatur agar caption yang menimpa area visual tetap terbaca tanpa menutup konten.
-* **Selalu di dalam safe zone** (lihat spec): tidak tertutup UI platform.
-* **Caption hook besar:** ditunda, dikembangkan nanti.
-
-## Backsound (wajib sebagai opsi) 🛠
-
-* Setting `backsound`: **upload file** atau **tanpa backsound**.
-* **Fade out otomatis** di akhir (usulan awal 1,5–2 detik, diuji dengan telinga).
-* Volume musik cukup rendah agar VO tetap jelas (ducking otomatis opsional).
-* **Lisensi adalah tanggung jawab user.** Gunakan hanya track yang aman untuk monetisasi.
+### Langkah 6 — Paket Publikasi Multi-Platform & Monetisasi (`publish-pack.md`) ✅
+**WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** berisi:
+1. Ringkasan teknis file MP4 + Scene Timing Guide (termasuk tanda segmen 3 detik Face-Hook).
+2. **Copy Facebook Reels (`Dhana`):** Hook 1 baris bahasa admin + 3 poin hasil + pemicu share + hashtag **masalah admin/UMKM** (JANGAN pakai `#webdev` / `#softwareengineering`!).
+3. **Copy TikTok (`Dhana | Uleg Kode`):** Super ringkas (2 kalimat + hashtag admin/UMKM/Bot WA/Excel).
+4. **Pinned Comment Monetisasi (Wajib di FB & TikTok):**
+   * *Untuk Video Demo (Pilar A/B):* Buka pintu **Jasa Setup UMKM/Kantor** (halus, bukan hard-sell): mis. *"Kantor atau usahamu masih rekap & simpan foto nota manual di grup WA? DM aja kalau mau tanya alurnya atau dibantu bikinin versi kantormu 👇"*
+   * *Untuk Video Storytelling Rabu (Pilar D):* Validasi **Produk Digital**: mis. *"Buat admin non-IT yang pengen belajar mulai bangun alat kerja sendiri pakai AI dari nol, komen 'MAU' — kalau banyak aku buatkan panduan lengkapnya 👇"*
 
 ## Status Implementasi
 
 | Item | Status |
 | :--- | :--- |
-| Log episode anti-duplikat & Bank Pilar Ide (`references/episode-log.md`) | ✅ |
+| Log episode anti-duplikat, data CSV & Bank Pilar Ide (`references/episode-log.md`) | ✅ |
+| Formula `v0.4`: Mode B (3 dtk face-hook), 0 jargon, rotasi mingguan, FB + TikTok, Pinned Comment monetisasi | ✅ |
 | Render clean MP4 CapCut-safe (`render.mjs`), preview keyframe + `--guides`, verifikasi FFmpeg | ✅ |
-| Analisis audio / forced alignment lokal → `words.json` (`engine/align.py`, mendukung `.mp3` & video jadi `.mp4`) | ✅ |
-| Caption per kata (30 font lokal, ukuran, glow/clean) + Hook + mix backsound + fade out + Mode Video Jadi (`engine/finish.mjs`) | ✅ |
+| Analisis audio / forced alignment lokal (`engine/align.py`) & Finishing (`engine/finish.mjs`) | ✅ |
 | Library bersama `scenes/_lib/` (`tokens.css`, `engine.js`, `dummy-data.js`), `config.json` terpusat | ✅ |
-| Web App studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`, shared workspace `channels/solo-builder/<slug>/`) | ✅ |
-| Beat sebagai data (`[{id, start, end}]`) + timing guide otomatis + cek `window.__targets` otomatis di CLI | 🛠 |
+| Web App studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`, termasuk Stock Picker terintegrasi) | ✅ |
 
 ## Evolution Log
 
-* **v0.1 (2026-11-19):** skill awal setelah Part 1.
-* **v0.2 (2026-11-20):** urutan produksi VO-dulu; kalibrasi tempo ElevenLabs nyata (`2,1–2,3 kata/detik`); standar data dummy `PT. ONE PIECE INDONESIA`; standar encode CapCut-safe; setting per video; keyword visual; caption per kata dan backsound sebagai fitur wajib (rencana); preset durasi; lingkup diperluas ke "apa yang bisa saya bangun"; pemisahan SKILL / spec / series; safe zone distandarkan; git + tag `skill-v0.2`.
-* **v0.3 (2026-11-20):** ditambah Gerbang Anti-Duplikat & Bank Pilar Ide (`references/episode-log.md`), sinkronisasi status selesai untuk `engine/align.py`, `engine/finish.mjs` (30 font lokal + Mode Video Jadi), `render.mjs` CapCut-safe + `--guides`, `scenes/_lib/`, `config.json`, dan Web App Studio lokal (`PSS-start.bat`).
-
-## Keputusan Terbuka
-
-* Gaya caption final (satu preset dulu, bisa berubah setelah uji).
-* Nilai default opacity caption, panjang fade out, level volume musik.
-* Backsound: user mencari track sendiri.
-* Caption hook besar.
-* Format video `medium` dan `long`.
-* Promosi skill ke global setelah workflow stabil.
+* **v0.1–v0.3 (2026-11-19 – 2026-11-20):** Workflow awal motion-graphics HTML deterministik, tempo VO ElevenLabs, data dummy `PT. ONE PIECE INDONESIA`, anti-duplikat `episode-log.md`, `align.py`, `finish.mjs`, dan Web App Studio lokal.
+* **v0.4 (2026-11-23):** **Rombakan strategis berbasis audit CSV FB Reels (21 Okt – 22 Nov 2026) untuk percepatan side income:** ubah default `face_mode` dari `A` → **`B` (3 detik face-hook di awal)**; larang jargon programmer di 5 detik pertama & hashtag; tetapkan distribusi **FB Pribadi + TikTok**; susun **rotasi mingguan** (Sabtu–Minggu topik terkuat Pilar A/B, Rabu storytelling Pilar D); wajibkan pemicu **share** & **Pinned Comment monetisasi** (Jasa Setup UMKM di video demo + cek minat Produk Digital di video Rabu).
