@@ -15,7 +15,7 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertCircle,
-  Wand2,
+  Scissors,
   Clapperboard,
   Cpu,
 } from 'lucide-react';
@@ -39,7 +39,7 @@ const CHANNEL_META = {
   },
   'daily-psychology': {
     label: 'Daily Psychology',
-    desc: 'MPT + Google Flow → Final + Thumb',
+    desc: 'Stock Kurasi AI + Flow → Final + Thumb',
     accent: 'text-amber-400',
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
   },
@@ -137,7 +137,7 @@ export default function App() {
   // New episode bar
   const [showNewForm, setShowNewForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [selectedMpt, setSelectedMpt] = useState('');
+  const [trimmingAudio, setTrimmingAudio] = useState(false);
 
   // Playback & preview state
   const [currentTime, setCurrentTime] = useState(0);
@@ -145,6 +145,7 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [previewSource, setPreviewSource] = useState('edit');
   const [outputBust, setOutputBust] = useState(Date.now());
+  const [audioBust, setAudioBust] = useState(Date.now());
   const seekAudioRef = useRef(null);
 
   // Bottom dock & jobs
@@ -324,7 +325,7 @@ export default function App() {
       setProject(saved.project);
       setIsDirty(false);
       await refreshList();
-      notify('Perubahan disimpan ke project.json & script.txt');
+      notify('Tersimpan! Preferensi Hook, Caption & BGM otomatis jadi default episode berikutnya.');
       return saved;
     } catch (err) {
       notify(err.message, 'err');
@@ -353,6 +354,9 @@ export default function App() {
       setIsDirty(false);
       if (kind === 'bgm' || kind === 'audio') {
         setPreviewSource('edit');
+      }
+      if (kind === 'audio') {
+        setAudioBust(Date.now());
       }
       notify(`Uploaded ${res.uploaded.name}`);
       return res;
@@ -391,17 +395,41 @@ export default function App() {
     }
   };
 
-  const handleImportMpt = async () => {
-    if (!project || !selectedMpt) return;
+  const handleApplyChannelDefaults = async () => {
+    if (!project || busyJob) return;
     try {
-      const res = await api.importMpt(project.channel, project.slug, selectedMpt);
+      const res = await api.applyChannelDefaults(project.channel, project.slug);
       setEpisodeState(res.state);
       setProject(res.state.project);
-      setScript(res.state.script || '');
       setIsDirty(false);
-      notify(`Berhasil import aset dari "${selectedMpt}"`);
+      notify(`Preferensi terakhir dari "${res.appliedFrom}" diterapkan (Hook, Caption & BGM)!`);
     } catch (err) {
       notify(err.message, 'err');
+    }
+  };
+
+  const handleTrimAudioSilence = async () => {
+    if (!project || !project.audioPath || trimmingAudio || busyJob) return;
+    setTrimmingAudio(true);
+    try {
+      if (isDirty) await handleSave();
+      const res = await api.trimAudioSilence(project.channel, project.slug);
+      setEpisodeState(res.state);
+      setProject(res.state.project);
+      setIsDirty(false);
+      setAudioBust(Date.now());
+      if (res.trimmed?.newDuration) setDuration(res.trimmed.newDuration);
+      if (res.trimmed?.changed) {
+        notify(
+          `VO dipangkas (Loop): awal -${res.trimmed.trimmedStart.toFixed(2)}s, akhir -${res.trimmed.trimmedEnd.toFixed(2)}s (${res.trimmed.oldDuration.toFixed(2)}s → ${res.trimmed.newDuration.toFixed(2)}s)`
+        );
+      } else {
+        notify(`VO sudah rapat di awal & akhir (${res.trimmed?.oldDuration?.toFixed(2) || '?'}s)`);
+      }
+    } catch (err) {
+      notify(err.message, 'err');
+    } finally {
+      setTrimmingAudio(false);
     }
   };
 
@@ -427,7 +455,10 @@ export default function App() {
 
           if (info.status === 'done') {
             notify(`Job "${type}" selesai sukses!`);
-            if (type === 'align') setBottomTab('words');
+            if (type === 'align') {
+              setAudioBust(Date.now());
+              setBottomTab('words');
+            }
             if (type === 'assemble') {
               setPreviewSource('edit');
               setBottomTab('assemble');
@@ -470,6 +501,15 @@ export default function App() {
       if (!prev) return prev;
       const next = (prev.replaces || []).map((r, i) => (i === idx ? { ...r, start, end } : r));
       return { ...prev, replaces: next };
+    });
+    setIsDirty(true);
+  };
+
+  const handleUpdateSfxTime = (idx, time) => {
+    setProject((prev) => {
+      if (!prev) return prev;
+      const next = (prev.sfxCues || []).map((c, i) => (i === idx ? { ...c, time } : c));
+      return { ...prev, sfxCues: next };
     });
     setIsDirty(true);
   };
@@ -690,36 +730,6 @@ export default function App() {
           {/* Active Episode Assets & Script */}
           {project ? (
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
-              {/* Quick MPT Importer (Daily Psychology) */}
-              {isDailyPsych && config?.mptTasks?.length > 0 && (
-                <div className="rounded-xl bg-amber-500/8 border border-amber-500/25 p-2.5 space-y-1.5">
-                  <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                    <Wand2 className="w-3.5 h-3.5" /> Import Cepat Folder MPT
-                  </div>
-                  <div className="flex gap-1.5">
-                    <select
-                      value={selectedMpt}
-                      onChange={(e) => setSelectedMpt(e.target.value)}
-                      className="flex-1 min-w-0 rounded-md bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-[11px] text-slate-200 truncate"
-                    >
-                      <option value="">-- Pilih Task MPT --</option>
-                      {config.mptTasks.map((t) => (
-                        <option key={t.name} value={t.name}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      onClick={handleImportMpt}
-                      disabled={!selectedMpt}
-                      className="px-2.5 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] disabled:opacity-40"
-                    >
-                      Import
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {/* HTML Scene Picker + Render Clean MP4 (Solo Builder) */}
               {!isDailyPsych && (
                 <div className="rounded-xl bg-[#111827]/90 border border-cyan-500/30 p-2.5 space-y-2">
@@ -914,6 +924,18 @@ export default function App() {
                         </option>
                       ))}
                   </select>
+                  {project.audioPath && (
+                    <button
+                      type="button"
+                      onClick={handleTrimAudioSilence}
+                      disabled={trimmingAudio || Boolean(busyJob)}
+                      title="Otomatis potong jeda hening di detik 0.00 dan ekor akhir agar langsung menyambung mulus (Seamless Loop). Juga berjalan otomatis saat Analyze Audio."
+                      className="w-full inline-flex items-center justify-center gap-1.5 py-1 px-2 rounded-lg bg-amber-500/12 hover:bg-amber-500/22 text-amber-300 border border-amber-500/35 text-[11px] font-bold transition disabled:opacity-45 cursor-pointer"
+                    >
+                      <Scissors className="w-3 h-3" />
+                      {trimmingAudio ? 'Memangkas Hening...' : 'Potong Hening Awal/Akhir (Loop)'}
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1041,6 +1063,7 @@ export default function App() {
         <main className="flex-1 flex flex-col min-w-72 min-h-0 bg-[#0a0f1c]">
           <WaveformTimeline
             audioPath={activeAudioPath}
+            audioBust={audioBust}
             bgmPath={project?.bgmPath || ''}
             bgmVol={project?.bgmVol ?? 0.2}
             bgmStart={project?.bgmStart ?? 0}
@@ -1048,6 +1071,8 @@ export default function App() {
             padEnd={project?.padEnd ?? 0.4}
             useVideoAudio={Boolean(project?.useVideoAudio)}
             replaces={project?.replaces || []}
+            sfxCues={project?.sfxCues || []}
+            sfxList={config?.sfxList || []}
             isDailyPsych={isDailyPsych}
             currentTime={currentTime}
             duration={duration}
@@ -1059,6 +1084,7 @@ export default function App() {
             onSeekExternalRef={seekAudioRef}
             onUpdateReplaceRange={handleUpdateReplaceRange}
             onAddReplaceAtPlayhead={handleAddReplaceAtPlayhead}
+            onUpdateSfxTime={handleUpdateSfxTime}
             onChangeBgmVol={(v) => {
               setProject((prev) => (prev ? { ...prev, bgmVol: v } : prev));
               setIsDirty(true);
@@ -1241,6 +1267,8 @@ export default function App() {
               setIsDirty(true);
             }}
             onSaveProject={handleSave}
+            channelDefaults={config?.channelDefaults?.[channel] || null}
+            onApplyChannelDefaults={handleApplyChannelDefaults}
             onUploadClipForSlot={handleUploadClipForSlot}
             onUploadBroll={handleUploadBroll}
             onOpenFolder={handleOpenFolder}

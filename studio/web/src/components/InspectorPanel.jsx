@@ -11,6 +11,7 @@ import {
   Plus,
   Trash2,
   FolderOpen,
+  History,
 } from 'lucide-react';
 import FontPicker from './FontPicker.jsx';
 import ReplaceSlotSection from './ReplaceSlotSection.jsx';
@@ -41,6 +42,8 @@ export default function InspectorPanel({
   isFinalUpToDate,
   onChangeProject,
   onSaveProject,
+  channelDefaults,
+  onApplyChannelDefaults,
   onUploadClipForSlot,
   onUploadBroll,
   onOpenFolder,
@@ -66,7 +69,7 @@ export default function InspectorPanel({
     onChangeProject({ ...project, [key]: value });
   };
 
-  const playSfxPreview = (sfxName) => {
+  const playSfxPreview = (sfxName, vol = 0.65) => {
     const found = availableSfx.find((s) => s.name === sfxName);
     if (!found) return;
     try {
@@ -74,7 +77,7 @@ export default function InspectorPanel({
         previewAudioRef.current.pause();
       }
       const audio = new Audio(mediaUrl(found.path));
-      audio.volume = 0.7;
+      audio.volume = Math.max(0.05, Math.min(1, Number(vol ?? 0.65)));
       previewAudioRef.current = audio;
       audio.play().catch(() => {});
     } catch {
@@ -87,7 +90,7 @@ export default function InspectorPanel({
     const defaultName = availableSfx[0]?.name || 'pop';
     const next = [
       ...sfxCues,
-      { time: Number((currentTime || 0).toFixed(2)), name: defaultName, vol: 0.45 },
+      { time: Number((currentTime || 0).toFixed(2)), name: defaultName, vol: 0.6 },
     ].sort((a, b) => a.time - b.time);
     updateField('sfxCues', next);
   };
@@ -107,22 +110,37 @@ export default function InspectorPanel({
   return (
     <div className="flex flex-col h-full min-h-0 bg-[#0b101b] border-l border-slate-800/80">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-          Finishing Inspector
+      <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-800/80 bg-[#0d1117] shrink-0 gap-1.5">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-300 truncate">
+          Inspector
         </span>
-        <button
-          onClick={onSaveProject}
-          disabled={!isDirty || isBusy}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
-            isDirty
-              ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
-              : 'bg-slate-800/80 text-slate-500 cursor-not-allowed'
-          }`}
-        >
-          <Save className="w-3.5 h-3.5" />
-          {isDirty ? 'Simpan' : 'Tersimpan'}
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {channelDefaults?.updatedFromSlug && channelDefaults.updatedFromSlug !== project.slug && (
+            <button
+              type="button"
+              onClick={onApplyChannelDefaults}
+              disabled={isBusy}
+              title={`Salin preferensi Hook, Auto-Caption & BGM (termasuk detik mulai) dari episode terakhir: ${channelDefaults.updatedFromSlug}`}
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-violet-500/15 hover:bg-violet-500/30 text-violet-300 border border-violet-500/35 transition cursor-pointer disabled:opacity-45"
+            >
+              <History className="w-3 h-3" />
+              Preset Terakhir
+            </button>
+          )}
+          <button
+            onClick={onSaveProject}
+            disabled={!isDirty || isBusy}
+            title="Simpan perubahan episode & otomatis jadikan preferensi default untuk project baru di channel ini"
+            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
+              isDirty
+                ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'
+                : 'bg-slate-800/80 text-slate-500 cursor-not-allowed'
+            }`}
+          >
+            <Save className="w-3.5 h-3.5" />
+            {isDirty ? 'Simpan' : 'Tersimpan'}
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Settings */}
@@ -613,9 +631,22 @@ export default function InspectorPanel({
                       </optgroup>
                     ))}
                   </select>
+                  <input
+                    type="number"
+                    min="10"
+                    max="150"
+                    step="5"
+                    value={Math.round(Number(cue.vol ?? 0.5) * 100)}
+                    onChange={(e) => {
+                      const pct = Math.max(10, Math.min(150, Number(e.target.value) || 50));
+                      updateSfxCue(idx, { vol: Number((pct / 100).toFixed(2)) });
+                    }}
+                    className="w-10 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1 py-1 text-[10px] text-violet-300 text-center shrink-0"
+                    title="Volume SFX (%)"
+                  />
                   <button
                     type="button"
-                    onClick={() => playSfxPreview(cue.name)}
+                    onClick={() => playSfxPreview(cue.name, cue.vol)}
                     className="p-1 rounded bg-violet-500/20 hover:bg-violet-500/40 text-violet-200 shrink-0 cursor-pointer"
                     title="Dengarkan preview suara SFX"
                   >

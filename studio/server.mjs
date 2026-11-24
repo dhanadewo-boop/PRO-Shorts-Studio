@@ -168,8 +168,71 @@ function buildFinishSignature(project, wordsData) {
   return JSON.stringify(payload);
 }
 
+const CHANNEL_PREF_KEYS = [
+  // 1. Teks Hook Besar (Awal Video)
+  'hookStyle', 'hookAnim', 'hookBadge', 'hookDur', 'hookY', 'hookFont', 'hookSize',
+  // 2. Auto-Caption
+  'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox',
+  // 3. BGM & Audio Mixing (termasuk file BGM & detik mulai)
+  'bgmPath', 'bgmVol', 'bgmStart', 'bgmDuck', 'loudnorm', 'autoSfx', 'replaceFade', 'fadeOut', 'padEnd',
+];
+
+const BGM_PREF_KEYS = new Set(['bgmPath', 'bgmVol', 'bgmStart', 'bgmDuck', 'fadeOut', 'padEnd']);
+
+function getChannelDefaultsPath(channel) {
+  return path.join(CHANNELS_ROOT, channel, '_channel-defaults.json');
+}
+
+function readChannelDefaults(channel) {
+  if (!CHANNELS.includes(channel)) return null;
+  const fp = getChannelDefaultsPath(channel);
+  if (!fs.existsSync(fp)) return null;
+  try {
+    const raw = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    const prefs = {};
+    for (const k of CHANNEL_PREF_KEYS) {
+      if (raw[k] !== undefined) prefs[k] = raw[k];
+    }
+    // Only inherit bgmPath if the file still exists on disk
+    if (prefs.bgmPath && !fs.existsSync(prefs.bgmPath)) {
+      delete prefs.bgmPath;
+      delete prefs.bgmStart;
+    }
+    return {
+      prefs,
+      updatedFromSlug: raw.updatedFromSlug || '',
+      updatedAt: raw.updatedAt || '',
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeChannelDefaults(channel, proj, sourceSlug = '') {
+  if (!CHANNELS.includes(channel) || !proj) return;
+  try {
+    const existing = readChannelDefaults(channel)?.prefs || {};
+    const next = { ...existing };
+    for (const k of CHANNEL_PREF_KEYS) {
+      if (proj[k] === undefined) continue;
+      // Preserve saved BGM prefs if this episode uses Mode Video Jadi (embedded audio)
+      if (proj.useVideoAudio && BGM_PREF_KEYS.has(k)) continue;
+      next[k] = proj[k];
+    }
+    const payload = {
+      ...next,
+      updatedFromSlug: sourceSlug || proj.slug || '',
+      updatedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(getChannelDefaultsPath(channel), JSON.stringify(payload, null, 2), 'utf8');
+  } catch {
+    // ignore preference write failure
+  }
+}
+
 function defaultProject(channel, slug, epDir) {
   const isPsych = channel === 'daily-psychology';
+  const savedDefaults = readChannelDefaults(channel)?.prefs || {};
   const proj = {
     channel,
     slug,
@@ -203,6 +266,7 @@ function defaultProject(channel, slug, epDir) {
     replaceFade: 0.15,
     fadeOut: 2.0,
     padEnd: 0.4,
+    ...savedDefaults,
     replaces: [],
     sfxCues: [],
     beats: [],
@@ -516,20 +580,6 @@ app.get('/api/config', (_req, res) => {
     }
   }
 
-  let mptTasks = [];
-  if (CONFIG.paths.mptTasksDir && fs.existsSync(CONFIG.paths.mptTasksDir)) {
-    mptTasks = fs.readdirSync(CONFIG.paths.mptTasksDir)
-      .map((name) => {
-        const full = path.join(CONFIG.paths.mptTasksDir, name);
-        const st = fs.statSync(full);
-        return { name, path: full, isDir: st.isDirectory(), mtime: st.mtimeMs };
-      })
-      .filter((x) => x.isDir)
-      .sort((a, b) => b.mtime - a.mtime)
-      .slice(0, 30)
-      .map(({ name, path: p }) => ({ name, path: p }));
-  }
-
   let mptSongs = [];
   if (CONFIG.paths.mptTasksDir) {
     const songsDir = path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'resource', 'songs');
@@ -581,8 +631,8 @@ app.get('/api/config', (_req, res) => {
     brollClips,
     sfxDir: SFX_DIR,
     sfxList: listSfxCatalog(),
-    mptTasks,
     mptSongs,
+    channelDefaults: Object.fromEntries(CHANNELS.map((ch) => [ch, readChannelDefaults(ch)])),
   });
 });
 
@@ -708,11 +758,37 @@ app.put('/api/projects/:channel/:slug', (req, res) => {
         updatedAt: new Date().toISOString(),
       };
       fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(merged, null, 2), 'utf8');
+      writeChannelDefaults(channel, merged, slug);
     }
     if (typeof script === 'string') {
       fs.writeFileSync(path.join(epDir, 'script.txt'), script, 'utf8');
     }
     res.json(readProjectState(channel, slug));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// === API: APPLY LAST SAVED CHANNEL DEFAULTS TO CURRENT EPISODE ===
+app.post('/api/projects/:channel/:slug/apply-channel-defaults', (req, res) => {
+  try {
+    const { channel, slug } = req.params;
+    const state = readProjectState(channel, slug);
+    if (!state) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    const saved = readChannelDefaults(channel);
+    if (!saved || !Object.keys(saved.prefs || {}).length) {
+      return res.status(404).json({ error: `Belum ada preferensi tersimpan untuk channel ${channel}.` });
+    }
+    const merged = {
+      ...state.project,
+      ...saved.prefs,
+      updatedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(path.join(state.epDir, 'project.json'), JSON.stringify(merged, null, 2), 'utf8');
+    res.json({
+      appliedFrom: saved.updatedFromSlug,
+      state: readProjectState(channel, slug),
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -808,6 +884,9 @@ app.post('/api/projects/:channel/:slug/upload', upload.single('file'), (req, res
 
     proj.updatedAt = new Date().toISOString();
     fs.writeFileSync(path.join(state.epDir, 'project.json'), JSON.stringify(proj, null, 2), 'utf8');
+    if (kind === 'bgm') {
+      writeChannelDefaults(channel, proj, slug);
+    }
     res.json({
       uploaded: { name: req.file.filename, path: filePath, size: req.file.size, kind },
       state: readProjectState(channel, slug),
@@ -817,46 +896,123 @@ app.post('/api/projects/:channel/:slug/upload', upload.single('file'), (req, res
   }
 });
 
-// === API: IMPORT FROM MPT TASK FOLDER ===
-app.post('/api/projects/:channel/:slug/import-mpt', (req, res) => {
+// === API: TRIM LEADING & TRAILING SILENCE ON VO AUDIO (SEAMLESS LOOP) ===
+function probeAudioDuration(filePath) {
+  const res = spawnSync(CONFIG.paths.ffmpeg, ['-i', filePath], { encoding: 'utf8' });
+  const m = String(res.stderr || '').match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  if (!m) return 0;
+  return Number((Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3])).toFixed(3));
+}
+
+app.post('/api/projects/:channel/:slug/trim-audio-silence', (req, res) => {
   try {
     const { channel, slug } = req.params;
-    const { taskName } = req.body || {};
-    if (!taskName) return res.status(400).json({ error: 'taskName diperlukan' });
-
-    const taskDir = path.join(CONFIG.paths.mptTasksDir, path.basename(taskName));
-    if (!fs.existsSync(taskDir)) return res.status(404).json({ error: 'Folder MPT tidak ditemukan' });
-
     const state = readProjectState(channel, slug);
-    const proj = state.project;
-    const files = fs.readdirSync(taskDir);
+    if (!state) return res.status(404).json({ error: 'Episode tidak ditemukan' });
 
-    const combined = path.join(taskDir, 'combined-1.mp4');
-    if (fs.existsSync(combined)) proj.videoPath = combined;
-
-    const mp3s = files.filter((f) => f.toLowerCase().endsWith('.mp3'));
-    const voFile = mp3s.find((f) => /elevenlabs|voice|vo|audio/i.test(f)) || mp3s[0];
-    if (voFile) proj.audioPath = path.join(taskDir, voFile);
-
-    const bgmFile = mp3s.find((f) => f !== voFile);
-    if (bgmFile) proj.bgmPath = path.join(taskDir, bgmFile);
-
-    const scriptJson = path.join(taskDir, 'script.json');
-    if (fs.existsSync(scriptJson)) {
-      const sj = JSON.parse(fs.readFileSync(scriptJson, 'utf8'));
-      const text = sj.script || sj.params?.video_script || '';
-      if (text) fs.writeFileSync(path.join(state.epDir, 'script.txt'), text, 'utf8');
+    const { project, epDir } = state;
+    if (project.useVideoAudio) {
+      return res.status(400).json({ error: 'Mode Video Jadi aktif — trim hening hanya untuk file Audio VO (.mp3/.wav).' });
+    }
+    const audioPath = project.audioPath;
+    if (!audioPath || !fs.existsSync(audioPath)) {
+      return res.status(400).json({ error: 'Pilih atau upload file Audio VO (.mp3/.wav) terlebih dahulu.' });
+    }
+    const ext = path.extname(audioPath).toLowerCase();
+    if (!['.mp3', '.wav', '.m4a', '.ogg'].includes(ext)) {
+      return res.status(400).json({ error: `Format audio ${ext} tidak didukung untuk trim hening.` });
     }
 
-    // Grab any extra Google Flow mp4 clips in the MPT task folder
-    const extraClips = files
-      .filter((f) => f.toLowerCase().endsWith('.mp4') && f !== 'combined-1.mp4' && !/final/i.test(f))
-      .map((f) => path.join(taskDir, f));
+    const noiseDb = String(req.body?.noiseDb || '-42dB');
+    const keepLead = Math.max(0, Math.min(0.1, Number(req.body?.keepLead ?? 0.01)));
+    const keepTrail = Math.max(0, Math.min(0.15, Number(req.body?.keepTrail ?? 0.03)));
 
-    proj.updatedAt = new Date().toISOString();
-    fs.writeFileSync(path.join(state.epDir, 'project.json'), JSON.stringify(proj, null, 2), 'utf8');
+    const totalDur = probeAudioDuration(audioPath);
+    if (totalDur <= 0.6) {
+      return res.status(400).json({ error: 'Durasi audio terlalu pendek atau tidak terbaca.' });
+    }
+
+    const det = spawnSync(
+      CONFIG.paths.ffmpeg,
+      ['-i', audioPath, '-af', `silencedetect=noise=${noiseDb}:d=0.03`, '-f', 'null', '-'],
+      { encoding: 'utf8' }
+    );
+    const stderr = String(det.stderr || '');
+    const starts = [...stderr.matchAll(/silence_start:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+    const ends = [...stderr.matchAll(/silence_end:\s*([0-9.]+)/g)].map((m) => Number(m[1]));
+
+    const lead = starts.length && ends.length && starts[0] <= 0.03 ? ends[0] : 0;
+    let trail = 0;
+    if (starts.length) {
+      if (starts.length > ends.length) {
+        trail = Math.max(0, totalDur - starts[starts.length - 1]);
+      } else if (ends.length && ends[ends.length - 1] >= totalDur - 0.06) {
+        trail = Math.max(0, totalDur - starts[starts.length - 1]);
+      }
+    }
+
+    const cutStart = lead > 0.04 ? Math.max(0, Number((lead - keepLead).toFixed(3))) : 0;
+    const cutEnd = trail > 0.06 ? Math.max(0, Number((trail - keepTrail).toFixed(3))) : 0;
+    const trimEnd = Number((totalDur - cutEnd).toFixed(3));
+
+    if ((cutStart <= 0 && cutEnd <= 0) || trimEnd - cutStart < 0.5) {
+      return res.json({
+        trimmed: {
+          changed: false,
+          oldDuration: totalDur,
+          newDuration: totalDur,
+          trimmedStart: 0,
+          trimmedEnd: 0,
+        },
+        state,
+      });
+    }
+
+    const outDur = Number((trimEnd - cutStart).toFixed(3));
+    const fadeOutSt = Math.max(0, Number((outDur - 0.015).toFixed(3)));
+    const af = `afade=t=in:st=0:d=0.008,afade=t=out:st=${fadeOutSt.toFixed(3)}:d=0.015`;
+    const tmpOut = `${audioPath.slice(0, -ext.length)}.__trim_tmp${ext}`;
+
+    const ffArgs = ['-y', '-i', audioPath, '-ss', cutStart.toFixed(3), '-to', trimEnd.toFixed(3), '-af', af];
+    if (ext === '.mp3') ffArgs.push('-c:a', 'libmp3lame', '-b:a', '192k', tmpOut);
+    else ffArgs.push(tmpOut);
+
+    const cutRes = spawnSync(CONFIG.paths.ffmpeg, ffArgs, { encoding: 'utf8' });
+    if (cutRes.status !== 0 || !fs.existsSync(tmpOut) || fs.statSync(tmpOut).size < 1000) {
+      try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
+      return res.status(500).json({ error: `FFmpeg gagal memangkas audio: ${String(cutRes.stderr || '').slice(-300)}` });
+    }
+
+    fs.renameSync(tmpOut, audioPath);
+    const newDur = probeAudioDuration(audioPath) || outDur;
+
+    // Keep existing words.json in sync if user already ran Align earlier
+    const wordsPath = path.join(epDir, 'words.json');
+    if (fs.existsSync(wordsPath)) {
+      try {
+        const wData = JSON.parse(fs.readFileSync(wordsPath, 'utf8'));
+        if (Array.isArray(wData.words)) {
+          wData.words = wData.words.map((w) => {
+            const s = Math.max(0, Math.min(newDur, Number((Number(w.start || 0) - cutStart).toFixed(3))));
+            const e = Math.max(s + 0.05, Math.min(newDur, Number((Number(w.end || 0) - cutStart).toFixed(3))));
+            return { ...w, start: s, end: Number(Math.min(newDur, e).toFixed(3)) };
+          });
+          wData.audio_duration = newDur;
+          fs.writeFileSync(wordsPath, JSON.stringify(wData, null, 2), 'utf8');
+        }
+      } catch {
+        // ignore words sync error
+      }
+    }
+
     res.json({
-      imported: { taskDir, extraClips },
+      trimmed: {
+        changed: true,
+        oldDuration: totalDur,
+        newDuration: newDur,
+        trimmedStart: cutStart,
+        trimmedEnd: cutEnd,
+      },
       state: readProjectState(channel, slug),
     });
   } catch (err) {

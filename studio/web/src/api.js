@@ -60,11 +60,15 @@ export const api = {
     if (!res.ok) throw new Error(data.error || `Upload B-roll gagal (${res.status})`);
     return data;
   },
-  importMpt: (channel, slug, taskName) =>
-    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/import-mpt`, {
+  trimAudioSilence: (channel, slug, opts = {}) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/trim-audio-silence`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskName }),
+      body: JSON.stringify(opts),
+    }),
+  applyChannelDefaults: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/apply-channel-defaults`, {
+      method: 'POST',
     }),
   startJob: (channel, slug, type, body = {}) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(type)}`, {

@@ -13,6 +13,7 @@ const REGION_COLORS = [
 
 export default function WaveformTimeline({
   audioPath,
+  audioBust,
   bgmPath,
   bgmVol,
   bgmStart,
@@ -20,6 +21,8 @@ export default function WaveformTimeline({
   padEnd,
   useVideoAudio,
   replaces,
+  sfxCues,
+  sfxList,
   isDailyPsych,
   currentTime,
   duration,
@@ -31,18 +34,23 @@ export default function WaveformTimeline({
   onSeekExternalRef,
   onUpdateReplaceRange,
   onAddReplaceAtPlayhead,
+  onUpdateSfxTime,
   onChangeBgmVol,
   onChangeBgmStart,
 }) {
   const containerRef = useRef(null);
+  const sfxTrackRef = useRef(null);
   const wsRef = useRef(null);
   const regionsRef = useRef(null);
   const syncingRegionsRef = useRef(false);
+  const [voDuration, setVoDuration] = useState(0);
+  const [draggingSfx, setDraggingSfx] = useState(null); // { idx, time }
   const latestCallbacks = useRef({
     onReadyDuration,
     onTimeUpdate,
     onFinish,
     onUpdateReplaceRange,
+    onUpdateSfxTime,
     onChangeBgmStart,
   });
   latestCallbacks.current = {
@@ -50,6 +58,7 @@ export default function WaveformTimeline({
     onTimeUpdate,
     onFinish,
     onUpdateReplaceRange,
+    onUpdateSfxTime,
     onChangeBgmStart,
   };
 
@@ -61,6 +70,12 @@ export default function WaveformTimeline({
   const bgmAudioRef = useRef(null);
   const [bgmDuration, setBgmDuration] = useState(0);
   const [bgmMuted, setBgmMuted] = useState(false);
+
+  // Live SFX playback refs
+  const sfxPrevTimeRef = useRef(0);
+  const sfxWasPlayingRef = useRef(false);
+  const sfxFiredRef = useRef(new Set());
+  const sfxActiveAudiosRef = useRef([]);
 
   const activeBgmPath = !useVideoAudio && bgmPath ? bgmPath : '';
   const safeBgmVol = Math.max(0, Math.min(1, Number(bgmVol ?? 0.2)));
@@ -92,7 +107,7 @@ export default function WaveformTimeline({
       barGap: 1.5,
       barRadius: 1,
       normalize: true,
-      url: mediaUrl(audioPath),
+      url: mediaUrl(audioPath, audioBust),
       plugins: [regions],
     });
 
@@ -100,6 +115,7 @@ export default function WaveformTimeline({
     regionsRef.current = regions;
 
     ws.on('ready', (dur) => {
+      if (dur > 0) setVoDuration(dur);
       latestCallbacks.current.onReadyDuration?.(dur);
     });
     ws.on('timeupdate', (t) => {
@@ -137,7 +153,7 @@ export default function WaveformTimeline({
       wsRef.current = null;
       regionsRef.current = null;
     };
-  }, [audioPath]);
+  }, [audioPath, audioBust]);
 
   // Resize VO waveform slightly when BGM track toggles so stage keeps generous vertical space
   useEffect(() => {
@@ -329,6 +345,137 @@ export default function WaveformTimeline({
     }
   }, [safeBgmStart, activeBgmPath]);
 
+  // =========================================================================
+  // 4. LIVE SYNCHRONIZED SFX CUE PLAYBACK (Preview SFX right in Live Edit!)
+  // =========================================================================
+  useEffect(() => {
+    const cues = Array.isArray(sfxCues) ? sfxCues : [];
+    const catalog = Array.isArray(sfxList) ? sfxList : [];
+
+    if (disabled || !isPlaying || cues.length === 0 || catalog.length === 0) {
+      if (sfxActiveAudiosRef.current.length > 0) {
+        sfxActiveAudiosRef.current.forEach((a) => {
+          try {
+            a.pause();
+            a.currentTime = 0;
+          } catch {
+            // ignore
+          }
+        });
+        sfxActiveAudiosRef.current = [];
+      }
+      sfxFiredRef.current.clear();
+      sfxWasPlayingRef.current = false;
+      sfxPrevTimeRef.current = currentTime;
+      return;
+    }
+
+    const justStarted = !sfxWasPlayingRef.current;
+    const jumpedBack = currentTime + 0.12 < sfxPrevTimeRef.current;
+    if (justStarted || jumpedBack) {
+      sfxFiredRef.current.clear();
+    }
+
+    const prevT = justStarted ? currentTime - 0.06 : jumpedBack ? currentTime - 0.06 : sfxPrevTimeRef.current;
+    const delta = currentTime - prevT;
+
+    // Only trigger cues during continuous forward playback (ignore big manual timeline jumps)
+    if (delta >= -0.02 && delta <= 0.75) {
+      cues.forEach((cue, idx) => {
+        if (!cue?.name) return;
+        const cueT = Math.max(0, Number(cue.time || 0));
+        const key = `${idx}:${cueT.toFixed(2)}:${cue.name}`;
+        if (sfxFiredRef.current.has(key)) return;
+        if (cueT >= prevT - 0.01 && cueT <= currentTime + 0.04) {
+          const found = catalog.find((s) => s.name === cue.name);
+          if (!found?.path) return;
+          sfxFiredRef.current.add(key);
+          try {
+            const aud = new Audio(mediaUrl(found.path));
+            aud.volume = Math.max(0.05, Math.min(1, Number(cue.vol ?? 0.55)));
+            sfxActiveAudiosRef.current.push(aud);
+            aud.addEventListener('ended', () => {
+              sfxActiveAudiosRef.current = sfxActiveAudiosRef.current.filter((x) => x !== aud);
+            });
+            aud.play().catch(() => {});
+          } catch {
+            // ignore
+          }
+        }
+      });
+    }
+
+    sfxWasPlayingRef.current = true;
+    sfxPrevTimeRef.current = currentTime;
+  }, [isPlaying, disabled, currentTime, sfxCues, sfxList]);
+
+  const waveDur = voDuration > 0 ? voDuration : Math.max(1, Number(duration || 20));
+  const safeSfxCues = Array.isArray(sfxCues) ? sfxCues : [];
+
+  const previewSfxOnce = (cue) => {
+    const catalog = Array.isArray(sfxList) ? sfxList : [];
+    const found = catalog.find((s) => s.name === cue?.name);
+    if (!found?.path) return;
+    try {
+      const aud = new Audio(mediaUrl(found.path));
+      aud.volume = Math.max(0.1, Math.min(1, Number(cue?.vol ?? 0.6)));
+      aud.play().catch(() => {});
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSfxPointerDown = (e, idx, cue) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const trackEl = sfxTrackRef.current;
+    if (!trackEl) return;
+    const rect = trackEl.getBoundingClientRect();
+    const startX = e.clientX;
+    let moved = false;
+    let latestT = Math.max(0, Math.min(waveDur, Number(cue.time || 0)));
+
+    setDraggingSfx({ idx, time: latestT });
+
+    const onMove = (ev) => {
+      if (Math.abs(ev.clientX - startX) > 3) moved = true;
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      latestT = Number((ratio * waveDur).toFixed(2));
+      setDraggingSfx({ idx, time: latestT });
+      // Live scrub VO waveform & caption preview to the exact dragged timestamp
+      if (wsRef.current && voDuration > 0) {
+        try {
+          wsRef.current.setTime(Math.max(0, Math.min(latestT, voDuration)));
+        } catch {
+          // ignore
+        }
+      }
+      latestCallbacks.current.onTimeUpdate?.(latestT);
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      setDraggingSfx(null);
+      if (moved) {
+        latestCallbacks.current.onUpdateSfxTime?.(idx, latestT);
+      } else {
+        if (wsRef.current && voDuration > 0) {
+          try {
+            wsRef.current.setTime(Math.max(0, Math.min(latestT, voDuration)));
+          } catch {
+            // ignore
+          }
+        }
+        latestCallbacks.current.onTimeUpdate?.(latestT);
+      }
+      previewSfxOnce(cue);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   const nudgeBgmStart = (delta) => {
     const maxStart = bgmDuration > 0 ? Math.max(0, bgmDuration - 0.5) : 300;
     const next = Number(Math.max(0, Math.min(maxStart, safeBgmStart + delta)).toFixed(2));
@@ -361,6 +508,14 @@ export default function WaveformTimeline({
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             <Volume2 className="w-3 h-3 text-sky-400" />
             <span>VO</span>
+            {Array.isArray(sfxCues) && sfxCues.length > 0 && (
+              <span
+                className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/35 normal-case font-bold text-[9px]"
+                title="SFX Mikro aktif & terdengar otomatis saat Live Preview diputar"
+              >
+                SFX Live: {sfxCues.length}
+              </span>
+            )}
             {replaces?.length > 0 && (
               <span className="text-amber-400/90 normal-case font-normal">
                 (Drag/resize blok Replace)
@@ -376,7 +531,72 @@ export default function WaveformTimeline({
         </div>
 
         {audioPath ? (
-          <div ref={containerRef} className="w-full rounded bg-[#0d1422] border border-slate-800/90 px-1 py-0.5" />
+          <div className="w-full rounded bg-[#0d1422] border border-slate-800/90 px-1 py-0.5">
+            {/* Draggable SFX Marker Rail (aligned 1:1 with VO waveform width) */}
+            {safeSfxCues.length > 0 && (
+              <div
+                ref={sfxTrackRef}
+                className="relative h-5 mb-0.5 border-b border-slate-800/70 select-none"
+                title="Drag pin ungu kiri/kanan untuk menggeser posisi SFX tepat di atas gelombang VO (klik untuk dengar & lompat)"
+              >
+                {safeSfxCues.map((cue, idx) => {
+                  const isDragging = draggingSfx?.idx === idx;
+                  const cueTime = isDragging ? draggingSfx.time : Math.max(0, Number(cue.time || 0));
+                  const pct = Math.max(0, Math.min(100, (cueTime / waveDur) * 100));
+                  const shift = pct < 9 ? '0%' : pct > 91 ? '-100%' : '-50%';
+                  const shortName = String(cue.name || 'sfx').replace(/-(short|soft|fast|success|warn)$/i, '');
+                  return (
+                    <button
+                      key={`${idx}-${cue.name}`}
+                      type="button"
+                      onPointerDown={(e) => handleSfxPointerDown(e, idx, cue)}
+                      style={{
+                        left: `${pct}%`,
+                        transform: `translateX(${shift})`,
+                      }}
+                      className={`absolute top-0 h-[18px] px-1.5 rounded-full text-[9px] font-bold flex items-center gap-1 whitespace-nowrap cursor-ew-resize transition-colors border shadow-sm ${
+                        isDragging
+                          ? 'z-30 bg-amber-400 text-slate-950 border-amber-200 ring-2 ring-amber-400/50'
+                          : 'z-20 bg-violet-600/85 hover:bg-violet-500 text-white border-violet-300/60'
+                      }`}
+                      title={`${cue.name} @ ${cueTime.toFixed(2)}s — Drag kiri/kanan untuk geser, klik untuk tes bunyi`}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 shrink-0" />
+                      <span>{shortName}</span>
+                      <span className={`font-mono-num text-[8px] ${isDragging ? 'text-slate-900' : 'text-violet-100/90'}`}>
+                        {cueTime.toFixed(1)}s
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* VO WaveSurfer + Vertical SFX Alignment Lines */}
+            <div className="relative">
+              <div ref={containerRef} className="w-full" />
+              {safeSfxCues.length > 0 && (
+                <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {safeSfxCues.map((cue, idx) => {
+                    const isDragging = draggingSfx?.idx === idx;
+                    const cueTime = isDragging ? draggingSfx.time : Math.max(0, Number(cue.time || 0));
+                    const pct = Math.max(0, Math.min(100, (cueTime / waveDur) * 100));
+                    return (
+                      <div
+                        key={`line-${idx}`}
+                        style={{ left: `${pct}%` }}
+                        className={`absolute top-0 bottom-0 ${
+                          isDragging
+                            ? 'w-[2px] bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
+                            : 'w-[1.5px] bg-violet-400/80'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         ) : (
           <div className="flex items-center gap-2 h-7 px-2 rounded bg-[#0d1422] border border-slate-800/90">
             <input

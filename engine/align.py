@@ -33,35 +33,77 @@ if not os.path.isabs(WHISPER_MODELS_DIR):
     WHISPER_MODELS_DIR = os.path.join(STUDIO_ROOT, WHISPER_MODELS_DIR)
 
 
-def detect_leading_silence(audio_path: str, noise_db: str = "-42dB") -> float:
-    cmd = [FFMPEG_PATH, "-i", audio_path, "-af", f"silencedetect=noise={noise_db}:d=0.05", "-f", "null", "-"]
+def detect_edge_silences(audio_path: str, total_dur: float, noise_db: str = "-42dB") -> tuple[float, float]:
+    """Return (leading_silence_sec, trailing_silence_sec) detected via FFmpeg silencedetect."""
+    cmd = [FFMPEG_PATH, "-i", audio_path, "-af", f"silencedetect=noise={noise_db}:d=0.03", "-f", "null", "-"]
     proc = subprocess.run(cmd, stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="ignore")
-    starts = re.findall(r"silence_start:\s*([0-9.]+)", proc.stderr)
-    ends = re.findall(r"silence_end:\s*([0-9.]+)", proc.stderr)
-    if starts and ends and float(starts[0]) <= 0.02:
-        return float(ends[0])
-    return 0.0
+    starts = [float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)", proc.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end:\s*([0-9.]+)", proc.stderr)]
+
+    lead = 0.0
+    if starts and ends and starts[0] <= 0.03:
+        lead = ends[0]
+
+    trail = 0.0
+    if starts and total_dur > 0:
+        if len(starts) > len(ends):
+            # Final silence runs all the way to EOF
+            trail = max(0.0, total_dur - starts[-1])
+        elif ends and ends[-1] >= total_dur - 0.06:
+            trail = max(0.0, total_dur - starts[-1])
+
+    return round(lead, 3), round(trail, 3)
 
 
-def trim_leading_silence(audio_path: str, min_silence: float = 0.15, keep_pad: float = 0.03) -> tuple[str, float]:
-    lead = detect_leading_silence(audio_path)
-    if lead <= min_silence:
-        return audio_path, 0.0
-    cut = max(0.0, round(lead - keep_pad, 3))
+def trim_edge_silence(
+    audio_path: str,
+    noise_db: str = "-42dB",
+    min_lead: float = 0.04,
+    keep_lead: float = 0.01,
+    min_trail: float = 0.06,
+    keep_trail: float = 0.03,
+) -> tuple[str, float, float]:
+    """Tightly trim BOTH leading and trailing silence for instant 0.00s start & seamless loop."""
+    total_dur = get_audio_duration(audio_path)
+    if total_dur <= 0.6:
+        return audio_path, 0.0, 0.0
+
+    lead, trail = detect_edge_silences(audio_path, total_dur, noise_db=noise_db)
+    cut_start = max(0.0, round(lead - keep_lead, 3)) if lead > min_lead else 0.0
+    cut_end_amount = max(0.0, round(trail - keep_trail, 3)) if trail > min_trail else 0.0
+    trim_end = round(total_dur - cut_end_amount, 3)
+
+    if (cut_start <= 0.0 and cut_end_amount <= 0.0) or (trim_end - cut_start) < 0.5:
+        return audio_path, 0.0, 0.0
+
+    out_dur = round(trim_end - cut_start, 3)
+    fade_out_st = max(0.0, round(out_dur - 0.015, 3))
+    af = f"afade=t=in:st=0:d=0.008,afade=t=out:st={fade_out_st:.3f}:d=0.015"
+
     base, ext = os.path.splitext(audio_path)
     tmp_out = f"{base}.__trim_tmp{ext}"
-    print(f"[Align] Auto-trimming {cut:.2f}s leading silence from {os.path.basename(audio_path)}...", flush=True)
-    cmd = [FFMPEG_PATH, "-y", "-ss", f"{cut:.3f}", "-i", audio_path, "-c:a", "libmp3lame", "-b:a", "192k", tmp_out] if ext.lower() == ".mp3" else [FFMPEG_PATH, "-y", "-ss", f"{cut:.3f}", "-i", audio_path, tmp_out]
+    print(
+        f"[Align] Auto-trim hening (Loop): awal -{cut_start:.2f}s, akhir -{cut_end_amount:.2f}s "
+        f"({total_dur:.2f}s -> {out_dur:.2f}s)...",
+        flush=True,
+    )
+    # Place -ss / -to after -i for sample-accurate cut without MP3 frame drift
+    cmd = [FFMPEG_PATH, "-y", "-i", audio_path, "-ss", f"{cut_start:.3f}", "-to", f"{trim_end:.3f}", "-af", af]
+    if ext.lower() == ".mp3":
+        cmd += ["-c:a", "libmp3lame", "-b:a", "192k", tmp_out]
+    else:
+        cmd += [tmp_out]
+
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="ignore")
     if res.returncode == 0 and os.path.isfile(tmp_out) and os.path.getsize(tmp_out) > 1000:
         os.replace(tmp_out, audio_path)
-        return audio_path, cut
+        return audio_path, cut_start, cut_end_amount
     if os.path.isfile(tmp_out):
         try:
             os.remove(tmp_out)
         except OSError:
             pass
-    return audio_path, 0.0
+    return audio_path, 0.0, 0.0
 
 
 def get_audio_duration(audio_path: str) -> float:
@@ -171,13 +213,12 @@ def main():
     parser.add_argument("--script", default="", help="Reference script text or path (.txt/.json)")
     parser.add_argument("--model", default=_CFG_WHISPER.get("defaultModel", "base"), help="Whisper model size (base/small/medium)")
     parser.add_argument("--lang", default=_CFG_WHISPER.get("defaultLang", "id"), help="Language code (default: id)")
-    parser.add_argument("--trim-silence", action="store_true", help="Auto-trim leading silence > 0.15s on audio files")
+    parser.add_argument("--trim-silence", action="store_true", help="Auto-trim leading & trailing silence tightly for 0.00s start & seamless loop")
     args = parser.parse_args()
 
     ext_in = os.path.splitext(args.audio)[1].lower()
-    trimmed_sec = 0.0
     if args.trim_silence and ext_in in (".mp3", ".wav", ".m4a", ".ogg"):
-        _, trimmed_sec = trim_leading_silence(args.audio)
+        trim_edge_silence(args.audio)
 
     audio_dur = get_audio_duration(args.audio)
     ref_text = load_reference_script(args.script)
