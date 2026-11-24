@@ -668,6 +668,27 @@ app.post('/api/broll/upload', brollUpload.single('file'), (req, res) => {
   }
 });
 
+function extractEpisodeNumber(slug) {
+  const m = String(slug || '').match(/^(?:video|ep|part)-?(\d+)(?:[-_]|$)/i) || String(slug || '').match(/^(\d+)-/);
+  return m ? Number(m[1]) : null;
+}
+
+function getNextEpisodeNumber(channel) {
+  const chDir = path.join(CHANNELS_ROOT, channel);
+  if (!fs.existsSync(chDir)) return 1;
+  let maxNum = 0;
+  let dirCount = 0;
+  for (const name of fs.readdirSync(chDir)) {
+    if (name.startsWith('_')) continue;
+    const full = path.join(chDir, name);
+    if (!fs.statSync(full).isDirectory()) continue;
+    dirCount++;
+    const num = extractEpisodeNumber(name);
+    if (num !== null && num > maxNum) maxNum = num;
+  }
+  return maxNum > 0 ? maxNum + 1 : dirCount + 1;
+}
+
 // === API: LIST PROJECTS ===
 app.get('/api/projects', (_req, res) => {
   const list = [];
@@ -683,6 +704,7 @@ app.get('/api/projects', (_req, res) => {
       list.push({
         channel,
         slug,
+        episodeNum: extractEpisodeNumber(slug),
         title: state.project.title,
         hasWords: Boolean(state.wordsData?.words?.length),
         wordCount: state.wordsData?.word_count || 0,
@@ -694,8 +716,18 @@ app.get('/api/projects', (_req, res) => {
       });
     }
   }
-  list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-  res.json({ projects: list });
+  // Sort newest sequence number first; fallback to updatedAt descending
+  list.sort((a, b) => {
+    const aHas = typeof a.episodeNum === 'number';
+    const bHas = typeof b.episodeNum === 'number';
+    if (aHas && bHas && a.episodeNum !== b.episodeNum) return b.episodeNum - a.episodeNum;
+    if (aHas !== bHas) return aHas ? -1 : 1;
+    return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+  });
+  res.json({
+    projects: list,
+    nextNumbers: Object.fromEntries(CHANNELS.map((ch) => [ch, getNextEpisodeNumber(ch)])),
+  });
 });
 
 // === API: CREATE PROJECT ===
@@ -705,8 +737,27 @@ app.post('/api/projects', (req, res) => {
     if (!CHANNELS.includes(channel)) {
       return res.status(400).json({ error: 'Channel harus solo-builder atau daily-psychology' });
     }
-    const slug = sanitizeSlug(rawSlug || title);
-    if (!slug) return res.status(400).json({ error: 'Judul atau slug tidak valid' });
+    const baseSlug = sanitizeSlug(rawSlug || title);
+    if (!baseSlug) return res.status(400).json({ error: 'Judul atau slug tidak valid' });
+
+    const existingNum = extractEpisodeNumber(baseSlug);
+    let slug = baseSlug;
+    let displayTitle = (title || baseSlug).trim();
+    if (existingNum === null) {
+      const nextNum = getNextEpisodeNumber(channel);
+      const padNum = String(nextNum).padStart(2, '0');
+      if (channel === 'daily-psychology') {
+        slug = `video-${padNum}-${baseSlug}`;
+        if (!/^video\s+\d+/i.test(displayTitle)) {
+          displayTitle = `Video ${nextNum} — ${displayTitle}`;
+        }
+      } else {
+        slug = `ep-${padNum}-${baseSlug}`;
+        if (!/^(ep|video|#)\s*\d+/i.test(displayTitle)) {
+          displayTitle = `Ep ${padNum} — ${displayTitle}`;
+        }
+      }
+    }
 
     const epDir = getEpisodeDir(channel, slug);
     fs.mkdirSync(path.join(epDir, 'assets'), { recursive: true });
@@ -716,7 +767,7 @@ app.post('/api/projects', (req, res) => {
     const projPath = path.join(epDir, 'project.json');
     if (!fs.existsSync(projPath)) {
       const proj = defaultProject(channel, slug, epDir);
-      if (title) proj.title = title.trim();
+      proj.title = displayTitle;
       fs.writeFileSync(projPath, JSON.stringify(proj, null, 2), 'utf8');
     }
     const scriptPath = path.join(epDir, 'script.txt');

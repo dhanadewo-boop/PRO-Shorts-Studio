@@ -125,6 +125,7 @@ function readSavedBottomTab() {
 export default function App() {
   const [config, setConfig] = useState(null);
   const [projects, setProjects] = useState([]);
+  const [nextNumbers, setNextNumbers] = useState({});
   const [channel, setChannel] = useState(readSavedChannel);
   const [activeSlug, setActiveSlug] = useState('');
   const [episodeState, setEpisodeState] = useState(null);
@@ -173,6 +174,7 @@ export default function App() {
     const [cfg, list] = await Promise.all([api.getConfig(), api.getProjects()]);
     setConfig(cfg);
     setProjects(list.projects || []);
+    setNextNumbers(list.nextNumbers || {});
     return list.projects || [];
   }, []);
 
@@ -677,7 +679,11 @@ export default function App() {
                 type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder={isDailyPsych ? 'mis. video-41-doorway-effect' : 'mis. part2-rekappro'}
+                placeholder={
+                  isDailyPsych
+                    ? `Auto #${nextNumbers[channel] || 46}: mis. chronostasis`
+                    : `Auto #${String(nextNumbers[channel] || 4).padStart(2, '0')}: mis. cek-stok-wa`
+                }
                 autoFocus
                 className="flex-1 min-w-0 rounded-md bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"
               />
@@ -710,9 +716,22 @@ export default function App() {
                       : 'hover:bg-slate-800/40'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-100 truncate">{ep.title}</div>
-                    <div className="text-[10px] font-mono-num text-slate-500 truncate">{ep.slug}</div>
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    {typeof ep.episodeNum === 'number' && (
+                      <span
+                        className={`font-mono-num text-[10px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${
+                          ep.slug === activeSlug
+                            ? 'bg-sky-500/25 text-sky-300 border border-sky-400/40'
+                            : 'bg-slate-800 text-slate-300 border border-slate-700'
+                        }`}
+                      >
+                        #{String(ep.episodeNum).padStart(2, '0')}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-100 truncate">{ep.title}</div>
+                      <div className="text-[10px] font-mono-num text-slate-500 truncate">{ep.slug}</div>
+                    </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {ep.hasWords && (

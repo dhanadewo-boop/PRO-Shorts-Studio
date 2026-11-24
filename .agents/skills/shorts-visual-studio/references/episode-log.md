@@ -81,6 +81,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 23 Nov 2026 | `bot-wa-bukti-transfer` | Pilar A | `short` (19.2s) | **Siap upload FB (apa adanya)** | Anti-hilang bukti transfer di grup WA: 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan (Caption FB baru + Pinned Comment Jasa Setup; Mode B B-roll audioless diterapkan mulai episode berikutnya) |
 | 24 Nov 2026 | `bot-wa-laporan-pagi` | Pilar B | `short` (21.4s) | **Clean MP4 + Publish Pack siap (tinggal pilih B-Roll 0–3.8s & Render Final di Studio)** | Laporan Pagi Otomatis ke WA Bos jam 08.00: tepat pukul 08:00 bot WA otomatis kirim kartu Laporan Pagi (Omset Kemarin, Tagihan Jatuh Tempo, Order Pending) ke bos tanpa admin ketik satu huruf pun — **Mode B perdana** (`0.0–3.8s` B-roll wajah audioless + `3.8–21.4s` Demo HTML) |
+| 24 Nov 2026 | `auto-faktur-pajak-email` | Pilar A | `short` (22.0s) | **Produksi E2E (`_lib v2` perdana)** | Tarik & Kirim Massal PDF Faktur Pajak dari Email Otomatis: 1 klik tarik 48 PDF dari email, auto-rename sesuai invoice & toko (`INV-048_PT-Egghead.pdf`), langsung kirim ke WA pelanggan — 3 jam jadi 12 detik (**Mode B** `0.0–3.2s` B-roll + `3.2–22.0s` Demo HTML `_lib v2`) |
 
 ---
 
