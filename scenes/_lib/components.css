@@ -1,0 +1,148 @@
+/* ==========================================================================
+   PRO-Shorts-Studio — Reusable Scene UI Micro-Components (scenes/_lib/components.css)
+   Include after _lib/tokens.css to avoid rewriting 300+ lines of shell/WA/card CSS.
+   ========================================================================== */
+
+/* Safe Hero Layer: x=110..930 (w=820), y=300..1450 (h=1150) — 100% clear of Right UI (x>930) */
+.studio-scene-layer {
+  position: absolute;
+  left: 110px;
+  top: 300px;
+  width: 820px;
+  height: 1150px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+/* Dashboard / App Shell */
+.studio-shell {
+  width: 100%;
+  height: 100%;
+  background: #0d131d;
+  border-radius: 36px;
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.74);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.studio-shell.accent-emerald { border-color: rgba(34, 197, 94, 0.42); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.74), 0 0 54px rgba(34, 197, 94, 0.14); }
+.studio-shell.accent-amber   { border-color: rgba(245, 158, 11, 0.40); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.74), 0 0 54px rgba(245, 158, 11, 0.14); }
+.studio-shell.accent-blue    { border-color: rgba(59, 130, 246, 0.42); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.74), 0 0 54px rgba(59, 130, 246, 0.14); }
+
+.shell-topbar {
+  height: 88px;
+  padding: 0 26px;
+  background: rgba(15, 22, 34, 0.96);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.shell-body {
+  flex: 1;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* WhatsApp Dark Mode Phone Shell */
+.wa-phone-shell {
+  width: 100%;
+  height: 100%;
+  background: #0b141a;
+  border-radius: 40px;
+  border: 2.5px solid rgba(37, 211, 102, 0.34);
+  box-shadow: 0 0 0 1px rgba(37, 211, 102, 0.16), 0 30px 80px rgba(0, 0, 0, 0.74);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.wa-phone-shell.danger {
+  border-color: rgba(248, 113, 113, 0.55);
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25), 0 30px 80px rgba(0, 0, 0, 0.74), 0 0 54px rgba(239, 68, 68, 0.16);
+}
+.wa-statusbar {
+  height: 44px;
+  padding: 0 28px;
+  background: #1f2c34;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 700;
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+.wa-header {
+  height: 90px;
+  padding: 0 24px;
+  background: #1f2c34;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.wa-chat-body {
+  flex: 1;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: radial-gradient(circle at 20% 20%, rgba(37, 211, 102, 0.06) 0%, transparent 55%), #0b141a;
+}
+.wa-bubble {
+  max-width: 88%;
+  padding: 16px 20px;
+  border-radius: 20px;
+  font-size: 19px;
+  line-height: 1.42;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+  will-change: transform, opacity;
+}
+.wa-bubble.in  { align-self: flex-start; background: #202c33; border: 1px solid rgba(255, 255, 255, 0.08); border-top-left-radius: 6px; color: #e9edef; }
+.wa-bubble.out { align-self: flex-end;   background: #005c4b; border-top-right-radius: 6px; color: #ffffff; }
+
+/* Metric Block & Before/After Compare Cards */
+.metric-card {
+  background: #111b22;
+  border: 1.5px solid rgba(148, 163, 184, 0.18);
+  border-radius: 18px;
+  padding: 18px 20px;
+  will-change: transform, opacity;
+}
+.metric-card.ok   { background: rgba(16, 42, 28, 0.94); border-color: rgba(74, 222, 128, 0.60); box-shadow: 0 0 28px rgba(34, 197, 94, 0.16); }
+.metric-card.warn { background: rgba(44, 30, 12, 0.94); border-color: rgba(251, 191, 36, 0.60); box-shadow: 0 0 28px rgba(245, 158, 11, 0.16); }
+.metric-card.err  { background: rgba(46, 16, 20, 0.94); border-color: rgba(248, 113, 113, 0.60); box-shadow: 0 0 28px rgba(239, 68, 68, 0.16); }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.compare-box {
+  border-radius: 26px;
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.compare-box.old { background: rgba(28, 15, 18, 0.94); border: 1.5px solid rgba(248, 113, 113, 0.36); }
+.compare-box.now { background: rgba(14, 32, 22, 0.96); border: 2px solid rgba(74, 222, 128, 0.58); box-shadow: 0 0 40px rgba(34, 197, 94, 0.20); }
+
+.share-cta-strip {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.20) 0%, rgba(37, 211, 102, 0.22) 100%);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  border-radius: 24px;
+  padding: 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}

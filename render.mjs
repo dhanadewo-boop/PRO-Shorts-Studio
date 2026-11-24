@@ -236,6 +236,50 @@ function buildGuidesScript(width, height, sz) {
   })();`;
 }
 
+function buildLayoutQaScript(sz) {
+  return `(() => {
+    const violations = [];
+    const nodes = document.querySelectorAll('body *');
+    for (const el of nodes) {
+      if (el.id === '__studio-guides' || el.closest('#__studio-guides')) continue;
+      // Only check leaf-like text elements to avoid flagging large background containers
+      let hasDirectText = false;
+      for (const ch of el.childNodes) {
+        if (ch.nodeType === 3 && ch.textContent && ch.textContent.trim().length > 0) {
+          hasDirectText = true;
+          break;
+        }
+      }
+      if (!hasDirectText) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.15) continue;
+      // Check ancestor opacity/visibility too
+      let hidden = false;
+      let cur = el.parentElement;
+      while (cur && cur !== document.body) {
+        const pst = getComputedStyle(cur);
+        if (pst.display === 'none' || pst.visibility === 'hidden' || parseFloat(pst.opacity) < 0.15) {
+          hidden = true;
+          break;
+        }
+        cur = cur.parentElement;
+      }
+      if (hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const txt = el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 32);
+      if (r.right > ${sz.rightUiSafeX} + 6 && r.bottom > ${sz.rightUiStartY} + 4) {
+        violations.push(\`RIGHT-UI (x=\${Math.round(r.right)}>${sz.rightUiSafeX}, y=\${Math.round(r.bottom)}): "\${txt}"\`);
+      } else if (r.left < ${sz.left} - 6 || r.right > ${sz.right} + 6) {
+        violations.push(\`SAFE-X (\${Math.round(r.left)}..\${Math.round(r.right)}): "\${txt}"\`);
+      } else if (r.top < ${sz.top} - 6 || r.bottom > ${sz.bottom} + 6) {
+        violations.push(\`SAFE-Y (\${Math.round(r.top)}..\${Math.round(r.bottom)}): "\${txt}"\`);
+      }
+    }
+    return violations.slice(0, 8);
+  })();`;
+}
+
 async function main() {
   const opts = parseArgs();
   fs.mkdirSync(path.dirname(opts.out), { recursive: true });
@@ -278,6 +322,8 @@ async function main() {
           expression: buildGuidesScript(opts.width, opts.height, CONFIG.safeZone),
         });
       }
+      let totalQaWarnings = 0;
+      const qaScript = buildLayoutQaScript(CONFIG.safeZone);
       for (const t of opts.previewTimes) {
         const updateGuide = opts.guides
           ? `{ const gt = document.getElementById('__guides-time'); if (gt) gt.textContent = 't = ${t.toFixed(2)}s'; }`
@@ -285,6 +331,12 @@ async function main() {
         await cdp.send('Runtime.evaluate', {
           expression: `window.renderFrame(${t.toFixed(4)}); ${updateGuide} void document.body.offsetHeight;`,
         });
+        const qaRes = await cdp.send('Runtime.evaluate', {
+          expression: qaScript,
+          returnByValue: true,
+        });
+        const issues = Array.isArray(qaRes?.result?.value) ? qaRes.result.value : [];
+        totalQaWarnings += issues.length;
         const { data } = await cdp.send('Page.captureScreenshot', {
           format: 'png',
           fromSurface: true,
@@ -292,8 +344,13 @@ async function main() {
         const suffix = opts.guides ? '_guides' : '';
         const fileOut = path.join(previewDir, `frame_${t.toFixed(1).replace('.', '_')}s${suffix}.png`);
         fs.writeFileSync(fileOut, Buffer.from(data, 'base64'));
-        console.log(`[Preview] Saved ${path.basename(fileOut)}`);
+        if (issues.length > 0) {
+          console.log(`[Preview] Saved ${path.basename(fileOut)} | QA WARN (${issues.length}): ${issues.join(' | ')}`);
+        } else {
+          console.log(`[Preview] Saved ${path.basename(fileOut)} | QA PASS (safe-zone & right-UI clean)`);
+        }
       }
+      console.log(`[QA Summary] Total layout warnings across ${opts.previewTimes.length} frames: ${totalQaWarnings}`);
       return;
     }
 

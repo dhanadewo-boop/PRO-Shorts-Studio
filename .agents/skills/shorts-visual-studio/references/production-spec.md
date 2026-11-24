@@ -7,14 +7,14 @@
 * **Studio Root:** `D:\PROYEK\PRO-Shorts-Studio\`
 * **Config Terpusat:** `...\config.json` (dibaca otomatis via `engine\config.mjs` dan `engine\align.py`)
 * **Renderer:** `...\render.mjs` (Node.js v24, CDP WebSocket + Headless Chrome + FFmpeg `image2pipe`, CapCut-safe H.264/BT.709/silent-AAC + `--guides`)
-* **Shared Library Scene:** `...\scenes\_lib\` (`tokens.css`, `engine.js`, `dummy-data.js`)
+* **Shared Library Scene:** `...\scenes\_lib\` (`tokens.css`, `components.css`, `engine.js` v2, `charts.js`, `dummy-data.js`)
+* **Bank SFX Mikro:** `...\sfx\` (18 SFX bawaan via `engine\gen-sfx.py`, extensible: drop `.wav`/`.mp3` baru langsung terbaca Studio)
 * **Scenes:** `...\scenes\`
-* **Output:** `...\output\`
-* **Preview keyframe:** `...\output\previews\`
+* **Output:** `...\channels\<channel>\<slug>\output\`
+* **Preview keyframe:** `...\channels\<channel>\<slug>\previews\`
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
-* **FFmpeg:** `D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe`
-  * Path sudah dipusatkan di `config.json`. 🛠 Rencana salin binary ke `PRO-Shorts-Studio\tools\` agar mandiri dari `.venv` proyek lain.
-* **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base`), `...\engine\finish.mjs`, `...\engine\thumbnail.mjs`.
+* **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
+* **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`.
 
 ## 2. Canvas & Zona (`1080 × 1920`, 9:16) — standar tunggal
 

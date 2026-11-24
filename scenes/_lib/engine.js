@@ -70,6 +70,122 @@
     return Math.sin(prog(t, start, end) * Math.PI);
   }
 
+  // --- v2 Physics, Camera Rig, SVG Draw & Particles (0-dependency deterministic) ---
+  /**
+   * Analytical damped harmonic spring from 0 -> 1 starting at `start` (seconds).
+   */
+  function spring(t, start = 0, { stiffness = 180, damping = 16, mass = 1 } = {}) {
+    const dt = t - start;
+    if (dt <= 0) return 0;
+    const w0 = Math.sqrt(stiffness / Math.max(0.01, mass));
+    const zeta = damping / (2 * Math.sqrt(stiffness * Math.max(0.01, mass)));
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const decay = Math.exp(-zeta * w0 * dt);
+      return 1 - decay * (Math.cos(wd * dt) + (zeta / Math.sqrt(1 - zeta * zeta)) * Math.sin(wd * dt));
+    }
+    const decay = Math.exp(-w0 * dt);
+    return 1 - decay * (1 + w0 * dt);
+  }
+
+  /**
+   * Multi-keyframe virtual camera rig: keyframes = [{ t, x=0, y=0, scale=1, rotate=0 }]
+   * Returns { x, y, scale, rotate, css } for applying smooth zoom/pan to a wrapper stage.
+   */
+  function cameraRig(t, keyframes = []) {
+    if (!keyframes.length) return { x: 0, y: 0, scale: 1, rotate: 0, css: 'translate3d(0px, 0px, 0) scale(1)' };
+    const first = keyframes[0];
+    const last = keyframes[keyframes.length - 1];
+    let cur = { x: first.x || 0, y: first.y || 0, scale: first.scale ?? 1, rotate: first.rotate || 0 };
+    if (t >= last.t) {
+      cur = { x: last.x || 0, y: last.y || 0, scale: last.scale ?? 1, rotate: last.rotate || 0 };
+    } else if (t > first.t) {
+      for (let i = 0; i < keyframes.length - 1; i++) {
+        const a = keyframes[i];
+        const b = keyframes[i + 1];
+        if (t >= a.t && t <= b.t) {
+          const p = easeInOutCubic(prog(t, a.t, b.t));
+          cur = {
+            x: lerp(a.x || 0, b.x || 0, p),
+            y: lerp(a.y || 0, b.y || 0, p),
+            scale: lerp(a.scale ?? 1, b.scale ?? 1, p),
+            rotate: lerp(a.rotate || 0, b.rotate || 0, p),
+          };
+          break;
+        }
+      }
+    }
+    const rotPart = Math.abs(cur.rotate) > 0.001 ? ` rotate(${cur.rotate.toFixed(2)}deg)` : '';
+    return {
+      ...cur,
+      css: `translate3d(${cur.x.toFixed(1)}px, ${cur.y.toFixed(1)}px, 0) scale(${cur.scale.toFixed(4)})${rotPart}`,
+    };
+  }
+
+  /** Deterministic decaying camera micro-shake for alert/error emphasis */
+  function cameraShake(t, start, dur = 0.35, amp = 8, freq = 34) {
+    if (t < start || t > start + dur) return { x: 0, y: 0 };
+    const p = prog(t, start, start + dur);
+    const env = Math.pow(1 - p, 2);
+    const angle = (t - start) * freq * Math.PI * 2;
+    return {
+      x: Math.sin(angle) * amp * env,
+      y: Math.cos(angle * 1.37) * amp * 0.6 * env,
+    };
+  }
+
+  /** Deterministic SVG stroke reveal (0 -> 1) */
+  function drawSvgPath(pathEl, progress) {
+    if (!pathEl || typeof pathEl.getTotalLength !== 'function') return;
+    const len = pathEl.getTotalLength();
+    const p = clamp(progress);
+    pathEl.style.strokeDasharray = `${len.toFixed(2)}`;
+    pathEl.style.strokeDashoffset = `${(len * (1 - p)).toFixed(2)}`;
+  }
+
+  /** Returns staggered 0..1 eased progress array for kinetic words/cards */
+  function staggerWords(count, t, start, step = 0.08, itemDur = 0.28) {
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const s = start + i * step;
+      out.push(easeOutCubic(prog(t, s, s + itemDur)));
+    }
+    return out;
+  }
+
+  /** Deterministic celebratory radial burst particles */
+  function renderBurst(t, start, dur = 0.7, count = 16, seed = 42, maxRadius = 210) {
+    if (t < start || t > start + dur) return [];
+    const p = prog(t, start, start + dur);
+    const ep = easeOutQuart(p);
+    const rng = createRng(seed);
+    const particles = [];
+    for (let i = 0; i < count; i++) {
+      const baseAngle = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.28;
+      const dist = maxRadius * (0.55 + rng() * 0.55) * ep;
+      const rot = (rng() - 0.5) * 360 * p;
+      const scale = lerp(1.1, 0.2, p) * (0.7 + rng() * 0.5);
+      particles.push({
+        x: Math.cos(baseAngle) * dist,
+        y: Math.sin(baseAngle) * dist + 28 * p * p,
+        rot,
+        scale,
+        opacity: clamp(1 - Math.pow(p, 1.8)),
+      });
+    }
+    return particles;
+  }
+
+  /** Registers declarative SFX cues on window.__sfx for finish.mjs/Studio sync */
+  function defineSfx(cues = []) {
+    global.__sfx = cues.map((c) => ({
+      time: Number(c.time || 0),
+      name: String(c.name || 'pop'),
+      vol: Number(c.vol ?? 0.45),
+    }));
+    return global.__sfx;
+  }
+
   // --- Seeded Deterministic PRNG (Mulberry32) ---
   function createRng(seed = 1337) {
     let a = seed >>> 0;
@@ -250,6 +366,13 @@
     easeOutExpo,
     easeOutBack,
     pulse,
+    spring,
+    cameraRig,
+    cameraShake,
+    drawSvgPath,
+    staggerWords,
+    renderBurst,
+    defineSfx,
     createRng,
     periodicOrb,
     seq,
