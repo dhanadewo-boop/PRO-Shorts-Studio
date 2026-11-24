@@ -490,12 +490,26 @@ app.get('/api/config', (_req, res) => {
     url,
   }));
 
-  const brollClips = fs.existsSync(SOLO_BROLL_DIR)
-    ? fs.readdirSync(SOLO_BROLL_DIR)
-        .filter((f) => /\.(mp4|mov|webm|mkv)$/i.test(f))
-        .sort()
-        .map((f) => ({ name: f, path: path.join(SOLO_BROLL_DIR, f) }))
-    : [];
+  const brollClips = [];
+  const brollScanDirs = [
+    { dir: SOLO_BROLL_DIR, prefix: '' },
+    { dir: path.join(SOLO_BROLL_DIR, 'clips'), prefix: 'clips/' },
+  ];
+  for (const { dir, prefix } of brollScanDirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (!/\.(mp4|mov|webm|mkv)$/i.test(f)) continue;
+      const full = path.join(dir, f);
+      if (!fs.statSync(full).isFile()) continue;
+      const st = fs.statSync(full);
+      brollClips.push({
+        name: prefix ? `${prefix}${f}` : f,
+        path: full,
+        size: st.size,
+        sizeMb: (st.size / (1024 * 1024)).toFixed(1),
+      });
+    }
+  }
 
   res.json({
     channels: CHANNELS,

@@ -13,6 +13,7 @@ export default function ThumbnailPanel({
 }) {
   const fileRef = useRef(null);
   const t = project?.thumbnail || {};
+  const isDailyPsych = project?.channel === 'daily-psychology';
 
   const updateThumb = (patch) => {
     onChangeProject({
@@ -28,7 +29,11 @@ export default function ThumbnailPanel({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
             <Image className="w-4 h-4 text-yellow-400" />
-            <span>Generator Thumbnail 9:16 Bahasa Indonesia (Chrome CDP)</span>
+            <span>
+              {isDailyPsych
+                ? 'Generator Thumbnail 9:16 Bahasa Indonesia (Chrome CDP)'
+                : 'Generator Thumbnail 9:16 — Solo Builder (Chrome CDP)'}
+            </span>
           </div>
         </div>
 
@@ -39,7 +44,7 @@ export default function ThumbnailPanel({
               type="text"
               value={t.line1 || ''}
               onChange={(e) => updateThumb({ line1: e.target.value })}
-              placeholder="mis. Kenapa Kita"
+              placeholder={isDailyPsych ? 'mis. Kenapa Kita' : 'mis. JAM 08:00 PAS'}
               className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-white"
             />
           </label>
@@ -49,7 +54,7 @@ export default function ThumbnailPanel({
               type="text"
               value={t.line2 || ''}
               onChange={(e) => updateThumb({ line2: e.target.value })}
-              placeholder="mis. Menunda Balas"
+              placeholder={isDailyPsych ? 'mis. Menunda Balas' : 'mis. BOT WA KIRIM'}
               className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-white"
             />
           </label>
@@ -59,17 +64,23 @@ export default function ThumbnailPanel({
               type="text"
               value={t.line3 || ''}
               onChange={(e) => updateThumb({ line3: e.target.value })}
-              placeholder="mis. Pesan Seseorang?"
+              placeholder={isDailyPsych ? 'mis. Pesan Seseorang?' : 'mis. LAPORAN KE BOS'}
               className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-white"
             />
           </label>
           <label className="space-y-1">
-            <span className="text-[11px] font-semibold text-sky-300">Badge Fenomena Psikologi (Kanan Bawah)</span>
+            <span className="text-[11px] font-semibold text-sky-300">
+              {isDailyPsych
+                ? 'Badge Fenomena Psikologi (Kanan Bawah)'
+                : 'Badge Utama / Highlight (Kanan Bawah)'}
+            </span>
             <input
               type="text"
               value={t.badge || ''}
               onChange={(e) => updateThumb({ badge: e.target.value })}
-              placeholder="mis. Ini karena Avoidance Behavior!"
+              placeholder={
+                isDailyPsych ? 'mis. Ini karena Avoidance Behavior!' : 'mis. 0 KETIKAN ADMIN'
+              }
               className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2.5 py-1.5 text-xs text-white"
             />
           </label>

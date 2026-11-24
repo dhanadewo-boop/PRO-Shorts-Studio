@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Wand2,
   Clapperboard,
+  Cpu,
 } from 'lucide-react';
 import { api } from './api.js';
 import PreviewStage from './components/PreviewStage.jsx';
@@ -27,6 +28,7 @@ import ThumbnailPanel from './components/ThumbnailPanel.jsx';
 import PublishPackPanel from './components/PublishPackPanel.jsx';
 import StockPickerModal from './components/StockPickerModal.jsx';
 import BeatAssemblerPanel from './components/BeatAssemblerPanel.jsx';
+import ReplaceSlotSection from './components/ReplaceSlotSection.jsx';
 
 const CHANNEL_META = {
   'solo-builder': {
@@ -51,6 +53,9 @@ function buildFinishSignature(project, wordsData) {
     audioPath: project.useVideoAudio ? '' : (project.audioPath || ''),
     bgmPath: project.useVideoAudio ? '' : (project.bgmPath || ''),
     hook: (project.hook || '').trim(),
+    hookStyle: project.hookStyle || 'brush',
+    hookAnim: project.hookAnim || 'pop',
+    hookBadge: (project.hookBadge || '').trim(),
     hookDur: Number(project.hookDur ?? 3.0),
     hookY: Number(project.hookY ?? 250),
     hookFont: project.hookFont || 'Be Vietnam Pro Bold',
@@ -79,10 +84,36 @@ function buildFinishSignature(project, wordsData) {
   return JSON.stringify(payload);
 }
 
+const STORAGE_KEYS = {
+  channel: 'pss_active_channel',
+  bottomTab: 'pss_bottom_tab',
+  slugFor: (ch) => `pss_active_slug_${ch}`,
+};
+
+function readSavedChannel() {
+  try {
+    const v = localStorage.getItem(STORAGE_KEYS.channel);
+    if (v === 'solo-builder' || v === 'daily-psychology') return v;
+  } catch {
+    // ignore storage access errors
+  }
+  return 'daily-psychology';
+}
+
+function readSavedBottomTab() {
+  try {
+    const v = localStorage.getItem(STORAGE_KEYS.bottomTab);
+    if (['words', 'assemble', 'thumbnail', 'console'].includes(v)) return v;
+  } catch {
+    // ignore
+  }
+  return 'words';
+}
+
 export default function App() {
   const [config, setConfig] = useState(null);
   const [projects, setProjects] = useState([]);
-  const [channel, setChannel] = useState('daily-psychology');
+  const [channel, setChannel] = useState(readSavedChannel);
   const [activeSlug, setActiveSlug] = useState('');
   const [episodeState, setEpisodeState] = useState(null);
 
@@ -105,7 +136,7 @@ export default function App() {
   const seekAudioRef = useRef(null);
 
   // Bottom dock & jobs
-  const [bottomTab, setBottomTab] = useState('words');
+  const [bottomTab, setBottomTab] = useState(readSavedBottomTab);
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [showStockModal, setShowStockModal] = useState(false);
   const [logs, setLogs] = useState([]);
@@ -155,17 +186,55 @@ export default function App() {
     }
   }, []);
 
-  // Initial load
+  // Persist active channel, episode & bottom tab across page refreshes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.channel, channel);
+    } catch {
+      // ignore
+    }
+  }, [channel]);
+
+  useEffect(() => {
+    if (!channel || !activeSlug) return;
+    try {
+      localStorage.setItem(STORAGE_KEYS.slugFor(channel), activeSlug);
+    } catch {
+      // ignore
+    }
+  }, [channel, activeSlug]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.bottomTab, bottomTab);
+    } catch {
+      // ignore
+    }
+  }, [bottomTab]);
+
+  // Initial load — restore last selected channel & episode from localStorage
   useEffect(() => {
     (async () => {
       try {
         const list = await refreshList();
-        const firstPsych = list.find((p) => p.channel === 'daily-psychology');
-        const firstAny = firstPsych || list[0];
-        if (firstAny) {
-          setChannel(firstAny.channel);
-          setActiveSlug(firstAny.slug);
-          await loadEpisode(firstAny.channel, firstAny.slug);
+        const savedCh = readSavedChannel();
+        let savedSlug = '';
+        try {
+          savedSlug = localStorage.getItem(STORAGE_KEYS.slugFor(savedCh)) || '';
+        } catch {
+          savedSlug = '';
+        }
+        const listForSavedCh = list.filter((p) => p.channel === savedCh);
+        const target =
+          listForSavedCh.find((p) => p.slug === savedSlug) ||
+          listForSavedCh[0] ||
+          list[0];
+        if (target) {
+          setChannel(target.channel);
+          setActiveSlug(target.slug);
+          await loadEpisode(target.channel, target.slug);
+        } else {
+          setChannel(savedCh);
         }
       } catch (err) {
         notify(err.message, 'err');
@@ -199,10 +268,20 @@ export default function App() {
   const handleSwitchChannel = async (ch) => {
     setChannel(ch);
     setShowNewForm(false);
+    if (ch !== 'daily-psychology' && bottomTab === 'assemble') {
+      setBottomTab('words');
+    }
     const listForCh = projects.filter((p) => p.channel === ch);
     if (listForCh.length > 0) {
-      setActiveSlug(listForCh[0].slug);
-      await loadEpisode(ch, listForCh[0].slug);
+      let savedSlug = '';
+      try {
+        savedSlug = localStorage.getItem(STORAGE_KEYS.slugFor(ch)) || '';
+      } catch {
+        savedSlug = '';
+      }
+      const target = listForCh.find((p) => p.slug === savedSlug) || listForCh[0];
+      setActiveSlug(target.slug);
+      await loadEpisode(ch, target.slug);
     } else {
       setActiveSlug('');
       await loadEpisode(ch, '');
@@ -271,13 +350,15 @@ export default function App() {
   };
 
   const handleUploadBroll = async (file) => {
-    if (!file) return;
+    if (!file) return null;
     try {
       const res = await api.uploadBroll(file);
       setConfig((prev) => (prev ? { ...prev, brollClips: res.brollClips } : prev));
       notify(`B-Roll ditambahkan ke _broll/: ${res.uploaded.name}`);
+      return res;
     } catch (err) {
       notify(err.message, 'err');
+      return null;
     }
   };
 
@@ -627,10 +708,10 @@ export default function App() {
                 </div>
               )}
 
-              {/* HTML Scene Picker (Solo Builder) */}
+              {/* HTML Scene Picker + Render Clean MP4 (Solo Builder) */}
               {!isDailyPsych && (
-                <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5">
+                <div className="rounded-xl bg-[#111827]/90 border border-cyan-500/30 p-2.5 space-y-2">
+                  <label className="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
                     <Code2 className="w-3.5 h-3.5" /> HTML Scene (scenes/*.html)
                   </label>
                   <select
@@ -639,7 +720,7 @@ export default function App() {
                       setProject({ ...project, scenePath: e.target.value });
                       setIsDirty(true);
                     }}
-                    className="w-full rounded-lg bg-[#111827] border border-slate-700 px-2 py-1.5 text-xs text-slate-200"
+                    className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700 px-2 py-1.5 text-xs text-slate-200"
                   >
                     <option value="">-- Tanpa HTML Scene --</option>
                     {(config?.scenes || []).map((s) => (
@@ -648,6 +729,36 @@ export default function App() {
                       </option>
                     ))}
                   </select>
+                  {project.scenePath && (
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <label className="flex items-center gap-1 bg-[#0a0f1a] border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-400 shrink-0">
+                        <span>Durasi</span>
+                        <input
+                          type="number"
+                          step="0.5"
+                          min="3"
+                          max="120"
+                          value={project.renderDuration ?? 23.0}
+                          onChange={(e) => {
+                            setProject({ ...project, renderDuration: Number(e.target.value) });
+                            setIsDirty(true);
+                          }}
+                          className="w-12 font-mono-num bg-transparent text-xs text-cyan-300 font-bold text-right focus:outline-none"
+                        />
+                        <span>s</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => runJob('render-clean', { duration: project?.renderDuration })}
+                        disabled={Boolean(busyJob)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition disabled:opacity-50 cursor-pointer"
+                        title="Render HTML Scene ke Clean MP4 (disimpan di folder channel episode ini)"
+                      >
+                        <Cpu className="w-3.5 h-3.5" />
+                        {busyJob === 'render-clean' ? 'Merender...' : 'Render HTML'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -702,6 +813,24 @@ export default function App() {
                     ))}
                 </select>
               </div>
+
+              {/* Solo Builder: B-Roll Wajah (Slot 0-3s) tepat di bawah Video Sumber di Panel 1 */}
+              {!isDailyPsych && (
+                <ReplaceSlotSection
+                  project={project}
+                  assets={episodeState?.assets || []}
+                  clips={episodeState?.clips || []}
+                  brollClips={config?.brollClips || []}
+                  brollDir={config?.brollDir || ''}
+                  onChangeProject={(next) => {
+                    setProject(next);
+                    setIsDirty(true);
+                  }}
+                  onUploadClipForSlot={handleUploadClipForSlot}
+                  onUploadBroll={handleUploadBroll}
+                  onOpenFolder={handleOpenFolder}
+                />
+              )}
 
               {/* Mode Video Jadi (Audio + BGM sudah tertanam di MP4 — tinggal Hook & Caption) */}
               <label className="flex items-start gap-2 rounded-xl bg-emerald-500/8 border border-emerald-500/25 p-2.5 cursor-pointer">
@@ -941,17 +1070,19 @@ export default function App() {
               >
                 <Type className="w-3.5 h-3.5" /> Word Editor ({words.length})
               </button>
-              <button
-                onClick={() => setBottomTab('assemble')}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
-                  bottomTab === 'assemble'
-                    ? 'bg-slate-800 text-emerald-300'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-                title="Rakit Micro-Shots (2-3 dtk/shot + Transisi + Auto-Sync Skrip) langsung menjadi Video Utama"
-              >
-                <Clapperboard className="w-3.5 h-3.5" /> Rakit Shot ({episodeState?.clips?.length || 0})
-              </button>
+              {isDailyPsych && (
+                <button
+                  onClick={() => setBottomTab('assemble')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
+                    bottomTab === 'assemble'
+                      ? 'bg-slate-800 text-emerald-300'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                  title="Rakit Micro-Shots (2-3 dtk/shot + Transisi + Auto-Sync Skrip) langsung menjadi Video Utama"
+                >
+                  <Clapperboard className="w-3.5 h-3.5" /> Rakit Shot ({episodeState?.clips?.length || 0})
+                </button>
+              )}
               <button
                 onClick={() => setBottomTab('thumbnail')}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
@@ -992,7 +1123,7 @@ export default function App() {
             </div>
 
             <div className="flex-1 min-h-0 overflow-hidden">
-              {bottomTab === 'words' && (
+              {(bottomTab === 'words' || (!isDailyPsych && bottomTab === 'assemble')) && (
                 <WordEditor
                   wordsData={episodeState?.wordsData}
                   currentTime={currentTime}
@@ -1004,11 +1135,12 @@ export default function App() {
                 />
               )}
 
-              {bottomTab === 'assemble' && project && (
+              {isDailyPsych && bottomTab === 'assemble' && project && (
                 <BeatAssemblerPanel
                   project={project}
                   clips={episodeState?.clips || []}
                   assets={episodeState?.assets || []}
+                  brollClips={config?.brollClips || []}
                   curated={episodeState?.curated || null}
                   words={words}
                   audioDuration={duration || episodeState?.wordsData?.audio_duration || 0}
@@ -1080,6 +1212,7 @@ export default function App() {
           <InspectorPanel
             project={project}
             assets={episodeState?.assets || []}
+            clips={episodeState?.clips || []}
             brollClips={config?.brollClips || []}
             brollDir={config?.brollDir || ''}
             fonts={config?.fonts || []}

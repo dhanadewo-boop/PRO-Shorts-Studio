@@ -248,6 +248,7 @@ export default function BeatAssemblerPanel({
   project,
   clips,
   assets,
+  brollClips,
   curated,
   words,
   audioDuration,
@@ -264,12 +265,21 @@ export default function BeatAssemblerPanel({
 
   if (!project) return null;
 
+  const isDailyPsych = project.channel === 'daily-psychology';
   const shotClips = clips || [];
+  const sharedBrolls = !isDailyPsych ? brollClips || [] : [];
   const curatedShots = curated?.beats || [];
   const videoAssets = (assets || []).filter(
     (a) => /\.(mp4|mov|webm|mkv)$/i.test(a.name) && !/_Assembled_Raw\.mp4$/i.test(a.name)
   );
   const allPickerOptions = [
+    ...sharedBrolls.map((b) => ({
+      path: b.path,
+      name: b.name,
+      sizeMb: b.sizeMb || '',
+      group: '_broll/',
+      meta: getClipMeta(b.path, curatedMap),
+    })),
     ...shotClips.map((c) => ({
       path: c.path,
       name: c.name,
@@ -764,7 +774,9 @@ export default function BeatAssemblerPanel({
                           <div className="absolute top-1.5 left-1.5 right-1.5 flex items-center justify-between text-[9px] font-extrabold pointer-events-none">
                             <span
                               className={`px-1.5 py-0.5 rounded ${
-                                opt.group === 'clips/'
+                                opt.group === '_broll/'
+                                  ? 'bg-emerald-600/90 text-white'
+                                  : opt.group === 'clips/'
                                   ? 'bg-violet-600/90 text-white'
                                   : 'bg-sky-600/90 text-white'
                               }`}
