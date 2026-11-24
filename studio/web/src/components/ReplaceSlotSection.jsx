@@ -303,6 +303,55 @@ export default function ReplaceSlotSection({
                   </div>
                 </div>
               </div>
+
+              {rep.clip && (
+                <div className="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span>Framing (agar wajah aman dari Hook)</span>
+                    {(Number(rep.zoom || 1) !== 1 || Number(rep.offsetY || 0) !== 0) && (
+                      <button
+                        type="button"
+                        onClick={() => updateReplace(idx, { zoom: 1.0, offsetY: 0 })}
+                        className="text-[9px] text-sky-400 hover:text-sky-300 font-bold cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="text-[9px] text-slate-400 space-y-0.5">
+                      <div className="flex justify-between">
+                        <span>Zoom</span>
+                        <span className="font-mono-num text-amber-300">{Number(rep.zoom || 1).toFixed(2)}×</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="1"
+                        max="1.6"
+                        step="0.05"
+                        value={Number(rep.zoom || 1)}
+                        onChange={(e) => updateReplace(idx, { zoom: Number(e.target.value) })}
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+                    <label className="text-[9px] text-slate-400 space-y-0.5">
+                      <div className="flex justify-between">
+                        <span>Geser Y</span>
+                        <span className="font-mono-num text-amber-300">{Math.round(Number(rep.offsetY || 0))}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="-240"
+                        max="240"
+                        step="10"
+                        value={Math.round(Number(rep.offsetY || 0))}
+                        onChange={(e) => updateReplace(idx, { offsetY: Number(e.target.value) })}
+                        className="w-full accent-amber-400"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

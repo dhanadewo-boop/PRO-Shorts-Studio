@@ -8,8 +8,9 @@ export const STUDIO_ROOT = path.resolve(__dirname, '..');
 const DEFAULTS = {
   paths: {
     chrome: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    ffmpeg: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe',
-    fontsDir: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\resource\\fonts',
+    ffmpeg: 'tools/ffmpeg.exe',
+    fontsDir: 'fonts',
+    sfxDir: 'sfx',
     python: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Scripts\\python.exe',
     whisperModelsDir: 'models',
     mptTasksDir: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\storage\\tasks',
@@ -62,6 +63,7 @@ export function loadConfig() {
       chrome: resolveStudioPath(paths.chrome),
       ffmpeg: resolveStudioPath(paths.ffmpeg),
       fontsDir: resolveStudioPath(paths.fontsDir),
+      sfxDir: resolveStudioPath(paths.sfxDir || 'sfx'),
       python: resolveStudioPath(paths.python),
       whisperModelsDir: resolveStudioPath(paths.whisperModelsDir),
       mptTasksDir: resolveStudioPath(paths.mptTasksDir),

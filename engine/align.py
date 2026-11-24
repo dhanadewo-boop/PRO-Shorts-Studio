@@ -24,11 +24,44 @@ _CFG_WHISPER = CONFIG.get("whisper", {})
 
 FFMPEG_PATH = _CFG_PATHS.get(
     "ffmpeg",
-    r"D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\.venv\Lib\site-packages\imageio_ffmpeg\binaries\ffmpeg-win-x86_64-v7.1.exe",
+    r"tools/ffmpeg.exe",
 )
+if not os.path.isabs(FFMPEG_PATH):
+    FFMPEG_PATH = os.path.join(STUDIO_ROOT, FFMPEG_PATH)
 WHISPER_MODELS_DIR = _CFG_PATHS.get("whisperModelsDir", "models")
 if not os.path.isabs(WHISPER_MODELS_DIR):
     WHISPER_MODELS_DIR = os.path.join(STUDIO_ROOT, WHISPER_MODELS_DIR)
+
+
+def detect_leading_silence(audio_path: str, noise_db: str = "-42dB") -> float:
+    cmd = [FFMPEG_PATH, "-i", audio_path, "-af", f"silencedetect=noise={noise_db}:d=0.05", "-f", "null", "-"]
+    proc = subprocess.run(cmd, stderr=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="ignore")
+    starts = re.findall(r"silence_start:\s*([0-9.]+)", proc.stderr)
+    ends = re.findall(r"silence_end:\s*([0-9.]+)", proc.stderr)
+    if starts and ends and float(starts[0]) <= 0.02:
+        return float(ends[0])
+    return 0.0
+
+
+def trim_leading_silence(audio_path: str, min_silence: float = 0.15, keep_pad: float = 0.03) -> tuple[str, float]:
+    lead = detect_leading_silence(audio_path)
+    if lead <= min_silence:
+        return audio_path, 0.0
+    cut = max(0.0, round(lead - keep_pad, 3))
+    base, ext = os.path.splitext(audio_path)
+    tmp_out = f"{base}.__trim_tmp{ext}"
+    print(f"[Align] Auto-trimming {cut:.2f}s leading silence from {os.path.basename(audio_path)}...", flush=True)
+    cmd = [FFMPEG_PATH, "-y", "-ss", f"{cut:.3f}", "-i", audio_path, "-c:a", "libmp3lame", "-b:a", "192k", tmp_out] if ext.lower() == ".mp3" else [FFMPEG_PATH, "-y", "-ss", f"{cut:.3f}", "-i", audio_path, tmp_out]
+    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="ignore")
+    if res.returncode == 0 and os.path.isfile(tmp_out) and os.path.getsize(tmp_out) > 1000:
+        os.replace(tmp_out, audio_path)
+        return audio_path, cut
+    if os.path.isfile(tmp_out):
+        try:
+            os.remove(tmp_out)
+        except OSError:
+            pass
+    return audio_path, 0.0
 
 
 def get_audio_duration(audio_path: str) -> float:
@@ -138,7 +171,13 @@ def main():
     parser.add_argument("--script", default="", help="Reference script text or path (.txt/.json)")
     parser.add_argument("--model", default=_CFG_WHISPER.get("defaultModel", "base"), help="Whisper model size (base/small/medium)")
     parser.add_argument("--lang", default=_CFG_WHISPER.get("defaultLang", "id"), help="Language code (default: id)")
+    parser.add_argument("--trim-silence", action="store_true", help="Auto-trim leading silence > 0.15s on audio files")
     args = parser.parse_args()
+
+    ext_in = os.path.splitext(args.audio)[1].lower()
+    trimmed_sec = 0.0
+    if args.trim_silence and ext_in in (".mp3", ".wav", ".m4a", ".ogg"):
+        _, trimmed_sec = trim_leading_silence(args.audio)
 
     audio_dur = get_audio_duration(args.audio)
     ref_text = load_reference_script(args.script)

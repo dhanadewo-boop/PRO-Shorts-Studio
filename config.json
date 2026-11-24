@@ -1,8 +1,9 @@
 {
   "paths": {
     "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-    "ffmpeg": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v7.1.exe",
+    "ffmpeg": "tools/ffmpeg.exe",
     "fontsDir": "fonts",
+    "sfxDir": "sfx",
     "python": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Scripts\\python.exe",
     "whisperModelsDir": "models",
     "mptTasksDir": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\storage\\tasks"

@@ -377,18 +377,29 @@ export default function PreviewStage({
               </div>
             )}
 
-            {/* Layer 1B: Live Google Flow Replace Clip Preview */}
-            {activeReplace && (
-              <video
-                ref={repVideoRef}
-                key={activeReplace.clip}
-                src={mediaUrl(activeReplace.clip)}
-                muted
-                loop
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover z-10"
-              />
-            )}
+            {/* Layer 1B: Live Google Flow / B-Roll Replace Clip Preview (with live zoom & offsetY framing) */}
+            {activeReplace && (() => {
+              const offsetY = Number(activeReplace.offsetY || 0);
+              const effZoom = Math.max(
+                Number(activeReplace.zoom || 1.0),
+                offsetY !== 0 ? 1 + (Math.abs(offsetY) * 2) / 1920 : 1.0
+              );
+              return (
+                <video
+                  ref={repVideoRef}
+                  key={activeReplace.clip}
+                  src={mediaUrl(activeReplace.clip)}
+                  muted
+                  loop
+                  playsInline
+                  style={{
+                    transform: `translateY(${offsetY}px) scale(${effZoom.toFixed(3)})`,
+                    transformOrigin: 'center center',
+                  }}
+                  className="absolute inset-0 w-full h-full object-cover z-10"
+                />
+              );
+            })()}
 
             {/* Layer 2: Hook Besar (1:1 matches engine/render-hook.mjs & finish.mjs) */}
             {hookVisible && (
@@ -612,7 +623,7 @@ export default function PreviewStage({
               </div>
             )}
 
-            {/* Layer 3: Auto-Caption Preview (matches finish.mjs CapGlow + CapMain / CapGroupMain) */}
+            {/* Layer 3: Auto-Caption Preview (matches finish.mjs CapGlow + CapMain / CapGroupMain + CapBox) */}
             {activeCap && (
               <div
                 style={{
@@ -629,11 +640,21 @@ export default function PreviewStage({
                       fontFamily: capFontFamily,
                       fontSize: `${capSize}px`,
                       color: '#FDE047',
-                      WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
-                      paintOrder: 'stroke fill',
-                      textShadow: capGlow
-                        ? '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45)'
-                        : '0 4px 10px rgba(0,0,0,0.85)',
+                      ...(project.capBox
+                        ? {
+                            background: 'rgba(7,11,20,0.74)',
+                            padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
+                            borderRadius: `${Math.round(capSize * 0.24)}px`,
+                            border: '2px solid rgba(255,255,255,0.14)',
+                            boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
+                          }
+                        : {
+                            WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
+                            paintOrder: 'stroke fill',
+                            textShadow: capGlow
+                              ? '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45)'
+                              : '0 4px 10px rgba(0,0,0,0.85)',
+                          }),
                     }}
                   >
                     {activeCap.text}
@@ -644,9 +665,19 @@ export default function PreviewStage({
                     style={{
                       fontFamily: capFontFamily,
                       fontSize: `${capSize}px`,
-                      WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
-                      paintOrder: 'stroke fill',
-                      textShadow: '0 4px 12px rgba(0,0,0,0.88)',
+                      ...(project.capBox
+                        ? {
+                            background: 'rgba(7,11,20,0.74)',
+                            padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
+                            borderRadius: `${Math.round(capSize * 0.24)}px`,
+                            border: '2px solid rgba(255,255,255,0.14)',
+                            boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
+                          }
+                        : {
+                            WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
+                            paintOrder: 'stroke fill',
+                            textShadow: '0 4px 12px rgba(0,0,0,0.88)',
+                          }),
                     }}
                   >
                     {activeCap.chunk.map((cw, idx) => (
@@ -656,7 +687,7 @@ export default function PreviewStage({
                           color: idx === activeCap.activeIdx ? '#FDE047' : '#FFFFFF',
                           transform: idx === activeCap.activeIdx ? 'scale(1.06)' : 'scale(1)',
                           textShadow:
-                            idx === activeCap.activeIdx && capGlow
+                            !project.capBox && idx === activeCap.activeIdx && capGlow
                               ? '0 0 24px rgba(250,204,21,0.75)'
                               : undefined,
                         }}

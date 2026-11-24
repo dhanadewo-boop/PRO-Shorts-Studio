@@ -8,6 +8,54 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
 const FFMPEG_PATH = CONFIG.paths.ffmpeg;
 const FONTS_DIR = CONFIG.paths.fontsDir;
+const SFX_DIR = CONFIG.paths.sfxDir || path.join(__dirname, '..', 'sfx');
+
+function resolveSfxPath(nameOrPath) {
+  if (!nameOrPath) return '';
+  if (fs.existsSync(nameOrPath)) return path.resolve(nameOrPath);
+  const candidates = [
+    path.join(SFX_DIR, nameOrPath),
+    path.join(SFX_DIR, `${nameOrPath}.wav`),
+    path.join(SFX_DIR, `${nameOrPath}.mp3`),
+  ];
+  return candidates.find((p) => fs.existsSync(p)) || '';
+}
+
+function parseReplaceSpec(spec) {
+  // Format: start-end=clipPath OR start-end;zoom=1.15;y=80=clipPath
+  const eq = spec.indexOf('=');
+  if (eq < 0) return null;
+  const metaPart = spec.slice(0, eq);
+  const clip = path.resolve(spec.slice(eq + 1));
+  const tokens = metaPart.split(';');
+  const [s, e] = tokens[0].split('-').map(Number);
+  let zoom = 1.0;
+  let offsetY = 0;
+  for (let i = 1; i < tokens.length; i++) {
+    const kv = tokens[i];
+    const colon = kv.indexOf(':');
+    const sep = colon >= 0 ? colon : kv.indexOf('~');
+    if (sep < 0) continue;
+    const k = kv.slice(0, sep).trim().toLowerCase();
+    const v = Number(kv.slice(sep + 1));
+    if (!Number.isFinite(v)) continue;
+    if (k === 'zoom') zoom = Math.max(1.0, Math.min(2.0, v));
+    if (k === 'y' || k === 'offsety') offsetY = Math.max(-420, Math.min(420, v));
+  }
+  return { start: s, end: e, zoom, offsetY, clip };
+}
+
+function parseSfxSpec(spec) {
+  // Format: time:name[:vol]
+  const parts = String(spec || '').split(':');
+  if (parts.length < 2) return null;
+  const time = Math.max(0, Number(parts[0]) || 0);
+  const name = parts[1].trim();
+  const vol = parts.length >= 3 ? Math.max(0.05, Math.min(1.5, Number(parts[2]) || 0.45)) : 0.45;
+  const file = resolveSfxPath(name);
+  if (!file) return null;
+  return { time, name, vol, file };
+}
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -32,12 +80,18 @@ function parseArgs() {
     capSize: 0,             // auto based on mode (78 single / 62 group)
     capOpacity: 100,        // 0-100
     capGlow: true,          // yellow halo glow behind caption
+    capBox: false,          // semi-transparent dark pill/box behind caption for high contrast on bright B-Roll
     bgm: '',
     bgmVol: 0.14,
     bgmStart: 0,
+    bgmDuck: true,          // auto sidechain ducking on BGM while VO speaks
+    loudnorm: true,         // broadcast -14 LUFS loudness mastering
     fadeOut: 2.0,
     padEnd: 0.4,
-    replaces: [],           // { start, end, clip }
+    replaceFade: 0.15,      // smooth micro-crossfade (s) at B-Roll / Replace boundaries
+    autoSfx: true,          // auto soft whoosh at B-Roll -> HTML transition
+    replaces: [],           // { start, end, zoom, offsetY, clip }
+    sfx: [],                // { time, name, vol, file }
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -63,16 +117,22 @@ function parseArgs() {
     else if (a === '--cap-opacity') opts.capOpacity = Number(args[++i]);
     else if (a === '--cap-glow') opts.capGlow = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--no-cap-glow') opts.capGlow = false;
+    else if (a === '--cap-box') opts.capBox = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--bgm') opts.bgm = args[++i] ? path.resolve(args[i]) : '';
     else if (a === '--bgm-vol') opts.bgmVol = Number(args[++i]);
     else if (a === '--bgm-start') opts.bgmStart = Math.max(0, Number(args[++i]) || 0);
+    else if (a === '--bgm-duck') opts.bgmDuck = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
+    else if (a === '--loudnorm') opts.loudnorm = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--fade-out') opts.fadeOut = Number(args[++i]);
     else if (a === '--pad-end') opts.padEnd = Number(args[++i]);
+    else if (a === '--replace-fade') opts.replaceFade = Math.max(0, Math.min(0.6, Number(args[++i]) || 0));
+    else if (a === '--auto-sfx') opts.autoSfx = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--replace') {
-      const spec = args[++i];
-      const eq = spec.indexOf('=');
-      const [s, e] = spec.slice(0, eq).split('-').map(Number);
-      opts.replaces.push({ start: s, end: e, clip: path.resolve(spec.slice(eq + 1)) });
+      const rep = parseReplaceSpec(args[++i]);
+      if (rep) opts.replaces.push(rep);
+    } else if (a === '--sfx') {
+      const fx = parseSfxSpec(args[++i]);
+      if (fx) opts.sfx.push(fx);
     }
   }
 
@@ -153,8 +213,13 @@ function buildAssContent(opts, words) {
   // Scale outline slightly with font size for consistent crispness
   const capOutline = Number((capSize * 0.056).toFixed(1));
   const hookOutline = Number((hookSize * 0.068).toFixed(1));
-  // Disable drop-shadow offset when glow is enabled so text never looks doubled/stacked
-  const capShadow = opts.capGlow ? 0 : 2.5;
+  // Disable drop-shadow offset when glow or dark pill box is enabled
+  const useBox = Boolean(opts.capBox);
+  const capBorderStyle = useBox ? 3 : 1;
+  const capStyleOutline = useBox ? Math.round(capSize * 0.22) : capOutline;
+  const capOutlineColor = useBox ? `&H45070B14` : `&H${alphaHex}000000`;
+  const capShadow = useBox || opts.capGlow ? 0 : 2.5;
+  const effectiveGlow = Boolean(opts.capGlow && !useBox);
 
   const header = `[Script Info]
 ScriptType: v4.00+
@@ -168,8 +233,8 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: HookGlow,${hookFont},${hookSize},&HFF000000,&HFF000000,&H55000000,&H00000000,1,0,0,0,100,100,0,0,1,12,0,5,70,70,40,1
 Style: HookMain,${hookFont},${hookSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,${hookOutline},0,5,70,70,40,1
 Style: CapGlow,${capFont},${capSize},&HFF47E0FD,&HFF47E0FD,&H${glowAlphaHex}15CCFA,&H00000000,1,0,0,0,100,100,0,0,1,11,0,5,70,70,40,1
-Style: CapMain,${capFont},${capSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,${capOutline},${capShadow},5,70,70,40,1
-Style: CapGroupMain,${capFont},${capSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,&H${alphaHex}000000,&H80000000,1,0,0,0,100,100,0,0,1,${capOutline},2,5,70,70,40,1
+Style: CapMain,${capFont},${capSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${capShadow},5,70,70,40,1
+Style: CapGroupMain,${capFont},${capSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${useBox ? 0 : 2},5,70,70,40,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -214,7 +279,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const eStr = fmtCsTime(endCs);
         const txt = escAssText(cur.word);
         const pop = `\\t(0,60,\\fscx106\\fscy106)\\t(60,130,\\fscx100\\fscy100)`;
-        if (opts.capGlow) {
+        if (effectiveGlow) {
           events.push(`Dialogue: 0,${sStr},${eStr},CapGlow,,0,0,0,,{\\an5\\q2\\pos(540,${capY})\\blur14${pop}}${txt}`);
         }
         events.push(`Dialogue: 1,${sStr},${eStr},CapMain,,0,0,0,,{\\an5\\q2\\pos(540,${capY})${pop}}${txt}`);
@@ -351,6 +416,29 @@ function main() {
     inputs.push('-loop', '1', '-t', (opts.hookDur + 0.3).toFixed(3), '-i', hookPngPath);
   }
 
+  // Collect SFX events (+ optional auto soft-whoosh at B-Roll -> HTML exit boundary)
+  const sfxList = [...opts.sfx];
+  if (opts.autoSfx && opts.replaces.length > 0) {
+    const whooshFile = resolveSfxPath('whoosh-soft');
+    if (whooshFile) {
+      for (const rep of opts.replaces) {
+        const tWhoosh = Math.max(0, Number((rep.end - 0.16).toFixed(3)));
+        const alreadyNear = sfxList.some((s) => Math.abs(s.time - tWhoosh) < 0.35);
+        if (!alreadyNear && tWhoosh < targetDur - 0.3) {
+          sfxList.push({ time: tWhoosh, name: 'whoosh-soft', vol: 0.42, file: whooshFile });
+        }
+      }
+    }
+  }
+  const sfxBaseIdx = nextIdx;
+  sfxList.forEach((fx) => {
+    inputs.push('-i', fx.file);
+    nextIdx++;
+  });
+  if (sfxList.length > 0) {
+    console.log(`[Finish] Mixing ${sfxList.length} SFX cue(s): ${sfxList.map((s) => `${s.name}@${s.time}s`).join(', ')}`);
+  }
+
   // Video filter chain
   let vChain = `[0:v]`;
   if (stretchFactor > 1.001) {
@@ -365,8 +453,21 @@ function main() {
     const dur = Math.max(0.2, rep.end - rep.start);
     const repLabel = `vrep${idx}`;
     const nextLabel = `vsplice${idx}`;
+    const offsetY = Number(rep.offsetY || 0);
+    // Auto-boost zoom slightly when offsetY != 0 so exact 9:16 B-roll has vertical headroom without black bars
+    const effZoom = Math.max(Number(rep.zoom || 1.0), offsetY !== 0 ? 1 + (Math.abs(offsetY) * 2) / 1920 : 1.0);
+    const scaleW = Math.round(1080 * effZoom);
+    const scaleH = Math.round(1920 * effZoom);
+    const cropYExpr = `max(0\\,min(ih-1920\\,(ih-1920)/2-(${offsetY.toFixed(1)})))`;
+    const fadeD = Math.min(opts.replaceFade, dur * 0.3);
+    let fadeChain = '';
+    if (fadeD > 0.02) {
+      const fadeOutSt = Math.max(0, dur - fadeD);
+      const fadeInPart = rep.start > 0.05 ? `,fade=t=in:st=0:d=${fadeD.toFixed(3)}:alpha=1` : '';
+      fadeChain = `,format=rgba${fadeInPart},fade=t=out:st=${fadeOutSt.toFixed(3)}:d=${fadeD.toFixed(3)}:alpha=1`;
+    }
     filterParts.push(
-      `[${inIdx}:v]fps=30,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,trim=duration=${dur.toFixed(3)},setpts=PTS-STARTPTS+${rep.start.toFixed(3)}/TB[${repLabel}]`
+      `[${inIdx}:v]fps=30,scale=${scaleW}:${scaleH}:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)/2:${cropYExpr},setsar=1,trim=duration=${dur.toFixed(3)},setpts=PTS-STARTPTS${fadeChain},setpts=PTS+${rep.start.toFixed(3)}/TB[${repLabel}]`
     );
     filterParts.push(
       `[${curV}][${repLabel}]overlay=0:0:enable='between(t,${rep.start.toFixed(3)},${rep.end.toFixed(3)})':eof_action=pass[${nextLabel}]`
@@ -399,22 +500,57 @@ function main() {
     filterParts.push(`[${curV}]ass='${escAss}':fontsdir='${escFonts}',format=yuv420p[vout]`);
   }
 
-  // Audio filter chain
+  // Audio filter chain (VO + optional Sidechain-Ducked BGM + SFX cues + optional Broadcast -14 LUFS Loudnorm)
+  const mixInputs = [];
+  const needSidechain = bgmInputIdx >= 0 && opts.bgmDuck && !opts.useVideoAudio;
+  const voCleanFilter = !opts.useVideoAudio ? ',highpass=f=65' : '';
+  if (needSidechain) {
+    filterParts.push(
+      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo${voCleanFilter},apad=whole_dur=${targetDur.toFixed(3)},asplit=2[vo_main][vo_sc]`
+    );
+    mixInputs.push('[vo_main]');
+  } else {
+    filterParts.push(
+      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo${voCleanFilter},apad=whole_dur=${targetDur.toFixed(3)}[vo_main]`
+    );
+    mixInputs.push('[vo_main]');
+  }
+
   if (bgmInputIdx >= 0) {
     const fadeStart = Math.max(0, targetDur - opts.fadeOut);
     const bgmStart = Math.max(0, Number(opts.bgmStart) || 0);
     const fadeFilter = opts.fadeOut > 0 ? `,afade=t=out:st=${fadeStart.toFixed(3)}:d=${opts.fadeOut.toFixed(3)}` : '';
+    if (needSidechain) {
+      filterParts.push(
+        `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=start=${bgmStart.toFixed(3)}:duration=${targetDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${opts.bgmVol.toFixed(3)}${fadeFilter}[bgm_raw]`
+      );
+      filterParts.push(
+        `[bgm_raw][vo_sc]sidechaincompress=threshold=0.03:ratio=4.5:attack=25:release=260:makeup=1[bgm]`
+      );
+    } else {
+      filterParts.push(
+        `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=start=${bgmStart.toFixed(3)}:duration=${targetDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${opts.bgmVol.toFixed(3)}${fadeFilter}[bgm]`
+      );
+    }
+    mixInputs.push('[bgm]');
+  }
+
+  sfxList.forEach((fx, idx) => {
+    const sIdx = sfxBaseIdx + idx;
+    const delayMs = Math.max(0, Math.round(fx.time * 1000));
     filterParts.push(
-      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[vo]`
+      `[${sIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,volume=${fx.vol.toFixed(3)},adelay=${delayMs}|${delayMs},apad=whole_dur=${targetDur.toFixed(3)}[sfx${idx}]`
     );
+    mixInputs.push(`[sfx${idx}]`);
+  });
+
+  const masterTail = opts.loudnorm ? ',loudnorm=I=-14:TP=-1.5:LRA=11' : '';
+  if (mixInputs.length > 1) {
     filterParts.push(
-      `[${bgmInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,atrim=start=${bgmStart.toFixed(3)}:duration=${targetDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${opts.bgmVol.toFixed(3)}${fadeFilter}[bgm]`
+      `${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=0:normalize=0${masterTail}[aout]`
     );
-    filterParts.push(`[vo][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]`);
   } else {
-    filterParts.push(
-      `[${voInputIdx}:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=whole_dur=${targetDur.toFixed(3)}[aout]`
-    );
+    filterParts.push(`[vo_main]anull${masterTail}[aout]`);
   }
 
   const ffArgs = [

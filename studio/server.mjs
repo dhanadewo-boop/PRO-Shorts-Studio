@@ -19,12 +19,52 @@ const CHANNELS = ['solo-builder', 'daily-psychology'];
 const CHANNELS_ROOT = path.join(STUDIO_ROOT, 'channels');
 const DIST_DIR = path.join(__dirname, 'web', 'dist');
 
-// Ensure base channel directories & shared Solo Builder B-roll bank exist
+// Ensure base channel directories, shared Solo Builder B-roll bank & SFX dir exist
 const SOLO_BROLL_DIR = path.join(CHANNELS_ROOT, 'solo-builder', '_broll');
+const SFX_DIR = CONFIG.paths.sfxDir || path.join(STUDIO_ROOT, 'sfx');
 for (const ch of CHANNELS) {
   fs.mkdirSync(path.join(CHANNELS_ROOT, ch), { recursive: true });
 }
 fs.mkdirSync(SOLO_BROLL_DIR, { recursive: true });
+fs.mkdirSync(SFX_DIR, { recursive: true });
+
+const SFX_CATEGORIES = {
+  'whoosh-soft': 'Transisi & Impact',
+  'whoosh-fast': 'Transisi & Impact',
+  'riser-short': 'Transisi & Impact',
+  'boom-sub': 'Transisi & Impact',
+  'pop': 'UI, Chat & Kantor',
+  'pop-wa': 'UI, Chat & Kantor',
+  'click': 'UI, Chat & Kantor',
+  'key-type': 'UI, Chat & Kantor',
+  'scan-beep': 'UI, Chat & Kantor',
+  'shutter': 'UI, Chat & Kantor',
+  'ding': 'Status & Angka',
+  'chime-success': 'Status & Angka',
+  'coin-sparkle': 'Status & Angka',
+  'alert-warn': 'Status & Angka',
+  'error-buzz': 'Status & Angka',
+  'tick': 'Psikologi & Tempo',
+  'heartbeat': 'Psikologi & Tempo',
+  'glitch-short': 'Psikologi & Tempo',
+};
+
+function listSfxCatalog() {
+  if (!fs.existsSync(SFX_DIR)) return [];
+  return fs
+    .readdirSync(SFX_DIR)
+    .filter((f) => /\.(wav|mp3|ogg)$/i.test(f))
+    .sort()
+    .map((f) => {
+      const name = f.replace(/\.[^.]+$/, '');
+      return {
+        name,
+        filename: f,
+        path: path.join(SFX_DIR, f),
+        category: SFX_CATEGORIES[name] || 'Custom SFX',
+      };
+    });
+}
 
 const MIME_MAP = {
   '.mp4': 'video/mp4',
@@ -98,14 +138,26 @@ function buildFinishSignature(project, wordsData) {
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
+    capBox: Boolean(project.capBox),
     bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
     bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
+    bgmDuck: project.bgmDuck !== false,
+    loudnorm: project.loudnorm !== false,
+    autoSfx: project.autoSfx !== false,
+    replaceFade: Number(Number(project.replaceFade ?? 0.15).toFixed(2)),
     fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
     padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
     replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
       start: Number(Number(r.start || 0).toFixed(2)),
       end: Number(Number(r.end || 0).toFixed(2)),
+      zoom: Number(Number(r.zoom || 1.0).toFixed(2)),
+      offsetY: Math.round(Number(r.offsetY || 0)),
       clip: r.clip || '',
+    })),
+    sfxCues: (Array.isArray(project.sfxCues) ? project.sfxCues : []).map((s) => ({
+      time: Number(Number(s.time || 0).toFixed(2)),
+      name: String(s.name || ''),
+      vol: Number(Number(s.vol ?? 0.45).toFixed(2)),
     })),
     words: (wordsData?.words || []).map((w) => [
       String(w.word || ''),
@@ -142,11 +194,17 @@ function defaultProject(channel, slug, epDir) {
     capSize: 78,
     capOpacity: 100,
     capGlow: true,
+    capBox: false,
     bgmVol: 0.2,
     bgmStart: 0,
+    bgmDuck: true,
+    loudnorm: true,
+    autoSfx: true,
+    replaceFade: 0.15,
     fadeOut: 2.0,
     padEnd: 0.4,
     replaces: [],
+    sfxCues: [],
     beats: [],
     assemblePunchZoom: true,
     assembleTransition: 'random',
@@ -521,6 +579,8 @@ app.get('/api/config', (_req, res) => {
     sharedAudios,
     brollDir: SOLO_BROLL_DIR,
     brollClips,
+    sfxDir: SFX_DIR,
+    sfxList: listSfxCatalog(),
     mptTasks,
     mptSongs,
   });
@@ -836,6 +896,9 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (fs.existsSync(scriptPath) && fs.readFileSync(scriptPath, 'utf8').trim()) {
         args.push('--script', scriptPath);
       }
+      if (!project.useVideoAudio) {
+        args.push('--trim-silence');
+      }
       const job = createJob('align', channel, slug, CONFIG.paths.python, args, (code) => {
         if (code === 0 && fs.existsSync(wordsOut)) {
           const wData = JSON.parse(fs.readFileSync(wordsOut, 'utf8'));
@@ -964,8 +1027,13 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--cap-size', String(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
         '--cap-opacity', String(project.capOpacity ?? 100),
         '--cap-glow', project.capGlow === false ? 'off' : 'on',
+        '--cap-box', project.capBox ? 'on' : 'off',
         '--bgm-vol', String(project.bgmVol ?? 0.2),
         '--bgm-start', String(project.bgmStart ?? 0),
+        '--bgm-duck', project.bgmDuck === false ? 'off' : 'on',
+        '--loudnorm', project.loudnorm === false ? 'off' : 'on',
+        '--auto-sfx', project.autoSfx === false ? 'off' : 'on',
+        '--replace-fade', String(project.replaceFade ?? 0.15),
         '--fade-out', String(project.fadeOut ?? 2.0),
         '--pad-end', String(project.padEnd ?? 0.4),
       ];
@@ -992,7 +1060,20 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (Array.isArray(project.replaces)) {
         for (const rep of project.replaces) {
           if (rep.clip && fs.existsSync(rep.clip) && Number(rep.end) > Number(rep.start)) {
-            args.push('--replace', `${Number(rep.start).toFixed(2)}-${Number(rep.end).toFixed(2)}=${rep.clip}`);
+            const z = Number(rep.zoom || 1.0);
+            const oy = Math.round(Number(rep.offsetY || 0));
+            const meta =
+              z !== 1.0 || oy !== 0
+                ? `;zoom:${z.toFixed(2)};y:${oy}`
+                : '';
+            args.push('--replace', `${Number(rep.start).toFixed(2)}-${Number(rep.end).toFixed(2)}${meta}=${rep.clip}`);
+          }
+        }
+      }
+      if (Array.isArray(project.sfxCues)) {
+        for (const cue of project.sfxCues) {
+          if (cue?.name) {
+            args.push('--sfx', `${Number(cue.time || 0).toFixed(2)}:${cue.name}:${Number(cue.vol ?? 0.45).toFixed(2)}`);
           }
         }
       }

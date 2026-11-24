@@ -66,14 +66,26 @@ function buildFinishSignature(project, wordsData) {
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
+    capBox: Boolean(project.capBox),
     bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
     bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
+    bgmDuck: project.bgmDuck !== false,
+    loudnorm: project.loudnorm !== false,
+    autoSfx: project.autoSfx !== false,
+    replaceFade: Number(Number(project.replaceFade ?? 0.15).toFixed(2)),
     fadeOut: project.useVideoAudio ? 0 : Number(project.fadeOut ?? 2.0),
     padEnd: project.useVideoAudio ? 0 : Number(project.padEnd ?? 0.4),
     replaces: (Array.isArray(project.replaces) ? project.replaces : []).map((r) => ({
       start: Number(Number(r.start || 0).toFixed(2)),
       end: Number(Number(r.end || 0).toFixed(2)),
+      zoom: Number(Number(r.zoom || 1.0).toFixed(2)),
+      offsetY: Math.round(Number(r.offsetY || 0)),
       clip: r.clip || '',
+    })),
+    sfxCues: (Array.isArray(project.sfxCues) ? project.sfxCues : []).map((s) => ({
+      time: Number(Number(s.time || 0).toFixed(2)),
+      name: String(s.name || ''),
+      vol: Number(Number(s.vol ?? 0.45).toFixed(2)),
     })),
     words: (wordsData?.words || []).map((w) => [
       String(w.word || ''),
@@ -1215,6 +1227,9 @@ export default function App() {
             clips={episodeState?.clips || []}
             brollClips={config?.brollClips || []}
             brollDir={config?.brollDir || ''}
+            sfxList={config?.sfxList || []}
+            sfxDir={config?.sfxDir || ''}
+            currentTime={currentTime}
             fonts={config?.fonts || []}
             isDirty={isDirty}
             isBusy={Boolean(busyJob)}

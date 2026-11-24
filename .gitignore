@@ -16,6 +16,8 @@ __pycache__/
 .env
 .env.local
 stock-keys.local.json
+tools/
+sfx/
 
 
 
