@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Bot WA Laporan Pagi Otomatis 08:00 — Clean 9:16 (Mode B)</title>
+<link rel="stylesheet" href="_lib/tokens.css" />
+<style>
+  @font-face {
+    font-family: 'StudioUI';
+    src: url('/fonts/BeVietnamPro-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'StudioUI';
+    src: url('/fonts/BeVietnamPro-Bold.ttf') format('truetype');
+    font-weight: 700 800;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: 'StudioMono';
+    src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype');
+    font-weight: 600 700;
+    font-style: normal;
+  }
+
+  :root {
+    --font-ui: 'StudioUI', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'StudioMono', 'JetBrains Mono', 'Consolas', monospace;
+  }
+
+  /* Deep Obsidian + Warm Dawn Amber & WA Emerald */
+  #stage {
+    background: radial-gradient(circle at 50% 40%, #161822 0%, #070b12 76%);
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(245, 158, 11, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37, 211, 102, 0.045) 1px, transparent 1px);
+  }
+
+  #orb1 {
+    width: 760px; height: 760px;
+    left: -150px; top: 180px;
+    background: rgba(245, 158, 11, 0.22);
+  }
+  #orb2 {
+    width: 720px; height: 720px;
+    right: -160px; bottom: 260px;
+    background: rgba(37, 211, 102, 0.22);
+  }
+  #orbPulse {
+    width: 820px; height: 820px;
+    left: 130px; top: 430px;
+    background: rgba(34, 197, 94, 0.30);
+    opacity: 0;
+  }
+
+  /* Safe Hero Layer: x=110..930 (w=820), y=300..1450 (h=1150)
+     100% clear of Right UI column (x>930, y>=1000) & bottom caption band */
+  .scene-layer {
+    position: absolute;
+    left: 110px;
+    top: 300px;
+    width: 820px;
+    height: 1150px;
+    pointer-events: none;
+    will-change: transform, opacity;
+    opacity: 0;
+  }
+
+  /* === BEAT 1 FALLBACK (0.00 - 3.80s): Calm Mode-B Intro === */
+  .b1-fallback-shell {
+    width: 820px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+  }
+  .b1-notif-card {
+    width: 820px;
+    background: rgba(18, 26, 36, 0.94);
+    border: 1.5px solid rgba(251, 191, 36, 0.42);
+    border-radius: 28px;
+    padding: 30px 32px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7), 0 0 42px rgba(245, 158, 11, 0.14);
+  }
+
+  /* === SHARED STUDIO SHELL === */
+  .studio-shell {
+    width: 820px;
+    height: 100%;
+    background: #0d131d;
+    border-radius: 36px;
+    border: 1.5px solid rgba(245, 158, 11, 0.34);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.74), 0 0 54px rgba(245, 158, 11, 0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .shell-topbar {
+    height: 88px;
+    padding: 0 26px;
+    background: rgba(15, 22, 34, 0.96);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .shell-body {
+    flex: 1;
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* === BEAT 2: SCHEDULER 08:00 -> BOT WA -> HP BOS === */
+  .clock-hero-card {
+    background: linear-gradient(160deg, #131c2b 0%, #0d1420 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.24);
+    border-radius: 26px;
+    padding: 26px 26px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .clock-hero-card.triggered {
+    border-color: rgba(74, 222, 128, 0.65);
+    background: linear-gradient(160deg, #10241b 0%, #0b1614 100%);
+    box-shadow: 0 0 54px rgba(34, 197, 94, 0.24);
+  }
+  .clock-digits {
+    font-size: 108px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    color: #f8fafc;
+    margin: 10px 0 8px;
+  }
+  .clock-digits.active {
+    color: #4ade80;
+    text-shadow: 0 0 42px rgba(74, 222, 128, 0.55);
+  }
+  .cron-meta-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cron-meta-box {
+    background: #131c29;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 14px 14px;
+    text-align: left;
+  }
+  .pipeline-card {
+    background: #111924;
+    border: 1.5px solid rgba(37, 211, 102, 0.28);
+    border-radius: 24px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pipe-nodes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pipe-node {
+    width: 196px;
+    background: #16202e;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    padding: 15px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .pipe-node.lit {
+    border-color: rgba(74, 222, 128, 0.62);
+    background: rgba(16, 38, 26, 0.92);
+    box-shadow: 0 0 32px rgba(34, 197, 94, 0.20);
+  }
+  .payload-checklist {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .payload-chip {
+    background: #131d28;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 16px;
+    padding: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .payload-chip.ready {
+    background: rgba(16, 36, 26, 0.9);
+    border-color: rgba(74, 222, 128, 0.45);
+  }
+  .boss-push-toast {
+    margin-top: auto;
+    background: rgba(16, 32, 24, 0.96);
+    border: 2px solid rgba(37, 211, 102, 0.58);
+    border-radius: 22px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 36px rgba(37, 211, 102, 0.22);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* === BEAT 3: WHATSAPP HP BOS (KARTU LAPORAN PAGI) === */
+  .phone-frame {
+    width: 820px;
+    height: 100%;
+    background: #0b141a;
+    border-radius: 40px;
+    border: 2.5px solid rgba(37, 211, 102, 0.34);
+    box-shadow:
+      0 0 0 1px rgba(37, 211, 102, 0.16),
+      0 30px 80px rgba(0, 0, 0, 0.74);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .wa-statusbar {
+    height: 44px;
+    padding: 0 28px;
+    background: #1f2c34;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 700;
+    color: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .wa-header {
+    height: 90px;
+    padding: 0 24px;
+    background: #1f2c34;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .wa-chat-body {
+    flex: 1;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(37, 211, 102, 0.06) 0%, transparent 55%),
+      #0b141a;
+  }
+  .wa-inputbar-mock {
+    height: 82px;
+    padding: 12px 22px;
+    background: #141f26;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .wa-input-pill-mock {
+    flex: 1;
+    height: 54px;
+    background: #22303a;
+    border-radius: 999px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    color: #8696a0;
+  }
+  .wa-report-bubble {
+    width: 100%;
+    background: #1b2830;
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    border-top-left-radius: 6px;
+    padding: 22px 24px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .wa-report-bubble.complete {
+    border-color: rgba(74, 222, 128, 0.58);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 34px rgba(34, 197, 94, 0.16);
+  }
+  .metric-block {
+    background: #111b22;
+    border: 1.5px solid rgba(148, 163, 184, 0.16);
+    border-radius: 16px;
+    padding: 18px 20px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .metric-block.green-active {
+    background: rgba(16, 42, 28, 0.94);
+    border-color: rgba(74, 222, 128, 0.62);
+    box-shadow: 0 0 28px rgba(34, 197, 94, 0.18);
+  }
+  .metric-block.amber-active {
+    background: rgba(44, 30, 12, 0.94);
+    border-color: rgba(251, 191, 36, 0.62);
+    box-shadow: 0 0 28px rgba(245, 158, 11, 0.18);
+  }
+  .metric-block.red-active {
+    background: rgba(46, 16, 20, 0.94);
+    border-color: rgba(248, 113, 113, 0.62);
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.18);
+  }
+  .wa-boss-reply {
+    align-self: flex-end;
+    background: #005c4b;
+    border-radius: 20px;
+    border-top-right-radius: 6px;
+    padding: 16px 22px;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* === BEAT 4: PAYOFF 0 KETIKAN ADMIN === */
+  .payoff-shell {
+    width: 820px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .zero-hero-card {
+    background: linear-gradient(160deg, #0f241a 0%, #0a1412 100%);
+    border: 2px solid rgba(74, 222, 128, 0.56);
+    border-radius: 36px;
+    padding: 44px 36px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 70px rgba(34, 197, 94, 0.24);
+  }
+  .zero-badge-ring {
+    width: 210px;
+    height: 210px;
+    margin: 10px auto 18px;
+    border-radius: 50%;
+    background: rgba(34, 197, 94, 0.14);
+    border: 4px solid #4ade80;
+    box-shadow: 0 0 54px rgba(74, 222, 128, 0.36);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-strip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .status-mini-card {
+    background: rgba(16, 23, 34, 0.94);
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    padding: 22px 22px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* === BEAT 5: SHARE CTA & BEFORE-AFTER FINALE === */
+  .finale-shell {
+    width: 820px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .finale-hero {
+    background: rgba(13, 24, 20, 0.96);
+    border: 2px solid rgba(74, 222, 128, 0.52);
+    border-radius: 34px;
+    padding: 36px 34px;
+    text-align: center;
+    box-shadow: 0 28px 74px rgba(0, 0, 0, 0.72), 0 0 60px rgba(34, 197, 94, 0.20);
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .compare-card {
+    border-radius: 26px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .compare-card.old {
+    background: rgba(28, 15, 18, 0.94);
+    border: 1.5px solid rgba(248, 113, 113, 0.36);
+  }
+  .compare-card.now {
+    background: rgba(14, 32, 22, 0.96);
+    border: 2px solid rgba(74, 222, 128, 0.58);
+    box-shadow: 0 0 40px rgba(34, 197, 94, 0.20);
+  }
+  .share-cta-bar {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.20) 0%, rgba(37, 211, 102, 0.22) 100%);
+    border: 2px solid rgba(251, 191, 36, 0.55);
+    border-radius: 24px;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-grid"></div>
+  <div class="bg-grain"></div>
+  <div class="orb" id="orb1"></div>
+  <div class="orb" id="orb2"></div>
+  <div class="orb" id="orbPulse"></div>
+
+  <!-- ======================================================================
+       BEAT 1 (0.00s – 3.80s): SLOT REPLACE B-ROLL WAJAH AUDIOLESS (MODE B)
+       Tidak ada aksi UI inti di 0–3.80s agar 0% footage hilang saat direplace.
+       ====================================================================== -->
+  <div class="scene-layer" id="beat1Layer">
+    <div class="b1-fallback-shell">
+      <div class="b1-notif-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="brand-icon wa" style="width:52px;height:52px;border-radius:50%;font-size:20px;">ML</div>
+            <div>
+              <div style="font-size:22px;font-weight:800;color:#ffffff;">Monkey D. Luffy (Bos)</div>
+              <div class="mono" style="font-size:14px;color:#fbbf24;">WhatsApp • 08:01 WIB</div>
+            </div>
+          </div>
+          <span class="pill pill-amber mono">BARU MASUK</span>
+        </div>
+        <div style="font-size:26px;font-weight:700;color:#f8fafc;line-height:1.45;">
+          "Pagi min, omset kemarin berapa? Sama tolong rekap tagihan jatuh tempo hari ini ya, ditunggu cepat."
+        </div>
+      </div>
+      <div class="mono" style="font-size:15px;color:#64748b;letter-spacing:1.2px;">
+        PT. ONE PIECE INDONESIA • PANTAU PAGI
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BEAT 2 (3.80s – 10.30s): JAM 08:00 PAS → BOT WA KIRIM OTOMATIS KE BOS
+       ====================================================================== -->
+  <div class="scene-layer" id="beat2Layer">
+    <div class="studio-shell" id="b2Shell">
+      <div class="shell-topbar">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="brand-icon amber">PP</div>
+          <div>
+            <div style="font-size:23px;font-weight:800;color:#ffffff;">Jadwal Laporan Pagi</div>
+            <div class="mono" style="font-size:14px;color:#94a3b8;">PT. ONE PIECE INDONESIA</div>
+          </div>
+        </div>
+        <span class="pill pill-amber mono" id="b2TopStatus">STANDBY 08:00</span>
+      </div>
+
+      <div class="shell-body">
+        <!-- Digital Clock Trigger Card -->
+        <div class="clock-hero-card" id="b2ClockCard">
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+            <span class="pill pill-amber mono" id="b2ClockBadge">JADWAL HARIAN • SENIN–SABTU</span>
+          </div>
+          <div class="clock-digits mono" id="b2ClockText">07:59:57</div>
+          <div style="font-size:20px;font-weight:700;color:#cbd5e1;" id="b2ClockSub">
+            Menunggu tepat jam 08:00 pagi WIB...
+          </div>
+        </div>
+
+        <!-- 3 Metadata Chips -->
+        <div class="cron-meta-row">
+          <div class="cron-meta-box">
+            <div class="label-sm" style="font-size:12px;">Penerima</div>
+            <div style="font-size:18px;font-weight:800;color:#f8fafc;margin-top:6px;">WA Bos (Luffy)</div>
+            <div class="mono" style="font-size:12px;color:#86efac;margin-top:4px;">Area Manager</div>
+          </div>
+          <div class="cron-meta-box">
+            <div class="label-sm" style="font-size:12px;">Sumber Data</div>
+            <div style="font-size:18px;font-weight:800;color:#f8fafc;margin-top:6px;">Rekap Harian</div>
+            <div class="mono" style="font-size:12px;color:#94a3b8;margin-top:4px;">Auto-Sync</div>
+          </div>
+          <div class="cron-meta-box">
+            <div class="label-sm" style="font-size:12px;">Input Admin</div>
+            <div style="font-size:18px;font-weight:800;color:#4ade80;margin-top:6px;">0 Ketikan</div>
+            <div class="mono" style="font-size:12px;color:#86efac;margin-top:4px;">100% Otomatis</div>
+          </div>
+        </div>
+
+        <!-- Animated Pipeline: Jadwal 08:00 -> Bot WA -> HP Bos -->
+        <div class="pipeline-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="label-sm" style="color:#cbd5e1;">Alur Pengiriman Otomatis</span>
+            <span class="mono" id="b2PipeState" style="font-size:14px;color:#fbbf24;">SIAP KIRIM</span>
+          </div>
+          <div class="pipe-nodes">
+            <div class="pipe-node" id="b2Node1">
+              <div class="brand-icon amber" style="width:46px;height:46px;font-size:18px;">08</div>
+              <div style="font-size:17px;font-weight:800;color:#ffffff;">Jadwal 08:00</div>
+              <div class="mono" style="font-size:12px;color:#94a3b8;">Tarik Data</div>
+            </div>
+
+            <svg width="78" height="24" viewBox="0 0 78 24" style="flex-shrink:0;overflow:visible;">
+              <line x1="0" y1="12" x2="78" y2="12" stroke="rgba(148,163,184,0.35)" stroke-width="3" stroke-dasharray="7 7"/>
+              <line id="b2Line1" x1="0" y1="12" x2="0" y2="12" stroke="#4ade80" stroke-width="4"/>
+              <circle id="b2Dot1" cx="0" cy="12" r="7" fill="#4ade80" opacity="0"/>
+            </svg>
+
+            <div class="pipe-node" id="b2Node2">
+              <div class="brand-icon wa" style="width:46px;height:46px;font-size:18px;">WA</div>
+              <div style="font-size:17px;font-weight:800;color:#ffffff;">Bot WhatsApp</div>
+              <div class="mono" style="font-size:12px;color:#86efac;">Susun Kartu</div>
+            </div>
+
+            <svg width="78" height="24" viewBox="0 0 78 24" style="flex-shrink:0;overflow:visible;">
+              <line x1="0" y1="12" x2="78" y2="12" stroke="rgba(148,163,184,0.35)" stroke-width="3" stroke-dasharray="7 7"/>
+              <line id="b2Line2" x1="0" y1="12" x2="0" y2="12" stroke="#4ade80" stroke-width="4"/>
+              <circle id="b2Dot2" cx="0" cy="12" r="7" fill="#4ade80" opacity="0"/>
+            </svg>
+
+            <div class="pipe-node" id="b2Node3">
+              <div class="brand-icon green" style="width:46px;height:46px;font-size:18px;">BOS</div>
+              <div style="font-size:17px;font-weight:800;color:#ffffff;">HP Bos</div>
+              <div class="mono" style="font-size:12px;color:#86efac;">Langsung Masuk</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Item Payload Strip (fills vertical balance cleanly) -->
+        <div class="payload-checklist">
+          <div class="payload-chip" id="b2Pay1">
+            <span class="mono" style="font-size:12px;color:#86efac;">BLOK 01</span>
+            <span style="font-size:17px;font-weight:800;color:#ffffff;">Omset Kemarin</span>
+            <span class="mono" style="font-size:13px;color:#94a3b8;">18 Invoice</span>
+          </div>
+          <div class="payload-chip" id="b2Pay2">
+            <span class="mono" style="font-size:12px;color:#fde68a;">BLOK 02</span>
+            <span style="font-size:17px;font-weight:800;color:#ffffff;">Jatuh Tempo</span>
+            <span class="mono" style="font-size:13px;color:#94a3b8;">3 Toko Hari Ini</span>
+          </div>
+          <div class="payload-chip" id="b2Pay3">
+            <span class="mono" style="font-size:12px;color:#fca5a5;">BLOK 03</span>
+            <span style="font-size:17px;font-weight:800;color:#ffffff;">Order Tertahan</span>
+            <span class="mono" style="font-size:13px;color:#94a3b8;">1 SO Over-Limit</span>
+          </div>
+        </div>
+
+        <!-- Push Notification Toast on Boss Phone -->
+        <div class="boss-push-toast" id="b2PushToast">
+          <div class="brand-icon wa" style="width:56px;height:56px;border-radius:50%;font-size:22px;">✓</div>
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:17px;font-weight:800;color:#4ade80;">Terkirim ke WA Monkey D. Luffy (Bos)</span>
+              <span class="mono" style="font-size:14px;color:#cbd5e1;">08:00 ✓✓</span>
+            </div>
+            <div style="font-size:18px;color:#f1f5f9;margin-top:4px;">
+              Laporan Pagi PT. ONE PIECE INDONESIA siap dibaca.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BEAT 3 (10.30s – 15.40s): KARTU LAPORAN PAGI DI WHATSAPP BOS
+       ====================================================================== -->
+  <div class="scene-layer" id="beat3Layer">
+    <div class="phone-frame">
+      <div class="wa-statusbar mono">
+        <span>08:00</span>
+        <span>5G • 96%</span>
+      </div>
+      <div class="wa-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="brand-icon wa" style="width:50px;height:50px;border-radius:50%;font-size:19px;">PP</div>
+          <div>
+            <div style="font-size:22px;font-weight:800;color:#ffffff;">PantauPRO Bot</div>
+            <div style="font-size:14px;color:#25D366;font-weight:700;">● Laporan Pagi Otomatis • HP Bos</div>
+          </div>
+        </div>
+        <span class="pill pill-green mono" style="font-size:13px;">08:00 WIB</span>
+      </div>
+
+      <div class="wa-chat-body">
+        <div class="wa-report-bubble" id="b3ReportBubble">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.18);">
+            <div>
+              <div style="font-size:21px;font-weight:800;color:#ffffff;">LAPORAN PAGI OTOMATIS</div>
+              <div class="mono" style="font-size:14px;color:#94a3b8;margin-top:2px;">PT. ONE PIECE INDONESIA • 24 NOV 2026</div>
+            </div>
+            <span class="pill pill-green mono" style="font-size:13px;">AUTO</span>
+          </div>
+
+          <!-- Blok 1: Omset Kemarin -->
+          <div class="metric-block" id="b3BlkOmset">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="label-sm" style="color:#86efac;">1. Omset Kemarin</span>
+              <span class="pill pill-green mono" style="font-size:12px;">+12% TARGET</span>
+            </div>
+            <div class="mono" id="b3OmsetVal" style="font-size:38px;font-weight:800;color:#4ade80;margin-top:8px;">Rp 0</div>
+            <div style="font-size:16px;color:#cbd5e1;margin-top:4px;">
+              18 Invoice Terkirim • Area EBL, GRL &amp; ALB
+            </div>
+          </div>
+
+          <!-- Blok 2: Tagihan Jatuh Tempo -->
+          <div class="metric-block" id="b3BlkTagihan">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="label-sm" style="color:#fde68a;">2. Tagihan Jatuh Tempo Hari Ini</span>
+              <span class="pill pill-amber mono" style="font-size:12px;">3 TOKO</span>
+            </div>
+            <div class="mono" id="b3TagihanVal" style="font-size:34px;font-weight:800;color:#fbbf24;margin-top:8px;">Rp 0</div>
+            <div style="font-size:15px;color:#cbd5e1;margin-top:4px;">
+              CV. Grand Line Jaya • UD. Alabasta Makmur • Toko Water Seven
+            </div>
+          </div>
+
+          <!-- Blok 3: Order Tertahan -->
+          <div class="metric-block" id="b3BlkOrder">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="label-sm" style="color:#fca5a5;">3. Order Tertahan (Over-Limit)</span>
+              <span class="pill pill-red mono" style="font-size:12px;">1 SO PENDING</span>
+            </div>
+            <div style="font-size:24px;font-weight:800;color:#f87171;margin-top:8px;">
+              PT. Wano Sejahtera — <span class="mono">SO 048/XI/26</span>
+            </div>
+            <div style="font-size:15px;color:#cbd5e1;margin-top:4px;">
+              Menunggu persetujuan limit • Sales: Roronoa Zoro
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+            <span class="mono" style="font-size:14px;color:#86efac;">✓ Terkirim otomatis tanpa input manual</span>
+            <span class="mono" style="font-size:14px;color:#94a3b8;">08:00 <span style="color:#53bdeb;">✓✓</span></span>
+          </div>
+        </div>
+
+        <!-- Boss Quick Reply -->
+        <div class="wa-boss-reply" id="b3BossReply">
+          Mantap, langsung kebaca semua 👍
+          <span class="mono" style="font-size:13px;color:rgba(255,255,255,0.68);margin-left:10px;">08:01 ✓✓</span>
+        </div>
+      </div>
+
+      <div class="wa-inputbar-mock">
+        <div class="wa-input-pill-mock">
+          <span>Ketik pesan ke PantauPRO Bot...</span>
+          <span class="mono" style="font-size:13px;color:#4ade80;">AUTO-SCHEDULED</span>
+        </div>
+        <div class="brand-icon wa" style="width:54px;height:54px;border-radius:50%;font-size:20px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BEAT 4 (15.40s – 17.85s): PAYOFF TANPA ADMIN KETIK SATU HURUF PUN
+       ====================================================================== -->
+  <div class="scene-layer" id="beat4Layer">
+    <div class="payoff-shell">
+      <div class="zero-hero-card" id="b4HeroCard">
+        <span class="pill pill-green mono" style="font-size:15px;padding:8px 18px;">LAPORAN PAGI TERKIRIM ✓</span>
+        <div class="zero-badge-ring" id="b4ZeroRing">
+          <div class="mono" style="font-size:112px;font-weight:800;line-height:1;color:#4ade80;">0</div>
+          <div class="mono" style="font-size:16px;font-weight:700;color:#bbf7d0;margin-top:4px;">KETIKAN</div>
+        </div>
+        <div style="font-size:34px;font-weight:800;color:#ffffff;line-height:1.25;">
+          Tanpa Admin Ketik<br/>Satu Huruf Pun
+        </div>
+        <div style="font-size:20px;color:#cbd5e1;margin-top:12px;">
+          Tepat jam 08:00 pagi, laporan sudah mendarat rapi di WA bos.
+        </div>
+      </div>
+
+      <div class="status-strip-grid">
+        <div class="status-mini-card" id="b4Stat1">
+          <span class="pill pill-green mono" style="font-size:12px;">ADMIN KANTOR</span>
+          <div style="font-size:24px;font-weight:800;color:#ffffff;margin-top:12px;">Kerja Lebih Tenang</div>
+          <div style="font-size:17px;color:#94a3b8;margin-top:6px;">
+            Tidak panik buka 3 file Excel begitu nyalakan laptop.
+          </div>
+        </div>
+        <div class="status-mini-card" id="b4Stat2">
+          <span class="pill pill-amber mono" style="font-size:12px;">BOS / OWNER</span>
+          <div style="font-size:24px;font-weight:800;color:#ffffff;margin-top:12px;">Pantau Dari Mana Saja</div>
+          <div style="font-size:17px;color:#94a3b8;margin-top:6px;">
+            Omset, jatuh tempo &amp; order tertahan lengkap di 1 chat.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       BEAT 5 (17.85s – 21.40s): SHARE CTA & BEFORE-AFTER FINALE
+       ====================================================================== -->
+  <div class="scene-layer" id="beat5Layer">
+    <div class="finale-shell">
+      <div class="finale-hero" id="b5HeroCard">
+        <span class="pill pill-green mono" style="font-size:15px;padding:8px 18px;margin-bottom:14px;">✓ 100% OTOMATIS TIAP PAGI</span>
+        <div class="mono" style="font-size:96px;font-weight:800;line-height:1.05;color:#4ade80;text-shadow:0 0 42px rgba(74,222,128,0.45);">
+          08:00
+        </div>
+        <div style="font-size:28px;font-weight:800;color:#ffffff;margin-top:10px;">
+          Laporan Pagi Otomatis ke WA Bos
+        </div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-card old" id="b5CardOld">
+          <span class="pill pill-red mono" style="font-size:13px;">REKAP MANUAL</span>
+          <div class="mono" style="font-size:40px;font-weight:800;color:#f87171;margin-top:6px;">45 Menit</div>
+          <div style="font-size:18px;color:#cbd5e1;line-height:1.42;">
+            Buka banyak file, hitung tagihan manual, buru-buru ketik chat WA bos.
+          </div>
+        </div>
+
+        <div class="compare-card now" id="b5CardNow">
+          <span class="pill pill-green mono" style="font-size:13px;">BOT JADWAL 08:00</span>
+          <div class="mono" style="font-size:40px;font-weight:800;color:#4ade80;margin-top:6px;">0 Ketikan</div>
+          <div style="font-size:18px;color:#e2e8f0;line-height:1.42;">
+            Omset, jatuh tempo &amp; order tertahan terkirim sendiri tepat waktu.
+          </div>
+        </div>
+      </div>
+
+      <div class="share-cta-bar" id="b5ShareBar">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="brand-icon amber" style="width:52px;height:52px;border-radius:16px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          </div>
+          <div>
+            <div style="font-size:21px;font-weight:800;color:#ffffff;">Kirim ke Admin atau Bosmu!</div>
+            <div class="mono" style="font-size:14px;color:#fde68a;">PT. ONE PIECE INDONESIA • PantauPRO</div>
+          </div>
+        </div>
+        <span class="pill pill-amber mono" style="font-size:14px;">SHARE ↗</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="_lib/engine.js"></script>
+<script src="_lib/dummy-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const {
+    el, clamp, lerp, prog,
+    easeOutCubic, easeInOutCubic, easeOutBack,
+    periodicOrb, defineBeats, countTo, formatIDR
+  } = window.StudioEngine;
+
+  const DURATION = 21.40;
+
+  // Exact beats synced to words.json (51 words, audio 21.00s)
+  // Beat 1 (0.00 - 3.80s) is reserved for Mode B Face B-Roll (--replace 0-3.8=...)
+  defineBeats([
+    { id: 'beat1', start: 0.00, end: 3.80, label: 'Slot B-Roll Wajah: Baru buka laptop, bos sudah chat nanya omset & tagihan?' },
+    { id: 'beat2', start: 3.80, end: 10.30, label: 'Tepat jam 08:00 pagi, bot WA otomatis kirim laporan langsung ke bos' },
+    { id: 'beat3', start: 10.30, end: 15.40, label: 'Kartu WA Bos: Omset kemarin, tagihan jatuh tempo, order tertahan rapi' },
+    { id: 'beat4', start: 15.40, end: 17.85, label: 'Payoff: Tanpa admin ketik satu huruf pun (0 Ketikan)' },
+    { id: 'beat5', start: 17.85, end: 21.40, label: 'Share CTA & Before vs After (45 Menit Manual vs 0 Ketikan)' },
+  ]);
+
+  const orb1 = el('orb1'), orb2 = el('orb2'), orbPulse = el('orbPulse');
+  const beat1Layer = el('beat1Layer');
+  const beat2Layer = el('beat2Layer'), b2TopStatus = el('b2TopStatus');
+  const b2ClockCard = el('b2ClockCard'), b2ClockBadge = el('b2ClockBadge');
+  const b2ClockText = el('b2ClockText'), b2ClockSub = el('b2ClockSub');
+  const b2PipeState = el('b2PipeState');
+  const b2Node1 = el('b2Node1'), b2Node2 = el('b2Node2'), b2Node3 = el('b2Node3');
+  const b2Pay1 = el('b2Pay1'), b2Pay2 = el('b2Pay2'), b2Pay3 = el('b2Pay3');
+  const b2Line1 = el('b2Line1'), b2Dot1 = el('b2Dot1');
+  const b2Line2 = el('b2Line2'), b2Dot2 = el('b2Dot2');
+  const b2PushToast = el('b2PushToast');
+
+  const beat3Layer = el('beat3Layer'), b3ReportBubble = el('b3ReportBubble');
+  const b3BlkOmset = el('b3BlkOmset'), b3OmsetVal = el('b3OmsetVal');
+  const b3BlkTagihan = el('b3BlkTagihan'), b3TagihanVal = el('b3TagihanVal');
+  const b3BlkOrder = el('b3BlkOrder'), b3BossReply = el('b3BossReply');
+
+  const beat4Layer = el('beat4Layer'), b4ZeroRing = el('b4ZeroRing');
+  const b4Stat1 = el('b4Stat1'), b4Stat2 = el('b4Stat2');
+
+  const beat5Layer = el('beat5Layer');
+  const b5CardOld = el('b5CardOld'), b5CardNow = el('b5CardNow'), b5ShareBar = el('b5ShareBar');
+
+  function layerWindow(t, enterStart, enterEnd, exitStart, exitEnd) {
+    if (t < enterStart - 0.05 || t > exitEnd + 0.05) return { op: 0, ty: 36, sc: 0.965 };
+    const ein = easeOutCubic(prog(t, enterStart, enterEnd));
+    const eout = exitStart < exitEnd ? easeInOutCubic(prog(t, exitStart, exitEnd)) : 0;
+    const op = ein * (1 - eout);
+    const ty = lerp(32, 0, ein) + lerp(0, -28, eout);
+    const sc = lerp(0.965, 1, ein) * lerp(1, 0.97, eout);
+    return { op, ty, sc };
+  }
+
+  function applyLayer(node, state) {
+    node.style.opacity = state.op.toFixed(3);
+    node.style.transform = `translate3d(0, ${state.ty.toFixed(1)}px, 0) scale(${state.sc.toFixed(4)})`;
+    node.style.visibility = state.op > 0.004 ? 'visible' : 'hidden';
+  }
+
+  window.renderFrame = function renderFrame(t) {
+    // Periodic loop-friendly ambient orbs
+    const o1 = periodicOrb(t, DURATION, 46, 36, 1, 1);
+    const o2 = periodicOrb(t, DURATION, -42, 40, 1, 1);
+    orb1.style.transform = `translate3d(${o1.x.toFixed(1)}px, ${o1.y.toFixed(1)}px, 0)`;
+    orb2.style.transform = `translate3d(${o2.x.toFixed(1)}px, ${o2.y.toFixed(1)}px, 0)`;
+
+    const pulseTrigger = prog(t, 5.85, 6.45) * (1 - prog(t, 9.8, 10.4));
+    const pulsePayoff = prog(t, 15.35, 16.0) * 0.85;
+    orbPulse.style.opacity = Math.max(pulseTrigger * 0.85, pulsePayoff).toFixed(3);
+
+    // ====================================================================
+    // BEAT 1 (0.00s - 3.80s): Calm Fallback for Mode B Replace (0-3.8s)
+    // ====================================================================
+    const b1 = layerWindow(t, 0.0, 0.25, 3.55, 3.85);
+    applyLayer(beat1Layer, b1);
+
+    // ====================================================================
+    // BEAT 2 (3.80s - 10.30s): Clock ticks 07:59:57 -> 08:00:00 -> Bot sends
+    // ====================================================================
+    const b2 = layerWindow(t, 3.75, 4.15, 10.00, 10.35);
+    applyLayer(beat2Layer, b2);
+    if (b2.op > 0.004) {
+      // Clock countdown ticks cleanly into 08:00:00 at t=5.88s ("jam delapan pagi")
+      const triggered = t >= 5.88;
+      if (t < 4.55) {
+        b2ClockText.textContent = '07:59:57';
+      } else if (t < 5.20) {
+        b2ClockText.textContent = '07:59:58';
+      } else if (t < 5.88) {
+        b2ClockText.textContent = '07:59:59';
+      } else {
+        b2ClockText.textContent = '08:00:00';
+      }
+
+      b2ClockCard.classList.toggle('triggered', triggered);
+      b2ClockText.classList.toggle('active', triggered);
+
+      // Subtle pop scale when hitting 08:00:00
+      const popP = prog(t, 5.88, 6.32);
+      const clockScale = triggered ? 1 + Math.sin(popP * Math.PI) * 0.055 : 1;
+      b2ClockText.style.transform = `scale(${clockScale.toFixed(4)})`;
+
+      if (triggered) {
+        b2TopStatus.textContent = 'TERPICU OTOMATIS ✓';
+        b2TopStatus.className = 'pill pill-green mono';
+        b2ClockBadge.textContent = 'TERKIRIM OTOMATIS • 08:00 WIB';
+        b2ClockBadge.className = 'pill pill-green mono';
+        b2ClockSub.textContent = 'Menarik rekap omset, jatuh tempo & order tertahan...';
+        b2ClockSub.style.color = '#86efac';
+      } else {
+        b2TopStatus.textContent = 'STANDBY 08:00';
+        b2TopStatus.className = 'pill pill-amber mono';
+        b2ClockBadge.textContent = 'JADWAL HARIAN • SENIN–SABTU';
+        b2ClockBadge.className = 'pill pill-amber mono';
+        b2ClockSub.textContent = 'Menunggu tepat jam 08:00 pagi WIB...';
+        b2ClockSub.style.color = '#cbd5e1';
+      }
+
+      // Pipeline animation synced to "bot WhatsApp otomatis kirim laporan langsung ke bos" (7.30s - 9.96s)
+      b2Node1.classList.toggle('lit', t >= 6.00);
+      b2Node2.classList.toggle('lit', t >= 7.35);
+      b2Node3.classList.toggle('lit', t >= 8.75);
+      b2Pay1.classList.toggle('ready', t >= 6.50);
+      b2Pay2.classList.toggle('ready', t >= 7.05);
+      b2Pay3.classList.toggle('ready', t >= 7.60);
+
+      const p1 = easeOutCubic(prog(t, 6.20, 7.35));
+      b2Line1.setAttribute('x2', (p1 * 78).toFixed(1));
+      b2Dot1.setAttribute('cx', (p1 * 78).toFixed(1));
+      b2Dot1.setAttribute('opacity', (p1 > 0 && p1 < 1 ? 1 : 0).toString());
+
+      const p2 = easeOutCubic(prog(t, 7.50, 8.75));
+      b2Line2.setAttribute('x2', (p2 * 78).toFixed(1));
+      b2Dot2.setAttribute('cx', (p2 * 78).toFixed(1));
+      b2Dot2.setAttribute('opacity', (p2 > 0 && p2 < 1 ? 1 : 0).toString());
+
+      if (t >= 8.80) {
+        b2PipeState.textContent = 'TERKIRIM KE BOS ✓';
+        b2PipeState.style.color = '#4ade80';
+      } else if (t >= 7.30) {
+        b2PipeState.textContent = 'MENGIRIM VIA BOT WA...';
+        b2PipeState.style.color = '#4ade80';
+      } else if (triggered) {
+        b2PipeState.textContent = 'MEMPROSES REKAP...';
+        b2PipeState.style.color = '#fbbf24';
+      } else {
+        b2PipeState.textContent = 'SIAP KIRIM';
+        b2PipeState.style.color = '#fbbf24';
+      }
+
+      // Push notification toast pops in at 8.85s ("kirim laporan langsung ke bos")
+      const tp = easeOutBack(prog(t, 8.85, 9.35), 1.25);
+      b2PushToast.style.opacity = clamp(prog(t, 8.85, 9.12)).toFixed(3);
+      b2PushToast.style.transform = `translate3d(0, ${lerp(32, 0, tp).toFixed(1)}px, 0)`;
+    }
+
+    // ====================================================================
+    // BEAT 3 (10.30s - 15.40s): Kartu Laporan Pagi di WhatsApp HP Bos
+    // ====================================================================
+    const b3 = layerWindow(t, 10.25, 10.62, 15.12, 15.45);
+    applyLayer(beat3Layer, b3);
+    if (b3.op > 0.004) {
+      // Blok 1: Omset Kemarin ("Omset kemarin" 10.66 - 11.50s)
+      const o1p = easeOutCubic(prog(t, 10.55, 11.00));
+      b3BlkOmset.style.opacity = o1p.toFixed(3);
+      b3BlkOmset.style.transform = `translate3d(0, ${lerp(22, 0, o1p).toFixed(1)}px, 0)`;
+      b3BlkOmset.classList.toggle('green-active', t >= 10.66 && t < 11.76 || t >= 14.30);
+      b3OmsetVal.textContent = formatIDR(countTo(t, 10.60, 11.45, 0, 148500000));
+
+      // Blok 2: Tagihan Jatuh Tempo ("tagihan jatuh tempo" 11.76 - 12.84s)
+      const o2p = easeOutCubic(prog(t, 11.65, 12.10));
+      b3BlkTagihan.style.opacity = o2p.toFixed(3);
+      b3BlkTagihan.style.transform = `translate3d(0, ${lerp(22, 0, o2p).toFixed(1)}px, 0)`;
+      b3BlkTagihan.classList.toggle('amber-active', t >= 11.76 && t < 13.20 || t >= 14.30);
+      b3TagihanVal.textContent = formatIDR(countTo(t, 11.72, 12.55, 0, 42300000));
+
+      // Blok 3: Order Tertahan ("sampai order tertahan" 13.20 - 14.30s)
+      const o3p = easeOutCubic(prog(t, 13.08, 13.52));
+      b3BlkOrder.style.opacity = o3p.toFixed(3);
+      b3BlkOrder.style.transform = `translate3d(0, ${lerp(22, 0, o3p).toFixed(1)}px, 0)`;
+      b3BlkOrder.classList.toggle('red-active', t >= 13.20);
+
+      // Complete glow ("langsung rapi" 14.30s) + Boss Reply pops at 14.45s
+      b3ReportBubble.classList.toggle('complete', t >= 14.30);
+
+      const brp = easeOutBack(prog(t, 14.42, 14.88), 1.3);
+      b3BossReply.style.opacity = clamp(prog(t, 14.42, 14.68)).toFixed(3);
+      b3BossReply.style.transform = `translate3d(0, ${lerp(24, 0, brp).toFixed(1)}px, 0) scale(${lerp(0.92, 1, brp).toFixed(4)})`;
+    }
+
+    // ====================================================================
+    // BEAT 4 (15.40s - 17.85s): Tanpa Admin Ketik Satu Huruf Pun
+    // ====================================================================
+    const b4 = layerWindow(t, 15.35, 15.72, 17.55, 17.88);
+    applyLayer(beat4Layer, b4);
+    if (b4.op > 0.004) {
+      const rp = easeOutBack(prog(t, 15.48, 16.05), 1.45);
+      b4ZeroRing.style.transform = `scale(${lerp(0.76, 1, rp).toFixed(4)})`;
+
+      const s1 = easeOutCubic(prog(t, 15.95, 16.38));
+      b4Stat1.style.opacity = s1.toFixed(3);
+      b4Stat1.style.transform = `translate3d(0, ${lerp(22, 0, s1).toFixed(1)}px, 0)`;
+
+      const s2 = easeOutCubic(prog(t, 16.22, 16.65));
+      b4Stat2.style.opacity = s2.toFixed(3);
+      b4Stat2.style.transform = `translate3d(0, ${lerp(22, 0, s2).toFixed(1)}px, 0)`;
+    }
+
+    // ====================================================================
+    // BEAT 5 (17.85s - 21.40s): Share CTA & Before vs After Finale
+    // ====================================================================
+    const b5 = layerWindow(t, 17.80, 18.18, 99.0, 100.0);
+    applyLayer(beat5Layer, b5);
+    if (b5.op > 0.004) {
+      const cOld = easeOutCubic(prog(t, 18.02, 18.42));
+      b5CardOld.style.opacity = cOld.toFixed(3);
+      b5CardOld.style.transform = `translate3d(0, ${lerp(24, 0, cOld).toFixed(1)}px, 0)`;
+
+      const cNow = easeOutBack(prog(t, 18.25, 18.72), 1.25);
+      b5CardNow.style.opacity = clamp(prog(t, 18.25, 18.52)).toFixed(3);
+      b5CardNow.style.transform = `translate3d(0, ${lerp(24, 0, cNow).toFixed(1)}px, 0) scale(${lerp(0.95, 1, cNow).toFixed(4)})`;
+
+      const sh = easeOutBack(prog(t, 18.65, 19.15), 1.2);
+      b5ShareBar.style.opacity = clamp(prog(t, 18.65, 18.92)).toFixed(3);
+      b5ShareBar.style.transform = `translate3d(0, ${lerp(26, 0, sh).toFixed(1)}px, 0)`;
+    }
+  };
+
+  window.renderFrame(0);
+})();
+</script>
+</body>
+</html>
