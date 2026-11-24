@@ -85,6 +85,9 @@ function buildFinishSignature(project, wordsData) {
     audioPath: project.useVideoAudio ? '' : (project.audioPath || ''),
     bgmPath: project.useVideoAudio ? '' : (project.bgmPath || ''),
     hook: (project.hook || '').trim(),
+    hookStyle: project.hookStyle || 'brush',
+    hookAnim: project.hookAnim || 'pop',
+    hookBadge: (project.hookBadge || '').trim(),
     hookDur: Number(project.hookDur ?? 3.0),
     hookY: Number(project.hookY ?? 250),
     hookFont: project.hookFont || 'Be Vietnam Pro Bold',
@@ -126,6 +129,9 @@ function defaultProject(channel, slug, epDir) {
     audioPath: '',
     bgmPath: '',
     hook: '',
+    hookStyle: isPsych ? 'brush' : 'glass-card',
+    hookAnim: 'pop',
+    hookBadge: '',
     hookDur: 3.0,
     hookY: 250,
     hookFont: 'Be Vietnam Pro Bold',
@@ -956,6 +962,12 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       }
       if (project.hook && project.hook.trim()) {
         args.push('--hook', project.hook.trim());
+        args.push('--hook-style', project.hookStyle || 'brush');
+        args.push('--hook-anim', project.hookAnim || 'pop');
+        args.push('--channel', channel);
+        if (project.hookBadge && project.hookBadge.trim()) {
+          args.push('--hook-badge', project.hookBadge.trim());
+        }
       }
       if (fs.existsSync(wordsPath)) {
         args.push('--words', wordsPath);

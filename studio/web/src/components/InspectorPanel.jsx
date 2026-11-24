@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import FontPicker from './FontPicker.jsx';
+import { HOOK_STYLES, HOOK_ANIMS, defaultHookBadge } from '../hookStyles.js';
 
 const CAP_POSITIONS = [
   { id: 'top', label: 'Top', y: 340 },
@@ -113,11 +114,93 @@ export default function InspectorPanel({
             onChange={(e) => updateField('hook', e.target.value)}
             placeholder={
               isDailyPsych
-                ? 'mis. Kenapa Kita Menunda Membalas Pesan?'
-                : 'mis. PART 2/4: Otak Analitik & Audit 2 Database'
+                ? 'mis. OTAKMU MENOLAK SUARAMU (pakai Enter untuk atur baris)'
+                : 'mis. STOP REKAP MANUAL DI WA (pakai Enter untuk atur baris)'
             }
             className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-sky-400 resize-none"
           />
+
+          {/* 6 Variasi Gaya Hook Viral (Daily Psych & Solo Builder) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Gaya Hook Viral</span>
+              <span className="text-[10px] text-sky-300 font-semibold">
+                {HOOK_STYLES.find((s) => s.id === (project.hookStyle || 'brush'))?.label || 'Brush Viral'}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {HOOK_STYLES.map((st) => {
+                const active = (project.hookStyle || 'brush') === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => updateField('hookStyle', st.id)}
+                    title={st.desc}
+                    className={`px-1.5 py-1.5 rounded-lg text-[10px] font-extrabold border transition cursor-pointer truncate ${
+                      active
+                        ? 'bg-sky-500/20 text-sky-200 border-sky-400 ring-1 ring-sky-400/40'
+                        : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:border-slate-600 hover:text-slate-200'
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Animasi Masuk + Badge Tag (bila Alert Badge / Glass Card) */}
+          {(project.hookStyle || 'brush') !== 'classic' && (
+            <div className="space-y-2">
+              <div className="grid grid-cols-3 gap-1">
+                {HOOK_ANIMS.map((an) => {
+                  const active = (project.hookAnim || 'pop') === an.id;
+                  return (
+                    <button
+                      key={an.id}
+                      type="button"
+                      onClick={() => updateField('hookAnim', an.id)}
+                      className={`px-1.5 py-1 rounded-md text-[10px] font-bold border transition cursor-pointer ${
+                        active
+                          ? 'bg-amber-400/20 text-amber-200 border-amber-400/60'
+                          : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      {an.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {['alert-pill', 'glass-card'].includes(project.hookStyle || 'brush') && (
+                <div className="space-y-1">
+                  <input
+                    type="text"
+                    value={project.hookBadge || ''}
+                    onChange={(e) => updateField('hookBadge', e.target.value)}
+                    placeholder={`Label Badge (default: ${defaultHookBadge(project.channel)})`}
+                    className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-1 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
+                  />
+                  <div className="flex flex-wrap gap-1">
+                    {(isDailyPsych
+                      ? ['FAKTA OTAK', 'PSIKOLOGI', 'TAHUKAH KAMU']
+                      : ['SOLO BUILDER', 'TANPA RIBET', 'OTOMASI UMKM']
+                    ).map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => updateField('hookBadge', preset)}
+                        className="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[9px] font-bold text-slate-300 border border-slate-700 cursor-pointer"
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-12 gap-2 items-end">
             <div className="col-span-7">

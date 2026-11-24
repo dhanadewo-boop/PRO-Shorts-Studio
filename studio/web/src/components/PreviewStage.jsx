@@ -11,6 +11,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { mediaUrl } from '../api.js';
+import { splitHookLines, defaultHookBadge } from '../hookStyles.js';
 
 const CAP_Y_MAP = {
   top: 340,
@@ -235,7 +236,12 @@ export default function PreviewStage({
   };
   const hookFontFamily = resolveFontFamily(project?.hookFont || 'Be Vietnam Pro Bold');
   const capFontFamily = resolveFontFamily(project?.capFont || 'Be Vietnam Pro Bold');
-  const hookWrapChars = Math.max(16, Math.round(24 * (66 / Math.max(32, hookSize))));
+  const hookWrapChars = Math.max(14, Math.round(20 * (66 / Math.max(32, hookSize))));
+  const hookLines = splitHookLines(project?.hook || '', hookWrapChars);
+  const hookStyle = project?.hookStyle || 'brush';
+  const isSolo = project?.channel === 'solo-builder';
+  const hookBadgeText = (project?.hookBadge || '').trim() || defaultHookBadge(project?.channel);
+  const hookStrokePx = Math.max(3, Number((hookSize * 0.068).toFixed(1)));
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s % 1) * 10)}`;
 
   return (
@@ -384,27 +390,225 @@ export default function PreviewStage({
               />
             )}
 
-            {/* Layer 2: Hook Besar (2-3s awal, matches finish.mjs HookGlow + HookMain) */}
+            {/* Layer 2: Hook Besar (1:1 matches engine/render-hook.mjs & finish.mjs) */}
             {hookVisible && (
               <div
                 style={{
                   top: `${Number(project.hookY ?? 250)}px`,
                   transform: 'translate(-50%, -50%)',
+                  fontFamily: hookFontFamily,
                 }}
-                className="absolute left-1/2 z-20 w-235 text-center pointer-events-none"
+                className="absolute left-1/2 z-20 w-[940px] flex justify-center items-center text-center pointer-events-none"
               >
-                <div
-                  className="font-bold text-white whitespace-pre-line leading-[1.15]"
-                  style={{
-                    fontFamily: hookFontFamily,
-                    fontSize: `${hookSize}px`,
-                    WebkitTextStroke: `${Math.max(2.5, hookSize * 0.068).toFixed(1)}px #000000`,
-                    paintOrder: 'stroke fill',
-                    textShadow: '0 0 28px rgba(0,0,0,0.88)',
-                  }}
-                >
-                  {wrapHook(project.hook, hookWrapChars)}
-                </div>
+                {hookStyle === 'brush' ? (
+                  <div className="flex flex-col items-center gap-[10px]">
+                    {hookLines.map((ln, i) => {
+                      if (i === 0) {
+                        return (
+                          <span
+                            key={i}
+                            style={{
+                              fontSize: `${hookSize}px`,
+                              background: isSolo ? '#38BDF8' : '#FDE047',
+                              color: '#090D16',
+                              padding: '10px 30px 12px',
+                              borderRadius: '14px 22px 12px 20px',
+                              transform: 'rotate(-1.6deg)',
+                              boxShadow: '0 12px 28px rgba(0,0,0,0.58)',
+                            }}
+                            className="inline-block font-black leading-[1.08]"
+                          >
+                            {ln}
+                          </span>
+                        );
+                      }
+                      if (i === hookLines.length - 1 && hookLines.length >= 3) {
+                        return (
+                          <span
+                            key={i}
+                            style={{
+                              fontSize: `${hookSize}px`,
+                              background: isSolo ? '#2563EB' : '#F43F5E',
+                              color: '#FFFFFF',
+                              padding: '10px 30px 12px',
+                              borderRadius: '14px 22px 12px 20px',
+                              transform: 'rotate(1.2deg)',
+                              boxShadow: '0 12px 28px rgba(0,0,0,0.58)',
+                            }}
+                            className="inline-block font-black leading-[1.08]"
+                          >
+                            {ln}
+                          </span>
+                        );
+                      }
+                      return (
+                        <span
+                          key={i}
+                          style={{
+                            fontSize: `${Math.round(hookSize * 1.06)}px`,
+                            color: '#FFFFFF',
+                            WebkitTextStroke: `${hookStrokePx}px #000000`,
+                            paintOrder: 'stroke fill',
+                            textShadow: '0 8px 26px rgba(0,0,0,0.9)',
+                          }}
+                          className="inline-block font-black leading-[1.1]"
+                        >
+                          {ln}
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : hookStyle === 'split-pop' ? (
+                  <div className="flex flex-col items-center gap-[6px]">
+                    {hookLines.map((ln, i) => {
+                      const isAccent = hookLines.length === 1 || i === hookLines.length - 1;
+                      const popCol = isSolo ? '#38BDF8' : '#FDE047';
+                      const popGlow = isSolo ? 'rgba(56,189,248,0.75)' : 'rgba(250,204,21,0.78)';
+                      return isAccent ? (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: `${Math.round(hookSize * 1.14)}px`,
+                            color: popCol,
+                            transform: 'rotate(-1.8deg)',
+                            WebkitTextStroke: `${Math.max(3.5, hookStrokePx)}px #000000`,
+                            paintOrder: 'stroke fill',
+                            textShadow: `0 6px 26px ${popGlow}, 0 4px 12px rgba(0,0,0,0.92)`,
+                          }}
+                          className="font-black leading-[1.08]"
+                        >
+                          {ln}
+                        </div>
+                      ) : (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: `${hookSize}px`,
+                            color: '#FFFFFF',
+                            WebkitTextStroke: `${hookStrokePx}px #000000`,
+                            paintOrder: 'stroke fill',
+                            textShadow: '0 8px 24px rgba(0,0,0,0.92)',
+                          }}
+                          className="font-black leading-[1.1]"
+                        >
+                          {ln}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : hookStyle === 'alert-pill' ? (
+                  <div className="flex flex-col items-center gap-[10px]">
+                    <div
+                      style={{
+                        background: isSolo
+                          ? 'linear-gradient(135deg,#0284C7,#2563EB)'
+                          : 'linear-gradient(135deg,#EF4444,#DC2626)',
+                        fontSize: `${Math.max(24, Math.round(hookSize * 0.42))}px`,
+                        padding: '7px 24px',
+                        borderRadius: '999px',
+                        boxShadow: '0 8px 22px rgba(0,0,0,0.55)',
+                        border: '2px solid rgba(255,255,255,0.35)',
+                      }}
+                      className="text-white font-black uppercase tracking-[0.12em]"
+                    >
+                      {hookBadgeText}
+                    </div>
+                    <div
+                      style={{
+                        background: 'rgba(7,11,20,0.84)',
+                        border: '3px solid rgba(255,255,255,0.18)',
+                        borderRadius: '22px',
+                        padding: '16px 32px',
+                        boxShadow: '0 14px 36px rgba(0,0,0,0.65)',
+                      }}
+                    >
+                      {hookLines.map((ln, i) => (
+                        <div
+                          key={i}
+                          style={{ fontSize: `${hookSize}px`, textShadow: '0 4px 14px rgba(0,0,0,0.75)' }}
+                          className="font-black leading-[1.14] text-white"
+                        >
+                          {ln}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : hookStyle === 'highlighter' ? (
+                  <div className="flex flex-col items-center gap-[10px]" style={{ transform: 'rotate(-1.4deg)' }}>
+                    {hookLines.map((ln, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          fontSize: `${hookSize}px`,
+                          background: i % 2 === 1 ? '#FFFFFF' : isSolo ? '#38BDF8' : '#FDE047',
+                          color: '#090D16',
+                          padding: '8px 26px 10px',
+                          borderRadius: '8px',
+                          border: '4px solid #090D16',
+                          boxShadow: '8px 8px 0 #090D16',
+                        }}
+                        className="inline-block font-black leading-[1.08]"
+                      >
+                        {ln}
+                      </span>
+                    ))}
+                  </div>
+                ) : hookStyle === 'glass-card' ? (
+                  <div
+                    style={{
+                      background: 'rgba(8,13,25,0.84)',
+                      border: `2.5px solid ${isSolo ? 'rgba(56,189,248,0.55)' : 'rgba(253,224,71,0.55)'}`,
+                      borderRadius: '26px',
+                      padding: '22px 38px 24px',
+                      boxShadow: '0 18px 44px rgba(0,0,0,0.72)',
+                      maxWidth: '920px',
+                    }}
+                    className="relative overflow-hidden"
+                  >
+                    <div
+                      style={{ background: isSolo ? '#38BDF8' : '#FDE047' }}
+                      className="absolute top-0 left-0 right-0 h-[6px]"
+                    />
+                    {project.hookBadge?.trim() && (
+                      <div
+                        style={{
+                          color: isSolo ? '#38BDF8' : '#FDE047',
+                          fontSize: `${Math.max(22, Math.round(hookSize * 0.38))}px`,
+                        }}
+                        className="font-extrabold uppercase tracking-[0.14em] mb-[8px]"
+                      >
+                        {project.hookBadge.trim()}
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-[4px]">
+                      {hookLines.map((ln, i) => (
+                        <div
+                          key={i}
+                          style={{
+                            fontSize: `${hookSize}px`,
+                            color: i === hookLines.length - 1 && hookLines.length > 1 ? (isSolo ? '#38BDF8' : '#FDE047') : '#FFFFFF',
+                            textShadow: '0 3px 12px rgba(0,0,0,0.65)',
+                          }}
+                          className="font-black leading-[1.12]"
+                        >
+                          {ln}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className="font-bold text-white whitespace-pre-line leading-[1.15]"
+                    style={{
+                      fontSize: `${hookSize}px`,
+                      WebkitTextStroke: `${hookStrokePx}px #000000`,
+                      paintOrder: 'stroke fill',
+                      textShadow: '0 0 28px rgba(0,0,0,0.88)',
+                    }}
+                  >
+                    {wrapHook(project.hook, hookWrapChars)}
+                  </div>
+                )}
               </div>
             )}
 

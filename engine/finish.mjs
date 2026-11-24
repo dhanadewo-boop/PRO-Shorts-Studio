@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
 const FFMPEG_PATH = CONFIG.paths.ffmpeg;
 const FONTS_DIR = CONFIG.paths.fontsDir;
@@ -16,6 +18,10 @@ function parseArgs() {
     words: '',
     out: '',
     hook: '',
+    hookStyle: 'classic',   // 'brush' | 'split-pop' | 'alert-pill' | 'highlighter' | 'glass-card' | 'classic'
+    hookAnim: 'pop',        // 'pop' | 'slide' | 'fade'
+    hookBadge: '',
+    channel: 'daily-psychology',
     hookDur: 3.0,
     hookY: 250,
     hookFont: 'Be Vietnam Pro Bold',
@@ -42,6 +48,10 @@ function parseArgs() {
     else if (a === '--words') opts.words = path.resolve(args[++i]);
     else if (a === '--out') opts.out = path.resolve(args[++i]);
     else if (a === '--hook') opts.hook = args[++i];
+    else if (a === '--hook-style') opts.hookStyle = args[++i];
+    else if (a === '--hook-anim') opts.hookAnim = args[++i];
+    else if (a === '--hook-badge') opts.hookBadge = args[++i];
+    else if (a === '--channel') opts.channel = args[++i];
     else if (a === '--hook-dur') opts.hookDur = Number(args[++i]);
     else if (a === '--hook-y') opts.hookY = Number(args[++i]);
     else if (a === '--hook-font') opts.hookFont = args[++i];
@@ -167,8 +177,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
   const events = [];
 
-  // 1) Teks Hook Besar (2-3s awal, smooth fade in/out, no double shadow)
-  if (opts.hook && opts.hook.trim()) {
+  // 1) Teks Hook Besar (only draw in ASS when using classic style; graphic styles use Chrome RGBA PNG overlay)
+  if (opts.hook && opts.hook.trim() && (opts.hookStyle || 'classic') === 'classic') {
     const hookText = wrapHookLines(escAssText(opts.hook), Math.max(16, Math.round(24 * (66 / hookSize))));
     const tEnd = fmtCsTime(toCs(opts.hookDur));
     events.push(`Dialogue: 0,0:00:00.00,${tEnd},HookGlow,,0,0,0,,{\\an5\\pos(540,${opts.hookY})\\blur14\\fad(150,280)}${hookText}`);
@@ -276,6 +286,32 @@ function main() {
   const assPath = path.join(assDir, path.basename(opts.out).replace(/\.mp4$/i, '.ass'));
   fs.writeFileSync(assPath, buildAssContent(opts, words), 'utf8');
 
+  // Render graphic Hook overlay PNG when using a stylized preset (non-classic)
+  let hookPngPath = '';
+  const useGraphicHook = Boolean(opts.hook && opts.hook.trim() && opts.hookStyle && opts.hookStyle !== 'classic');
+  if (useGraphicHook) {
+    hookPngPath = path.join(assDir, path.basename(opts.out).replace(/\.mp4$/i, '_hook.png'));
+    const hookArgs = [
+      path.join(__dirname, 'render-hook.mjs'),
+      '--text', opts.hook.trim(),
+      '--style', opts.hookStyle,
+      '--channel', opts.channel || 'daily-psychology',
+      '--font', opts.hookFont || 'Be Vietnam Pro Bold',
+      '--size', String(opts.hookSize || 66),
+      '--y', String(opts.hookY || 250),
+      '--out', hookPngPath,
+    ];
+    if (opts.hookBadge && opts.hookBadge.trim()) {
+      hookArgs.push('--badge', opts.hookBadge.trim());
+    }
+    console.log(`[Finish] Rendering graphic Hook (${opts.hookStyle} / ${opts.hookAnim})...`);
+    const hr = spawnSync(process.execPath, hookArgs, { encoding: 'utf8' });
+    if (hr.status !== 0 || !fs.existsSync(hookPngPath)) {
+      console.error('[Finish] Graphic Hook render failed:\n', (hr.stderr || hr.stdout || '').slice(-800));
+      hookPngPath = '';
+    }
+  }
+
   const inputs = [];
   const filterParts = [];
 
@@ -306,7 +342,14 @@ function main() {
   const replaceBaseIdx = nextIdx;
   opts.replaces.forEach((rep) => {
     inputs.push('-stream_loop', '-1', '-i', rep.clip);
+    nextIdx++;
   });
+
+  let hookPngInputIdx = -1;
+  if (hookPngPath && fs.existsSync(hookPngPath)) {
+    hookPngInputIdx = nextIdx++;
+    inputs.push('-loop', '1', '-t', (opts.hookDur + 0.3).toFixed(3), '-i', hookPngPath);
+  }
 
   // Video filter chain
   let vChain = `[0:v]`;
@@ -331,10 +374,30 @@ function main() {
     curV = nextLabel;
   });
 
-  // Burn ASS Hook + Auto-Caption
+  // Burn ASS Auto-Caption (+ Classic Hook if selected)
   const escAss = escapeFfmpegFilterPath(assPath);
   const escFonts = escapeFfmpegFilterPath(FONTS_DIR);
-  filterParts.push(`[${curV}]ass='${escAss}':fontsdir='${escFonts}',format=yuv420p[vout]`);
+  if (hookPngInputIdx >= 0) {
+    filterParts.push(`[${curV}]ass='${escAss}':fontsdir='${escFonts}'[vass]`);
+    const fadeInD = Math.min(0.14, opts.hookDur * 0.25);
+    const fadeOutD = Math.min(0.24, opts.hookDur * 0.3);
+    const fadeOutSt = Math.max(fadeInD, opts.hookDur - fadeOutD);
+    filterParts.push(
+      `[${hookPngInputIdx}:v]fps=30,format=rgba,fade=t=in:st=0:d=${fadeInD.toFixed(3)}:alpha=1,fade=t=out:st=${fadeOutSt.toFixed(3)}:d=${fadeOutD.toFixed(3)}:alpha=1[vhook]`
+    );
+    let yExpr = '0';
+    if (opts.hookAnim === 'slide') {
+      yExpr = 'if(lt(t,0.22),-68*(1-t/0.22)*(1-t/0.22),0)';
+    } else if (opts.hookAnim !== 'fade') {
+      // Snappy spring pop-up entrance
+      yExpr = 'if(lt(t,0.16),36*(1-t/0.16)*(1-t/0.16),if(lt(t,0.26),-8*sin((t-0.16)/0.10*PI),0))';
+    }
+    filterParts.push(
+      `[vass][vhook]overlay=x=0:y='${yExpr}':enable='between(t,0,${opts.hookDur.toFixed(3)})':eof_action=pass,format=yuv420p[vout]`
+    );
+  } else {
+    filterParts.push(`[${curV}]ass='${escAss}':fontsdir='${escFonts}',format=yuv420p[vout]`);
+  }
 
   // Audio filter chain
   if (bgmInputIdx >= 0) {
