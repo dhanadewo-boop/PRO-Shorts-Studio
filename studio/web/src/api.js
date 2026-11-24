@@ -80,7 +80,7 @@ export const api = {
     }),
   getEpisodeStock: (channel, slug) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/stock`),
-  searchStock: ({ q, source = 'both', orientation = 'portrait', page = 1 }) => {
+  searchStock: ({ q, source = 'all', orientation = 'portrait', page = 1 }) => {
     const qs = new URLSearchParams({ q, source, orientation, page: String(page) });
     return reqJson(`/api/stock/search?${qs.toString()}`);
   },

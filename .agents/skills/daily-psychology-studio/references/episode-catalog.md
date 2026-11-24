@@ -68,4 +68,5 @@
 | 41 | `video-41-doorway-effect` — Kenapa Masuk Kamar Langsung Lupa? | Doorway Effect (otak membuat *event boundary* saat melewati pintu sehingga memori ruangan lama diarsipkan) | Selesai |
 | 42 | `video-42-pareidolia` — Pernah Kepikiran Kenapa Colokan Listrik Terlihat Seperti Wajah? | Pareidolia (otak berevolusi super peka mendeteksi wajah hingga pola acak pada benda mati terlihat seperti wajah) | Selesai |
 | 43 | `video-43-hypnic-jerk` — Otakmu Mengira Kamu Sedang Jatuh Saat Tersentak Mau Tidur | Hypnic Jerk (saat otot rileks terlalu cepat, otak salah mengiranya bahaya/jatuh lalu menembakkan kejutan listrik ke otot) | Selesai (Tes 14 Hari #1) |
+| 44 | `video-44-voice-confrontation` — Otakmu Langsung Menolak Saat Mendengar Rekaman Suaramu Sendiri | Voice Confrontation (perbedaan *bone conduction* lewat getaran tulang tengkorak vs *air conduction* yang direkam mikrofon membuat suara rekaman terasa asing) | Pra-Produksi (Tes 14 Hari #2) |
 

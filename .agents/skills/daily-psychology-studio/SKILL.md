@@ -31,10 +31,10 @@ description: >-
 * **Fokus Platform:** **YouTube Shorts** sebagai prioritas utama eksperimen 14 hari; **Facebook Reels (`Psikologi Harianmu`)** cukup *re-upload* file final + 1-klik copy caption (< 2 menit kerja, minim effort).
 * **Filter Topik Wajib (Data-Driven):** Prioritaskan **fenomena fisik/otak/kebiasaan instan** yang langsung terasa atau bisa dites penonton (*Hypnic Jerk, HP Bergetar, Ikut Bernyanyi, Menguap Menular*). **Hindari topik curhat/galau/motivasi panjang** (*kesepian, menjauh dari orang peduli*) yang terbukti rendah retensi di data CSV.
 * **Durasi Target:** **18–24 detik** (ideal **19–22 detik**, **40–50 kata** dalam **1 paragraf padat tanpa baris kosong**).
-* **Alur Visual Utama (Tanpa MPT & Hemat Kredit Flow):** **Hybrid `stock-picker` + `0–1 Google Flow`**.
-  * Buka Web App Studio **`PSS-start.bat`** (`http://127.0.0.1:4321`) → klik tombol **`Stock Picker`** untuk melihat **thumbnail & preview video vertikal 9:16 dari Pexels + Pixabay API** per beat (`stock-queries.json`), lalu 1-klik simpan klip pilihan ke folder `<episode>/clips/`.
-  * **Google Flow hanya dipakai 0–1 klip per episode** (khusus adegan kunci yang benar-benar tidak ada di stok, mis. hook dramatis detik 0–3 atau aksi fisik spesifik) agar kredit bulanan aman!
-  * Terapkan *visual shift* (cut / punch-in zoom 112–118%) setiap **2–3 detik** di CapCut. *(MPT hanya opsional cadangan bila user secara eksplisit meminta.)*
+* **Alur Visual Utama (MPT-Style Fast Cuts + AI-Curated Stock Picker + `0–1 Google Flow`):**
+  * **Aturan Pacing Inti:** **Stok = 1 Shot (`2.0–3.0 detik`)** · **Google Flow = 1 Pasang / 2 Shot (`5.0–6.0 detik`)**. Narasi 4 Beat dipecah menjadi **8 Micro-Shots berpasangan** `[S1·S2]` `[S3·S4]` `[S5·S6]` `[S7·S8]`.
+  * Buka Web App Studio **`PSS-start.bat`** (`http://127.0.0.1:4321`) → klik **`Stock Picker`** → tab **`Kurasi AI`** menampilkan klip saringan visual dari **5 sumber** (*Pexels, Pixabay, Coverr, Wikimedia, Archive*), kutipan frasa skrip tiap shot, **download paralel non-blocking** + **`Ambil #1 AI (Sisa)`** (4 paralel + *smart skip*), serta **tombol `Copy Prompt Flow (6 dtk)` wajib tersedia di SEMUA pasang shot (`S1+S2`, `S3+S4`, `S5+S6`, `S7+S8`)**.
+  * Rakit langsung di tab **`Rakit Shot`** (0% CapCut): klik **`Auto-Sync Urutan Skrip`** (sinkron ke timestamp kata `words.json`) → bila ada pasang yang memakai Flow 6 dtk cukup **1 klik `Gabung`** pada baris awal pasang tersebut → pilih **Mode Transisi Video** (default **`Random`** ala MPT, `0.25s`, via FFmpeg `xfade`) → klik **`Rakit Video Utama`**. *(MPT lama tidak lagi dibutuhkan.)*
 * **Finishing Cepat:** **CapCut** (dengan aturan cut/zoom tiap 2–3 dtk, 0 dtk jeda awal, SFX tipis, Auto-Caption cepat) **atau** mode otomatis lokal (`engine/align.py` + `engine/finish.mjs`) untuk menghemat waktu produksi.
 * **Garis Evaluasi 14 Hari (Kill Switch — 7 Des 2026):** Lanjut *hanya jika* dalam 14 video format baru: *Stayed to Watch* ≥ 70%, *Avg Percentage Viewed* ≥ 75%, dan minimal 2–3 video pecah > 5.000 views di YT Shorts.
 
@@ -44,7 +44,7 @@ Ditetapkan di awal tiap episode (nilai default **tebal**, detail teknis di `refe
 
 | Setting | Pilihan / Default |
 | :--- | :--- |
-| `visual_source` | **`stock-picker` (Pexels+Pixabay pilihan thumbnail + 0–1 Google Flow hemat kredit)** \| `flow-first` \| `mpt-fallback` |
+| `visual_source` | **`stock-picker` (5 sumber: Pexels+Pixabay+Coverr+Wikimedia+Archive + Kurasi AI `stock-curated.json` + 0–1 Google Flow hemat kredit)** \| `flow-first` \| `mpt-fallback` |
 | `finishing_mode` | **`capcut-fast`** (CapCut: cut/zoom 2–3 dtk + Auto-Caption + SFX) \| `auto-engine` (`align.py` + `finish.mjs`) |
 | `duration_target` | **18–24 detik** (target script **40–50 kata**, 1 paragraf padat tanpa baris kosong) |
 | `vo_speed` | **`1.08x – 1.12x`** (0 detik jeda hening di awal & ujung rapat untuk seamless loop) |
@@ -76,21 +76,21 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
    * **Beat 2 — Payoff Cepat + Nama Fenomena (3–7 dtk):** Sebut nama fenomena ilmiah (`*Istilah*`) + alasan utamanya **sebelum detik ke-7** agar retensi detik 4–11 tidak anjlok.
    * **Beat 3 — Mekanisme / Twist / Pemicu Harian (7–16 dtk):** Jelaskan cara kerja otak secara visual/konkret + 1 fakta mengejutkan atau pemicu/trik singkat.
    * **Beat 4 — Seamless Loop (16–22 dtk):** **DILARANG** menaruh CTA subscribe/follow atau penutup kaku di akhir video. Tutup dengan kalimat jembatan yang **langsung menyambung secara tata bahasa ke kata pertama detik 0.00**.
-2. **3–4 Prompt Klip Google Flow Terkunci 6 Detik (Tanpa MPT):**
-   * Rancang **3–4 klip** yang memetakan 100% durasi video (18–24 detik):
-     * **Klip 1 (0–5s) WAJIB visual paling dramatis/kontras** untuk menahan *swipe* di detik 0–3.
-     * **Klip 2 (5–10s)** visualisasi otak / momen nama fenomena.
-     * **Klip 3 (10–15s)** aksi fisik / twist konkret.
-     * **Klip 4 (15–21s)** pemicu harian yang **akhir visualnya menyambung ke awal Klip 1** (visual loop).
-   * Setiap prompt wajib mencantumkan `6-second continuous single-take vertical 9:16 cinematic video`, pembagian fase `0-2s`, `2-4s`, `4-6s`, dan pagar penutup konsistensi (lihat spec §4).
+2. **Paket Visual 4 Beat (`stock-queries.json` + Kurasi AI `stock-curated.json` + `0–1` Prompt Google Flow):**
+   * Petakan 4 beat visual yang menutup 100% durasi video (18–24 detik):
+     * **Beat 1 (0–5s) WAJIB visual paling dramatis/kontras** untuk menahan *swipe* di detik 0–3.
+     * **Beat 2 (5–10s)** visualisasi otak / momen nama fenomena.
+     * **Beat 3 (10–15s)** aksi fisik / twist konkret.
+     * **Beat 4 (15–21s)** pemicu harian yang **akhir visualnya menyambung ke awal Beat 1** (visual loop).
+   * Tulis `stock-queries.json` di folder episode, lalu jalankan `node engine/gather-stock.mjs --episode <epDir>` untuk mengumpulkan kandidat dari **5 sumber** (Pexels, Pixabay, Coverr, Wikimedia, Archive) + contact sheet per beat.
+   * **Kurasi Visual AI:** Agent meninjau contact sheet tiap beat, menyaring hanya **Top 3–5 klip paling cocok per beat**, lalu menyimpannya ke `stock-curated.json` (tampil langsung di tab **Kurasi AI** Stock Picker). Jika ada 1 beat yang tidak memiliki stok pas, tandai `"recommendation": "flow-recommended"` dan siapkan **1 prompt Google Flow 6 detik terkunci** (`6-second continuous single-take vertical 9:16 cinematic video`, fase `0-2s`/`2-4s`/`4-6s`, pagar konsistensi — lihat spec §4).
    * Sertakan panduan titik **cut / punch-in zoom (112–118%) tiap 2–3 detik** dan titik **SFX mikro** (*whoosh/pop/ding*).
-   * Jika nanti ada 1 klip Flow yang hasilnya kurang pas, agent langsung mencarikan link stok royalty-free spesifik (Pexels/Pixabay/Mixkit) khusus untuk 1 beat itu saja.
 3. **`publish-pack.md` Sekaligus di Folder Episode:**
    * Berisi 3 Opsi Judul YT Shorts (<65 karakter), Deskripsi YT Shorts bernilai tambah (tidak mengulang script), Caption FB Reels super ringkas (<2 menit upload), Pinned Comment pemicu diskusi, dan Prompt Thumbnail 9:16.
 
 ### Langkah 3 — Produksi & Finishing Cepat (`capcut-fast` atau `auto-engine`) ✅
 1. User membuat **VO ElevenLabs** (`1.08x – 1.12x`, potong dead-air awal hingga **0.00s langsung bersuara**, potong ujung rapat untuk seamless loop).
-2. User men-generate **3–4 klip Google Flow** paralel sesuai prompt di `pre-production.md`.
+2. User membuka **Stock Picker** di Web App Studio (`PSS-start.bat` → `http://127.0.0.1:4321`), memilih klip per beat dari tab **Kurasi AI** (1-klik simpan ke `clips/`), dan hanya men-generate **0–1 klip Google Flow** bila ada beat bertanda `flow-recommended`.
 3. **Finishing di CapCut (`capcut-fast`):**
    * Susun 3–4 klip mengikuti beat VO; terapkan **cut atau punch-in zoom 112–118% tiap 2–3 detik** agar layar selalu hidup.
    * Pasang **Teks Hook 3–5 kata** di 0–2.5 detik + 2 SFX mikro (detik 0.0 & saat nama fenomena muncul).
@@ -112,7 +112,8 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
 | Forced alignment lokal (`engine/align.py`) & Finishing 0% CapCut (`engine/finish.mjs`) | ✅ |
 | Generator Thumbnail 9:16 Bahasa Indonesia via Chrome CDP (`engine/thumbnail.mjs`) | ✅ |
 | Web App Studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`) | ✅ |
-| Stock Picker terintegrasi (Pexels + Pixabay API pilihan thumbnail di Web App Studio `PSS-start.bat` → `http://127.0.0.1:4321`) | ✅ |
+| Stock Picker terintegrasi (5 sumber: Pexels, Pixabay, Coverr, Wikimedia, Archive + Kurasi AI `stock-curated.json` di `PSS-start.bat`) | ✅ |
+| Rakit Beat 0% CapCut (`engine/assemble.mjs` + tab `Rakit Beat` di `PSS-start.bat`: auto trim/slow-mo/loop + auto punch-zoom 113%) | ✅ |
 
 ## Evolution Log
 

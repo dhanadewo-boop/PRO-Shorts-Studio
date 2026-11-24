@@ -119,7 +119,7 @@ export default function PreviewStage({
     previewSource === 'final' && latestOutput
       ? mediaUrl(latestOutput.path, outputBust)
       : project?.videoPath
-      ? mediaUrl(project.videoPath)
+      ? mediaUrl(project.videoPath, outputBust)
       : '';
 
   const sceneName = project?.scenePath ? project.scenePath.split(/[\\/]/).pop() : '';
@@ -140,7 +140,7 @@ export default function PreviewStage({
     if (previewSource === 'final') {
       if (isPlaying && v.paused) v.play().catch(() => {});
       if (!isPlaying && !v.paused) v.pause();
-      if (Math.abs(v.currentTime - currentTime) > 0.35) {
+      if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > 0.45) {
         try {
           v.currentTime = Math.min(currentTime, v.duration || currentTime);
         } catch {
@@ -153,9 +153,11 @@ export default function PreviewStage({
     if (hasAudioMaster) {
       if (isPlaying && v.paused) v.play().catch(() => {});
       if (!isPlaying && !v.paused) v.pause();
-      if (v.duration && Number.isFinite(v.duration)) {
+      if (!v.seeking && v.readyState >= 1 && v.duration && Number.isFinite(v.duration)) {
         const targetT = currentTime % v.duration;
-        if (Math.abs(v.currentTime - targetT) > 0.3) {
+        // Avoid fighting the decoder with tiny seek corrections while actively playing
+        const threshold = isPlaying ? 0.55 : 0.15;
+        if (Math.abs(v.currentTime - targetT) > threshold) {
           try {
             v.currentTime = targetT;
           } catch {
@@ -166,7 +168,7 @@ export default function PreviewStage({
     } else {
       if (isPlaying && v.paused) v.play().catch(() => {});
       if (!isPlaying && !v.paused) v.pause();
-      if (Math.abs(v.currentTime - currentTime) > 0.3) {
+      if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > 0.45) {
         try {
           v.currentTime = Math.min(currentTime, v.duration || currentTime);
         } catch {
@@ -337,11 +339,18 @@ export default function PreviewStage({
               />
             ) : activeVideoSrc ? (
               <video
+                key={activeVideoSrc}
                 ref={videoRef}
                 src={activeVideoSrc}
                 muted={previewSource === 'edit' && hasAudioMaster}
                 loop={previewSource === 'edit'}
                 playsInline
+                preload="auto"
+                onCanPlay={(e) => {
+                  if (isPlaying && e.currentTarget.paused) {
+                    e.currentTarget.play().catch(() => {});
+                  }
+                }}
                 onLoadedMetadata={(e) => {
                   if (!hasAudioMaster || previewSource === 'final') {
                     onVideoDuration?.(e.currentTarget.duration || 0);

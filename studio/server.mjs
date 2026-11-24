@@ -2,9 +2,14 @@ import express from 'express';
 import multer from 'multer';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, STUDIO_ROOT } from '../engine/config.mjs';
+import {
+  loadStockApiKeys,
+  getProviderKeysStatus,
+  searchAllStock,
+} from '../engine/stock-providers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -136,6 +141,10 @@ function defaultProject(channel, slug, epDir) {
     fadeOut: 2.0,
     padEnd: 0.4,
     replaces: [],
+    beats: [],
+    assemblePunchZoom: true,
+    assembleTransition: 'random',
+    assembleTransitionDur: 0.25,
     thumbnail: {
       bgPath: '',
       frameTime: 4.0,
@@ -263,6 +272,16 @@ function readProjectState(channel, slug) {
       }
     : null;
 
+  const curatedPath = path.join(epDir, 'stock-curated.json');
+  let curated = null;
+  if (fs.existsSync(curatedPath)) {
+    try {
+      curated = JSON.parse(fs.readFileSync(curatedPath, 'utf8'));
+    } catch {
+      curated = null;
+    }
+  }
+
   // Backfill lastFinishSignature for episodes already rendered before signature tracking existed
   const latestFinal = outputs.find((o) => /final/i.test(o.name));
   if (latestFinal && !project.lastFinishSignature) {
@@ -278,6 +297,8 @@ function readProjectState(channel, slug) {
     script,
     wordsData,
     assets,
+    clips: listEpisodeStockClips(epDir),
+    curated,
     outputs,
     thumbnailFile,
     publishPack,
@@ -831,6 +852,71 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       return res.json({ jobId: job.id });
     }
 
+    if (type === 'assemble') {
+      const reqBeats = Array.isArray(req.body?.beats) ? req.body.beats : project.beats || [];
+      const punchZoom = req.body?.punchZoom !== undefined ? Boolean(req.body.punchZoom) : project.assemblePunchZoom !== false;
+      const transition = String(req.body?.transition ?? project.assembleTransition ?? 'random');
+      const transitionDur = Number(req.body?.transitionDur ?? project.assembleTransitionDur ?? 0.25);
+      const normalized = [];
+      for (const b of reqBeats) {
+        if (!b?.clip || !fs.existsSync(b.clip)) continue;
+        const start = Number(b.start || 0);
+        const end = Number(b.end || 0);
+        const duration = end > start ? Number((end - start).toFixed(3)) : Number(b.duration || 0);
+        if (duration <= 0.25) continue;
+        normalized.push({
+          clip: b.clip,
+          duration,
+          trimStart: Math.max(0, Number(b.trimStart || 0)),
+          punchZoom: b.punchZoom !== undefined ? Boolean(b.punchZoom) : punchZoom,
+        });
+      }
+      if (normalized.length === 0) {
+        return res.status(400).json({ error: 'Pilih minimal 1 klip Shot dengan durasi valid sebelum merakit.' });
+      }
+      const assetsDir = path.join(epDir, 'assets');
+      fs.mkdirSync(assetsDir, { recursive: true });
+      const specPath = path.join(epDir, '_assemble_spec.json');
+      const outFile = path.join(assetsDir, `${slug}_Assembled_Raw.mp4`);
+      fs.writeFileSync(
+        specPath,
+        JSON.stringify(
+          {
+            width: CONFIG.video.width || 1080,
+            height: CONFIG.video.height || 1920,
+            fps: CONFIG.video.fps || 30,
+            punchZoom,
+            zoomFactor: 1.13,
+            transition,
+            transitionDur,
+            beats: normalized,
+          },
+          null,
+          2
+        ),
+        'utf8'
+      );
+      const args = [path.join(STUDIO_ROOT, 'engine', 'assemble.mjs'), '--spec', specPath, '--out', outFile];
+      const job = createJob('assemble', channel, slug, process.execPath, args, (code) => {
+        if (code === 0 && fs.existsSync(outFile)) {
+          const fresh = readProjectState(channel, slug);
+          fresh.project.videoPath = outFile;
+          if (fresh.project.audioPath && fs.existsSync(fresh.project.audioPath)) {
+            fresh.project.useVideoAudio = false;
+          }
+          fresh.project.beats = reqBeats;
+          fresh.project.assemblePunchZoom = punchZoom;
+          fresh.project.assembleTransition = transition;
+          fresh.project.assembleTransitionDur = transitionDur;
+          fresh.project.updatedAt = new Date().toISOString();
+          fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(fresh.project, null, 2), 'utf8');
+          return { outFile };
+        }
+        return null;
+      });
+      return res.json({ jobId: job.id });
+    }
+
     if (type === 'finish') {
       if (!project.videoPath || !fs.existsSync(project.videoPath)) {
         return res.status(400).json({ error: 'Video sumber belum dipilih atau belum dirender.' });
@@ -962,43 +1048,8 @@ app.get('/api/jobs/:jobId/stream', (req, res) => {
   });
 });
 
-// === API: STOCK PICKER (PEXELS + PIXABAY CURATED THUMBNAIL SEARCH) ===
-function findMptConfigToml() {
-  const candidates = [];
-  if (CONFIG?.paths?.mptTasksDir) {
-    candidates.push(path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'config.toml'));
-  }
-  candidates.push('D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\config.toml');
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return null;
-}
-
-function loadStockApiKeys() {
-  const keys = { pexels: [], pixabay: [] };
-  if (process.env.PEXELS_API_KEY) keys.pexels.push(process.env.PEXELS_API_KEY);
-  if (process.env.PIXABAY_API_KEY) keys.pixabay.push(process.env.PIXABAY_API_KEY);
-  const tomlPath = findMptConfigToml();
-  if (tomlPath) {
-    const raw = fs.readFileSync(tomlPath, 'utf-8');
-    const parseArr = (name) => {
-      const m = raw.match(new RegExp(`${name}\\s*=\\s*\\[([\\s\\S]*?)\\]`));
-      if (!m) return [];
-      return m[1]
-        .split(',')
-        .map((s) => s.trim().replace(/^["']|["']$/g, ''))
-        .filter(Boolean);
-    };
-    keys.pexels.push(...parseArr('pexels_api_keys'));
-    keys.pixabay.push(...parseArr('pixabay_api_keys'));
-  }
-  keys.pexels = [...new Set(keys.pexels)];
-  keys.pixabay = [...new Set(keys.pixabay)];
-  return keys;
-}
-
-const STOCK_API_KEYS = loadStockApiKeys();
+// === API: STOCK PICKER (5 PROVIDERS + AGENT-CURATED PER BEAT) ===
+const STOCK_API_KEYS = loadStockApiKeys(CONFIG);
 
 function listEpisodeStockClips(epDir) {
   const clipsDir = path.join(epDir, 'clips');
@@ -1014,105 +1065,22 @@ function listEpisodeStockClips(epDir) {
     });
 }
 
-async function searchPexelsStock(query, orientation = 'portrait', perPage = 10, page = 1) {
-  if (!STOCK_API_KEYS.pexels.length) return [];
-  const params = new URLSearchParams({
-    query,
-    per_page: String(perPage),
-    page: String(page),
-  });
-  if (orientation && orientation !== 'all') params.set('orientation', orientation);
-  const res = await fetch(`https://api.pexels.com/videos/search?${params.toString()}`, {
-    headers: { Authorization: STOCK_API_KEYS.pexels[0] },
-  });
-  if (!res.ok) throw new Error(`Pexels HTTP ${res.status}`);
-  const data = await res.json();
-  return (data.videos || [])
-    .map((v) => {
-      const files = (v.video_files || []).filter((f) => f.file_type === 'video/mp4' && f.link);
-      const sorted = [...files].sort((a, b) => (a.width || 0) - (b.width || 0));
-      const preview = sorted.find((f) => (f.width || 0) >= 360) || sorted[0];
-      const hdCandidates = [...files]
-        .filter((f) => Math.max(f.width || 0, f.height || 0) <= 2160)
-        .sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0));
-      const best = hdCandidates[0] || sorted[sorted.length - 1];
-      return {
-        id: String(v.id),
-        source: 'pexels',
-        width: best?.width || v.width || 0,
-        height: best?.height || v.height || 0,
-        duration: v.duration || 0,
-        isPortrait: (v.height || 0) >= (v.width || 0),
-        thumbnail: v.image || v.video_pictures?.[0]?.picture || '',
-        previewUrl: preview?.link || best?.link || '',
-        downloadUrl: best?.link || preview?.link || '',
-        author: v.user?.name || 'Pexels',
-      };
-    })
-    .filter((i) => i.downloadUrl);
-}
-
-async function searchPixabayStock(query, orientation = 'portrait', perPage = 10, page = 1) {
-  if (!STOCK_API_KEYS.pixabay.length) return [];
-  const params = new URLSearchParams({
-    key: STOCK_API_KEYS.pixabay[0],
-    q: query,
-    per_page: String(Math.min(Math.max(perPage, 3), 20)),
-    page: String(page),
-    safesearch: 'true',
-  });
-  const res = await fetch(`https://pixabay.com/api/videos/?${params.toString()}`);
-  if (!res.ok) throw new Error(`Pixabay HTTP ${res.status}`);
-  const data = await res.json();
-  let items = (data.hits || [])
-    .map((v) => {
-      const vids = v.videos || {};
-      const best = vids.large?.url ? vids.large : vids.medium?.url ? vids.medium : vids.small || vids.tiny;
-      const preview = vids.tiny?.url ? vids.tiny : vids.small?.url ? vids.small : best;
-      const w = best?.width || 0;
-      const h = best?.height || 0;
-      const thumb =
-        best?.thumbnail ||
-        preview?.thumbnail ||
-        (v.picture_id ? `https://i.vimeocdn.com/video/${v.picture_id}_640x360.jpg` : '');
-      return {
-        id: String(v.id),
-        source: 'pixabay',
-        width: w,
-        height: h,
-        duration: v.duration || 0,
-        isPortrait: h >= w,
-        thumbnail: thumb,
-        previewUrl: preview?.url || best?.url || '',
-        downloadUrl: best?.url || preview?.url || '',
-        author: v.user || 'Pixabay',
-      };
-    })
-    .filter((i) => i.downloadUrl);
-  if (orientation === 'portrait') {
-    items = [...items.filter((i) => i.isPortrait), ...items.filter((i) => !i.isPortrait)];
-  }
-  return items;
-}
-
 app.get('/api/stock/search', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim();
-    const source = String(req.query.source || 'both');
+    const source = String(req.query.source || 'all');
     const orientation = String(req.query.orientation || 'portrait');
     const page = Math.max(1, Number(req.query.page || 1));
     if (!q) return res.status(400).json({ error: 'Kata kunci pencarian kosong' });
 
-    const tasks = [];
-    if (source === 'both' || source === 'pexels') {
-      tasks.push(searchPexelsStock(q, orientation, 10, page).catch(() => []));
-    }
-    if (source === 'both' || source === 'pixabay') {
-      tasks.push(searchPixabayStock(q, orientation, 10, page).catch(() => []));
-    }
-    const items = (await Promise.all(tasks)).flat();
-    items.sort((a, b) => Number(b.isPortrait) - Number(a.isPortrait));
-    res.json({ items, keys: { pexels: STOCK_API_KEYS.pexels.length > 0, pixabay: STOCK_API_KEYS.pixabay.length > 0 } });
+    const items = await searchAllStock(q, {
+      source,
+      orientation,
+      page,
+      perPage: 8,
+      keys: STOCK_API_KEYS,
+    });
+    res.json({ items, keys: getProviderKeysStatus(STOCK_API_KEYS) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1132,35 +1100,89 @@ app.get('/api/projects/:channel/:slug/stock', (req, res) => {
         presets = [];
       }
     }
+    const curatedFile = path.join(epDir, 'stock-curated.json');
+    let curated = null;
+    if (fs.existsSync(curatedFile)) {
+      try {
+        curated = JSON.parse(fs.readFileSync(curatedFile, 'utf-8'));
+      } catch {
+        curated = null;
+      }
+    }
     res.json({
       clipsDir,
       clips: listEpisodeStockClips(epDir),
       presets,
-      keys: { pexels: STOCK_API_KEYS.pexels.length > 0, pixabay: STOCK_API_KEYS.pixabay.length > 0 },
+      curated,
+      keys: getProviderKeysStatus(STOCK_API_KEYS),
     });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
+const ALLOWED_STOCK_HOST_RE =
+  /^https:\/\/(player\.vimeo\.com|videos\.pexels\.com|cdn\.pixabay\.com|pixabay\.com|.+pexels\.com|cdn\.coverr\.co|coverr\.co|upload\.wikimedia\.org|archive\.org|.+\.archive\.org)\//i;
+
 app.post('/api/projects/:channel/:slug/stock/download', async (req, res) => {
   try {
     const epDir = getEpisodeDir(req.params.channel, req.params.slug);
     const clipsDir = path.join(epDir, 'clips');
     fs.mkdirSync(clipsDir, { recursive: true });
-    const beat = Math.max(1, Math.min(9, Number(req.body?.beat || 1)));
+    const beat = Math.max(1, Math.min(20, Number(req.body?.shot || req.body?.beat || 1)));
     const src = String(req.body?.source || 'stock').replace(/[^a-z0-9]/gi, '');
-    const id = String(req.body?.id || Date.now()).replace(/[^a-z0-9_-]/gi, '');
+    const id = String(req.body?.id || Date.now()).replace(/[^a-z0-9_-]/gi, '').slice(0, 48);
     const fileUrl = String(req.body?.url || '');
-    if (!/^https:\/\/(player\.vimeo\.com|videos\.pexels\.com|cdn\.pixabay\.com|pixabay\.com|.+pexels\.com)/i.test(fileUrl)) {
+    if (!ALLOWED_STOCK_HOST_RE.test(fileUrl)) {
       return res.status(400).json({ error: 'URL sumber stok tidak diizinkan' });
     }
-    const dlRes = await fetch(fileUrl);
+    const dlRes = await fetch(fileUrl, {
+      headers: { 'User-Agent': 'PRO-Shorts-Studio/1.0 (local-video-studio)' },
+      redirect: 'follow',
+    });
     if (!dlRes.ok) throw new Error(`Gagal download stok HTTP ${dlRes.status}`);
+    const contentType = String(dlRes.headers.get('content-type') || '').toLowerCase();
     const buf = Buffer.from(await dlRes.arrayBuffer());
-    const filename = `beat${beat}_${src}_${id}.mp4`;
-    fs.writeFileSync(path.join(clipsDir, filename), buf);
-    res.json({ ok: true, filename, clipsDir, clips: listEpisodeStockClips(epDir) });
+    const shotTag = String(beat).padStart(2, '0');
+    const filename = `shot${shotTag}_${src}_${id}.mp4`;
+    const outPath = path.join(clipsDir, filename);
+
+    const needsConvert =
+      /\.(webm|ogv|ogg|mkv)(\?|$)/i.test(fileUrl) ||
+      contentType.includes('webm') ||
+      contentType.includes('ogg');
+
+    if (needsConvert && CONFIG.paths.ffmpeg && fs.existsSync(CONFIG.paths.ffmpeg)) {
+      const tmpPath = path.join(clipsDir, `_tmp_${Date.now()}_${id}.webm`);
+      fs.writeFileSync(tmpPath, buf);
+      try {
+        const conv = spawnSync(
+          CONFIG.paths.ffmpeg,
+          [
+            '-y',
+            '-i', tmpPath,
+            '-c:v', 'libx264',
+            '-pix_fmt', 'yuv420p',
+            '-crf', '19',
+            '-preset', 'veryfast',
+            '-movflags', '+faststart',
+            '-c:a', 'aac',
+            '-b:a', '128k',
+            outPath,
+          ],
+          { encoding: 'utf8', timeout: 120000 }
+        );
+        if (conv.status !== 0 || !fs.existsSync(outPath)) {
+          throw new Error(`Konversi WebM→MP4 gagal: ${(conv.stderr || '').slice(-200)}`);
+        }
+      } finally {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      }
+    } else {
+      fs.writeFileSync(outPath, buf);
+    }
+
+    res.json({ ok: true, filename, converted: needsConvert, clipsDir, clips: listEpisodeStockClips(epDir) });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -1238,6 +1260,7 @@ app.get('/api/media', (req, res) => {
       'Accept-Ranges': 'bytes',
       'Content-Length': chunkSize,
       'Content-Type': contentType,
+      'Cache-Control': 'no-store',
     });
     fs.createReadStream(rawPath, { start, end }).pipe(res);
   } else {
@@ -1245,6 +1268,7 @@ app.get('/api/media', (req, res) => {
       'Content-Length': fileSize,
       'Accept-Ranges': 'bytes',
       'Content-Type': contentType,
+      'Cache-Control': 'no-store',
     });
     fs.createReadStream(rawPath).pipe(res);
   }

@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Wand2,
+  Clapperboard,
 } from 'lucide-react';
 import { api } from './api.js';
 import PreviewStage from './components/PreviewStage.jsx';
@@ -25,6 +26,7 @@ import InspectorPanel from './components/InspectorPanel.jsx';
 import ThumbnailPanel from './components/ThumbnailPanel.jsx';
 import PublishPackPanel from './components/PublishPackPanel.jsx';
 import StockPickerModal from './components/StockPickerModal.jsx';
+import BeatAssemblerPanel from './components/BeatAssemblerPanel.jsx';
 
 const CHANNEL_META = {
   'solo-builder': {
@@ -333,6 +335,10 @@ export default function App() {
           if (info.status === 'done') {
             notify(`Job "${type}" selesai sukses!`);
             if (type === 'align') setBottomTab('words');
+            if (type === 'assemble') {
+              setPreviewSource('edit');
+              setBottomTab('assemble');
+            }
             if (type === 'finish') setPreviewSource('final');
             if (type === 'thumbnail') setBottomTab('thumbnail');
           } else {
@@ -936,6 +942,17 @@ export default function App() {
                 <Type className="w-3.5 h-3.5" /> Word Editor ({words.length})
               </button>
               <button
+                onClick={() => setBottomTab('assemble')}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
+                  bottomTab === 'assemble'
+                    ? 'bg-slate-800 text-emerald-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+                title="Rakit Micro-Shots (2-3 dtk/shot + Transisi + Auto-Sync Skrip) langsung menjadi Video Utama"
+              >
+                <Clapperboard className="w-3.5 h-3.5" /> Rakit Shot ({episodeState?.clips?.length || 0})
+              </button>
+              <button
                 onClick={() => setBottomTab('thumbnail')}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition shrink-0 cursor-pointer ${
                   bottomTab === 'thumbnail'
@@ -984,6 +1001,33 @@ export default function App() {
                   onSaveWords={handleSaveWords}
                   onAnalyzeAudio={() => runJob('align')}
                   isBusy={Boolean(busyJob)}
+                />
+              )}
+
+              {bottomTab === 'assemble' && project && (
+                <BeatAssemblerPanel
+                  project={project}
+                  clips={episodeState?.clips || []}
+                  assets={episodeState?.assets || []}
+                  curated={episodeState?.curated || null}
+                  words={words}
+                  audioDuration={duration || episodeState?.wordsData?.audio_duration || 0}
+                  currentTime={currentTime}
+                  isBusy={Boolean(busyJob)}
+                  onChangeProject={(next) => {
+                    setProject(next);
+                    setIsDirty(true);
+                  }}
+                  onSeek={handleSeek}
+                  onOpenStockPicker={() => setShowStockModal(true)}
+                  onAssemble={(beats, opts) =>
+                    runJob('assemble', {
+                      beats,
+                      punchZoom: opts?.punchZoom,
+                      transition: opts?.transition,
+                      transitionDur: opts?.transitionDur,
+                    })
+                  }
                 />
               )}
 
@@ -1090,7 +1134,17 @@ export default function App() {
           channel={project.channel}
           slug={project.slug}
           episodeTitle={project.title}
-          onClose={() => setShowStockModal(false)}
+          onClose={async () => {
+            setShowStockModal(false);
+            if (project) {
+              try {
+                const fresh = await api.getProject(project.channel, project.slug);
+                setEpisodeState(fresh);
+              } catch {
+                // ignore refresh error
+              }
+            }
+          }}
           onOpenFolder={handleOpenFolder}
           onNotify={notify}
         />
