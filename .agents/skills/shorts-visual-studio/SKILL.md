@@ -2,7 +2,7 @@
 name: shorts-visual-studio
 description: >-
   Workflow produksi video pendek vertikal (FB Reels & TikTok, 9:16) khusus
-  channel Solo Builder (Dhana / Uleg Kode): default Mode B (3 detik face-hook
+  channel Solo Builder (Dhana): default Mode B (3 detik face-hook
   masalah admin tanpa jargon + 18-20 detik demo HTML deterministik), distribusi
   FB Pribadi + TikTok, rotasi mingguan berbasis data CSV, serta Pinned Comment
   pemicu share & side income (Jasa Setup UMKM & cek minat Produk Digital).
@@ -33,7 +33,8 @@ description: >-
   2. **Jalur Produk Digital (Template / Panduan Admin Non-IT Bangun Sistem Pakai AI)** (divalidasi minatnya lewat Pinned Comment pada video storytelling Pilar D).
 * **Audiens Inti (Bukti CSV):** **Admin kantoran, staff gudang/logistik, dan pemilik UMKM/bos** — **BUKAN programmer**.
 * **Aturan Keras 0 Jargon di 5 Detik Pertama:** **DILARANG** membuka video atau caption dengan istilah developer (`ekosistem, otak analitik, PM2, CPU/RAM, Electron, database SQL, webdev, software engineering`). Selalu mulai dari **rasa sakit admin/bos** (foto ketimbun WA, lembur cari selisih, bos minta data pas di jalan, ttd basah macet).
-* **Platform Aktif:** **Facebook Pribadi (`Dhana`) + TikTok (khusus Solo Builder / `Dhana | Uleg Kode`)** — 1 file MP4 bersih (tanpa watermark) di-upload ke keduanya.
+* **Platform Aktif:** **Facebook Pribadi (`Dhana`) + TikTok (`Dhana | Solo Builder`)** — 1 file MP4 bersih (tanpa watermark) di-upload ke keduanya.
+* **Standar Penomoran Folder Episode:** Wajib memakai format **`channels/solo-builder/video-<NN>-<slug>/`** (melanjutkan nomor urut terakhir di `references/episode-log.md`, sejajar dengan penomoran Daily Psychology agar mudah disortir kronologis).
 * **Durasi Target:** `short` **20–24 detik** (default: **3 detik face-hook + 17–20 detik demo HTML**). Untuk video storytelling Rabu (Pilar D), boleh `medium` **25–35 detik**.
 * **Rotasi Mingguan (Memanfaatkan Efek 6x Lipat Sabtu–Minggu dari CSV):**
   * **Sabtu & Minggu (2 Video Jagoan / Mesin Viral & Saves):** Topik terkuat **Pilar A & B** (Bot WA, Auto-Arsip Google Drive, Approval Bos lewat WA, Anti-Lembur Excel).
@@ -91,7 +92,7 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 3. Finishing di Web App Studio (`4321`) atau `engine/finish.mjs`: masukkan B-roll wajah audioless ke **Replace `0.0–3.0s`**, caption per kata, hook teks atas, dan BGM.
 
 ### Langkah 6 — Paket Publikasi Multi-Platform & Monetisasi (`publish-pack.md`) ✅
-**WAJIB disimpan ke `channels/solo-builder/<slug>/publish-pack.md`** menggunakan heading standar yang identik dengan Daily Psychology agar **100% terbaca otomatis sebagai kartu 1-klik Copy** di modal **Publish Pack** Web App Studio:
+**WAJIB disimpan ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md`** menggunakan heading standar yang identik dengan Daily Psychology agar **100% terbaca otomatis sebagai kartu 1-klik Copy** di modal **Publish Pack** Web App Studio:
 1. `## Ringkasan Output`: file MP4, durasi, resolusi, platform, data dummy.
 2. `## Facebook Reels` → `### Caption Facebook Reels`: hook 1 baris bahasa admin + 3 poin hasil + pemicu share + hashtag **masalah admin/UMKM** (JANGAN pakai `#webdev` / `#softwareengineering`!).
 3. `## TikTok` → `### Caption TikTok`: super ringkas (2 kalimat + hashtag admin/UMKM/Bot WA/Excel).
@@ -115,3 +116,4 @@ Ditetapkan di awal tiap video (nilai default **tebal**):
 * **v0.1–v0.3 (2026-11-19 – 2026-11-20):** Workflow awal motion-graphics HTML deterministik, tempo VO ElevenLabs, data dummy `PT. ONE PIECE INDONESIA`, anti-duplikat `episode-log.md`, `align.py`, `finish.mjs`, dan Web App Studio lokal.
 * **v0.4 (2026-11-23):** **Rombakan strategis berbasis audit CSV FB Reels (21 Okt – 22 Nov 2026) untuk percepatan side income:** ubah default `face_mode` dari `A` → **`B` (3 detik face-hook di awal)**; larang jargon programmer di 5 detik pertama & hashtag; tetapkan distribusi **FB Pribadi + TikTok**; susun **rotasi mingguan** (Sabtu–Minggu topik terkuat Pilar A/B, Rabu storytelling Pilar D); wajibkan pemicu **share** & **Pinned Comment monetisasi** (Jasa Setup UMKM di video demo + cek minat Produk Digital di video Rabu).
 * **v0.4.1 (2026-11-23):** Klarifikasi Mode B untuk alur **B-roll wajah audioless + VO ElevenLabs 1 kali penuh**: detik `0.0–3.0s` pada scene HTML sengaja dicadangkan untuk Slot Replace B-roll wajah di Web App Studio (`--replace 0-3=...`), dan animasi UI HTML penting dimulai di `3.0s` agar 0% footage hilang & 0 kredit VO terbuang.
+* **v0.4.2 (2026-11-26):** Standarkan penomoran folder episode Solo Builder menjadi **`video-<NN>-<slug>`** (melanjutkan nomor urut `episode-log.md` mulai `video-32`) dan selaraskan seluruh identitas channel menjadi **`Solo Builder`**.

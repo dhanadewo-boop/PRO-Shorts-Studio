@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   Type,
   Subtitles,
@@ -12,9 +12,10 @@ import {
   Trash2,
   FolderOpen,
   History,
+  SlidersHorizontal,
 } from 'lucide-react';
 import FontPicker from './FontPicker.jsx';
-import ReplaceSlotSection from './ReplaceSlotSection.jsx';
+import SfxPickerModal from './SfxPickerModal.jsx';
 import { HOOK_STYLES, HOOK_ANIMS, defaultHookBadge } from '../hookStyles.js';
 import { mediaUrl } from '../api.js';
 
@@ -51,6 +52,7 @@ export default function InspectorPanel({
   onRenderFinal,
 }) {
   const previewAudioRef = useRef(null);
+  const [pickingSfxIdx, setPickingSfxIdx] = useState(null);
   if (!project) return null;
 
   const isDailyPsych = project.channel === 'daily-psychology';
@@ -58,12 +60,6 @@ export default function InspectorPanel({
     ? fonts
     : [{ id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)' }];
   const availableSfx = sfxList || [];
-  const sfxByCat = availableSfx.reduce((acc, item) => {
-    const cat = item.category || 'Custom SFX';
-    if (!acc[cat]) acc[cat] = [];
-    acc[cat].push(item);
-    return acc;
-  }, {});
 
   const updateField = (key, value) => {
     onChangeProject({ ...project, [key]: value });
@@ -87,12 +83,17 @@ export default function InspectorPanel({
 
   const sfxCues = Array.isArray(project.sfxCues) ? project.sfxCues : [];
   const addSfxAtPlayhead = () => {
-    const defaultName = availableSfx[0]?.name || 'pop';
-    const next = [
-      ...sfxCues,
-      { time: Number((currentTime || 0).toFixed(2)), name: defaultName, vol: 0.6 },
-    ].sort((a, b) => a.time - b.time);
+    const preferred =
+      availableSfx.find((s) => s.name === 'earshot/whoosh-cinematic')?.name ||
+      availableSfx.find((s) => s.name.startsWith('earshot/'))?.name ||
+      availableSfx[0]?.name ||
+      'pop';
+    const newTime = Number((currentTime || 0).toFixed(2));
+    const newCue = { time: newTime, name: preferred, vol: 0.45 };
+    const next = [...sfxCues, newCue].sort((a, b) => a.time - b.time);
+    const insertedIdx = next.indexOf(newCue);
     updateField('sfxCues', next);
+    setPickingSfxIdx(insertedIdx >= 0 ? insertedIdx : next.length - 1);
   };
   const updateSfxCue = (idx, patch) => {
     updateField(
@@ -574,113 +575,122 @@ export default function InspectorPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 items-center">
-            <label className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#0a0f1a] border border-slate-800 cursor-pointer">
-              <span className="text-[10px] font-semibold text-violet-200">Auto-Whoosh</span>
-              <input
-                type="checkbox"
-                checked={project.autoSfx !== false}
-                onChange={(e) => updateField('autoSfx', e.target.checked)}
-                className="accent-violet-400"
-                title="Otomatis tambahkan whoosh lembut di perpindahan B-Roll → Demo HTML"
-              />
-            </label>
-            <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-[#0a0f1a] border border-slate-800 text-[10px] text-slate-400">
-              <span>Fade B-Roll</span>
-              <input
-                type="number"
-                min="0"
-                max="0.5"
-                step="0.05"
-                value={Number(project.replaceFade ?? 0.15)}
-                onChange={(e) => updateField('replaceFade', Math.max(0, Math.min(0.5, Number(e.target.value) || 0)))}
-                className="w-11 font-mono-num text-right bg-transparent text-violet-300 font-bold focus:outline-none"
-              />
-            </label>
-          </div>
+          {!isDailyPsych && (
+            <div className="grid grid-cols-2 gap-1.5 items-center">
+              <label className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#0a0f1a] border border-slate-800 cursor-pointer">
+                <span className="text-[10px] font-semibold text-violet-200">Auto-Whoosh</span>
+                <input
+                  type="checkbox"
+                  checked={project.autoSfx !== false}
+                  onChange={(e) => updateField('autoSfx', e.target.checked)}
+                  className="accent-violet-400"
+                  title="Otomatis tambahkan whoosh lembut di perpindahan B-Roll → Demo HTML"
+                />
+              </label>
+              <label className="flex items-center justify-between px-2 py-1 rounded-lg bg-[#0a0f1a] border border-slate-800 text-[10px] text-slate-400">
+                <span>Fade B-Roll</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="0.5"
+                  step="0.05"
+                  value={Number(project.replaceFade ?? 0.15)}
+                  onChange={(e) => updateField('replaceFade', Math.max(0, Math.min(0.5, Number(e.target.value) || 0)))}
+                  className="w-11 font-mono-num text-right bg-transparent text-violet-300 font-bold focus:outline-none"
+                />
+              </label>
+            </div>
+          )}
 
           {sfxCues.length === 0 ? (
             <p className="text-[10px] text-slate-500 leading-snug">
-              Klik <b>+ @playhead</b> untuk pasang bunyi <i>pop-wa, ding, chime, boom-sub</i>, dll. Taruh file .wav/.mp3 baru di folder <code>sfx/</code> untuk menambah koleksi.
+              Klik <b>+ @playhead</b> untuk membuka SFX Browser ({availableSfx.length} suara <i>Earshot, Cinematic, Archival, Studio UI</i>) dengan preview 1-klik.
             </p>
           ) : (
             <div className="space-y-1.5">
-              {sfxCues.map((cue, idx) => (
-                <div key={idx} className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-1.5 flex items-center gap-1">
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    value={cue.time}
-                    onChange={(e) => updateSfxCue(idx, { time: Math.max(0, Number(e.target.value) || 0) })}
-                    className="w-12 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1 py-1 text-[10px] text-amber-300 text-center shrink-0"
-                    title="Detik muncul SFX"
-                  />
-                  <select
-                    value={cue.name || ''}
-                    onChange={(e) => updateSfxCue(idx, { name: e.target.value })}
-                    className="flex-1 min-w-0 rounded bg-[#161b22] border border-slate-700 px-1.5 py-1 text-[10px] text-slate-200 truncate"
-                  >
-                    {Object.entries(sfxByCat).map(([cat, items]) => (
-                      <optgroup key={cat} label={cat}>
-                        {items.map((it) => (
-                          <option key={it.name} value={it.name}>
-                            {it.name}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                  <input
-                    type="number"
-                    min="10"
-                    max="150"
-                    step="5"
-                    value={Math.round(Number(cue.vol ?? 0.5) * 100)}
-                    onChange={(e) => {
-                      const pct = Math.max(10, Math.min(150, Number(e.target.value) || 50));
-                      updateSfxCue(idx, { vol: Number((pct / 100).toFixed(2)) });
-                    }}
-                    className="w-10 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1 py-1 text-[10px] text-violet-300 text-center shrink-0"
-                    title="Volume SFX (%)"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => playSfxPreview(cue.name, cue.vol)}
-                    className="p-1 rounded bg-violet-500/20 hover:bg-violet-500/40 text-violet-200 shrink-0 cursor-pointer"
-                    title="Dengarkan preview suara SFX"
-                  >
-                    <Play className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeSfxCue(idx)}
-                    className="p-1 rounded text-slate-500 hover:text-rose-400 shrink-0 cursor-pointer"
-                    title="Hapus SFX"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
+              {sfxCues.map((cue, idx) => {
+                const sfxMeta = availableSfx.find((s) => s.name === cue.name);
+                const shortName = String(cue.name || '').includes('/')
+                  ? String(cue.name).split('/').slice(1).join('/')
+                  : cue.name || 'Pilih SFX';
+                const packTag = String(cue.name || '').includes('/')
+                  ? String(cue.name).split('/')[0]
+                  : '';
+                return (
+                  <div key={idx} className="rounded-lg bg-[#0a0f1a] border border-slate-800 p-1.5 flex items-center gap-1">
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={cue.time}
+                      onChange={(e) => updateSfxCue(idx, { time: Math.max(0, Number(e.target.value) || 0) })}
+                      className="w-12 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1 py-1 text-[10px] text-amber-300 text-center shrink-0"
+                      title="Detik muncul SFX"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPickingSfxIdx(idx)}
+                      title={`${cue.name || 'Pilih SFX'}${sfxMeta?.category ? ` (${sfxMeta.category})` : ''} — klik untuk buka SFX Browser`}
+                      className="flex-1 min-w-0 flex items-center gap-1.5 rounded bg-[#161b22] hover:bg-[#1e2636] border border-slate-700 hover:border-violet-400/60 px-1.5 py-1 text-left transition cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3 h-3 text-violet-400 shrink-0" />
+                      <span className="text-[10px] text-slate-200 font-semibold truncate flex-1">{shortName}</span>
+                      {packTag && (
+                        <span className="text-[8px] uppercase font-extrabold px-1 py-0.2 rounded bg-violet-500/20 text-violet-300 shrink-0">
+                          {packTag}
+                        </span>
+                      )}
+                    </button>
+                    <input
+                      type="number"
+                      min="10"
+                      max="150"
+                      step="5"
+                      value={Math.round(Number(cue.vol ?? 0.5) * 100)}
+                      onChange={(e) => {
+                        const pct = Math.max(10, Math.min(150, Number(e.target.value) || 50));
+                        updateSfxCue(idx, { vol: Number((pct / 100).toFixed(2)) });
+                      }}
+                      className="w-10 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1 py-1 text-[10px] text-violet-300 text-center shrink-0"
+                      title="Volume SFX (%)"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => playSfxPreview(cue.name, cue.vol)}
+                      className="p-1 rounded bg-violet-500/20 hover:bg-violet-500/40 text-violet-200 shrink-0 cursor-pointer"
+                      title="Dengarkan preview suara SFX"
+                    >
+                      <Play className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeSfxCue(idx)}
+                      className="p-1 rounded text-slate-500 hover:text-rose-400 shrink-0 cursor-pointer"
+                      title="Hapus SFX"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>
-
-        {/* 4. Slot Replace Klip khusus Daily Psychology (Solo Builder B-Roll Wajah ada di Panel 1 kiri) */}
-        {isDailyPsych && (
-          <ReplaceSlotSection
-            project={project}
-            assets={assets}
-            clips={clips}
-            brollClips={brollClips}
-            brollDir={brollDir}
-            onChangeProject={onChangeProject}
-            onUploadClipForSlot={onUploadClipForSlot}
-            onUploadBroll={onUploadBroll}
-            onOpenFolder={onOpenFolder}
-          />
-        )}
       </div>
+
+      <SfxPickerModal
+        open={pickingSfxIdx !== null && Boolean(sfxCues[pickingSfxIdx])}
+        sfxList={availableSfx}
+        selectedName={pickingSfxIdx !== null ? sfxCues[pickingSfxIdx]?.name : ''}
+        cueTime={pickingSfxIdx !== null ? Number(sfxCues[pickingSfxIdx]?.time) : undefined}
+        sfxDir={sfxDir}
+        onSelect={(name) => {
+          if (pickingSfxIdx !== null) updateSfxCue(pickingSfxIdx, { name });
+          setPickingSfxIdx(null);
+        }}
+        onClose={() => setPickingSfxIdx(null)}
+        onOpenFolder={onOpenFolder}
+      />
 
       {/* Primary Action Footer */}
       <div className="p-3.5 border-t border-slate-800/80 bg-[#0d1117] shrink-0 space-y-1.5">

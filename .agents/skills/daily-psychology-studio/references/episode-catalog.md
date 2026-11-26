@@ -69,5 +69,16 @@
 | 42 | `video-42-pareidolia` — Pernah Kepikiran Kenapa Colokan Listrik Terlihat Seperti Wajah? | Pareidolia (otak berevolusi super peka mendeteksi wajah hingga pola acak pada benda mati terlihat seperti wajah) | Selesai |
 | 43 | `video-43-hypnic-jerk` — Otakmu Mengira Kamu Sedang Jatuh Saat Tersentak Mau Tidur | Hypnic Jerk (saat otot rileks terlalu cepat, otak salah mengiranya bahaya/jatuh lalu menembakkan kejutan listrik ke otot) | Selesai (Tes 14 Hari #1) |
 | 44 | `video-44-voice-confrontation` — Otakmu Langsung Menolak Saat Mendengar Rekaman Suaramu Sendiri | Voice Confrontation (perbedaan *bone conduction* lewat getaran tulang tengkorak vs *air conduction* yang direkam mikrofon membuat suara rekaman terasa asing) | Pra-Produksi (Tes 14 Hari #2) |
-| 45 | `video-45-saccadic-masking` — Kamu Sebenarnya Buta 40 Menit Setiap Hari | Saccadic Masking (tiap bola mata melirik cepat, otak memutus penglihatan sejenak agar dunia tidak goyang lalu menambal jedanya diam-diam — membuat kita tak pernah bisa melihat mata sendiri bergerak di cermin) | Pra-Produksi (Tes 14 Hari #3) |
+| 45 | `video-45-saccadic-masking` — Kamu Sebenarnya Buta 40 Menit Setiap Hari | Saccadic Masking (tiap bola mata melirik cepat, otak memutus penglihatan sejenak agar dunia tidak goyang lalu menambal jedanya diam-diam — membuat kita tak pernah bisa melihat mata sendiri bergerak di cermin) | Selesai (Tes 14 Hari #3) |
+| 46 | `video-46-deja-vu` — Deja Vu Bukan Ramalan, Tapi Error Kecil di Sistem Memorimu | Déjà Vu / Memory Fact-Checking Glitch (otak tak sengaja salah menyimpan momen sekarang sebagai ingatan lama, lalu logika mengecek ulang dan sadar momen ini belum pernah terjadi — justru tanda sistem cek memori otak masih sehat) | Selesai (Tes 14 Hari #4) |
+
+---
+
+## Backlog Ide Tersimpan (Antrean Episode Berikutnya)
+
+| Prioritas | Topik / Fenomena Inti | Hook Layar (0–2.5 dtk) | Catatan |
+| :--- | :--- | :--- | :--- |
+| Antrean 1 | **Swearing-Induced Hypoalgesia** — Mengumpat saat terbentur benar-benar meredakan sakit (lonjakan adrenalin & fight-or-flight menaikkan ambang nyeri; melemah jika terlalu sering mengumpat) | `MENGUMPAT REDAKAN RASA SAKIT` | Disimpan dari sesi Video 46 (opsi #3); aman algoritma (tanpa sebut kata kasar) |
+| Antrean 2 | **Baader-Meinhof Phenomenon (Frequency Illusion)** — Baru tahu satu hal, tiba-tiba muncul di mana-mana (*selective attention* + *confirmation bias*) | `KENAPA TIBA-TIBA MUNCUL TERUS` | Disimpan dari sesi Video 46 (opsi #4) |
+| Antrean 3 | **Tetris Effect** — Terlalu lama fokus satu pola (game/kerja) membuat otak terus memutarnya saat merem dan melihat benda nyata seperti pola | `OTAKMU TERJEBAK POLA` | Disimpan dari sesi Video 46 (opsi #5) |
 

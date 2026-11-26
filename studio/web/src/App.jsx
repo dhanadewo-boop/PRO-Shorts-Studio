@@ -941,8 +941,18 @@ export default function App() {
                 />
               )}
 
-              {/* Mode Video Jadi (Audio + BGM sudah tertanam di MP4 — tinggal Hook & Caption) */}
-              <label className="flex items-start gap-2 rounded-xl bg-emerald-500/8 border border-emerald-500/25 p-2.5 cursor-pointer">
+              {/* Mode Video Jadi (kompak 1 baris — aktifkan jika VO & BGM sudah ter-mix di dalam MP4) */}
+              <label
+                title="Centang hanya jika Audio VO, BGM & klip sudah jadi di 1 file MP4 (mis. hasil CapCut / rekam HP) — Studio hanya menambahkan Hook & Auto-Caption."
+                className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 cursor-pointer transition ${
+                  project.useVideoAudio
+                    ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-200'
+                    : 'bg-[#0c111d] border-slate-800/90 text-slate-400 hover:border-slate-700 hover:text-slate-300'
+                }`}
+              >
+                <span className="text-[11px] font-semibold truncate">
+                  Mode Video Jadi (Hook + Caption saja)
+                </span>
                 <input
                   type="checkbox"
                   checked={Boolean(project.useVideoAudio)}
@@ -950,14 +960,8 @@ export default function App() {
                     setProject({ ...project, useVideoAudio: e.target.checked });
                     setIsDirty(true);
                   }}
-                  className="mt-0.5 accent-emerald-400"
+                  className="accent-emerald-400 shrink-0"
                 />
-                <div className="text-[11px] leading-snug">
-                  <div className="font-bold text-emerald-300">Mode Video Jadi (Hook + Caption saja)</div>
-                  <div className="text-slate-400">
-                    Centang jika Audio VO, BGM &amp; klip sudah jadi di 1 file MP4 di atas.
-                  </div>
-                </div>
               </label>
 
               {/* Audio VO ElevenLabs (sembunyikan saat Mode Video Jadi) */}

@@ -1,11 +1,11 @@
-# Episode Log, Analitik Performa & Bank Pilar Ide — Solo Builder (`Dhana / Uleg Kode`)
+# Episode Log, Analitik Performa & Bank Pilar Ide — Solo Builder (`Dhana`)
 
 > **Aturan Wajib:** Sebelum mengusulkan ide baru di Langkah 1 (`SKILL.md`), agent **WAJIB**:
 > 1. Membaca **Pola Performa Nyata** & **Daftar Episode Sudah Tayang** di bawah agar tidak mengulang topik yang sudah pernah dipublikasikan.
 > 2. Melakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/`.
 > 3. Menambahkan 1 baris baru di tabel Episode setiap kali episode baru disetujui/diproduksi.
 >
-> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 22 Nov 2026`, Halaman `Dhana` / `Uleg Kode`, 33 Reels, Total `24.749 views`, `34 saves`, `87 komentar`, `0 shares`).
+> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 22 Nov 2026`, Halaman `Dhana` / `Solo Builder`, 33 Reels, Total `24.749 views`, `34 saves`, `87 komentar`, `0 shares`).
 
 ---
 
@@ -27,7 +27,7 @@
 2. **Default Mode B (3 Detik Wajah di Awal) + 0 Jargon Programmer:** Part 1 (`328 views`), Part 2 (`358 views`), dan Part 4 (`251 views`, bahkan tayang hari Minggu!) jatuh karena dibuka dengan bahasa programmer (`ekosistem, otak analitik, PM2, desktop controller`) + `#webdev`/`#softwareengineering`. Begitu kembali ke bahasa pusing admin (`Part 3: 5.812 views & 14 saves`), langsung meledak.
 3. **Efek Hari Tayang (Amplifier 6x Lipat):** Upload **Sabtu–Minggu** rata-rata **1.812–2.010 views** vs **Senin–Jumat 239–357 views**. Taruh video jagoan (Pilar A & B) di Sabtu–Minggu; Rabu khusus **storytelling personal** (Pilar D).
 4. **Wajib Pemicu Share & Monetisasi:** Dari 33 Reels masih **`0 shares`** — tambahkan 1 kalimat *"Kirim ke admin/bosmu..."* dan pasang **Pinned Comment** pembuka DM Jasa Setup UMKM (video demo) atau cek minat Produk Digital (video Rabu).
-5. **Cross-Post FB Pribadi + TikTok:** Jangan kurung video pemenang di FB Pribadi saja — upload file MP4 bersih yang sama ke TikTok (`Dhana | Uleg Kode`).
+5. **Cross-Post FB Pribadi + TikTok:** Jangan kurung video pemenang di FB Pribadi saja — upload file MP4 bersih yang sama ke TikTok (`Dhana | Solo Builder`).
 
 ---
 
@@ -77,11 +77,12 @@
 
 ### Episode Dalam Produksi / Upgrade (`v0.4`)
 
-| Tanggal | Slug | Pilar | Durasi | Status | Topik / Sudut Pandang |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 23 Nov 2026 | `bot-wa-bukti-transfer` | Pilar A | `short` (19.2s) | **Siap upload FB (apa adanya)** | Anti-hilang bukti transfer di grup WA: 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan (Caption FB baru + Pinned Comment Jasa Setup; Mode B B-roll audioless diterapkan mulai episode berikutnya) |
-| 24 Nov 2026 | `bot-wa-laporan-pagi` | Pilar B | `short` (21.4s) | **Clean MP4 + Publish Pack siap (tinggal pilih B-Roll 0–3.8s & Render Final di Studio)** | Laporan Pagi Otomatis ke WA Bos jam 08.00: tepat pukul 08:00 bot WA otomatis kirim kartu Laporan Pagi (Omset Kemarin, Tagihan Jatuh Tempo, Order Pending) ke bos tanpa admin ketik satu huruf pun — **Mode B perdana** (`0.0–3.8s` B-roll wajah audioless + `3.8–21.4s` Demo HTML) |
-| 24 Nov 2026 | `auto-faktur-pajak-email` | Pilar A | `short` (22.0s) | **Produksi E2E (`_lib v2` perdana)** | Tarik & Kirim Massal PDF Faktur Pajak dari Email Otomatis: 1 klik tarik 48 PDF dari email, auto-rename sesuai invoice & toko (`INV-048_PT-Egghead.pdf`), langsung kirim ke WA pelanggan — 3 jam jadi 12 detik (**Mode B** `0.0–3.2s` B-roll + `3.2–22.0s` Demo HTML `_lib v2`) |
+| # | Tanggal | Slug Folder (`channels/solo-builder/`) | Pilar | Durasi | Status | Topik / Sudut Pandang |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 32 | 23 Nov 2026 | `video-32-bot-wa-bukti-transfer` | Pilar A | `short` (19.2s) | **Siap upload FB (apa adanya)** | Anti-hilang bukti transfer di grup WA: 1 perintah bot → baca toko & nominal, auto-rename, arsip otomatis ke Google Drive per pelanggan (Caption FB baru + Pinned Comment Jasa Setup; Mode B B-roll audioless diterapkan mulai episode berikutnya) |
+| 33 | 24 Nov 2026 | `video-33-bot-wa-laporan-pagi` | Pilar B | `short` (21.4s) | **Clean MP4 + Publish Pack siap (tinggal pilih B-Roll 0–3.8s & Render Final di Studio)** | Laporan Pagi Otomatis ke WA Bos jam 08.00: tepat pukul 08:00 bot WA otomatis kirim kartu Laporan Pagi (Omset Kemarin, Tagihan Jatuh Tempo, Order Pending) ke bos tanpa admin ketik satu huruf pun — **Mode B perdana** (`0.0–3.8s` B-roll wajah audioless + `3.8–21.4s` Demo HTML) |
+| 34 | 24 Nov 2026 | `video-34-auto-faktur-pajak-email` | Pilar A | `short` (22.0s) | **Selesai (`_lib v2`)** | Tarik & Kirim Massal PDF Faktur Pajak dari Email Otomatis: 1 klik tarik 48 PDF dari email, auto-rename sesuai invoice & toko (`INV-048_PT-Egghead.pdf`), langsung kirim ke WA pelanggan — 3 jam jadi 12 detik (**Mode B** `0.0–3.2s` B-roll + `3.2–22.0s` Demo HTML `_lib v2`) |
+| 35 | 26 Nov 2026 | `video-35-rekonsiliasi-mutasi-bank` | Pilar A/B | `short` (22.0s) | **Selesai & Publish (Kamis — H-4 Tutup Buku)** | Rekonsiliasi Mutasi Bank vs Excel Tagihan 1 Klik: masukkan file mutasi bank & daftar invoice → klik Cocokkan Otomatis → 34 transaksi langsung hijau LUNAS, 2 kurang bayar/belum transfer langsung disorot merah selisihnya dalam 2 detik (**Mode B** `0.0–3.2s` B-roll + `3.2–22.0s` Demo HTML `_lib v2` + Pro SFX `earshot`/`cinematic`) |
 
 ---
 
