@@ -10,6 +10,7 @@ import {
   getProviderKeysStatus,
   searchAllStock,
 } from '../engine/stock-providers.mjs';
+import { auditZeroReuse } from '../tools/stitch-reel.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -521,6 +522,288 @@ function createJob(type, channel, slug, cmd, args, onComplete) {
   });
 
   return job;
+}
+
+function createJobSequence(type, channel, slug, steps, onComplete) {
+  const id = `job-${Date.now()}-${jobSeq++}`;
+  const job = {
+    id,
+    type,
+    channel,
+    slug,
+    status: 'running',
+    logs: [],
+    clients: new Set(),
+    result: null,
+    startedAt: Date.now(),
+  };
+  jobs.set(id, job);
+
+  const pushLog = (line, stream = 'stdout') => {
+    const entry = { ts: Date.now(), stream, text: line };
+    job.logs.push(entry);
+    const payload = `event: log\ndata: ${JSON.stringify(entry)}\n\n`;
+    for (const res of job.clients) {
+      res.write(payload);
+    }
+  };
+
+  const finishJob = (code) => {
+    job.status = code === 0 ? 'done' : 'error';
+    job.exitCode = code;
+    if (onComplete) {
+      try {
+        job.result = onComplete(code);
+      } catch (err) {
+        pushLog(`Post-process error: ${err.message}`, 'stderr');
+      }
+    }
+    const payload = `event: done\ndata: ${JSON.stringify({ status: job.status, exitCode: code, result: job.result })}\n\n`;
+    for (const res of job.clients) {
+      res.write(payload);
+      res.end();
+    }
+    job.clients.clear();
+  };
+
+  const runStep = (idx) => {
+    if (idx >= steps.length) {
+      finishJob(0);
+      return;
+    }
+    const step = steps[idx];
+    if (step.label) pushLog(`=== [${idx + 1}/${steps.length}] ${step.label} ===`, 'info');
+    pushLog(`$ ${path.basename(step.cmd)} ${step.args.join(' ')}`, 'cmd');
+
+    const child = spawn(step.cmd, step.args, { cwd: STUDIO_ROOT, env: process.env });
+    const handleChunk = (stream) => (chunk) => {
+      for (const ln of chunk.toString('utf8').split(/\r?\n/)) {
+        if (ln.trim().length > 0) pushLog(ln, stream);
+      }
+    };
+    child.stdout.on('data', handleChunk('stdout'));
+    child.stderr.on('data', handleChunk('stderr'));
+    child.on('error', (err) => pushLog(`Process error: ${err.message}`, 'stderr'));
+    child.on('close', (code) => {
+      if (code !== 0) {
+        finishJob(code ?? 1);
+      } else {
+        runStep(idx + 1);
+      }
+    });
+  };
+
+  runStep(0);
+  return job;
+}
+
+function getReelSegmentOutPath(epDir, timelineFile) {
+  if (timelineFile === 'timeline-cold-open-opt1.json') {
+    return path.join(epDir, 'output', 'cold-open-opt1-archival.mp4');
+  }
+  if (timelineFile === 'timeline-cold-open-opt2.json') {
+    return path.join(epDir, 'output', 'cold-open-opt2-vector.mp4');
+  }
+  const m = timelineFile.match(/^timeline-(ch\d+)/i);
+  if (m) {
+    return path.join(epDir, 'output', 'segments', `${m[1].toLowerCase()}.mp4`);
+  }
+  const base = timelineFile.replace(/^timeline-/, '').replace(/\.json$/, '');
+  return path.join(epDir, 'output', 'segments', `${base}.mp4`);
+}
+
+function readReelEconomyState(epDir) {
+  const files = fs.existsSync(epDir)
+    ? fs.readdirSync(epDir).filter((f) => /^timeline-.*\.json$/i.test(f)).sort()
+    : [];
+
+  const hasOpt = files.includes('timeline-cold-open-opt1.json') || files.includes('timeline-cold-open-opt2.json');
+  const ordered = [];
+  if (files.includes('timeline-cold-open-opt1.json')) ordered.push('timeline-cold-open-opt1.json');
+  if (files.includes('timeline-cold-open-opt2.json')) ordered.push('timeline-cold-open-opt2.json');
+  for (const f of files) {
+    if (f === 'timeline-cold-open-opt1.json' || f === 'timeline-cold-open-opt2.json') continue;
+    if (hasOpt && f === 'timeline-cold-open.json') continue;
+    ordered.push(f);
+  }
+
+  const chapters = ordered.map((file) => {
+    const timelinePath = path.join(epDir, file);
+    let data = {};
+    try {
+      data = JSON.parse(fs.readFileSync(timelinePath, 'utf8').replace(/^\uFEFF/, ''));
+    } catch {
+      data = {};
+    }
+    const shots = Array.isArray(data.shots) ? data.shots : [];
+    const animCount = shots.filter((s) => Boolean(s.anim)).length;
+    const overlayCount = shots.reduce((acc, s) => acc + (Array.isArray(s.emphasis) ? s.emphasis.length : 0), 0);
+    const sfxCount = Array.isArray(data.sfx) ? data.sfx.length : 0;
+    const segPath = getReelSegmentOutPath(epDir, file);
+    const segExists = fs.existsSync(segPath);
+    const segStat = segExists ? fs.statSync(segPath) : null;
+    const isColdOpen = file.startsWith('timeline-cold-open');
+    const chMatch = file.match(/^timeline-ch(\d+)-(.+)\.json$/i);
+    const label =
+      file === 'timeline-cold-open-opt1.json'
+        ? 'Cold Open — Opt 1 (Archival)'
+        : file === 'timeline-cold-open-opt2.json'
+        ? 'Cold Open — Opt 2 (Vector)'
+        : chMatch
+        ? `Ch ${chMatch[1]} — ${data.chapterTitle || chMatch[2].replace(/-/g, ' ')}`
+        : data.chapterTitle || file;
+
+    return {
+      file,
+      id: file.replace(/^timeline-/, '').replace(/\.json$/, ''),
+      label,
+      isColdOpen,
+      timelinePath,
+      segmentPath: segPath,
+      segmentExists: segExists,
+      segmentSizeMb: segStat ? Number((segStat.size / (1024 * 1024)).toFixed(1)) : 0,
+      segmentMtime: segStat ? segStat.mtimeMs : 0,
+      shotCount: shots.length,
+      animCount,
+      overlayCount,
+      sfxCount,
+      bgmFile: data.bgm ? path.basename(String(data.bgm)) : '',
+    };
+  });
+
+  const outDir = path.join(epDir, 'output');
+  const masters = [];
+  const masterCandidates = [
+    { id: 'opt2-youtube', opening: 'opt2', label: 'Final Opt 2 — YouTube Ready (Hemat)', file: 'ep01-final-opt2-1080p-youtube.mp4', recommended: true },
+    { id: 'opt2-master', opening: 'opt2', label: 'Final Opt 2 — Vector Opening (Master)', file: 'ep01-final-opt2-1080p.mp4', recommended: false },
+    { id: 'opt1-youtube', opening: 'opt1', label: 'Final Opt 1 — YouTube Ready (Hemat)', file: 'ep01-final-opt1-1080p-youtube.mp4', recommended: false },
+    { id: 'opt1-master', opening: 'opt1', label: 'Final Opt 1 — Archival Opening (Master)', file: 'ep01-final-opt1-1080p.mp4', recommended: false },
+  ];
+  for (const cand of masterCandidates) {
+    const p = path.join(outDir, cand.file);
+    if (fs.existsSync(p)) {
+      const st = fs.statSync(p);
+      masters.push({
+        id: cand.id,
+        opening: cand.opening,
+        label: cand.label,
+        name: cand.file,
+        path: p,
+        exists: true,
+        recommended: cand.recommended,
+        sizeMb: Number((st.size / (1024 * 1024)).toFixed(1)),
+        mtime: st.mtimeMs,
+      });
+    }
+  }
+  // Fallback for future episodes with different slug prefix (*-final-*.mp4)
+  if (masters.length === 0 && fs.existsSync(outDir)) {
+    for (const f of fs.readdirSync(outDir).filter((x) => /-final-.*\.mp4$/i.test(x)).sort()) {
+      const p = path.join(outDir, f);
+      const st = fs.statSync(p);
+      masters.push({
+        id: f,
+        opening: f.includes('opt1') ? 'opt1' : 'opt2',
+        label: f,
+        name: f,
+        path: p,
+        exists: true,
+        recommended: f.includes('youtube'),
+        sizeMb: Number((st.size / (1024 * 1024)).toFixed(1)),
+        mtime: st.mtimeMs,
+      });
+    }
+  }
+
+  let auditOpt1 = { totalShots: 0, uniqueAssets: 0, duplicates: [] };
+  let auditOpt2 = { totalShots: 0, uniqueAssets: 0, duplicates: [] };
+  try {
+    auditOpt1 = auditZeroReuse(epDir, 'opt1');
+    auditOpt2 = auditZeroReuse(epDir, 'opt2');
+  } catch {
+    // episode may not have timelines yet
+  }
+
+  const chaptersTxtPath = path.join(outDir, 'chapters.txt');
+  const subtitlesSrtPath = path.join(outDir, 'subtitles-en.srt');
+  const review = readReelReview(epDir);
+
+  return {
+    epDir,
+    chapters,
+    masters,
+    metaFiles: {
+      chaptersTxt: fs.existsSync(chaptersTxtPath) ? chaptersTxtPath : '',
+      subtitlesSrt: fs.existsSync(subtitlesSrtPath) ? subtitlesSrtPath : '',
+    },
+    review,
+    audit: {
+      opt1: auditOpt1,
+      opt2: auditOpt2,
+    },
+  };
+}
+
+function readReelReview(epDir) {
+  const jsonPath = path.join(epDir, 'review-notes.json');
+  if (!fs.existsSync(jsonPath)) {
+    return { updatedAt: '', statuses: {}, notes: [] };
+  }
+  try {
+    const raw = JSON.parse(fs.readFileSync(jsonPath, 'utf8').replace(/^\uFEFF/, ''));
+    return {
+      updatedAt: raw.updatedAt || '',
+      statuses: raw.statuses && typeof raw.statuses === 'object' ? raw.statuses : {},
+      notes: Array.isArray(raw.notes) ? raw.notes : [],
+    };
+  } catch {
+    return { updatedAt: '', statuses: {}, notes: [] };
+  }
+}
+
+function writeReelReview(epDir, body) {
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    statuses: body?.statuses && typeof body.statuses === 'object' ? body.statuses : {},
+    notes: Array.isArray(body?.notes)
+      ? body.notes.map((n) => ({
+          id: String(n.id || `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
+          targetId: String(n.targetId || 'general'),
+          targetLabel: String(n.targetLabel || 'General'),
+          timeSec: n.timeSec !== null && n.timeSec !== undefined && n.timeSec !== '' ? Number(Number(n.timeSec).toFixed(2)) : null,
+          timeLabel: String(n.timeLabel || ''),
+          text: String(n.text || '').trim(),
+          done: Boolean(n.done),
+          createdAt: n.createdAt || new Date().toISOString(),
+        })).filter((n) => n.text.length > 0)
+      : [],
+  };
+  fs.writeFileSync(path.join(epDir, 'review-notes.json'), JSON.stringify(payload, null, 2), 'utf8');
+
+  // Also write human/agent-readable review-notes.md in the Shared Workspace!
+  const openNotes = payload.notes.filter((n) => !n.done);
+  const doneNotes = payload.notes.filter((n) => n.done);
+  const md = [
+    `# Review & Catatan Revisi (${path.basename(epDir)})`,
+    `Updated: ${payload.updatedAt}`,
+    '',
+    '## Status Approval Bab',
+    ...Object.entries(payload.statuses).map(([k, v]) => `- **${k}**: ${v}`),
+    '',
+    `## Catatan Revisi Aktif (${openNotes.length})`,
+    ...(openNotes.length
+      ? openNotes.map((n) => `- [ ] **[${n.targetLabel}${n.timeLabel ? ` @ ${n.timeLabel}` : ''}]** ${n.text}`)
+      : ['- *(Tidak ada revisi terbuka)*']),
+    '',
+    ...(doneNotes.length
+      ? [
+          `## Sudah Selesai (${doneNotes.length})`,
+          ...doneNotes.map((n) => `- [x] **[${n.targetLabel}${n.timeLabel ? ` @ ${n.timeLabel}` : ''}]** ${n.text}`),
+        ]
+      : []),
+  ].join('\n');
+  fs.writeFileSync(path.join(epDir, 'review-notes.md'), md + '\n', 'utf8');
+  return payload;
 }
 
 const app = express();
@@ -1350,7 +1633,116 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       return res.json({ jobId: job.id });
     }
 
+    if (type === 'reel-overlays' || type === 'reel-anim' || type === 'reel-assemble' || type === 'reel-build-chapter') {
+      const timelineFile = path.basename(String(req.body?.timelineFile || ''));
+      if (!/^timeline-.*\.json$/i.test(timelineFile)) {
+        return res.status(400).json({ error: 'timelineFile tidak valid (harus timeline-*.json)' });
+      }
+      const timelinePath = path.join(epDir, timelineFile);
+      if (!fs.existsSync(timelinePath)) {
+        return res.status(404).json({ error: `Timeline tidak ditemukan: ${timelineFile}` });
+      }
+      const segOut = getReelSegmentOutPath(epDir, timelineFile);
+      fs.mkdirSync(path.dirname(segOut), { recursive: true });
+
+      if (type === 'reel-overlays') {
+        const args = [path.join(STUDIO_ROOT, 'tools', 'render-reel-overlays.mjs'), '--timeline', timelinePath];
+        const job = createJob(type, channel, slug, process.execPath, args, (code) => (code === 0 ? { timelineFile } : null));
+        return res.json({ jobId: job.id });
+      }
+      if (type === 'reel-anim') {
+        const args = [path.join(STUDIO_ROOT, 'tools', 'render-reel-anim.mjs'), '--spec', timelinePath];
+        if (req.body?.skipExisting !== false) args.push('--skip-existing');
+        const job = createJob(type, channel, slug, process.execPath, args, (code) => (code === 0 ? { timelineFile } : null));
+        return res.json({ jobId: job.id });
+      }
+      if (type === 'reel-assemble') {
+        const args = [path.join(STUDIO_ROOT, 'tools', 'assemble-reel.mjs'), '--timeline', timelinePath, '--out', segOut];
+        const job = createJob(type, channel, slug, process.execPath, args, (code) =>
+          code === 0 && fs.existsSync(segOut) ? { outFile: segOut, timelineFile } : null
+        );
+        return res.json({ jobId: job.id });
+      }
+      // reel-build-chapter: overlays -> anim (--skip-existing) -> assemble
+      const steps = [
+        {
+          label: `Render Overlays (${timelineFile})`,
+          cmd: process.execPath,
+          args: [path.join(STUDIO_ROOT, 'tools', 'render-reel-overlays.mjs'), '--timeline', timelinePath],
+        },
+        {
+          label: `Render Animasi 2D (${timelineFile})`,
+          cmd: process.execPath,
+          args: [
+            path.join(STUDIO_ROOT, 'tools', 'render-reel-anim.mjs'),
+            '--spec',
+            timelinePath,
+            ...(req.body?.forceAnim ? [] : ['--skip-existing']),
+          ],
+        },
+        {
+          label: `Assemble Segmen (${path.basename(segOut)})`,
+          cmd: process.execPath,
+          args: [path.join(STUDIO_ROOT, 'tools', 'assemble-reel.mjs'), '--timeline', timelinePath, '--out', segOut],
+        },
+      ];
+      const job = createJobSequence(type, channel, slug, steps, (code) =>
+        code === 0 && fs.existsSync(segOut) ? { outFile: segOut, timelineFile } : null
+      );
+      return res.json({ jobId: job.id });
+    }
+
+    if (type === 'reel-stitch') {
+      const opening = req.body?.opening === 'opt1' ? 'opt1' : 'opt2';
+      const mode = req.body?.mode === 'youtube' ? 'youtube' : 'copy';
+      const args = [
+        path.join(STUDIO_ROOT, 'tools', 'stitch-reel.mjs'),
+        '--ep', epDir,
+        '--opening', opening,
+        '--mode', mode,
+      ];
+      const job = createJob(type, channel, slug, process.execPath, args, (code) => {
+        if (code !== 0) return null;
+        const st = readReelEconomyState(epDir);
+        const m = st.masters.find((x) => x.opening === opening && (mode === 'youtube' ? x.name.includes('youtube') : !x.name.includes('youtube'))) || st.masters[0];
+        return m?.exists ? { outFile: m.path, opening, mode } : { opening, mode };
+      });
+      return res.json({ jobId: job.id });
+    }
+
     return res.status(400).json({ error: `Unknown job type: ${type}` });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// === API: REEL ECONOMY LONG-FORM STATE, ZERO-REUSE AUDIT & REVIEW NOTES ===
+app.get('/api/projects/:channel/:slug/reel-economy', (req, res) => {
+  try {
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    res.json(readReelEconomyState(epDir));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/projects/:channel/:slug/reel-review', (req, res) => {
+  try {
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    res.json(readReelReview(epDir));
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/projects/:channel/:slug/reel-review', (req, res) => {
+  try {
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    const saved = writeReelReview(epDir, req.body || {});
+    res.json(saved);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

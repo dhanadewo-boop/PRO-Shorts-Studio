@@ -30,6 +30,7 @@ import ThumbnailPanel from './components/ThumbnailPanel.jsx';
 import PublishPackPanel from './components/PublishPackPanel.jsx';
 import StockPickerModal from './components/StockPickerModal.jsx';
 import BeatAssemblerPanel from './components/BeatAssemblerPanel.jsx';
+import ReelScreeningRoom from './components/ReelScreeningRoom.jsx';
 import ReplaceSlotSection from './components/ReplaceSlotSection.jsx';
 import ChannelLauncher, { CHANNEL_PROFILES } from './components/ChannelLauncher.jsx';
 import ChannelWorkflowGuide, { CHANNEL_WORKFLOWS } from './components/ChannelWorkflowGuide.jsx';
@@ -126,7 +127,7 @@ function readWorkflowChecks(ch, slug) {
 function readSavedBottomTab() {
   try {
     const v = localStorage.getItem(STORAGE_KEYS.bottomTab);
-    if (['words', 'assemble', 'thumbnail', 'console'].includes(v)) return v;
+    if (['words', 'assemble', 'longform', 'thumbnail', 'console'].includes(v)) return v;
   } catch {
     // ignore
   }
@@ -159,6 +160,7 @@ export default function App() {
   const [duration, setDuration] = useState(25);
   const [isPlaying, setIsPlaying] = useState(false);
   const [previewSource, setPreviewSource] = useState('edit');
+  const [overridePreview, setOverridePreview] = useState(null);
   const [outputBust, setOutputBust] = useState(Date.now());
   const [audioBust, setAudioBust] = useState(Date.now());
   const seekAudioRef = useRef(null);
@@ -208,6 +210,10 @@ export default function App() {
     setIsPlaying(false);
     setCurrentTime(0);
     setPreviewSource('edit');
+    setOverridePreview(null);
+    if (ch === 'reel-economy') {
+      setBottomTab('longform');
+    }
     if (st.wordsData?.audio_duration) {
       setDuration(st.wordsData.audio_duration);
     } else {
@@ -285,7 +291,11 @@ export default function App() {
     setChannel(ch);
     setShowWorkflow(true);
     setShowNewForm(false);
-    if (ch !== 'daily-psychology' && bottomTab === 'assemble') {
+    if (ch === 'reel-economy') {
+      setBottomTab('longform');
+    } else if (ch !== 'daily-psychology' && bottomTab === 'assemble') {
+      setBottomTab('words');
+    } else if (ch !== 'reel-economy' && bottomTab === 'longform') {
       setBottomTab('words');
     }
     const listForCh = projects.filter((p) => p.channel === ch);
@@ -497,6 +507,15 @@ export default function App() {
             }
             if (type === 'finish') setPreviewSource('final');
             if (type === 'thumbnail') setBottomTab('thumbnail');
+            if (type.startsWith('reel-')) {
+              setBottomTab('longform');
+              if (info.result?.outFile) {
+                setOverridePreview({
+                  path: info.result.outFile,
+                  label: info.result.opening ? `Master ${info.result.opening.toUpperCase()}` : info.result.timelineFile || 'Segmen',
+                });
+              }
+            }
           } else {
             notify(`Job "${type}" gagal (exit ${info.exitCode}). Cek Console Log.`, 'err');
           }
@@ -722,7 +741,33 @@ export default function App() {
         />
       )}
 
-      {/* === 4-PANEL STUDIO WORKSPACE === */}
+      {/* === WORKSPACE: REEL ECONOMY SCREENING ROOM (16:9) vs 4-PANEL SHORTS STUDIO (9:16) === */}
+      {isReelEconomy ? (
+        <ReelScreeningRoom
+          channel={channel}
+          activeSlug={activeSlug}
+          channelProjects={channelProjects}
+          nextNumber={nextNumbers[channel] || 2}
+          showNewForm={showNewForm}
+          newTitle={newTitle}
+          onToggleNewForm={() => setShowNewForm((s) => !s)}
+          onChangeNewTitle={setNewTitle}
+          onCreateEpisode={handleCreateEpisode}
+          onSelectEpisode={(ch, sl) => {
+            setActiveSlug(sl);
+            loadEpisode(ch, sl);
+          }}
+          hasPublishPack={Boolean(episodeState?.publishPack?.content?.trim())}
+          onOpenPublishPack={() => setShowPublishModal(true)}
+          onOpenFolder={handleOpenFolder}
+          onRunJob={runJob}
+          isBusy={Boolean(busyJob)}
+          busyJob={busyJob}
+          logs={logs}
+          refreshToken={outputBust}
+          notify={notify}
+        />
+      ) : (
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* PANEL 1: Episodes + Media + Script */}
         <aside className="w-64 xl:w-72 shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
@@ -1393,12 +1438,19 @@ export default function App() {
             previewSource={previewSource}
             onChangePreviewSource={(src) => {
               setIsPlaying(false);
+              setOverridePreview(null);
               setPreviewSource(src);
             }}
             outputBust={outputBust}
+            overrideVideo={overridePreview}
+            onClearOverride={() => {
+              setIsPlaying(false);
+              setOverridePreview(null);
+            }}
           />
         </section>
       </div>
+      )}
 
       {/* Stock Picker Modal (Pexels + Pixabay) */}
       {project && (

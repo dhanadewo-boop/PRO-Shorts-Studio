@@ -23,6 +23,16 @@ export const api = {
     }),
   getProject: (channel, slug) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}`),
+  getReelEconomy: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/reel-economy`),
+  getReelReview: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/reel-review`),
+  saveReelReview: (channel, slug, review) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/reel-review`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(review),
+    }),
   saveProject: (channel, slug, { project, script }) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}`, {
       method: 'PUT',

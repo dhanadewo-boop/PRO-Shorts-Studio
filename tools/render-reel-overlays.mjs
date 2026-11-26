@@ -273,6 +273,146 @@ function buildOverlayPageHtml(W, H) {
     margin-top: 14px;
     text-transform: uppercase;
   }
+
+  /* Style 4: Editorial Pull-Quote Card (historical quotes by Lamont, Babson, Fisher, FDR, Cantor) */
+  .quote-wrap {
+    position: absolute;
+    max-width: 920px;
+    padding: 26px 40px 26px 36px;
+    border-left: 7px solid #F5C831;
+    border-radius: 0 14px 14px 0;
+    background: linear-gradient(100deg, rgba(8, 13, 15, 0.92) 0%, rgba(12, 20, 22, 0.82) 100%);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  }
+  .quote-wrap.tone-crimson { border-left-color: #E0483B; }
+  .quote-mark {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: 74px;
+    line-height: 0.5;
+    color: #F5C831;
+    opacity: 0.85;
+    margin-bottom: 10px;
+  }
+  .quote-wrap.tone-crimson .quote-mark { color: #FF5B4D; }
+  .quote-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 46px;
+    line-height: 1.18;
+    color: #F5F0E4;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+  }
+  .quote-attr {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.16em;
+    color: #D4A63A;
+    margin-top: 14px;
+    text-transform: uppercase;
+  }
+
+  /* Style 5: Archival Highlighter Swipe (Johnny Harris / Vox marker emphasis) */
+  .highlight-wrap {
+    position: absolute;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .highlight-kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 21px;
+    letter-spacing: 0.18em;
+    color: #F5F0E4;
+    background: rgba(8, 12, 14, 0.86);
+    padding: 6px 14px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .highlight-bar {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 56px;
+    letter-spacing: 0.03em;
+    color: #0B1113;
+    background: #F5C831;
+    padding: 10px 26px;
+    border-radius: 4px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .highlight-bar.tone-crimson { background: #E0483B; color: #FFF7ED; }
+  .highlight-bar.tone-green   { background: #34B371; color: #091310; }
+
+  /* Style 6: Vintage Wall Street Ticker Tape Lower-Third Strip */
+  .ticker-wrap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    height: 76px;
+    background: linear-gradient(90deg, rgba(10, 15, 16, 0.94) 0%, rgba(16, 25, 24, 0.90) 85%, rgba(10, 15, 16, 0) 100%);
+    border-top: 2px solid rgba(212, 166, 58, 0.65);
+    border-bottom: 2px solid rgba(212, 166, 58, 0.35);
+    display: flex;
+    align-items: center;
+    padding-left: 72px;
+    gap: 24px;
+  }
+  .ticker-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    background: #C83E32;
+    color: #FFF7ED;
+    padding: 8px 16px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .ticker-tag.tone-gold { background: #F5C831; color: #0B1113; }
+  .ticker-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.08em;
+    color: #F5F0E4;
+    text-transform: uppercase;
+  }
+
+  /* Style 7: Minimal Netflix Documentary Lower-Third Callout (sleek vertical bar, no box!) */
+  .callout-wrap {
+    position: absolute;
+    left: 78px;
+    bottom: 84px;
+    padding: 10px 26px 10px 24px;
+    border-left: 6px solid #D4A63A;
+    background: linear-gradient(90deg, rgba(6, 10, 12, 0.78) 0%, rgba(6, 10, 12, 0.38) 78%, rgba(6, 10, 12, 0) 100%);
+  }
+  .callout-wrap.tone-crimson { border-left-color: #E0483B; }
+  .callout-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: 52px;
+    color: #F5F0E4;
+    line-height: 1.05;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
+  }
+  .callout-role {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: 0.16em;
+    color: #F5C831;
+    margin-top: 6px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  }
 </style>
 </head>
 <body>
@@ -377,6 +517,58 @@ window.renderOverlay = function(cue) {
       '<div class="editorial-title">' + escapeHtml(cue.text) + '</div>' +
       '<div class="editorial-rule"></div>' +
       (cue.subtitle ? '<div class="editorial-sub">' + escapeHtml(cue.subtitle) + '</div>' : '');
+    stage.appendChild(el);
+    return;
+  }
+
+  if (cue.style === 'quote') {
+    const el = document.createElement('div');
+    el.className = 'quote-wrap' + (cue.tone === 'crimson' ? ' tone-crimson' : '');
+    const pos = cue.position || 'top-right';
+    if (pos === 'top-right') { el.style.right = '76px'; el.style.top = '96px'; }
+    else if (pos === 'lower-left') { el.style.left = '76px'; el.style.bottom = '86px'; }
+    else { el.style.left = '50%'; el.style.top = '50%'; el.style.transform = 'translate(-50%, -50%)'; }
+    el.innerHTML =
+      '<div class="quote-mark">“</div>' +
+      '<div class="quote-text">' + escapeHtml(cue.text) + '</div>' +
+      (cue.kicker ? '<div class="quote-attr">— ' + escapeHtml(cue.kicker) + '</div>' : '');
+    stage.appendChild(el);
+    return;
+  }
+
+  if (cue.style === 'highlight') {
+    const el = document.createElement('div');
+    el.className = 'highlight-wrap';
+    const pos = cue.position || 'top-right';
+    if (pos === 'top-right') { el.style.right = '84px'; el.style.top = '104px'; el.style.alignItems = 'flex-end'; }
+    else if (pos === 'lower-left') { el.style.left = '76px'; el.style.bottom = '84px'; }
+    else if (pos === 'center') { el.style.left = '50%'; el.style.top = '50%'; el.style.transform = 'translate(-50%, -50%)'; el.style.alignItems = 'center'; }
+    const toneCls = cue.tone === 'crimson' ? ' tone-crimson' : (cue.tone === 'green' ? ' tone-green' : '');
+    const fs = cue.fontSize ? (' style="font-size:' + Number(cue.fontSize) + 'px"') : '';
+    el.innerHTML =
+      (cue.kicker ? '<div class="highlight-kicker">' + escapeHtml(cue.kicker) + '</div>' : '') +
+      '<div class="highlight-bar' + toneCls + '"' + fs + '>' + escapeHtml(cue.text) + '</div>';
+    stage.appendChild(el);
+    return;
+  }
+
+  if (cue.style === 'ticker') {
+    const el = document.createElement('div');
+    el.className = 'ticker-wrap';
+    const tagCls = cue.tone === 'gold' ? ' tone-gold' : '';
+    el.innerHTML =
+      '<div class="ticker-tag' + tagCls + '">' + escapeHtml(cue.kicker || 'NYSE TICKER') + '</div>' +
+      '<div class="ticker-text">' + escapeHtml(cue.text) + '</div>';
+    stage.appendChild(el);
+    return;
+  }
+
+  if (cue.style === 'callout') {
+    const el = document.createElement('div');
+    el.className = 'callout-wrap' + (cue.tone === 'crimson' ? ' tone-crimson' : '');
+    el.innerHTML =
+      '<div class="callout-name">' + escapeHtml(cue.text) + '</div>' +
+      (cue.kicker ? '<div class="callout-role">' + escapeHtml(cue.kicker) + '</div>' : '');
     stage.appendChild(el);
   }
 };

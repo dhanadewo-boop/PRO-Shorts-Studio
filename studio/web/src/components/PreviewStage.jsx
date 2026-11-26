@@ -81,6 +81,8 @@ export default function PreviewStage({
   previewSource,
   onChangePreviewSource,
   outputBust,
+  overrideVideo = null,
+  onClearOverride = null,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -120,12 +122,13 @@ export default function PreviewStage({
   }, [stageW, stageH]);
 
   const latestOutput = outputs?.[0] || null;
-  const activeVideoSrc =
-    previewSource === 'final' && latestOutput
-      ? mediaUrl(latestOutput.path, outputBust)
-      : project?.videoPath
-      ? mediaUrl(project.videoPath, outputBust)
-      : '';
+  const activeVideoSrc = overrideVideo?.path
+    ? mediaUrl(overrideVideo.path, outputBust)
+    : previewSource === 'final' && latestOutput
+    ? mediaUrl(latestOutput.path, outputBust)
+    : project?.videoPath
+    ? mediaUrl(project.videoPath, outputBust)
+    : '';
 
   const sceneName = project?.scenePath ? project.scenePath.split(/[\\/]/).pop() : '';
 
@@ -138,11 +141,11 @@ export default function PreviewStage({
     return idx >= 0 ? { ...project.replaces[idx], index: idx } : null;
   }, [project?.replaces, currentTime, previewSource]);
 
-  // Sync main <video> to master clock when VO audio drives playback (or final mode)
+  // Sync main <video> to master clock when VO audio drives playback (or final/override mode)
   useEffect(() => {
     const v = videoRef.current;
     if (!v || !activeVideoSrc) return;
-    if (previewSource === 'final') {
+    if (previewSource === 'final' || overrideVideo?.path) {
       if (isPlaying && v.paused) v.play().catch(() => {});
       if (!isPlaying && !v.paused) v.pause();
       if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > 0.45) {
@@ -215,7 +218,7 @@ export default function PreviewStage({
     }
   }, [currentTime, previewSource]);
 
-  const showOverlayText = previewSource !== 'final';
+  const showOverlayText = previewSource !== 'final' && !overrideVideo?.path;
   const hookVisible =
     showOverlayText &&
     project?.hook?.trim() &&
@@ -292,6 +295,16 @@ export default function PreviewStage({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {overrideVideo?.path && (
+            <button
+              type="button"
+              onClick={() => onClearOverride?.()}
+              className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 truncate max-w-44 cursor-pointer"
+              title={`Sedang memutar: ${overrideVideo.label || overrideVideo.path} (klik untuk kembali)`}
+            >
+              ▶ {overrideVideo.label || 'Bab'} ×
+            </button>
+          )}
           {activeReplace && (
             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
               Rep #{activeReplace.index + 1}
@@ -353,8 +366,8 @@ export default function PreviewStage({
                 key={activeVideoSrc}
                 ref={videoRef}
                 src={activeVideoSrc}
-                muted={previewSource === 'edit' && hasAudioMaster}
-                loop={previewSource === 'edit'}
+                muted={!overrideVideo?.path && previewSource === 'edit' && hasAudioMaster}
+                loop={!overrideVideo?.path && previewSource === 'edit'}
                 playsInline
                 preload="auto"
                 onCanPlay={(e) => {
@@ -363,12 +376,12 @@ export default function PreviewStage({
                   }
                 }}
                 onLoadedMetadata={(e) => {
-                  if (!hasAudioMaster || previewSource === 'final') {
+                  if (overrideVideo?.path || !hasAudioMaster || previewSource === 'final') {
                     onVideoDuration?.(e.currentTarget.duration || 0);
                   }
                 }}
                 onTimeUpdate={(e) => {
-                  if (!hasAudioMaster || previewSource === 'final') {
+                  if (overrideVideo?.path || !hasAudioMaster || previewSource === 'final') {
                     onVideoTimeUpdate?.(e.currentTarget.currentTime);
                   }
                 }}

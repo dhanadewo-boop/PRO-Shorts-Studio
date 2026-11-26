@@ -281,7 +281,30 @@ function drawHandRect(x, y, w, h, prog, color, width, boilSeed, fill = null) {
   drawHandLine(x, y + h, x, y, p * 4 - 3, color, width, boilSeed + 4, 2.0);
 }
 
-function drawStickman(cx, cy, scale, pose, prog, boilSeed) {
+function drawHat(cx, headY, scale, hatType, boilSeed) {
+  if (!hatType) return;
+  const col = '#141414';
+  const topY = headY - 54 * scale;
+  ctx.save();
+  if (hatType === 'tophat') {
+    // Wealthy 1929 Banker / Insider Top Hat
+    drawHandLine(cx - 58 * scale, topY + 6 * scale, cx + 58 * scale, topY + 6 * scale, 1, col, 9 * scale, boilSeed + 1, 1.8);
+    drawHandRect(cx - 36 * scale, topY - 62 * scale, 72 * scale, 66 * scale, 1, col, 7 * scale, boilSeed + 2, '#1A1A1A');
+    ctx.fillStyle = '#D4A63A';
+    ctx.fillRect(cx - 34 * scale, topY - 12 * scale, 68 * scale, 10 * scale);
+  } else if (hatType === 'fedora') {
+    // Classic 1929 Wall Street Fedora
+    drawHandLine(cx - 64 * scale, topY + 8 * scale, cx + 64 * scale, topY + 8 * scale, 1, col, 9 * scale, boilSeed + 3, 2.0);
+    drawHandRect(cx - 38 * scale, topY - 30 * scale, 76 * scale, 36 * scale, 1, col, 7 * scale, boilSeed + 4, '#27272A');
+  } else if (hatType === 'cap') {
+    // 1920s Flat Cap / Newsboy Cap
+    drawHandLine(cx - 48 * scale, topY + 8 * scale, cx + 64 * scale, topY + 6 * scale, 1, col, 8 * scale, boilSeed + 5, 1.6);
+    drawHandRect(cx - 44 * scale, topY - 22 * scale, 82 * scale, 28 * scale, 1, col, 6 * scale, boilSeed + 6, '#374151');
+  }
+  ctx.restore();
+}
+
+function drawStickman(cx, cy, scale, pose, prog, boilSeed, hatType = null) {
   const p = clamp(prog);
   if (p <= 0) return;
   const col = '#141414';
@@ -291,8 +314,9 @@ function drawStickman(cx, cy, scale, pose, prog, boilSeed) {
   const neckY = headY + headR;
   const hipY = cy + 35 * scale;
 
-  // Head
+  // Head + optional 1929 hat prop
   drawHandCircle(cx, headY, headR, p * 3.0, col, lw, boilSeed + 10, 2.6);
+  if (hatType && p > 0.35) drawHat(cx, headY, scale, hatType, boilSeed + 90);
   // Face expression
   if (p > 0.32) {
     const fp = clamp((p - 0.32) / 0.25);
@@ -486,6 +510,488 @@ function renderStickmanSketch(t) {
       ctx.fillText(SPEC.stamp || 'SOLD FOR $1', 0, 4);
       ctx.restore();
     }
+  } else if (SPEC.variant === 'buy-on-credit') {
+    // Ch 1: Stickman wearing 1920s cap + detailed Model T with animated spinning spoke wheels
+    const happy = t >= 6.5;
+    drawStickman(390, 650, 1.05, happy ? 'celebrate' : 'offer', t / 1.0, boil, 'cap');
+
+    const carP = clamp((t - 0.6) / 1.1);
+    if (carP > 0) {
+      const cx = 1320, cy = 580;
+      const bounce = happy ? Math.sin(t * 14) * 3.5 : 0;
+      ctx.save();
+      ctx.translate(0, bounce);
+      drawHandRect(cx - 210, cy - 35, 420, 95, carP, '#141414', 9, boil + 31, 'rgba(30,41,59,0.10)');
+      drawHandRect(cx - 125, cy - 135, 235, 102, carP - 0.15, '#141414', 9, boil + 35, 'rgba(255,255,255,0.52)');
+      // Headlight beam when happy
+      if (happy) {
+        ctx.fillStyle = 'rgba(245, 200, 49, 0.25)';
+        ctx.beginPath(); ctx.moveTo(cx + 215, cy - 12); ctx.lineTo(cx + 340, cy - 58); ctx.lineTo(cx + 340, cy + 36); ctx.closePath(); ctx.fill();
+      }
+      // Spinning wheels
+      [-125, 125].forEach((wx, wi) => {
+        drawHandCircle(cx + wx, cy + 72, 46, carP - 0.25, '#141414', 10, boil + 41 + wi, 2.0);
+        if (carP > 0.6) {
+          const rot = happy ? t * 7 : 0;
+          for (let sp = 0; sp < 4; sp++) {
+            const a = rot + (sp * Math.PI) / 2;
+            drawHandLine(cx + wx, cy + 72, cx + wx + Math.cos(a) * 34, cy + 72 + Math.sin(a) * 34, 1, '#374151', 4, boil + 50 + sp, 0.8);
+          }
+        }
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = clamp((t - 1.2) / 0.5);
+      ctx.font = '700 30px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('1920s MODEL T', cx, cy + 160);
+      ctx.restore();
+    }
+
+    // Little money down + monthly payment boxes
+    const downP = easeOutBack((t - 2.6) / 0.55);
+    if (downP > 0) {
+      ctx.save();
+      ctx.translate(770, 445);
+      ctx.scale(downP, downP);
+      drawHandRect(-135, -58, 270, 116, 1, '#197A42', 8, boil + 55, 'rgba(25,122,66,0.12)');
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.fillText('$ DOWN', 0, -4);
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('LITTLE UP FRONT', 0, 34);
+      ctx.restore();
+    }
+    const moP = easeOutBack((t - 4.4) / 0.55);
+    if (moP > 0) {
+      ctx.save();
+      ctx.translate(770, 610);
+      ctx.scale(moP, moP);
+      drawHandRect(-135, -58, 270, 116, 1, '#B45309', 8, boil + 65, 'rgba(217,119,6,0.12)');
+      ctx.font = '900 42px "Inter", sans-serif';
+      ctx.fillStyle = '#B45309';
+      ctx.textAlign = 'center';
+      ctx.fillText('+ MONTHLY', 0, -4);
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('PAYMENTS LATER', 0, 34);
+      ctx.restore();
+    }
+    const stP = easeOutBack((t - 7.5) / 0.45);
+    if (stP > 0) {
+      ctx.save();
+      ctx.translate(1280, 860);
+      ctx.rotate(-0.05);
+      ctx.scale(stP, stP);
+      ctx.strokeStyle = '#197A42';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(-320, -48, 640, 96);
+      ctx.font = '700 54px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DRIVE IT HOME TODAY!', 0, 4);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'margin-magic') {
+    // Ch 2: TWO stickmen — Investor (left) + Top-Hat Broker (right) handing over $900 loan!
+    const celebrate = t >= 17.0;
+    drawStickman(270, 680, 0.92, celebrate ? 'celebrate' : 'offer', t / 1.0, boil, 'cap');
+    // Broker in Top Hat appears at t=5.2s on far right!
+    if (t >= 5.0) {
+      drawStickman(1740, 680, 0.88, 'smug', (t - 5.0) / 0.8, boil + 200, 'tophat');
+      ctx.save();
+      ctx.globalAlpha = clamp((t - 5.4) / 0.5);
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.fillText('BROKER', 1740, 880);
+      ctx.restore();
+    }
+
+    // Box 1: $100 YOUR CASH
+    const b1 = easeOutBack((t - 0.8) / 0.6);
+    if (b1 > 0) {
+      ctx.save();
+      ctx.translate(650, 430);
+      ctx.scale(b1, b1);
+      drawHandRect(-130, -90, 260, 180, 1, '#197A42', 8, boil + 11, 'rgba(25,122,66,0.12)');
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('YOUR CASH', 0, -42);
+      ctx.font = '900 84px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.fillText('$100', 0, 44);
+      ctx.restore();
+    }
+
+    // Plus sign + Box 2: $900 BROKER LOAN
+    const b2 = easeOutBack((t - 5.4) / 0.6);
+    if (b2 > 0) {
+      ctx.save();
+      ctx.font = '900 72px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.fillText('+', 835, 452);
+      ctx.translate(1035, 430);
+      ctx.scale(b2, b2);
+      drawHandRect(-145, -90, 290, 180, 1, '#B45309', 8, boil + 21, 'rgba(217,119,6,0.12)');
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.fillText('BROKER LOAN (90%)', 0, -42);
+      ctx.font = '900 84px "Inter", sans-serif';
+      ctx.fillStyle = '#B45309';
+      ctx.fillText('$900', 0, 44);
+      ctx.restore();
+    }
+
+    // Equals -> $1,000 STOCK
+    const b3 = easeOutBack((t - 7.4) / 0.6);
+    if (b3 > 0) {
+      ctx.save();
+      ctx.font = '900 72px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.fillText('=', 1240, 452);
+      ctx.translate(1485, 430);
+      ctx.scale(b3, b3);
+      drawHandRect(-175, -90, 350, 180, 1, '#141414', 9, boil + 31, 'rgba(255,255,255,0.55)');
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('STOCK COLLATERAL', 0, -42);
+      ctx.font = '900 82px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('$1,000', 0, 44);
+      ctx.restore();
+    }
+
+    // Beat 2 (11.2s): Stock rises +20% -> $1,200
+    const riseP = easeOutCubic((t - 11.2) / 0.7);
+    if (riseP > 0) {
+      drawHandLine(1485, 535, 1485, 625, riseP, '#197A42', 9, boil + 45, 2.0);
+      ctx.save();
+      ctx.globalAlpha = riseP;
+      ctx.font = '900 36px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'right';
+      ctx.fillText('STOCK RISES +20%', 1455, 595);
+      drawHandRect(1310, 640, 350, 145, riseP, '#197A42', 9, boil + 52, 'rgba(25,122,66,0.14)');
+      ctx.font = '900 80px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.fillText('$1,200', 1485, 738);
+      ctx.restore();
+    }
+
+    // Beat 3 (15.5s): Repay $900 -> $100 TRIPLED TO $300!
+    const repP = easeOutBack((t - 15.5) / 0.65);
+    if (repP > 0) {
+      drawHandLine(1290, 715, 1145, 715, clamp((t - 15.3) / 0.45), '#141414', 8, boil + 60, 1.8);
+      ctx.save();
+      ctx.translate(840, 725);
+      ctx.scale(repP, repP);
+      drawHandRect(-280, -95, 560, 190, 1, '#197A42', 10, boil + 70, 'rgba(25,122,66,0.16)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('REPAY $900 LOAN → YOU KEEP:', 0, -44);
+      ctx.font = '900 78px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.fillText('$300  (3×!)', 0, 42);
+      ctx.restore();
+    }
+
+    // Final stamp: IT FELT LIKE MAGIC
+    const magP = easeOutBack((t - 19.8) / 0.45);
+    if (magP > 0) {
+      ctx.save();
+      ctx.translate(1120, 935);
+      ctx.rotate(-0.04);
+      ctx.scale(magP, magP);
+      ctx.strokeStyle = '#197A42';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(-330, -46, 660, 92);
+      ctx.font = '700 54px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('IT FELT LIKE MAGIC', 0, 4);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'margin-call-bomb') {
+    // Ch 2: Margin cuts both ways — shocked stickman + ringing 1929 rotary phone + bomb with lit fuse!
+    const shocked = t >= 2.8;
+    drawStickman(290, 675, 0.96, shocked ? 'shocked' : 'neutral', t / 0.9, boil, 'fedora');
+    // Ringing 1929 candlestick telephone icon when margin call hits (t >= 6.4)
+    if (t >= 6.4) {
+      const shake = Math.sin(t * 48) * 5;
+      ctx.save();
+      ctx.translate(455 + shake, 650);
+      drawHandRect(-28, 12, 56, 44, 1, '#141414', 6, boil + 111, '#27272A');
+      drawHandLine(0, 12, 0, -44, 1, '#141414', 8, boil + 112, 1.2);
+      drawHandCircle(0, -52, 18, 1, '#C83E32', 6, boil + 113, 1.4);
+      ctx.font = '700 22px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('RING!!', 0, -82);
+      ctx.restore();
+    }
+
+    // Beat 1 (0..6s): Stock falls -10% -> $100 WIPED OUT with giant red X
+    const d1 = easeOutCubic((t - 0.8) / 0.6);
+    if (d1 > 0) {
+      ctx.save();
+      ctx.globalAlpha = d1;
+      drawHandRect(560, 330, 360, 210, d1, '#141414', 8, boil + 15, 'rgba(255,255,255,0.5)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('STOCK FALLS -10%', 740, 385);
+      ctx.font = '900 94px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('$100', 740, 488);
+      ctx.restore();
+    }
+    const xP = clamp((t - 3.0) / 0.55);
+    if (xP > 0) {
+      drawHandLine(540, 315, 940, 555, xP * 2, '#C83E32', 16, boil + 22, 2.8);
+      drawHandLine(940, 315, 540, 555, xP * 2 - 1, '#C83E32', 16, boil + 23, 2.8);
+      ctx.save();
+      ctx.globalAlpha = clamp((t - 3.4) / 0.35);
+      ctx.font = '700 44px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('WIPED OUT!', 740, 610);
+      ctx.restore();
+    }
+
+    // Beat 2 (6.5..12.5s): MARGIN CALL stamp + forced selling
+    const mcP = easeOutBack((t - 6.5) / 0.5);
+    if (mcP > 0) {
+      ctx.save();
+      ctx.translate(740, 785);
+      ctx.rotate(-0.05);
+      ctx.scale(mcP, mcP);
+      drawHandRect(-245, -80, 490, 160, 1, '#C83E32', 10, boil + 40, 'rgba(200,62,50,0.12)');
+      ctx.font = '700 58px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('MARGIN CALL!', 0, -4);
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('PAY MORE CASH OR FORCED SALE', 0, 46);
+      ctx.restore();
+    }
+
+    // Beat 3 (12.5..18s): Hand-drawn round bomb with sputtering spark fuse!
+    const bmP = easeOutBack((t - 12.2) / 0.6);
+    if (bmP > 0) {
+      const bx = 1430, by = 620;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(bmP, bmP);
+      // Round black bomb body
+      ctx.fillStyle = '#181A1B';
+      ctx.beginPath(); ctx.arc(0, 0, 145, 0, Math.PI * 2); ctx.fill();
+      // Highlight arc
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 110, -2.5, -1.8); ctx.stroke();
+      // Cap
+      ctx.fillStyle = '#2B2E30';
+      ctx.fillRect(-34, -172, 68, 36);
+      // Curved fuse
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(0, -172);
+      ctx.quadraticCurveTo(55, -245, 130, -225);
+      ctx.stroke();
+      // Animated sputtering spark at fuse tip!
+      const spX = 130, spY = -225;
+      for (let s = 0; s < 8; s++) {
+        const ang = (s / 8) * Math.PI * 2 + t * 14;
+        const len = 18 + Math.abs(Math.sin(t * 24 + s * 2)) * 26;
+        ctx.strokeStyle = s % 2 === 0 ? '#F5C831' : '#EF4444';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(spX, spY);
+        ctx.lineTo(spX + Math.cos(ang) * len, spY + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#FFFBEB';
+      ctx.beginPath(); ctx.arc(spX, spY, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      const lblP = easeOutCubic((t - 14.5) / 0.5);
+      ctx.save();
+      ctx.globalAlpha = lblP;
+      ctx.font = '700 46px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('THE FUSE ON THE BOMB', bx, 845);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'stock-pool-rigged') {
+    // Ch 2: 4-step Wealthy Traders Stock Pool diagram on archival paper
+    const steps = [
+      { t: 1.5, num: '1', title: 'BUY QUIETLY', sub: 'Wealthy pool loads up', col: '#141414' },
+      { t: 5.0, num: '2', title: 'FAKE HYPE', sub: 'Trade among themselves + press', col: '#B45309' },
+      { t: 9.2, num: '3', title: 'PUBLIC RUSHES IN', sub: 'Everyday buyers pile in', col: '#197A42' },
+      { t: 12.6, num: '4', title: 'SELL AT THE TOP', sub: 'Everyone else holds the bag', col: '#C83E32' },
+    ];
+    // Cluster of 3 Top-Hat Wealthy Traders forming a secret pool!
+    drawStickman(165, 690, 0.72, 'smug', t / 0.9, boil + 1, 'tophat');
+    drawStickman(295, 675, 0.78, t >= 12.6 ? 'celebrate' : 'smug', (t - 0.25) / 0.9, boil + 2, 'tophat');
+    drawStickman(420, 695, 0.70, 'smug', (t - 0.5) / 0.9, boil + 3, 'tophat');
+    ctx.save();
+    ctx.globalAlpha = clamp(t / 0.8);
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('INSIDER POOL', 295, 895);
+    ctx.restore();
+    steps.forEach((st, idx) => {
+      const p = easeOutBack((t - st.t) / 0.55);
+      if (p <= 0) return;
+      const colIdx = idx % 2;
+      const rowIdx = Math.floor(idx / 2);
+      const bx = 760 + colIdx * 620;
+      const by = 430 + rowIdx * 285;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.scale(p, p);
+      drawHandRect(-250, -98, 500, 196, 1, st.col, 8.5, boil + idx * 17, 'rgba(255,255,255,0.52)');
+      ctx.font = '900 32px "IBM Plex Mono", monospace';
+      ctx.fillStyle = st.col;
+      ctx.textAlign = 'left';
+      ctx.fillText('STEP 0' + st.num, -218, -42);
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = st.col;
+      ctx.fillText(st.title, -218, 16);
+      ctx.font = '700 32px "Caveat", cursive';
+      ctx.fillStyle = '#374151';
+      ctx.fillText(st.sub, -218, 66);
+      ctx.restore();
+    });
+  } else if (SPEC.variant === 'whitney-205') {
+    // Ch 4: Tall Fedora Richard Whitney standing on NYSE trading post podium!
+    const win = t >= 12.2;
+    drawHandRect(245, 795, 230, 62, clamp(t / 0.5), '#141414', 8, boil + 150, 'rgba(30,41,59,0.14)');
+    ctx.font = '700 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#141414';
+    ctx.textAlign = 'center';
+    ctx.fillText('NYSE POST #2', 360, 834);
+    drawStickman(360, 625, 1.02, win ? 'celebrate' : 'offer', t / 0.9, boil, 'fedora');
+
+    const cardP = easeOutBack((t - 1.2) / 0.6);
+    if (cardP > 0) {
+      ctx.save();
+      ctx.translate(980, 460);
+      ctx.scale(cardP, cardP);
+      drawHandRect(-310, -125, 620, 250, 1, '#197A42', 9, boil + 31, 'rgba(25,122,66,0.12)');
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('U.S. STEEL  •  BID ABOVE MARKET', 0, -64);
+      ctx.font = '900 104px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.fillText('$205 / SH', 0, 28);
+      ctx.font = '700 34px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('× 10,000 SHARES', 0, 88);
+      ctx.restore();
+    }
+
+    const r2P = easeOutCubic((t - 7.8) / 0.65);
+    if (r2P > 0) {
+      ctx.save();
+      ctx.globalAlpha = r2P;
+      drawHandRect(1380, 355, 390, 210, r2P, '#141414', 8, boil + 45, 'rgba(255,255,255,0.5)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('CLOSING BELL', 1575, 415);
+      ctx.font = '900 76px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.fillText('ONLY -2%', 1575, 505);
+      ctx.restore();
+    }
+
+    const stP = easeOutBack((t - 12.0) / 0.45);
+    if (stP > 0) {
+      ctx.save();
+      ctx.translate(1060, 790);
+      ctx.rotate(-0.05);
+      ctx.scale(stP, stP);
+      ctx.strokeStyle = '#197A42';
+      ctx.lineWidth = 9;
+      ctx.strokeRect(-330, -52, 660, 104);
+      ctx.font = '700 60px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('THE PANIC BROKE!', 0, 4);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'bank-run-domino') {
+    // Ch 8: Why non-investors lost everything — Depositor -> Bank -> Speculator -> Crash -> Bank Run!
+    const nodes = [
+      { t: 0.6, x: 350, title: '1. FAMILIES', sub: 'Deposit savings', col: '#197A42' },
+      { t: 3.4, x: 760, title: '2. BANKS LENT', sub: 'To speculators', col: '#B45309' },
+      { t: 7.2, x: 1170, title: '3. NO INSURANCE', sub: 'Bets went bad', col: '#C83E32' },
+      { t: 11.4, x: 1580, title: '4. BANK RUNS', sub: 'Savings GONE!', col: '#C83E32' },
+    ];
+    nodes.forEach((nd, idx) => {
+      const p = easeOutBack((t - nd.t) / 0.55);
+      if (p <= 0) return;
+      if (idx > 0) {
+        drawHandLine(nodes[idx - 1].x + 150, 520, nd.x - 150, 520, clamp((t - nd.t + 0.35) / 0.4), '#141414', 8, boil + idx * 9, 1.8);
+      }
+      ctx.save();
+      ctx.translate(nd.x, 520);
+      ctx.scale(p, p);
+      drawHandRect(-148, -110, 296, 220, 1, nd.col, 8.5, boil + idx * 19, 'rgba(255,255,255,0.52)');
+      ctx.font = '900 32px "Inter", sans-serif';
+      ctx.fillStyle = nd.col;
+      ctx.textAlign = 'center';
+      ctx.fillText(nd.title, 0, -24);
+      ctx.font = '700 34px "Caveat", cursive';
+      ctx.fillStyle = '#1F2937';
+      ctx.fillText(nd.sub, 0, 44);
+      ctx.restore();
+    });
+    const stP = easeOutBack((t - 13.5) / 0.45);
+    if (stP > 0) {
+      // Hand-drawn tiny Bank Facade + CLOSED stamp next to banner!
+      drawHandRect(220, 745, 220, 145, stP, '#141414', 7, boil + 180, 'rgba(255,255,255,0.5)');
+      drawHandLine(205, 745, 330, 685, stP, '#141414', 7, boil + 181, 1.8);
+      drawHandLine(330, 685, 455, 745, stP, '#141414', 7, boil + 182, 1.8);
+      ctx.font = '900 32px "Inter", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('CLOSED', 330, 832);
+      ctx.save();
+      ctx.translate(1080, 820);
+      ctx.rotate(-0.025);
+      ctx.scale(stP, stP);
+      ctx.strokeStyle = '#C83E32';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(-450, -48, 900, 96);
+      ctx.font = '700 48px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ZERO DEPOSIT INSURANCE IN 1929', 0, 4);
+      ctx.restore();
+    }
   } else {
     // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
@@ -498,6 +1004,389 @@ function renderStickmanSketch(t) {
       ctx.fillStyle = '#374151';
       ctx.textAlign = 'center';
       ctx.fillText(SPEC.subtitle, W / 2, 935);
+      ctx.restore();
+    }
+  }
+}
+
+function renderChapterCard(t) {
+  // Compact 2.5-4s Archival Noir Chapter Opener Card
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 60, W * 0.5, H * 0.5, W * 0.72);
+  g.addColorStop(0, '#142422');
+  g.addColorStop(0.65, '#0B1312');
+  g.addColorStop(1, '#050808');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Faint ledger lines & editorial border
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.045)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(212, 166, 58, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 46, W - 112, H - 92);
+  ctx.restore();
+
+  const z = 1 + t * 0.015;
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(z, z);
+  ctx.translate(-W / 2, -H / 2);
+
+  const kP = easeOutCubic(t / 0.45);
+  ctx.save();
+  ctx.globalAlpha = kP;
+  ctx.font = '700 30px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.chapter || 'CHAPTER 01', W / 2, 410);
+  ctx.restore();
+
+  const hP = easeOutCubic((t - 0.18) / 0.55);
+  ctx.save();
+  ctx.globalAlpha = hP;
+  ctx.font = '900 116px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#F5F0E4';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(SPEC.title || 'THE PARTY', W / 2, 535 + (1 - hP) * 24);
+  ctx.restore();
+
+  const barP = easeOutCubic((t - 0.45) / 0.45);
+  ctx.fillStyle = '#C83E32';
+  ctx.fillRect(W / 2 - 210 * barP, 628, 420 * barP, 6);
+
+  if (SPEC.subtitle) {
+    const sP = easeOutCubic((t - 0.65) / 0.45);
+    ctx.save();
+    ctx.globalAlpha = sP * 0.88;
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#B8C4BE';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.subtitle, W / 2, 686);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = 0.48;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
+function renderDataClimbChart(t) {
+  // Reusable Dark Obsidian Ledger Chart: mode="climb" (Dow 64->381 6x) OR mode="peak-25yr" (Peak 381 -> 25 years to recover!)
+  drawDarkGridBackground(t);
+  const dur = SPEC.duration || 12;
+  const isPeak25 = SPEC.mode === 'peak-25yr';
+
+  // Kicker
+  ctx.save();
+  ctx.globalAlpha = easeOutCubic(t / 0.45);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'left';
+  ctx.fillText(SPEC.kicker || 'DOW JONES INDUSTRIAL AVERAGE', 140, 125);
+  ctx.restore();
+
+  // Axes
+  const axL = 170, axR = 1740, axT = 230, axB = 860;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(axL, axT); ctx.lineTo(axL, axB); ctx.lineTo(axR, axB); ctx.stroke();
+  ctx.restore();
+
+  if (!isPeak25) {
+    // Exponential climb 1921 (64 pts) -> Sep 1929 (381 pts)
+    const pts = [
+      [0.00, 0.14], [0.14, 0.20], [0.28, 0.22], [0.42, 0.28], [0.56, 0.36],
+      [0.70, 0.49], [0.82, 0.67], [0.92, 0.86], [1.00, 0.96],
+    ];
+    const prog = easeInOut((t - 0.6) / Math.max(3.5, dur * 0.62));
+    const maxSeg = prog * (pts.length - 1);
+
+    const toXY = (u, v) => [axL + u * (axR - axL), axB - v * (axB - axT)];
+    ctx.save();
+    ctx.strokeStyle = '#34B371';
+    ctx.lineWidth = 9;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(52, 179, 113, 0.55)';
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    let lastX = axL, lastY = axB;
+    for (let i = 0; i < pts.length; i++) {
+      if (i <= maxSeg) {
+        const [x, y] = toXY(pts[i][0], pts[i][1]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        lastX = x; lastY = y;
+      } else {
+        const f = maxSeg - (i - 1);
+        if (f > 0) {
+          const u = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f;
+          const v = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+          const [x, y] = toXY(u, v);
+          ctx.lineTo(x, y);
+          lastX = x; lastY = y;
+        }
+        break;
+      }
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#F5C831';
+    ctx.beginPath(); ctx.arc(lastX, lastY, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Rolling counter top-left
+    const curVal = Math.round(64 + (381 - 64) * prog);
+    ctx.save();
+    ctx.font = '900 128px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.textAlign = 'left';
+    ctx.fillText(curVal + ' PTS', 230, 340);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#9CA3AF';
+    ctx.fillText(SPEC.startLabel || 'SUMMER 1921: 64 PTS', axL, axB + 58);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#F5C831';
+    ctx.fillText(SPEC.endLabel || 'SEP 1929: 381 PTS', axR, axB + 58);
+    ctx.restore();
+
+    // Gold badge near end ("6× HIGHER IN 8 YEARS")
+    const bp = easeOutBack((t - dur * 0.68) / 0.5);
+    if (bp > 0) {
+      ctx.save();
+      ctx.translate(640, 480);
+      ctx.scale(bp, bp);
+      ctx.fillStyle = '#F5C831';
+      ctx.beginPath(); ctx.roundRect(-290, -46, 580, 92, 10); ctx.fill();
+      ctx.font = '900 42px "Inter", sans-serif';
+      ctx.fillStyle = '#0D1316';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(SPEC.badge || '6× HIGHER IN 8 YEARS', 0, 2);
+      ctx.restore();
+    }
+  } else {
+    // Peak Sep 3, 1929 (381.17) -> Crash -> 25 YEARS TO RECOVER (1954)!
+    const pts = [
+      [0.00, 0.55], [0.16, 0.94], // Peak 1929
+      [0.24, 0.42], [0.30, 0.14], // 1932 bottom (-89%)
+      [0.48, 0.35], [0.64, 0.32], [0.82, 0.58], [1.00, 0.94], // 1954 recovery!
+    ];
+    const toXY = (u, v) => [axL + u * (axR - axL), axB - v * (axB - axT)];
+    const [pkX, pkY] = toXY(0.16, 0.94);
+
+    // Phase 1 (0..5.5s): Hit Peak 381.17 | Phase 2 (5.5..end): Crash & 25-year horizontal dashed bridge to 1954
+    const p1 = easeOutCubic(t / 3.2);
+    const p2 = easeInOut((t - 5.5) / 4.2);
+    const segLimit = p1 * 1.0 + p2 * (pts.length - 2);
+
+    // Horizontal dashed "381.17" ceiling line across 25 years
+    if (p2 > 0.05) {
+      ctx.save();
+      ctx.setLineDash([14, 10]);
+      ctx.strokeStyle = 'rgba(245, 200, 49, 0.72)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pkX, pkY);
+      ctx.lineTo(pkX + (axR - pkX) * p2, pkY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw line (gold up to peak, crimson crash, muted slate climb back)
+    ctx.save();
+    ctx.lineWidth = 8;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (segLimit <= i) break;
+      const f = Math.min(1, segLimit - i);
+      const [x1, y1] = toXY(pts[i][0], pts[i][1]);
+      const [x2, y2] = toXY(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
+      ctx.strokeStyle = i === 0 ? '#F5C831' : (i <= 2 ? '#E0483B' : '#94A3B8');
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Peak Callout
+    const pkP = easeOutBack((t - 2.0) / 0.45);
+    if (pkP > 0) {
+      ctx.save();
+      ctx.translate(pkX, pkY);
+      ctx.fillStyle = '#F5C831';
+      ctx.beginPath(); ctx.arc(0, 0, 12 * pkP, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '900 42px "Inter", sans-serif';
+      ctx.fillStyle = '#F5C831';
+      ctx.textAlign = 'left';
+      ctx.fillText(SPEC.peakLabel || '381.17 PTS (SEP 3, 1929)', 22, -16);
+      ctx.restore();
+    }
+
+    // Big 25 YEARS badge in middle of gap
+    const y25 = easeOutBack((t - 7.0) / 0.55);
+    if (y25 > 0) {
+      ctx.save();
+      ctx.translate(1100, 420);
+      ctx.scale(y25, y25);
+      ctx.fillStyle = '#C83E32';
+      ctx.beginPath(); ctx.roundRect(-295, -56, 590, 112, 10); ctx.fill();
+      ctx.font = '900 50px "Inter", sans-serif';
+      ctx.fillStyle = '#FFF7ED';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(SPEC.badge || '25 YEARS TO RECOVER', 0, 2);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = y25;
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#D4A63A';
+      ctx.textAlign = 'right';
+      ctx.fillText(SPEC.endLabel || 'NOV 1954: BACK TO 381', axR, axB + 58);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9CA3AF';
+      ctx.fillText('1929', pkX - 30, axB + 58);
+      ctx.restore();
+    }
+  }
+}
+
+function renderIconRatio(t) {
+  // Dark obsidian 20-person silhouette grid where ONLY 1 lights up gold ("Fewer than 1 in 20 Americans owned stock")
+  drawDarkGridBackground(t);
+  const total = SPEC.total || 20;
+  const lit = SPEC.lit || 1;
+
+  // Badge top (auto-sized pill width so text never clips!)
+  const bP = easeOutCubic(t / 0.45);
+  ctx.save();
+  ctx.globalAlpha = bP;
+  const badgeText = SPEC.badge || 'STRANGE FACT • 1929';
+  ctx.font = '900 28px "IBM Plex Mono", monospace';
+  const bw = Math.max(440, ctx.measureText(badgeText).width + 72);
+  ctx.fillStyle = '#F5C831';
+  ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, 110, bw, 58, 8); ctx.fill();
+  ctx.fillStyle = '#0D1316';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badgeText, W / 2, 140);
+  ctx.restore();
+
+  // Draw 2 rows x 10 clean vector person silhouettes
+  const cols = 10, rows = Math.ceil(total / cols);
+  const startX = 330, gapX = 140, startY = 360, gapY = 210;
+  for (let i = 0; i < total; i++) {
+    const r = Math.floor(i / cols);
+    const c = i % cols;
+    const px = startX + c * gapX;
+    const py = startY + r * gapY;
+    const pop = easeOutBack((t - 0.35 - i * 0.055) / 0.35);
+    if (pop <= 0) continue;
+    const isLit = i < lit && t >= 2.2;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(pop, pop);
+    if (isLit) {
+      ctx.shadowColor = 'rgba(245, 200, 49, 0.7)';
+      ctx.shadowBlur = 28;
+    }
+    ctx.fillStyle = isLit ? '#F5C831' : 'rgba(203, 213, 225, 0.24)';
+    // Head
+    ctx.beginPath(); ctx.arc(0, -48, 22, 0, Math.PI * 2); ctx.fill();
+    // Shoulders/Torso
+    ctx.beginPath(); ctx.roundRect(-30, -20, 60, 74, [24, 24, 8, 8]); ctx.fill();
+    ctx.restore();
+  }
+
+  // Headline + Subtitle bottom
+  const hP = easeOutCubic((t - 2.3) / 0.6);
+  if (hP > 0) {
+    ctx.save();
+    ctx.globalAlpha = hP;
+    ctx.font = '900 92px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.headline || 'FEWER THAN 1 IN 20', W / 2, 825 + (1 - hP) * 18);
+    ctx.font = '700 54px "Caveat", cursive';
+    ctx.fillStyle = '#D4A63A';
+    ctx.fillText(SPEC.subtitle || 'Americans actually owned stock in 1929', W / 2, 915);
+    ctx.restore();
+  }
+}
+
+function renderCompareBars(t) {
+  // Reusable Dark Obsidian Side-by-Side Dramatic Bar Comparison ($15->$80k, $8B loans vs US cash, 6% vs 50%)
+  drawDarkGridBackground(t);
+  const kP = easeOutCubic(t / 0.45);
+  ctx.save();
+  ctx.globalAlpha = kP;
+  ctx.font = '700 30px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || '1929 COMPARISON', W / 2, 130);
+  ctx.restore();
+
+  const baseY = 790;
+  const maxH = 440;
+  const leftP = easeOutCubic((t - 0.5) / 0.9);
+  const rightP = easeOutCubic((t - 1.5) / 1.1);
+
+  const lH = Math.max(40, maxH * (SPEC.leftPct ?? 0.25) * leftP);
+  const rH = Math.max(40, maxH * (SPEC.rightPct ?? 0.95) * rightP);
+
+  // Baseline
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(310, baseY); ctx.lineTo(1610, baseY); ctx.stroke();
+
+  // Left Bar
+  const lx = 630;
+  ctx.save();
+  ctx.fillStyle = SPEC.leftColor || '#64748B';
+  ctx.beginPath(); ctx.roundRect(lx - 150, baseY - lH, 300, lH, [12, 12, 0, 0]); ctx.fill();
+  ctx.globalAlpha = leftP;
+  ctx.font = '900 74px "Inter", sans-serif';
+  ctx.fillStyle = '#F5F0E4';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.leftVal || '$15', lx, baseY - lH - 34);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillText(SPEC.leftLabel || 'LEFT', lx, baseY + 52);
+  ctx.restore();
+
+  // Right Bar
+  const rx = 1290;
+  ctx.save();
+  ctx.fillStyle = SPEC.rightColor || '#F5C831';
+  ctx.shadowColor = 'rgba(245, 200, 49, 0.28)';
+  ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(rx - 150, baseY - rH, 300, rH, [12, 12, 0, 0]); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = rightP;
+  ctx.font = '900 84px "Inter", sans-serif';
+  ctx.fillStyle = SPEC.rightColor || '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.rightVal || '$80,000', rx, baseY - rH - 34);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F2E8D5';
+  ctx.fillText(SPEC.rightLabel || 'RIGHT', rx, baseY + 52);
+  ctx.restore();
+
+  // Verdict Banner bottom
+  if (SPEC.verdict) {
+    const vP = easeOutCubic((t - 2.9) / 0.55);
+    if (vP > 0) {
+      ctx.save();
+      ctx.globalAlpha = vP;
+      ctx.font = '700 54px "Caveat", cursive';
+      ctx.fillStyle = '#F5C831';
+      ctx.textAlign = 'center';
+      ctx.fillText(SPEC.verdict, W / 2, 955 + (1 - vP) * 16);
       ctx.restore();
     }
   }
@@ -650,6 +1539,110 @@ function renderBoomBustChart(t) {
 }
 
 function renderStatCounter(t) {
+  const theme = SPEC.theme || 'obsidian';
+  if (theme === 'newspaper') {
+    // Archival Newspaper Front-Page Flash + Tally Counter (Ch 8: ~9,000 Banks Failed)
+    drawPaperBackground();
+    ctx.save();
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(110, 88, W - 220, H - 176);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(126, 104, W - 252, H - 208);
+    ctx.font = '900 40px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE FINANCIAL CHRONICLE  •  SPECIAL EDITION', W / 2, 175);
+    ctx.fillRect(160, 198, W - 320, 4);
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#C83E32';
+    ctx.fillText(SPEC.badge || '1930 – 1933', W / 2, 275);
+    const numP = easeOutCubic((t - 0.35) / 1.5);
+    const curVal = Math.round((SPEC.startVal ?? 0) + ((SPEC.endVal ?? 9000) - (SPEC.startVal ?? 0)) * numP);
+    ctx.font = '900 220px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#141414';
+    ctx.fillText((SPEC.prefix || '') + curVal.toLocaleString('en-US') + (SPEC.suffix || ''), W / 2, 545);
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(W / 2 - 280, 610, 560, 8);
+    ctx.font = '900 58px "Inter", sans-serif';
+    ctx.fillStyle = '#C83E32';
+    ctx.fillText((SPEC.subtitle || 'AMERICAN BANKS FAILED').toUpperCase(), W / 2, 715);
+    ctx.restore();
+    return;
+  }
+
+  if (theme === 'ticker') {
+    // Vintage Brass/Cream Wall Street Ticker Tape Rolling Counter (Ch 6: 16M+ Shares)
+    drawDarkGridBackground(t);
+    ctx.save();
+    // Scrolling ticker tape strip across middle-top
+    const tapeY = 235;
+    ctx.fillStyle = '#E8DFC5';
+    ctx.fillRect(0, tapeY - 46, W, 92);
+    ctx.fillStyle = '#B45309';
+    ctx.fillRect(0, tapeY - 46, W, 5);
+    ctx.fillRect(0, tapeY + 41, W, 5);
+    ctx.font = '700 32px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.textAlign = 'left';
+    const tickerStr = 'US STEEL 167 ▼   RCA 26 ▼   GM 36 ▼   GE 210 ▼   WHITE SEW $1 ▼   VOLUME RECORD 16,410,030   ';
+    const shift = (t * 210) % 1480;
+    ctx.fillText(tickerStr + tickerStr, -shift, tapeY + 12);
+
+    const numP = easeOutCubic((t - 0.3) / 1.5);
+    const curVal = Math.round((SPEC.startVal ?? 0) + ((SPEC.endVal ?? 16) - (SPEC.startVal ?? 0)) * numP);
+    ctx.textAlign = 'center';
+    ctx.font = '900 220px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.shadowColor = 'rgba(245, 200, 49, 0.35)';
+    ctx.shadowBlur = 32;
+    ctx.fillText((SPEC.prefix || '') + curVal.toLocaleString('en-US') + (SPEC.suffix || ''), W / 2, 575);
+    ctx.shadowBlur = 0;
+    ctx.font = '900 44px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText((SPEC.subtitle || 'SHARES TRADED IN ONE DAY').toUpperCase(), W / 2, 720);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.fillText(SPEC.badge || 'A RECORD THAT STOOD FOR 40 YEARS', W / 2, 790);
+    ctx.restore();
+    return;
+  }
+
+  if (theme === 'crimson-alert') {
+    // High-tension Crimson Market Alert (Ch 5: Black Monday -13%)
+    const g = ctx.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, W * 0.7);
+    g.addColorStop(0, '#2B0D10');
+    g.addColorStop(0.6, '#140709');
+    g.addColorStop(1, '#070304');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(224, 72, 59, 0.22)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(72, 64, W - 144, H - 128);
+    const pulse = 0.75 + 0.25 * Math.sin(t * 7);
+    ctx.fillStyle = 'rgba(224, 72, 59, ' + pulse.toFixed(2) + ')';
+    ctx.fillRect(W / 2 - 340, 220, 680, 68);
+    ctx.font = '900 32px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#FFF7ED';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SPEC.badge || 'BLACK MONDAY  •  OCT 28, 1929', W / 2, 255);
+    const numP = easeOutCubic((t - 0.35) / 1.3);
+    const curVal = Math.round((SPEC.startVal ?? 0) + ((SPEC.endVal ?? 13) - (SPEC.startVal ?? 0)) * numP);
+    ctx.font = '900 245px "Inter", sans-serif';
+    ctx.fillStyle = '#FF5B4D';
+    ctx.shadowColor = 'rgba(255, 91, 77, 0.45)';
+    ctx.shadowBlur = 40;
+    ctx.fillText((SPEC.prefix || '-') + curVal + (SPEC.suffix || '%'), W / 2, 530);
+    ctx.shadowBlur = 0;
+    ctx.font = '700 54px "Caveat", cursive';
+    ctx.fillStyle = '#F2E8D5';
+    ctx.fillText(SPEC.subtitle || 'in a single day', W / 2, 745);
+    ctx.restore();
+    return;
+  }
+
   drawDarkGridBackground(t);
 
   // Subtle slow zoom-in
@@ -1441,6 +2434,728 @@ function renderVectorWallStreetOpening(t) {
   ctx.restore();
 }
 
+function renderDominoChain(t) {
+  // High-tension cascading 4-step domino reaction on dark obsidian grid (e.g. Ch 4 Margin Call Cascade)
+  drawDarkGridBackground(t);
+  const dur = SPEC.duration || 14;
+  ctx.save();
+  ctx.globalAlpha = easeOutCubic(t / 0.45);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || 'CHAIN REACTION', W / 2, 125);
+  ctx.restore();
+
+  const items = SPEC.items || [
+    { num: '01', title: 'PRICES DROP -11%', sub: 'Sell orders bury the floor', col: '#F5C831' },
+    { num: '02', title: 'MARGIN CALLS', sub: 'Telegrams & phones ring', col: '#F97316' },
+    { num: '03', title: 'FORCED SELLING', sub: 'Brokers dump shares', col: '#E0483B' },
+    { num: '04', title: 'PRICES COLLAPSE', sub: 'Triggers more margin calls', col: '#DC2626' },
+  ];
+  const stepGap = Math.max(1.2, (dur * 0.62) / items.length);
+  const startX = 270, dx = 460;
+
+  items.forEach((it, i) => {
+    const p = easeOutBack((t - 0.5 - i * stepGap) / 0.55);
+    if (p <= 0) return;
+    const cx = startX + i * dx, cy = 480;
+    // Connecting arrow
+    if (i > 0) {
+      ctx.save();
+      ctx.globalAlpha = clamp((t - 0.3 - i * stepGap) / 0.35);
+      ctx.strokeStyle = '#E0483B';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(cx - dx + 185, cy); ctx.lineTo(cx - 185, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 205, cy - 16); ctx.lineTo(cx - 185, cy); ctx.lineTo(cx - 205, cy + 16); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(i * 0.025 * clamp((t - 0.8 - i * stepGap) / 0.6)); // subtle domino lean!
+    ctx.scale(p, p);
+    ctx.fillStyle = 'rgba(15, 23, 34, 0.92)';
+    ctx.strokeStyle = it.col || '#E0483B';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(-175, -160, 350, 320, 14); ctx.fill(); ctx.stroke();
+    ctx.font = '900 32px "IBM Plex Mono", monospace';
+    ctx.fillStyle = it.col || '#E0483B';
+    ctx.textAlign = 'center';
+    ctx.fillText(it.num || ('0' + (i + 1)), 0, -90);
+    ctx.font = '900 34px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText(it.title, 0, -10);
+    ctx.font = '600 24px "Inter", sans-serif';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(it.sub || '', 0, 56);
+    ctx.restore();
+  });
+
+  if (SPEC.verdict) {
+    const vp = easeOutBack((t - dur * 0.72) / 0.45);
+    if (vp > 0) {
+      ctx.save();
+      ctx.translate(W / 2, 855);
+      ctx.rotate(-0.025);
+      ctx.scale(vp, vp);
+      ctx.fillStyle = 'rgba(200, 62, 50, 0.16)';
+      ctx.strokeStyle = '#E0483B';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-340, -52, 680, 104, 8); ctx.fill(); ctx.stroke();
+      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.fillStyle = '#FF6B5B';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(SPEC.verdict, 0, 2);
+      ctx.restore();
+    }
+  }
+}
+
+function renderSuckerRallyChart(t) {
+  // Ch 8: 1929 Peak (381) -> 1930 Sucker's Rally Bounce -> July 1932 Bottom (41 pts, -89%!) + $10,000 -> $1,100
+  drawDarkGridBackground(t);
+  const dur = SPEC.duration || 28;
+  const axL = 160, axR = 1750, axT = 210, axB = 820;
+
+  ctx.save();
+  ctx.globalAlpha = easeOutCubic(t / 0.45);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'left';
+  ctx.fillText(SPEC.kicker || 'DOW JONES  •  1929–1932: THE LONG FALL', 160, 120);
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.22)';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(axL, axT); ctx.lineTo(axL, axB); ctx.lineTo(axR, axB); ctx.stroke();
+  ctx.restore();
+
+  const pts = [
+    [0.00, 0.94], // Sep 1929: 381
+    [0.14, 0.50], // Nov 1929: 198
+    [0.32, 0.74], // Apr 1930: 294 (SUCKER'S RALLY!)
+    [0.52, 0.44], // Dec 1930
+    [0.74, 0.22], // Dec 1931
+    [1.00, 0.08], // Jul 1932: 41 (-89%!)
+  ];
+  const toXY = (u, v) => [axL + u * (axR - axL), axB - v * (axB - axT)];
+  const p = easeInOut((t - 0.8) / Math.max(8, dur * 0.65));
+  const segLim = p * (pts.length - 1);
+
+  ctx.save();
+  ctx.lineWidth = 9;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (segLim <= i) break;
+    const f = Math.min(1, segLim - i);
+    const [x1, y1] = toXY(pts[i][0], pts[i][1]);
+    const [x2, y2] = toXY(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
+    ctx.strokeStyle = i === 1 ? '#F5C831' : '#E0483B';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Peak label
+  const [p0x, p0y] = toXY(0, 0.94);
+  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F2E8D5';
+  ctx.textAlign = 'left';
+  ctx.fillText('SEP 1929: 381 PTS', p0x + 18, p0y + 6);
+
+  // Sucker's Rally callout (around t = 6s..13s)
+  const srP = easeOutBack((t - 5.2) / 0.5);
+  if (srP > 0) {
+    const [rx, ry] = toXY(0.32, 0.74);
+    ctx.save();
+    ctx.translate(rx, ry - 68);
+    ctx.scale(srP, srP);
+    ctx.fillStyle = '#F5C831';
+    ctx.beginPath(); ctx.roundRect(-210, -36, 420, 72, 8); ctx.fill();
+    ctx.font = '900 32px "Inter", sans-serif';
+    ctx.fillStyle = '#0D1316';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText("1930 SUCKER'S RALLY", 0, 2);
+    ctx.restore();
+  }
+
+  // Bottom callout: JULY 1932: 41 PTS (-89%)
+  const botP = easeOutBack((t - dur * 0.62) / 0.55);
+  if (botP > 0) {
+    const [bx, by] = toXY(1.0, 0.08);
+    ctx.save();
+    ctx.translate(1320, 440);
+    ctx.scale(botP, botP);
+    ctx.fillStyle = 'rgba(200, 62, 50, 0.18)';
+    ctx.strokeStyle = '#E0483B';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.roundRect(-300, -100, 600, 200, 12); ctx.fill(); ctx.stroke();
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.fillText('JULY 1932 BOTTOM: 41 PTS', 0, -48);
+    ctx.font = '900 92px "Inter", sans-serif';
+    ctx.fillStyle = '#FF5B4D';
+    ctx.fillText('-89%', 0, 44);
+    ctx.restore();
+    // Glowing dot on bottom
+    ctx.fillStyle = '#FF5B4D';
+    ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Bottom bar: $10,000 -> $1,100 + RCA -97%
+  const shP = easeOutCubic((t - dur * 0.78) / 0.6);
+  if (shP > 0) {
+    ctx.save();
+    ctx.globalAlpha = shP;
+    ctx.font = '900 44px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F2E8D5';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.bottomStat || '$10,000 AT PEAK  →  $1,100   •   RCA: -97%', W / 2, 940);
+    ctx.restore();
+  }
+}
+
+function renderChecklistCard(t) {
+  // Versatile Archival Noir Checklist / Verdict Card (Ch 7 Myth, Ch 9 Reforms, Ch 10 Ingredients & 3 Lessons)
+  drawDarkGridBackground(t);
+  const dur = SPEC.duration || 12;
+  const items = SPEC.items || [];
+
+  const hP = easeOutCubic(t / 0.5);
+  ctx.save();
+  ctx.globalAlpha = hP;
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || 'REEL ECONOMY', W / 2, 130);
+  ctx.font = '900 76px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#F5F0E4';
+  ctx.fillText(SPEC.title || 'KEY TAKEAWAYS', W / 2, 222);
+  ctx.fillStyle = '#C83E32';
+  ctx.fillRect(W / 2 - 180 * hP, 265, 360 * hP, 5);
+  ctx.restore();
+
+  const rowH = items.length <= 3 ? 165 : 132;
+  const startY = items.length <= 3 ? 390 : 355;
+  const defaultStep = Math.max(0.9, (dur * 0.65) / Math.max(1, items.length));
+
+  items.forEach((it, idx) => {
+    const showAt = Number.isFinite(it.at) ? it.at : (0.7 + idx * defaultStep);
+    const p = easeOutCubic((t - showAt) / 0.5);
+    if (p <= 0) return;
+    const y = startY + idx * rowH;
+    const isCross = it.icon === 'cross';
+    const isWarn = it.icon === 'warn';
+    const acc = isCross ? '#E0483B' : (isWarn ? '#F5C831' : '#34B371');
+
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.translate(0, (1 - p) * 20);
+    ctx.fillStyle = 'rgba(13, 21, 26, 0.88)';
+    ctx.strokeStyle = 'rgba(242, 232, 213, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(240, y - 48, W - 480, rowH - 28, 14); ctx.fill(); ctx.stroke();
+    // Left color bar
+    ctx.fillStyle = acc;
+    ctx.fillRect(240, y - 48, 10, rowH - 28);
+
+    // Icon badge
+    ctx.fillStyle = acc;
+    ctx.beginPath(); ctx.arc(312, y - 48 + (rowH - 28) / 2, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '900 30px "Inter", sans-serif';
+    ctx.fillStyle = '#0A0E12';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const sym = isCross ? '✕' : (isWarn ? '!' : (it.num || '✓'));
+    ctx.fillText(sym, 312, y - 46 + (rowH - 28) / 2);
+
+    // Title & optional sub
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 40px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    const cy = y - 48 + (rowH - 28) / 2;
+    if (it.sub) {
+      ctx.fillText(it.title, 372, cy - 4);
+      ctx.font = '600 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText(it.sub, 372, cy + 32);
+    } else {
+      ctx.fillText(it.title, 372, cy + 14);
+    }
+    ctx.restore();
+  });
+}
+
+function renderBubbleTimeline(t) {
+  // Ch 10: Historical Bubble Echoes (1929 -> 2000 Dot-Com -> 2008 Housing -> TODAY)
+  drawDarkGridBackground(t);
+  ctx.save();
+  ctx.globalAlpha = easeOutCubic(t / 0.45);
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'center';
+  ctx.fillText('HUMAN NATURE NEVER CHANGES', W / 2, 165);
+  ctx.font = '900 72px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#F5F0E4';
+  ctx.fillText('THE SAME PATTERN REPEATS', W / 2, 255);
+  ctx.restore();
+
+  const lineP = easeInOut((t - 0.5) / 3.8);
+  const y = 570, x0 = 240, x1 = 1680;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245, 200, 49, 0.35)';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * lineP, y); ctx.stroke();
+  ctx.restore();
+
+  const stops = [
+    { at: 0.6, x: 300, yr: '1929', lbl: 'WALL STREET CRASH', sub: 'Radio & Margin Debt', col: '#F5C831' },
+    { at: 2.0, x: 760, yr: '2000', lbl: 'DOT-COM BUBBLE', sub: 'Internet Frenzy', col: '#F97316' },
+    { at: 4.2, x: 1220, yr: '2008', lbl: 'HOUSING CRASH', sub: 'Subprime Leverage', col: '#E0483B' },
+    { at: 6.8, x: 1620, yr: 'TODAY', lbl: 'NEXT FRENZY?', sub: '"Only Goes Up"', col: '#34B371' },
+  ];
+  stops.forEach((s) => {
+    const p = easeOutBack((t - s.at) / 0.5);
+    if (p <= 0) return;
+    ctx.save();
+    ctx.translate(s.x, y);
+    ctx.scale(p, p);
+    ctx.shadowColor = s.col;
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.font = '900 58px "Inter", sans-serif';
+    ctx.fillStyle = s.col;
+    ctx.textAlign = 'center';
+    ctx.fillText(s.yr, 0, -56);
+    ctx.font = '900 28px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText(s.lbl, 0, 74);
+    ctx.font = '600 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(s.sub, 0, 112);
+    ctx.restore();
+  });
+}
+
+function renderOutroTeaser(t) {
+  // Ch 10 End Screen: "REMEMBER THE PLATEAU" -> Subscribe + Next Episode: March 1933 Bank Holiday
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 60, W * 0.5, H * 0.5, W * 0.72);
+  g.addColorStop(0, '#152523');
+  g.addColorStop(0.65, '#0B1312');
+  g.addColorStop(1, '#040707');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(212, 166, 58, 0.28)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 46, W - 112, H - 92);
+
+  // Beat 1 (0..4.5s): REMEMBER THE PLATEAU
+  const p1Out = 1 - easeInOut((t - 4.0) / 0.45);
+  if (p1Out > 0.01) {
+    const p1In = easeOutCubic(t / 0.55);
+    ctx.save();
+    ctx.globalAlpha = p1In * p1Out;
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE NEXT TIME SOMEONE SAYS "THIS TIME IS DIFFERENT"', W / 2, 435);
+    ctx.font = '900 104px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText('REMEMBER THE PLATEAU', W / 2, 555);
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(W / 2 - 220 * p1In, 600, 440 * p1In, 6);
+    ctx.restore();
+  }
+
+  // Beat 2 (4.4s..end): NEXT EPISODE TEASER — MARCH 1933 BANK HOLIDAY
+  const p2 = easeOutCubic((t - 4.4) / 0.6);
+  if (p2 > 0) {
+    ctx.save();
+    ctx.globalAlpha = p2;
+    ctx.fillStyle = '#F5C831';
+    ctx.beginPath(); ctx.roundRect(W / 2 - 210, 260, 420, 56, 8); ctx.fill();
+    ctx.font = '900 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#0A1012';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NEXT ON REEL ECONOMY', W / 2, 289);
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 94px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText('MARCH 1933', W / 2, 460);
+    ctx.font = '700 44px "Inter", sans-serif';
+    ctx.fillStyle = '#D4A63A';
+    ctx.fillText('THE WEEK EVERY BANK IN AMERICA CLOSED', W / 2, 545);
+
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(W / 2 - 190 * p2, 595, 380 * p2, 5);
+
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#B8C4BE';
+    ctx.fillText('SUBSCRIBE  •  REAL HISTORY. REAL MONEY.', W / 2, 680);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
+function renderGrowthCurve(t) {
+  // Ch 1 Unique Chart: Warm Archival Ledger Compounding Curve ($15/MO -> $80,000 IN 20 YEARS)
+  drawPaperBackground();
+  const dur = SPEC.duration || 10.6;
+  ctx.save();
+  // Vintage ledger ruled lines
+  ctx.strokeStyle = 'rgba(120, 100, 72, 0.14)';
+  ctx.lineWidth = 1.5;
+  for (let y = 180; y <= 880; y += 70) { ctx.beginPath(); ctx.moveTo(150, y); ctx.lineTo(1770, y); ctx.stroke(); }
+
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#78350F';
+  ctx.textAlign = 'left';
+  ctx.fillText(SPEC.kicker || "JOHN J. RASKOB'S 1929 COMPOUNDING PITCH", 160, 125);
+
+  // Exponential curve from Year 0 ($15/mo) -> Year 20 ($80,000)
+  const x0 = 210, x1 = 1660, y0 = 830, y1 = 250;
+  ctx.strokeStyle = '#1A1A1A';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x0, y1 - 20); ctx.lineTo(x0, y0); ctx.lineTo(x1 + 30, y0); ctx.stroke();
+
+  const prog = easeInOut((t - 0.5) / Math.min(5.5, dur * 0.58));
+  const steps = 60;
+  const maxS = Math.floor(prog * steps);
+  ctx.save();
+  ctx.strokeStyle = '#197A42';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  let lx = x0, ly = y0;
+  for (let i = 0; i <= maxS; i++) {
+    const u = i / steps;
+    const x = x0 + u * (x1 - x0);
+    const y = y0 - Math.pow(u, 2.55) * (y0 - y1);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    lx = x; ly = y;
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#197A42';
+  ctx.beginPath(); ctx.arc(lx, ly, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Dynamic compounding dollar readout
+  const curDollar = Math.round(15 + Math.pow(prog, 2.55) * (80000 - 15));
+  ctx.font = '900 118px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#141414';
+  ctx.textAlign = 'left';
+  ctx.fillText('$' + curDollar.toLocaleString('en-US'), 260, 390);
+  ctx.font = '700 30px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#197A42';
+  ctx.fillText('START: $15 / MONTH', 260, 455);
+
+  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#4B5563';
+  ctx.fillText('YEAR 0', x0, y0 + 48);
+  ctx.textAlign = 'right';
+  ctx.fillText('YEAR 20  →  $80,000', x1, y0 + 48);
+
+  const vP = easeOutCubic((t - dur * 0.62) / 0.6);
+  if (vP > 0) {
+    ctx.globalAlpha = vP;
+    ctx.font = '700 56px "Caveat", cursive';
+    ctx.fillStyle = '#B45309';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.verdict || '"It sounded like a law of nature..."', W / 2, 955);
+  }
+  ctx.restore();
+}
+
+function renderScaleBalance(t) {
+  // Ch 2 Unique Chart: Dramatic Tilting Balance Scale ($8B+ Brokers' Loans outweighs ALL U.S. Cash!)
+  drawDarkGridBackground(t);
+  ctx.save();
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || 'WALL STREET DEBT BY 1929', W / 2, 125);
+
+  // Fulcrum triangle
+  const cx = W / 2, fy = 735;
+  ctx.fillStyle = '#D4A63A';
+  ctx.beginPath(); ctx.moveTo(cx, fy - 125); ctx.lineTo(cx - 72, fy); ctx.lineTo(cx + 72, fy); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(cx - 210, fy, 420, 18);
+
+  // Tilting beam (tilts heavily right as $8B+ loans drops onto right pan!)
+  const tiltP = easeOutBack((t - 1.2) / 1.4);
+  const angle = 0.21 * clamp(tiltP, 0, 1.15);
+  const arm = 480;
+  const lx = cx - Math.cos(angle) * arm, ly = (fy - 125) - Math.sin(angle) * arm;
+  const rx = cx + Math.cos(angle) * arm, ry = (fy - 125) + Math.sin(angle) * arm;
+
+  ctx.strokeStyle = '#F2E8D5';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+  ctx.fillStyle = '#F5C831';
+  ctx.beginPath(); ctx.arc(cx, fy - 125, 16, 0, Math.PI * 2); ctx.fill();
+
+  // Left Pan: ALL U.S. CASH & COINS (~$4.8B) — lifted up!
+  ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(lx - 185, ly - 175, 370, 165, 12); ctx.fill(); ctx.stroke();
+  ctx.font = '900 72px "Inter", sans-serif';
+  ctx.fillStyle = '#E2E8F0';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.leftVal || '~$4.8B', lx, ly - 88);
+  ctx.font = '700 24px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillText(SPEC.leftLabel || 'ALL U.S. CASH & COINS', lx, ly - 34);
+
+  // Right Pan: $8B+ BROKERS' LOANS — heavy crimson weight slamming down!
+  ctx.fillStyle = 'rgba(200, 62, 50, 0.26)';
+  ctx.strokeStyle = '#E0483B';
+  ctx.lineWidth = 5;
+  ctx.shadowColor = 'rgba(224, 72, 59, 0.35)';
+  ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.roundRect(rx - 200, ry - 210, 400, 200, 12); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.font = '900 94px "Inter", sans-serif';
+  ctx.fillStyle = '#FF5B4D';
+  ctx.fillText(SPEC.rightVal || '$8B+', rx, ry - 102);
+  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#FFF7ED';
+  ctx.fillText(SPEC.rightLabel || "BROKERS' LOANS", rx, ry - 40);
+
+  const vP = easeOutCubic((t - 2.8) / 0.6);
+  if (vP > 0) {
+    ctx.globalAlpha = vP;
+    ctx.font = '700 54px "Caveat", cursive';
+    ctx.fillStyle = '#F5C831';
+    ctx.fillText(SPEC.verdict || 'More than all paper money & coins in America', W / 2, 925);
+  }
+  ctx.restore();
+}
+
+function renderGaugeCompare(t) {
+  // Ch 3 Unique Chart: Side-by-Side Circular Financial Dials (6% Fed Rate vs 50% Expected Return)
+  drawDarkGridBackground(t);
+  ctx.save();
+  ctx.font = '700 28px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#D4A63A';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || '1929 INVESTOR MATH', W / 2, 130);
+
+  function drawDial(cx, cy, pct, valText, label, col, animP) {
+    const r = 195;
+    const startA = Math.PI * 0.75;
+    const spanA = Math.PI * 1.5;
+    // Track arc
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 34;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, r, startA, startA + spanA); ctx.stroke();
+    // Active arc
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(cx, cy, r, startA, startA + spanA * pct * clamp(animP)); ctx.stroke();
+    ctx.restore();
+    // Center text
+    ctx.font = '900 84px "Inter", sans-serif';
+    ctx.fillStyle = col;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(valText, cx, cy - 8);
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillText(label, cx, cy + 165);
+  }
+
+  drawDial(580, 540, 0.14, SPEC.leftVal || '6%', SPEC.leftLabel || 'FED BORROWING RATE', '#E0483B', easeOutCubic((t - 0.3) / 0.9));
+  drawDial(1340, 540, 0.92, SPEC.rightVal || '50%', SPEC.rightLabel || 'EXPECTED RETURN / YR', '#34B371', easeOutCubic((t - 1.2) / 1.1));
+
+  // VS badge center
+  ctx.font = '900 44px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText('VS', W / 2, 535);
+
+  const vP = easeOutCubic((t - 2.6) / 0.6);
+  if (vP > 0) {
+    ctx.globalAlpha = vP;
+    ctx.font = '700 56px "Caveat", cursive';
+    ctx.fillStyle = '#F5C831';
+    ctx.fillText(SPEC.verdict || 'Borrowing at 6% sounded like a bargain', W / 2, 920);
+  }
+  ctx.restore();
+}
+
+function renderOrderSlipChaos(t) {
+  // Ch 6 Brand-New Callback (replaces reused s05!): Flying NYSE paper order slips -> Zoomed Floor Ticket ($1 BID EXECUTED!)
+  drawDarkGridBackground(t);
+  const rnd = seededRand(19291029);
+  // Falling / racing yellow & cream floor order slips in background
+  for (let i = 0; i < 28; i++) {
+    const bx = rnd() * W;
+    const by = ((rnd() * H + t * (130 + rnd() * 140)) % (H + 140)) - 70;
+    const rot = (rnd() - 0.5) * 1.4 + Math.sin(t * 2.5 + i) * 0.25;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(rot);
+    ctx.globalAlpha = 0.28 + rnd() * 0.25;
+    ctx.fillStyle = i % 3 === 0 ? '#F3E5AB' : '#E5DEC9';
+    ctx.fillRect(-52, -30, 104, 60);
+    ctx.fillStyle = '#991B1B';
+    ctx.fillRect(-40, -14, 52, 6);
+    ctx.fillStyle = '#374151';
+    ctx.fillRect(-40, 2, 76, 4);
+    ctx.fillRect(-40, 12, 62, 4);
+    ctx.restore();
+  }
+
+  // Hero Zoomed NYSE Floor Order Ticket sliding onto desk!
+  const cardP = easeOutBack((t - 0.6) / 0.7);
+  if (cardP > 0) {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-0.025);
+    ctx.scale(cardP, cardP);
+    // Paper ticket
+    ctx.fillStyle = '#F4ECD8';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 45;
+    ctx.beginPath(); ctx.roundRect(-470, -270, 940, 540, 8); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#1F2937';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-445, -245, 890, 490);
+
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'left';
+    ctx.fillText('NEW YORK STOCK EXCHANGE  •  FLOOR ORDER TICKET', -410, -190);
+    ctx.fillStyle = '#1F2937';
+    ctx.fillRect(-410, -170, 820, 3);
+
+    ctx.font = '700 24px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#4B5563';
+    ctx.fillText('SECURITY:', -410, -110);
+    ctx.font = '900 48px "Inter", sans-serif';
+    ctx.fillStyle = '#111827';
+    ctx.fillText('WHITE SEWING MACHINE CO.', -410, -52);
+
+    ctx.font = '700 24px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#4B5563';
+    ctx.fillText('PRIOR HIGH: $48.00', -410, 28);
+    ctx.fillText('MESSENGER BID:', -410, 96);
+    ctx.font = '900 108px "Inter", sans-serif';
+    ctx.fillStyle = '#197A42';
+    ctx.fillText('$1.00 / SHARE', -410, 198);
+
+    // Big crimson ink stamp: EXECUTED! (appears at t >= 3.6)
+    const stP = easeOutBack((t - 3.6) / 0.35);
+    if (stP > 0) {
+      ctx.save();
+      ctx.translate(230, 80);
+      ctx.rotate(-0.18);
+      ctx.scale(stP, stP);
+      ctx.strokeStyle = '#C83E32';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(-175, -54, 350, 108);
+      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('EXECUTED', 0, 3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+}
+
+function renderBeliefDissolve(t) {
+  // Ch 10 Brand-New Philosophical Callback (replaces reused s05!): Luminous $48 dissolving into golden dust -> $1
+  const g = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, W * 0.7);
+  g.addColorStop(0, '#172426');
+  g.addColorStop(0.6, '#0B1214');
+  g.addColorStop(1, '#040708');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const disP = easeInOut((t - 3.4) / 2.4);
+  // $48 fading & dissolving upward into particles
+  if (disP < 0.98) {
+    ctx.save();
+    ctx.globalAlpha = 1 - disP;
+    ctx.font = '900 240px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('$48', W / 2, 470 - disP * 40);
+    ctx.restore();
+  }
+  // Dissolving golden dust cloud bursting from $48
+  if (t >= 3.2) {
+    const dt = t - 3.2;
+    const rnd = seededRand(4801);
+    for (let i = 0; i < 95; i++) {
+      const sx = W / 2 + (rnd() - 0.5) * 420;
+      const sy = 470 + (rnd() - 0.5) * 160;
+      const vx = (rnd() - 0.35) * 190;
+      const vy = -(30 + rnd() * 140);
+      const px = sx + vx * dt;
+      const py = sy + vy * dt;
+      const a = Math.max(0, 1 - dt / (2.5 + rnd() * 2.5));
+      ctx.fillStyle = 'rgba(245, 200, 49, ' + (a * 0.78).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(px, py, 2 + rnd() * 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // Stark $1 emerging from the dust!
+  const oneP = easeOutCubic((t - 4.8) / 1.1);
+  if (oneP > 0) {
+    ctx.save();
+    ctx.globalAlpha = oneP;
+    ctx.font = '900 250px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.shadowColor = 'rgba(255,255,255,0.22)';
+    ctx.shadowBlur = 30;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('$1', W / 2, 475);
+    ctx.restore();
+  }
+
+  // Editorial truth line at bottom
+  const trP = easeOutCubic((t - 6.4) / 0.8);
+  if (trP > 0) {
+    ctx.save();
+    ctx.globalAlpha = trP;
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(W / 2 - 210 * trP, 675, 420 * trP, 5);
+    ctx.font = '700 32px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE TRUTH OF EVERY FINANCIAL PANIC', W / 2, 745);
+    ctx.font = '700 58px "Caveat", cursive';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText('Prices are built on belief...', W / 2, 835);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.44;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
 window.renderFrame = function(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -1449,6 +3164,20 @@ window.renderFrame = function(t) {
   ctx.clearRect(0, 0, W, H);
   if (SPEC.type === 'archival-opening') renderArchivalOpening(t);
   else if (SPEC.type === 'vector-wallstreet-opening') renderVectorWallStreetOpening(t);
+  else if (SPEC.type === 'chapter-card') renderChapterCard(t);
+  else if (SPEC.type === 'data-climb-chart') renderDataClimbChart(t);
+  else if (SPEC.type === 'icon-ratio') renderIconRatio(t);
+  else if (SPEC.type === 'compare-bars') renderCompareBars(t);
+  else if (SPEC.type === 'growth-curve') renderGrowthCurve(t);
+  else if (SPEC.type === 'scale-balance') renderScaleBalance(t);
+  else if (SPEC.type === 'gauge-compare') renderGaugeCompare(t);
+  else if (SPEC.type === 'order-slip-chaos') renderOrderSlipChaos(t);
+  else if (SPEC.type === 'belief-dissolve') renderBeliefDissolve(t);
+  else if (SPEC.type === 'domino-chain') renderDominoChain(t);
+  else if (SPEC.type === 'sucker-rally-chart') renderSuckerRallyChart(t);
+  else if (SPEC.type === 'checklist-card') renderChecklistCard(t);
+  else if (SPEC.type === 'bubble-timeline') renderBubbleTimeline(t);
+  else if (SPEC.type === 'outro-teaser') renderOutroTeaser(t);
   else if (SPEC.type === 'stickman-sketch') renderStickmanSketch(t);
   else if (SPEC.type === 'boom-bust-chart') renderBoomBustChart(t);
   else if (SPEC.type === 'stat-counter') renderStatCounter(t);

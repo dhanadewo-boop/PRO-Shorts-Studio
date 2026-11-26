@@ -10,12 +10,15 @@
  *   node tools/assemble-reel.mjs --timeline channels/reel-economy/ep01-1929-crash/timeline-cold-open.json --out channels/reel-economy/ep01-1929-crash/output/cold-open-preview.mp4
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FFMPEG = path.join(__dirname, 'ffmpeg.exe');
+// Cap FFmpeg threads to half CPU cores (2..4) to prevent overheating/PC crashes on long 1080p renders
+const SAFE_THREADS = String(Math.max(2, Math.min(4, Math.floor((os.cpus()?.length || 4) / 2))));
 
 function parseArgs(argv) {
   const opts = { timeline: '', out: '', animDir: '', overlaysDir: '' };
@@ -43,16 +46,24 @@ function runFfmpeg(args, label) {
   }
 }
 
-function buildArchivalGradeFilter(dateStamp = '') {
-  // Authentic Archival Noir documentary look: desaturated B/W with subtle warm sepia tint,
-  // punchy film contrast, soft dark edge vignette, and fine grain.
-  const parts = [
-    'format=yuv420p',
-    'eq=saturation=0.14:contrast=1.14:brightness=-0.03',
-    'colorbalance=rs=0.03:gs=0.01:bs=-0.03',
-    'vignette=angle=PI/3.8',
-    'noise=alls=4:allf=t',
-  ];
+function buildArchivalGradeFilter(dateStamp = '', gradeMode = 'archival') {
+  const parts = ['format=yuv420p'];
+  if (gradeMode === 'modern') {
+    // Cinematic modern color grade for "Why It Matters Today" segments
+    parts.push(
+      'eq=saturation=0.92:contrast=1.08:brightness=-0.02',
+      'vignette=angle=PI/4.5'
+    );
+  } else {
+    // Authentic Archival Noir documentary look: desaturated B/W with subtle warm sepia tint,
+    // punchy film contrast, soft dark edge vignette, and fine grain.
+    parts.push(
+      'eq=saturation=0.14:contrast=1.14:brightness=-0.03',
+      'colorbalance=rs=0.03:gs=0.01:bs=-0.03',
+      'vignette=angle=PI/3.8',
+      'noise=alls=2:allf=t'
+    );
+  }
   if (dateStamp) {
     const escaped = dateStamp.replace(/•/g, '|').replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
     parts.push(
@@ -64,16 +75,20 @@ function buildArchivalGradeFilter(dateStamp = '') {
   return parts.join(',');
 }
 
+// Compact YouTube-ready 1080p preset (~180-250 MB for 15-16 min) + thermal-safe CPU threads
 const UNIFORM_ENC = (fps) => [
   '-an',
   '-c:v', 'libx264',
-  '-profile:v', 'main',
+  '-profile:v', 'high',
   '-level:v', '4.1',
   '-preset', 'veryfast',
-  '-crf', '19',
+  '-crf', '23',
+  '-maxrate', '2400k',
+  '-bufsize', '4800k',
   '-r', String(fps),
   '-video_track_timescale', '30000',
-  '-g', String(fps),
+  '-g', String(fps * 4),
+  '-threads', SAFE_THREADS,
   '-pix_fmt', 'yuv420p',
 ];
 
@@ -126,7 +141,7 @@ function renderShotClip(shot, baseDir, animDir, overlaysDir, tmpDir, W, H, fps) 
     const src = path.join(animDir, animKey);
     if (!fs.existsSync(src)) throw new Error(`Missing rendered animation clip: ${src}`);
     inputArgs = ['-i', src];
-    baseVf = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${fps},tpad=stop_mode=clone:stop_duration=1.5,format=yuv420p`;
+    baseVf = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${fps},tpad=stop_mode=clone:stop_duration=6,format=yuv420p`;
   } else {
     let kind = shot.kind;
     let srcPath = path.resolve(baseDir, shot.src);
@@ -138,16 +153,38 @@ function renderShotClip(shot, baseDir, animDir, overlaysDir, tmpDir, W, H, fps) 
       }
     }
     if (!fs.existsSync(srcPath)) throw new Error(`Missing media for ${shot.id}: ${srcPath}`);
-    const grade = buildArchivalGradeFilter(shot.dateStamp || '');
+    const grade = buildArchivalGradeFilter(shot.dateStamp || '', shot.grade || 'archival');
 
     if (kind === 'video') {
       const inSec = Number(shot.inSec || 0);
       inputArgs = ['-stream_loop', '-1', '-ss', inSec.toFixed(2), '-i', srcPath];
       baseVf = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${fps},${grade}`;
     } else {
-      // kind === 'photo': crisp Ken Burns motion at 2200x1238 (~35% faster CPU zoompan, identical 1080p sharpness)
+      // kind === 'photo': crisp Ken Burns motion (or Netflix-style portrait-frame for vertical historic portraits!)
       const frames = Math.max(1, Math.round(dur * fps));
       const motion = shot.motion || 'zoom-in';
+      inputArgs = ['-i', srcPath];
+      if (shot.portrait) {
+        // Blurred darkened archival backdrop + intact centered framed portrait (ZERO cropped foreheads!)
+        const bgFilter = `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},gblur=sigma=28,eq=saturation=0.10:brightness=-0.20:contrast=1.08`;
+        const fgScaleH = Math.round(H * 0.90);
+        const zpFg = `zoompan=z='1.0+0.07*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1280x${fgScaleH}:fps=${fps}`;
+        const fgFilter = `scale=-2:${fgScaleH}:force_original_aspect_ratio=decrease,pad=1280:${fgScaleH}:(ow-iw)/2:(oh-ih)/2:color=#000000@0,format=rgba`;
+        // Build clean split-and-overlay graph inside baseVf? Use a dedicated pre-composed portrait filter graph!
+        const ffPortrait = ['-y', '-v', 'error', '-loop', '1', '-t', dur.toFixed(3), ...inputArgs];
+        const fgW = 1040;
+        const portraitGraph = [
+          `[0:v]split=2[pbg][pfg]`,
+          `[pbg]${bgFilter},fps=${fps}[bg_ready]`,
+          `[pfg]scale=${fgW}:${fgScaleH}:force_original_aspect_ratio=decrease,pad=iw+10:ih+10:5:5:color=#D4A63A@0.55,format=yuv420p,fps=${fps}[fg_ready]`,
+          `[bg_ready][fg_ready]overlay=(W-w)/2:(H-h)/2:shortest=1,${grade}[base]`,
+        ];
+        const ov = buildOverlayFilterAndInputs('[base]', shot, overlaysDir, dur, fps, ffPortrait);
+        const fullGraph = [...portraitGraph, ...ov.filters].join(';');
+        ffPortrait.push('-filter_complex', fullGraph, '-map', ov.outLabel, ...UNIFORM_ENC(fps), '-t', dur.toFixed(3), outClip);
+        runFfmpeg(ffPortrait, shot.id);
+        return outClip;
+      }
       let zp = `zoompan=z='1.0+0.12*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps}`;
       if (motion === 'zoom-out') {
         zp = `zoompan=z='1.14-0.12*on/${frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps}`;
@@ -156,7 +193,6 @@ function renderShotClip(shot, baseDir, animDir, overlaysDir, tmpDir, W, H, fps) 
       } else if (motion === 'pan-left') {
         zp = `zoompan=z='1.12':x='(iw-iw/zoom)*(1-on/${frames})':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${fps}`;
       }
-      inputArgs = ['-i', srcPath];
       baseVf = `scale=2200:1238:force_original_aspect_ratio=increase,crop=2200:1238,${zp},${grade}`;
     }
   }
@@ -189,15 +225,17 @@ function main() {
   const H = tl.resolution?.height || 1080;
   const fps = tl.resolution?.fps || 30;
 
-  const tmpDir = path.join(baseDir, '.tmp-assemble');
+  const safeTag = path.basename(opts.out, path.extname(opts.out)).replace(/[^a-z0-9_-]+/gi, '_');
+  const tmpDir = path.join(baseDir, `.tmp-assemble-${safeTag}-${process.pid}`);
   fs.mkdirSync(tmpDir, { recursive: true });
   fs.mkdirSync(path.dirname(opts.out), { recursive: true });
 
   const voPath = path.resolve(baseDir, tl.vo);
   const voDur = probeDuration(voPath);
   const lastShot = tl.shots[tl.shots.length - 1];
-  // Match final shot end exactly to VO duration (+0.4s breath tail)
-  const totalDur = Number(Math.max(voDur + 0.4, lastShot.end).toFixed(3));
+  const padEnd = Number(tl.padEnd ?? 0.4);
+  // Match final shot end exactly to VO duration (+padEnd breath/chapter gap)
+  const totalDur = Number(Math.max(voDur + padEnd, lastShot.end).toFixed(3));
   lastShot.end = totalDur;
 
   console.log(`[Assemble] Rendering ${tl.shots.length} shot clips (${W}x${H} @ ${fps}fps, total ${totalDur.toFixed(2)}s)...`);
@@ -225,27 +263,52 @@ function main() {
     videoOnly,
   ], 'concat');
 
-  // Build layered audio mix (VO + BGM with micro-silence drops + vinyl room tone + selective SFX)
-  console.log('[Assemble] Mixing audio (VO + BGM + vinyl + selective SFX -> -15 LUFS)...');
+  // Build layered audio mix:
+  // Normalize VO ONLY (-15 LUFS) BEFORE mixing so BGM/vinyl stay rock-solid constant dB with ZERO AGC pumping!
+  console.log('[Assemble] Mixing audio (VO -15 LUFS + smooth continuous BGM + vinyl + selective SFX)...');
   const ffArgs = ['-y', '-v', 'error', '-i', videoOnly, '-i', voPath];
   const filterParts = [];
   const mixLabels = ['[vo]'];
   let inputIdx = 2;
 
-  filterParts.push(`[1:a]highpass=f=80,equalizer=f=130:t=q:w=1.2:g=1.5,apad=whole_dur=${totalDur.toFixed(3)}[vo]`);
+  filterParts.push(
+    `[1:a]aformat=sample_rates=44100:channel_layouts=stereo,highpass=f=80,equalizer=f=130:t=q:w=1.2:g=1.5,` +
+    `loudnorm=I=-15:TP=-1.5:LRA=7,apad=whole_dur=${totalDur.toFixed(3)}[vo]`
+  );
 
   if (tl.bgm) {
     const bgmPath = path.resolve(baseDir, tl.bgm);
     if (fs.existsSync(bgmPath)) {
-      ffArgs.push('-stream_loop', '-1', '-ss', String(tl.bgmStart || 0), '-i', bgmPath);
-      const baseDb = Number(tl.bgmDb ?? -21);
-      // Build dynamic volume expression with micro-silence drops
-      let bgmChain = `[${inputIdx}:a]atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${baseDb}dB`;
+      const bgmStart = Number(tl.bgmStart || 0);
+      const baseDb = Number(tl.bgmDb ?? -22);
+      const fadeIn = Number(tl.bgmFadeIn ?? 1.4);
+      const fadeOut = Number(tl.bgmFadeOut ?? 1.6);
+      ffArgs.push('-stream_loop', '-1', '-ss', String(bgmStart), '-i', bgmPath);
+
+      // Smooth ramped micro-silence drops (0.35s fade-down + 0.45s fade-up, zero hard step jumps!)
+      let bgmChain = `[${inputIdx}:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${baseDb}dB`;
       for (const drop of (tl.silenceDrops || [])) {
-        const dropGain = Number(drop.db ?? -36) - baseDb; // relative attenuation
-        bgmChain += `,volume=enable='between(t,${drop.start},${drop.end})':volume=${dropGain}dB`;
+        const s = Number(drop.start);
+        const e = Number(drop.end);
+        const rDown = 0.35;
+        const rUp = 0.45;
+        const dropLin = Math.pow(10, (Number(drop.db ?? -34) - baseDb) / 20);
+        const minG = Math.max(0.08, Math.min(1, dropLin)).toFixed(4);
+        const delta = (1 - Number(minG)).toFixed(4);
+        const expr =
+          `if(lt(t,${(s - rDown).toFixed(2)}),1,` +
+          `if(lt(t,${s.toFixed(2)}),1-${delta}*(t-${(s - rDown).toFixed(2)})/${rDown},` +
+          `if(lt(t,${e.toFixed(2)}),${minG},` +
+          `if(lt(t,${(e + rUp).toFixed(2)}),${minG}+${delta}*(t-${e.toFixed(2)})/${rUp},1))))`;
+        bgmChain += `,volume='${expr}':eval=frame`;
       }
-      bgmChain += `,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, totalDur - 2.0).toFixed(2)}:d=2.0[bgm]`;
+      if (fadeIn > 0.02) {
+        bgmChain += `,afade=t=in:st=0:d=${fadeIn.toFixed(2)}:curve=qsin`;
+      }
+      if (fadeOut > 0.02) {
+        bgmChain += `,afade=t=out:st=${Math.max(0, totalDur - fadeOut).toFixed(2)}:d=${fadeOut.toFixed(2)}:curve=qsin`;
+      }
+      bgmChain += `[bgm]`;
       filterParts.push(bgmChain);
       mixLabels.push('[bgm]');
       inputIdx++;
@@ -256,7 +319,10 @@ function main() {
     const vPath = path.resolve(baseDir, tl.vinylBed);
     if (fs.existsSync(vPath)) {
       ffArgs.push('-stream_loop', '-1', '-i', vPath);
-      filterParts.push(`[${inputIdx}:a]atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,volume=${Number(tl.vinylDb ?? -39)}dB[vin]`);
+      filterParts.push(
+        `[${inputIdx}:a]aformat=sample_rates=44100:channel_layouts=stereo,atrim=0:${totalDur.toFixed(3)},asetpts=PTS-STARTPTS,` +
+        `volume=${Number(tl.vinylDb ?? -40)}dB,afade=t=in:st=0:d=0.4,afade=t=out:st=${Math.max(0, totalDur - 0.4).toFixed(2)}:d=0.4[vin]`
+      );
       mixLabels.push('[vin]');
       inputIdx++;
     }
@@ -272,13 +338,15 @@ function main() {
     ffArgs.push('-i', sPath);
     const delayMs = Math.max(0, Math.round(Number(cue.time || 0) * 1000));
     const db = Number(cue.db ?? -12);
-    filterParts.push(`[${inputIdx}:a]volume=${db}dB,adelay=${delayMs}|${delayMs}[sfx${i}]`);
+    filterParts.push(`[${inputIdx}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${db}dB,adelay=${delayMs}|${delayMs}[sfx${i}]`);
     mixLabels.push(`[sfx${i}]`);
     inputIdx++;
   }
 
+  // Constant-level mix + gentle brickwall limiter (ZERO loudnorm pumping on BGM!)
   filterParts.push(
-    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=4[aout]`
+    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=0:normalize=0,` +
+    `alimiter=limit=0.95:attack=5:release=50[aout]`
   );
 
   ffArgs.push(

@@ -73,37 +73,37 @@ export const CHANNEL_WORKFLOWS = {
     ],
   },
   'reel-economy': {
-    subtitle: 'Alur Dokumenter 16:9 (70% Footage Arsip + 30% Animasi 2D ala Depth Theory) — YouTube Tier-1',
+    subtitle: 'Dokumenter 16:9 YouTube Tier-1 (0% Reuse • NO Auto-Caption • Antigravity Produksi → Web App Screening & Revisi)',
     steps: [
       {
         id: 'script-vo',
-        title: 'Script 15 Menit & VO per Section',
-        detail: 'Tulis naskah ±15.000 kar → generate 11 section VO ElevenLabs (Alistair 1.00 / 50% / 75% / 0%) ke folder vo/.',
+        title: 'Ide, Script & Fact-Check',
+        detail: 'Brainstorm topik anti-duplikat, tulis naskah ±15 menit + Fact-Check angka & kutipan bareng Antigravity.',
       },
       {
         id: 'whisper',
-        title: 'Auto-Merge VO & Whisper Transcript',
-        detail: 'Jalankan: node tools/prep-longform-vo.mjs <epDir> → otomatis dapat vo-master.wav, chapters.txt, words.json & subtitles.srt.',
+        title: 'ElevenLabs API + Trim + Align',
+        detail: 'Jalankan tools/gen-reel-vo.mjs (Sanitizer hemat kredit + Dry-Run + potong hening awal/akhir + align.py per bab).',
       },
       {
         id: 'timeline',
-        title: 'Susun Timeline EDL (70/30 + SFX)',
-        detail: 'Petakan beat 4–7 detik dari transcript-timed.txt: 70% footage arsip, 30% animasi 2D editorial, + cue SFX selektif.',
+        title: 'Produksi 0% Reuse (Antigravity)',
+        detail: 'Susun EDL 0% visual reuse (foto + 35mm + animasi 2D variatif + 7 emphasis + SFX sinkron + 5 BGM Act) & render bab.',
       },
       {
         id: 'assets',
-        title: 'Kurasi Footage Arsip & Render Animasi 16:9',
-        detail: 'Ambil klip/foto domain publik (Prelinger/NARA/LoC) + render klip animasi 2D 1920×1080 + cek Contact Sheet QA.',
+        title: 'Screening per Bab & Revisi',
+        detail: 'Tonton tiap bab di Screening Room 16:9 → tulis catatan (umum / detik) ke review-notes.json → Approve ✓ semua bab.',
       },
       {
         id: 'assemble',
-        title: 'Uji Cold Open 60 dtk → Render Full 1080p',
-        detail: 'Mix visual + BGM Scott Buckley (-24 dB ducking, -15 LUFS) + SFX. Validasi 60 detik pertama dulu, baru render penuh.',
+        title: 'Render Final (~200 MB) + .SRT',
+        detail: 'Klik Render Final (crossfade BGM 3,0 dtk + vinyl bed menerus + auto chapters.txt & Soft-CC subtitles-en.srt).',
       },
       {
         id: 'publish',
-        title: 'Thumbnail 16:9 & Publish YouTube',
-        detail: 'Buat Thumbnail B/W + 1 aksen merah, upload Unlisted → tempel chapters.txt + kredit CC-BY 4.0 Scott Buckley → Publish.',
+        title: 'Thumbnail 16:9 & Publish Pack',
+        detail: 'Buat Thumbnail 16:9 kontras tinggi, copy Publish Pack (Hook + Chapters + Sources + CC-BY 4.0) → jadwalkan Minggu 21 WIB.',
       },
     ],
   },
@@ -126,100 +126,78 @@ export default function ChannelWorkflowGuide({
   const pct = Math.round((doneCount / total) * 100);
 
   return (
-    <div className="shrink-0 border-b border-slate-800/90 bg-linear-to-r from-[#0b1324] via-[#0d1629] to-[#0b1324] px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${profile.badgeClass}`}>
-            <ListChecks className="w-3.5 h-3.5" />
-            WORKFLOW {profile.label.toUpperCase()}
-          </span>
-          <span className="text-xs text-slate-300 truncate hidden md:inline">{wf.subtitle}</span>
-        </div>
+    <div className="shrink-0 border-b border-slate-800/90 bg-[#0b1324] px-3 py-1.5 flex items-center justify-between gap-2 overflow-x-auto">
+      {/* Compact channel badge + 1-row clickable step pills */}
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span
+          title={wf.subtitle}
+          className={`inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${profile.badgeClass}`}
+        >
+          <ListChecks className="w-3 h-3" />
+          {profile.label}
+        </span>
 
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-2 text-[11px] font-mono-num text-slate-300">
-            <span className="text-slate-400">Progress{slug ? ` (${slug})` : ''}:</span>
+        <div className="flex items-center gap-1 overflow-x-auto">
+          {wf.steps.map((step, idx) => {
+            const done = Boolean(checkedMap[step.id]);
+            return (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => onToggleStep(step.id)}
+                title={`${idx + 1}. ${step.title} — ${step.detail}`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold transition shrink-0 cursor-pointer ${
+                  done
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 line-through decoration-emerald-500/60'
+                    : 'bg-[#080d18] border-slate-800 text-slate-300 hover:border-slate-600 hover:text-white'
+                }`}
+              >
+                {done ? (
+                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                ) : (
+                  <span className="font-mono-num text-[9px] text-slate-400 font-bold">{idx + 1}.</span>
+                )}
+                <span className="max-w-32 truncate">{step.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Compact right progress + controls */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        {doneCount === total ? (
+          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-500/15">
+            <Sparkles className="w-3 h-3" /> Siap!
+          </span>
+        ) : (
+          <div className="flex items-center gap-1.5 text-[10px] font-mono-num text-slate-400">
             <span className="font-extrabold text-emerald-300">{doneCount}/{total}</span>
-            <div className="w-20 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div
-                className="h-full bg-emerald-400 transition-all duration-300"
-                style={{ width: `${pct}%` }}
-              />
+            <div className="w-12 h-1 rounded-full bg-slate-800 overflow-hidden hidden sm:block">
+              <div className="h-full bg-emerald-400 transition-all duration-300" style={{ width: `${pct}%` }} />
             </div>
           </div>
+        )}
 
-          {doneCount > 0 && (
-            <button
-              type="button"
-              onClick={onResetSteps}
-              title="Reset centang workflow episode ini"
-              className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 transition cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-          )}
+        {doneCount > 0 && (
           <button
             type="button"
-            onClick={onClose}
-            title="Sembunyikan Workflow Guide (bisa dibuka lagi di header)"
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white hover:bg-slate-800/80 transition cursor-pointer"
+            onClick={onResetSteps}
+            title={`Reset centang workflow${slug ? ` (${slug})` : ''}`}
+            className="p-1 rounded text-slate-500 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
-            Sembunyikan
+            <RotateCcw className="w-3 h-3" />
           </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          title="Sembunyikan baris Workflow (bisa dibuka lagi di header)"
+          className="p-1 rounded text-slate-500 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
       </div>
-
-      {/* Horizontal 6-step cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">
-        {wf.steps.map((step, idx) => {
-          const done = Boolean(checkedMap[step.id]);
-          return (
-            <button
-              key={step.id}
-              type="button"
-              onClick={() => onToggleStep(step.id)}
-              className={`text-left rounded-xl p-2.5 border transition cursor-pointer flex flex-col justify-between gap-1.5 ${
-                done
-                  ? 'bg-emerald-500/10 border-emerald-500/40'
-                  : 'bg-[#080d18]/90 border-slate-800 hover:border-slate-600'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-1.5">
-                <span
-                  className={`text-[10px] font-mono-num font-extrabold px-1.5 py-0.5 rounded ${
-                    done
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-slate-800 text-slate-300'
-                  }`}
-                >
-                  {idx + 1}
-                </span>
-                {done ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                ) : (
-                  <Circle className="w-4 h-4 text-slate-600 shrink-0" />
-                )}
-              </div>
-              <div>
-                <div className={`text-[11px] font-bold leading-snug ${done ? 'text-emerald-200 line-through decoration-emerald-500/60' : 'text-slate-100'}`}>
-                  {step.title}
-                </div>
-                <div className="text-[10px] text-slate-400 leading-snug mt-0.5 line-clamp-3">
-                  {step.detail}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {doneCount === total && (
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
-          <Sparkles className="w-3.5 h-3.5" />
-          Semua langkah selesai! Episode siap publish.
-        </div>
-      )}
     </div>
   );
 }
