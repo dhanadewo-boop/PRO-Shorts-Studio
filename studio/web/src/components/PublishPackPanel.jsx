@@ -46,29 +46,55 @@ function extractNestedSection(md, parentRegex, childRegex) {
   return extractSection(parentBlock, childRegex) || parentBlock;
 }
 
+function cleanPublishBlock(raw) {
+  if (!raw) return '';
+  let s = String(raw).trim();
+  // Remove fenced code block markers (```text, ```markdown, ```) anywhere in block
+  s = s.replace(/^```[a-zA-Z0-9_-]*\s*$/gm, '').trim();
+  // Strip single-line wrapping backticks
+  if (s.startsWith('`') && s.endsWith('`') && !s.slice(1, -1).includes('`')) {
+    s = s.slice(1, -1).trim();
+  }
+  return s.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function cleanTitleLine(raw) {
+  let s = String(raw || '')
+    .replace(/^\s*(?:\d+[.)]|[-*])\s+/, '')
+    .replace(/^`+|`+$/g, '')
+    .replace(/^\*\*(.+?)\*\*$/, '$1')
+    .trim();
+  return s;
+}
+
 function parsePublishPack(md) {
   if (!md || !md.trim()) return null;
 
-  const titlesRaw = extractSection(md, /opsi judul/i);
+  const schedule = cleanPublishBlock(extractSection(md, /jadwal publish|schedule/i));
+  const titlesRaw = cleanPublishBlock(extractSection(md, /opsi judul/i));
   const titles = titlesRaw
     ? titlesRaw
         .split(/\r?\n/)
-        .map((ln) => ln.replace(/^\s*(?:\d+[.)]|[-*])\s+/, '').trim())
-        .filter(Boolean)
+        .map(cleanTitleLine)
+        .filter((ln) => ln && !ln.startsWith('(') && !ln.startsWith('*'))
     : [];
 
-  const ytDesc = extractSection(md, /deskripsi youtube/i);
-  const fbCaption =
+  const ytDesc = cleanPublishBlock(extractSection(md, /deskripsi youtube/i));
+  const fbCaption = cleanPublishBlock(
     extractSection(md, /caption.*facebook|deskripsi facebook/i) ||
-    extractNestedSection(md, /^facebook reels/i, /caption|deskripsi/i);
-  const tiktokCaption =
+      extractNestedSection(md, /^facebook reels/i, /caption|deskripsi/i)
+  );
+  const tiktokCaption = cleanPublishBlock(
     extractSection(md, /caption.*tiktok/i) ||
-    extractNestedSection(md, /^tiktok/i, /caption/i);
-  const pinned = extractSection(md, /pinned comment/i);
+      extractNestedSection(md, /^tiktok/i, /caption/i)
+  );
+  const pinned = cleanPublishBlock(extractSection(md, /pinned comment/i));
+  const tags = cleanPublishBlock(extractSection(md, /tags?\s*(youtube)?/i));
 
+  const isLongForm = Boolean(ytDesc && !fbCaption && !tiktokCaption);
   const hasStructured =
-    titles.length > 0 || Boolean(ytDesc || fbCaption || tiktokCaption || pinned);
-  return { hasStructured, titles, ytDesc, fbCaption, tiktokCaption, pinned };
+    Boolean(schedule) || titles.length > 0 || Boolean(ytDesc || fbCaption || tiktokCaption || pinned || tags);
+  return { hasStructured, isLongForm, schedule, titles, ytDesc, fbCaption, tiktokCaption, pinned, tags };
 }
 
 export default function PublishPackPanel({
@@ -249,11 +275,36 @@ export default function PublishPackPanel({
           </div>
         ) : effectiveMode === 'cards' ? (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            {/* Row 1: Opsi Judul YouTube Shorts (Full Width, Big & Clear) */}
+            {/* Row 0: Jadwal Publish Terbaik (Full Width) */}
+            {parsed.schedule && (
+              <section className="rounded-xl bg-emerald-500/8 border border-emerald-500/35 p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                    Jadwal Publish Rekomendasi
+                  </span>
+                  <button
+                    onClick={() => copyText('schedule', parsed.schedule, 'Jadwal Publish')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold cursor-pointer border border-emerald-500/35"
+                  >
+                    {copiedKey === 'schedule' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    Copy Jadwal
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-emerald-500/20 rounded-xl p-3.5 leading-relaxed">
+                  {parsed.schedule}
+                </pre>
+              </section>
+            )}
+
+            {/* Row 1: Opsi Judul (Full Width, Big & Clear) */}
             {parsed.titles.length > 0 && (
               <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 space-y-2.5">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-rose-300">
-                  YouTube Shorts — Opsi Judul (&lt; 65 Karakter)
+                  {parsed.isLongForm ? 'YouTube — Opsi Judul' : 'YouTube Shorts — Opsi Judul (< 65 Karakter)'}
                 </div>
                 <div className="space-y-2">
                   {parsed.titles.map((title, idx) => {
@@ -288,16 +339,16 @@ export default function PublishPackPanel({
               </section>
             )}
 
-            {/* Row 2: Deskripsi YT Shorts + Caption FB Reels side-by-side */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Row 2: Deskripsi YouTube (FULL WIDTH utuh jika Long-Form, atau 2 kolom jika ada FB/TikTok) */}
+            <div className={`grid grid-cols-1 ${parsed.fbCaption || parsed.tiktokCaption ? 'lg:grid-cols-2' : ''} gap-4`}>
               {parsed.ytDesc && (
                 <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-red-300">
-                      Deskripsi YouTube Shorts
+                      {parsed.isLongForm ? 'Deskripsi YouTube (Utuh — Siap Copy)' : 'Deskripsi YouTube Shorts'}
                     </span>
                     <button
-                      onClick={() => copyText('yt', parsed.ytDesc, 'Deskripsi YT Shorts')}
+                      onClick={() => copyText('yt', parsed.ytDesc, 'Deskripsi YouTube')}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-200 text-xs font-bold cursor-pointer border border-red-500/30"
                     >
                       {copiedKey === 'yt' ? (
@@ -384,6 +435,31 @@ export default function PublishPackPanel({
                 </div>
                 <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-slate-800 rounded-xl p-4 leading-relaxed select-all">
                   {parsed.pinned}
+                </pre>
+              </section>
+            )}
+
+            {/* Row 4: Tags YouTube */}
+            {parsed.tags && (
+              <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-violet-300">
+                    Tags YouTube
+                  </span>
+                  <button
+                    onClick={() => copyText('tags', parsed.tags, 'Tags YouTube')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 text-violet-200 text-xs font-bold cursor-pointer border border-violet-500/30"
+                  >
+                    {copiedKey === 'tags' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    Copy Tags
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-slate-800 rounded-xl p-4 leading-relaxed select-all">
+                  {parsed.tags}
                 </pre>
               </section>
             )}
