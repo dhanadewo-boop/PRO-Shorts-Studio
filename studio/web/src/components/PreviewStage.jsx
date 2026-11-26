@@ -100,20 +100,24 @@ export default function PreviewStage({
     rightUiSafeX: 930,
   };
 
-  // Responsive scaling of the exact 1080x1920 virtual stage
+  const isLandscape = project?.channel === 'reel-economy';
+  const stageW = isLandscape ? 1920 : 1080;
+  const stageH = isLandscape ? 1080 : 1920;
+
+  // Responsive scaling of the exact virtual stage (1080x1920 Shorts or 1920x1080 Long-Form)
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
       if (!rect) return;
-      const sx = (rect.width - 10) / 1080;
-      const sy = (rect.height - 10) / 1920;
+      const sx = (rect.width - 16) / stageW;
+      const sy = (rect.height - 16) / stageH;
       setScale(Math.max(0.12, Math.min(sx, sy)));
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [stageW, stageH]);
 
   const latestOutput = outputs?.[0] || null;
   const activeVideoSrc =
@@ -307,23 +311,23 @@ export default function PreviewStage({
         </div>
       </div>
 
-      {/* 9:16 Virtual Canvas Stage */}
+      {/* Virtual Canvas Stage (9:16 Shorts or 16:9 Long-Form) */}
       <div
         ref={containerRef}
         className="flex-1 min-h-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#10192b_0%,#060911_78%)] overflow-hidden relative"
       >
         <div
           style={{
-            width: `${1080 * scale}px`,
-            height: `${1920 * scale}px`,
+            width: `${stageW * scale}px`,
+            height: `${stageH * scale}px`,
           }}
           className="relative rounded-xl overflow-hidden shadow-[0_24px_70px_rgba(0,0,0,0.75)] ring-1 ring-slate-700/70 bg-black"
         >
-          {/* Exact 1080x1920 coordinate system scaled down smoothly */}
+          {/* Exact coordinate system scaled down smoothly */}
           <div
             style={{
-              width: '1080px',
-              height: '1920px',
+              width: `${stageW}px`,
+              height: `${stageH}px`,
               transform: `scale(${scale})`,
               transformOrigin: 'top left',
             }}
@@ -335,7 +339,8 @@ export default function PreviewStage({
                 ref={iframeRef}
                 src={`/scene-preview/${encodeURIComponent(sceneName)}`}
                 title="HTML Scene Preview"
-                className="w-270 h-480 border-0 pointer-events-none"
+                style={{ width: `${stageW}px`, height: `${stageH}px` }}
+                className="border-0 pointer-events-none"
                 onLoad={() => {
                   const win = iframeRef.current?.contentWindow;
                   if (win && typeof win.renderFrame === 'function') {
@@ -401,8 +406,8 @@ export default function PreviewStage({
               );
             })()}
 
-            {/* Layer 2: Hook Besar (1:1 matches engine/render-hook.mjs & finish.mjs) */}
-            {hookVisible && (
+            {/* Layer 2: Hook Besar (khusus Shorts 9:16) */}
+            {!isLandscape && hookVisible && (
               <div
                 style={{
                   top: `${Number(project.hookY ?? 250)}px`,
@@ -627,11 +632,12 @@ export default function PreviewStage({
             {activeCap && (
               <div
                 style={{
-                  top: `${capY}px`,
+                  top: `${isLandscape ? 940 : capY}px`,
+                  width: isLandscape ? '1600px' : '940px',
                   transform: 'translate(-50%, -50%)',
                   opacity: capOpacity,
                 }}
-                className="absolute left-1/2 z-20 w-235 text-center pointer-events-none"
+                className="absolute left-1/2 z-20 text-center pointer-events-none"
               >
                 {activeCap.mode === 'single' ? (
                   <span
@@ -700,8 +706,30 @@ export default function PreviewStage({
               </div>
             )}
 
-            {/* Layer 4: Safe-Zone & Right-UI Overlay (matches render.mjs --guides 1:1) */}
-            {showGuides && (
+            {/* Layer 4: Safe-Zone Overlay (16:9 Title/Action Safe for Long-Form, or 9:16 Shorts Guides) */}
+            {showGuides && isLandscape && (
+              <svg
+                width="1920"
+                height="1080"
+                viewBox="0 0 1920 1080"
+                className="absolute inset-0 z-30 pointer-events-none font-mono-num"
+              >
+                {/* Action-Safe 95% */}
+                <rect x="48" y="27" width="1824" height="1026" fill="none" stroke="rgba(56,189,248,0.45)" strokeWidth="2" strokeDasharray="10,8" />
+                {/* Title-Safe 90% */}
+                <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#34d399" strokeWidth="2.5" strokeDasharray="12,8" />
+                <text x="114" y="88" fill="#34d399" fontSize="22" fontWeight="700">
+                  16:9 TITLE SAFE (1920×1080 LONG-FORM)
+                </text>
+                {/* Rule of Thirds & Center Crosshair */}
+                <line x1="640" y1="0" x2="640" y2="1080" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                <line x1="1280" y1="0" x2="1280" y2="1080" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                <line x1="0" y1="360" x2="1920" y2="360" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                <line x1="0" y1="720" x2="1920" y2="720" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+                <line x1="960" y1="0" x2="960" y2="1080" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" strokeDasharray="8,8" />
+              </svg>
+            )}
+            {showGuides && !isLandscape && (
               <svg
                 width="1080"
                 height="1920"

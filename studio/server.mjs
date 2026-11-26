@@ -15,7 +15,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
 const PORT = Number(process.env.STUDIO_PORT || 4321);
 
-const CHANNELS = ['solo-builder', 'daily-psychology'];
+const CHANNELS = ['solo-builder', 'daily-psychology', 'reel-economy'];
+const NON_EPISODE_DIRS = new Set(['audio-ref', 'bgm', 'branding', 'vo-test', 'assets', 'output', 'previews']);
 const CHANNELS_ROOT = path.join(STUDIO_ROOT, 'channels');
 const DIST_DIR = path.join(__dirname, 'web', 'dist');
 
@@ -49,21 +50,42 @@ const SFX_CATEGORIES = {
   'glitch-short': 'Psikologi & Tempo',
 };
 
+const SFX_SUBDIR_LABELS = {
+  archival: 'Archival & Dokumenter',
+  cinematic: 'Clipwing Cinematic',
+  mechanical: 'Clipwing Mechanical',
+  studio: 'Clipwing Studio UI',
+  earshot: 'Earshot Procedural',
+};
+
 function listSfxCatalog() {
   if (!fs.existsSync(SFX_DIR)) return [];
-  return fs
-    .readdirSync(SFX_DIR)
-    .filter((f) => /\.(wav|mp3|ogg)$/i.test(f))
-    .sort()
-    .map((f) => {
-      const name = f.replace(/\.[^.]+$/, '');
-      return {
-        name,
-        filename: f,
-        path: path.join(SFX_DIR, f),
-        category: SFX_CATEGORIES[name] || 'Custom SFX',
-      };
-    });
+  const items = [];
+  const walk = (dir, prefix = '') => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!entry.name.startsWith('_') && !entry.name.startsWith('.')) {
+          walk(full, prefix ? `${prefix}/${entry.name}` : entry.name);
+        }
+      } else if (/\.(wav|mp3|ogg)$/i.test(entry.name)) {
+        const base = entry.name.replace(/\.[^.]+$/, '');
+        const relName = prefix ? `${prefix}/${base}` : base;
+        const topDir = prefix.split('/')[0];
+        const category = prefix
+          ? (SFX_SUBDIR_LABELS[topDir] || `Pack: ${topDir}`)
+          : (SFX_CATEGORIES[base] || 'Custom SFX');
+        items.push({
+          name: relName,
+          filename: prefix ? `${prefix}/${entry.name}` : entry.name,
+          path: full,
+          category,
+        });
+      }
+    }
+  };
+  walk(SFX_DIR);
+  return items.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 }
 
 const MIME_MAP = {
@@ -679,7 +701,7 @@ function getNextEpisodeNumber(channel) {
   let maxNum = 0;
   let dirCount = 0;
   for (const name of fs.readdirSync(chDir)) {
-    if (name.startsWith('_')) continue;
+    if (name.startsWith('_') || NON_EPISODE_DIRS.has(name)) continue;
     const full = path.join(chDir, name);
     if (!fs.statSync(full).isDirectory()) continue;
     dirCount++;
@@ -696,7 +718,7 @@ app.get('/api/projects', (_req, res) => {
     const chDir = path.join(CHANNELS_ROOT, channel);
     if (!fs.existsSync(chDir)) continue;
     for (const slug of fs.readdirSync(chDir)) {
-      if (slug.startsWith('_')) continue;
+      if (slug.startsWith('_') || NON_EPISODE_DIRS.has(slug)) continue;
       const epDir = path.join(chDir, slug);
       if (!fs.statSync(epDir).isDirectory()) continue;
       const state = readProjectState(channel, slug);
@@ -735,7 +757,7 @@ app.post('/api/projects', (req, res) => {
   try {
     const { channel, title, slug: rawSlug } = req.body || {};
     if (!CHANNELS.includes(channel)) {
-      return res.status(400).json({ error: 'Channel harus solo-builder atau daily-psychology' });
+      return res.status(400).json({ error: `Channel harus salah satu dari: ${CHANNELS.join(', ')}` });
     }
     const baseSlug = sanitizeSlug(rawSlug || title);
     if (!baseSlug) return res.status(400).json({ error: 'Judul atau slug tidak valid' });

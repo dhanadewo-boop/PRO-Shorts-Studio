@@ -1,5 +1,5 @@
 .chrome-profile/
-.chrome-profile-hook/
+.chrome-profile-*/
 output/
 audio/
 models/
@@ -16,7 +16,8 @@ __pycache__/
 .env
 .env.local
 stock-keys.local.json
-tools/
+tools/*
+!tools/*.mjs
 sfx/
 
 

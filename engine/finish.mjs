@@ -13,12 +13,30 @@ const SFX_DIR = CONFIG.paths.sfxDir || path.join(__dirname, '..', 'sfx');
 function resolveSfxPath(nameOrPath) {
   if (!nameOrPath) return '';
   if (fs.existsSync(nameOrPath)) return path.resolve(nameOrPath);
-  const candidates = [
+  const direct = [
     path.join(SFX_DIR, nameOrPath),
     path.join(SFX_DIR, `${nameOrPath}.wav`),
     path.join(SFX_DIR, `${nameOrPath}.mp3`),
+    path.join(SFX_DIR, `${nameOrPath}.ogg`),
   ];
-  return candidates.find((p) => fs.existsSync(p)) || '';
+  const hit = direct.find((p) => fs.existsSync(p));
+  if (hit) return hit;
+
+  // Search 1-level subfolders (e.g. archival/, clipwing/, earshot/)
+  if (fs.existsSync(SFX_DIR)) {
+    const subdirs = fs.readdirSync(SFX_DIR, { withFileTypes: true }).filter((d) => d.isDirectory());
+    for (const d of subdirs) {
+      const sub = [
+        path.join(SFX_DIR, d.name, nameOrPath),
+        path.join(SFX_DIR, d.name, `${nameOrPath}.wav`),
+        path.join(SFX_DIR, d.name, `${nameOrPath}.mp3`),
+        path.join(SFX_DIR, d.name, `${nameOrPath}.ogg`),
+      ];
+      const subHit = sub.find((p) => fs.existsSync(p));
+      if (subHit) return subHit;
+    }
+  }
+  return '';
 }
 
 function parseReplaceSpec(spec) {

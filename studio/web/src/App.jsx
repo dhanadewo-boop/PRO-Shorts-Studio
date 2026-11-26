@@ -18,6 +18,8 @@ import {
   Scissors,
   Clapperboard,
   Cpu,
+  ArrowLeft,
+  ListChecks,
 } from 'lucide-react';
 import { api } from './api.js';
 import PreviewStage from './components/PreviewStage.jsx';
@@ -29,6 +31,8 @@ import PublishPackPanel from './components/PublishPackPanel.jsx';
 import StockPickerModal from './components/StockPickerModal.jsx';
 import BeatAssemblerPanel from './components/BeatAssemblerPanel.jsx';
 import ReplaceSlotSection from './components/ReplaceSlotSection.jsx';
+import ChannelLauncher, { CHANNEL_PROFILES } from './components/ChannelLauncher.jsx';
+import ChannelWorkflowGuide, { CHANNEL_WORKFLOWS } from './components/ChannelWorkflowGuide.jsx';
 
 const CHANNEL_META = {
   'solo-builder': {
@@ -42,6 +46,12 @@ const CHANNEL_META = {
     desc: 'Stock Kurasi AI + Flow → Final + Thumb',
     accent: 'text-amber-400',
     badge: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  },
+  'reel-economy': {
+    label: 'Reel Economy',
+    desc: 'Long-Form 16:9 • 70% Arsip + 30% Animasi',
+    accent: 'text-emerald-400',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
   },
 };
 
@@ -100,16 +110,17 @@ const STORAGE_KEYS = {
   channel: 'pss_active_channel',
   bottomTab: 'pss_bottom_tab',
   slugFor: (ch) => `pss_active_slug_${ch}`,
+  workflowFor: (ch, slug) => `pss_wf_${ch}_${slug || '_default'}`,
 };
 
-function readSavedChannel() {
+function readWorkflowChecks(ch, slug) {
+  if (!ch) return {};
   try {
-    const v = localStorage.getItem(STORAGE_KEYS.channel);
-    if (v === 'solo-builder' || v === 'daily-psychology') return v;
+    const raw = localStorage.getItem(STORAGE_KEYS.workflowFor(ch, slug));
+    return raw ? JSON.parse(raw) : {};
   } catch {
-    // ignore storage access errors
+    return {};
   }
-  return 'daily-psychology';
 }
 
 function readSavedBottomTab() {
@@ -126,9 +137,12 @@ export default function App() {
   const [config, setConfig] = useState(null);
   const [projects, setProjects] = useState([]);
   const [nextNumbers, setNextNumbers] = useState({});
-  const [channel, setChannel] = useState(readSavedChannel);
+  // Always start on the Welcome Channel Launcher screen whenever Pro Video opens
+  const [channel, setChannel] = useState('');
   const [activeSlug, setActiveSlug] = useState('');
   const [episodeState, setEpisodeState] = useState(null);
+  const [showWorkflow, setShowWorkflow] = useState(true);
+  const [workflowChecks, setWorkflowChecks] = useState({});
 
   // Editable project + script state
   const [project, setProject] = useState(null);
@@ -227,35 +241,22 @@ export default function App() {
     }
   }, [bottomTab]);
 
-  // Initial load — restore last selected channel & episode from localStorage
+  // Load saved workflow checklist whenever active channel or episode changes
+  useEffect(() => {
+    if (!channel) return;
+    setWorkflowChecks(readWorkflowChecks(channel, activeSlug));
+  }, [channel, activeSlug]);
+
+  // Initial load — fetch studio config & project list for the Welcome Launcher
   useEffect(() => {
     (async () => {
       try {
-        const list = await refreshList();
-        const savedCh = readSavedChannel();
-        let savedSlug = '';
-        try {
-          savedSlug = localStorage.getItem(STORAGE_KEYS.slugFor(savedCh)) || '';
-        } catch {
-          savedSlug = '';
-        }
-        const listForSavedCh = list.filter((p) => p.channel === savedCh);
-        const target =
-          listForSavedCh.find((p) => p.slug === savedSlug) ||
-          listForSavedCh[0] ||
-          list[0];
-        if (target) {
-          setChannel(target.channel);
-          setActiveSlug(target.slug);
-          await loadEpisode(target.channel, target.slug);
-        } else {
-          setChannel(savedCh);
-        }
+        await refreshList();
       } catch (err) {
         notify(err.message, 'err');
       }
     })();
-  }, [refreshList, loadEpisode, notify]);
+  }, [refreshList, notify]);
 
   // Inject @font-face rules dynamically for all fonts returned by /api/config
   useEffect(() => {
@@ -282,6 +283,7 @@ export default function App() {
 
   const handleSwitchChannel = async (ch) => {
     setChannel(ch);
+    setShowWorkflow(true);
     setShowNewForm(false);
     if (ch !== 'daily-psychology' && bottomTab === 'assemble') {
       setBottomTab('words');
@@ -300,6 +302,34 @@ export default function App() {
     } else {
       setActiveSlug('');
       await loadEpisode(ch, '');
+    }
+  };
+
+  const handleBackToWelcome = () => {
+    setIsPlaying(false);
+    setChannel('');
+    setShowNewForm(false);
+    refreshList().catch(() => {});
+  };
+
+  const handleToggleWorkflowStep = (stepId) => {
+    setWorkflowChecks((prev) => {
+      const next = { ...prev, [stepId]: !prev[stepId] };
+      try {
+        localStorage.setItem(STORAGE_KEYS.workflowFor(channel, activeSlug), JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleResetWorkflowSteps = () => {
+    setWorkflowChecks({});
+    try {
+      localStorage.removeItem(STORAGE_KEYS.workflowFor(channel, activeSlug));
+    } catch {
+      // ignore
     }
   };
 
@@ -560,6 +590,17 @@ export default function App() {
   };
 
   const isDailyPsych = channel === 'daily-psychology';
+  const isSoloBuilder = channel === 'solo-builder';
+  const isReelEconomy = channel === 'reel-economy';
+  const activeChannelProfile = CHANNEL_PROFILES[channel] || null;
+  const activeWfSteps = CHANNEL_WORKFLOWS[channel]?.steps || [];
+  const wfDoneCount = activeWfSteps.filter((s) => Boolean(workflowChecks[s.id])).length;
+
+  // Show Welcome Channel Launcher first every time Pro Video opens
+  if (!channel) {
+    return <ChannelLauncher projects={projects} onSelectChannel={handleSwitchChannel} />;
+  }
+
   const activeAudioPath = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
   const hasAudioMaster = Boolean(activeAudioPath && previewSource === 'edit');
   const words = episodeState?.wordsData?.words || [];
@@ -578,39 +619,52 @@ export default function App() {
       {/* === TOP HEADER === */}
       <header className="h-12 px-4 flex items-center justify-between border-b border-slate-800/90 bg-[#0a0f1c] shrink-0">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleBackToWelcome}
+            title="Kembali ke Welcome Screen untuk ganti channel"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#111827] hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-200 transition cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-sky-400" />
+            Ganti Channel
+          </button>
+
+          <div className="h-5 w-px bg-slate-800" />
+
+          <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-lg bg-linear-to-br from-blue-600 to-sky-400 flex items-center justify-center font-black text-xs text-white shadow">
-              PS
+              PV
             </div>
-            <div>
-              <div className="text-sm font-extrabold tracking-tight leading-none">PRO-Shorts-Studio</div>
-              <div className="text-[10px] text-slate-400">0% CapCut • Local Shared Workspace</div>
+            <div className="flex items-center gap-2">
+              <div className="text-sm font-extrabold tracking-tight leading-none">
+                {activeChannelProfile?.label || channel}
+              </div>
+              {activeChannelProfile && (
+                <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${activeChannelProfile.badgeClass}`}>
+                  {activeChannelProfile.format}
+                </span>
+              )}
             </div>
-          </div>
-
-          <div className="h-5 w-px bg-slate-800 mx-1" />
-
-          {/* Channel Switcher */}
-          <div className="flex items-center gap-1 bg-[#111827] p-0.5 rounded-lg border border-slate-800">
-            {Object.entries(CHANNEL_META).map(([key, meta]) => (
-              <button
-                key={key}
-                onClick={() => handleSwitchChannel(key)}
-                className={`px-3 py-1 rounded-md text-xs font-bold transition cursor-pointer ${
-                  channel === key
-                    ? key === 'daily-psychology'
-                      ? 'bg-amber-500 text-slate-950 shadow'
-                      : 'bg-blue-600 text-white shadow'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {meta.label}
-              </button>
-            ))}
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowWorkflow((s) => !s)}
+            title="Tampilkan / sembunyikan panduan workflow channel ini"
+            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-md border transition cursor-pointer ${
+              showWorkflow
+                ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+                : 'bg-[#111827] hover:bg-slate-800 text-slate-300 border-slate-700'
+            }`}
+          >
+            <ListChecks className="w-3.5 h-3.5 text-sky-400" />
+            Workflow
+            <span className="font-mono-num text-[10px] px-1.5 py-0.2 rounded bg-slate-900/90 text-emerald-300">
+              {wfDoneCount}/{activeWfSteps.length}
+            </span>
+          </button>
           {project && (
             <button
               onClick={() => setShowStockModal(true)}
@@ -656,7 +710,19 @@ export default function App() {
         </div>
       </header>
 
-      {/* === 4-PANEL STUDIO WORKSPACE (Panel 1: Assets | Panel 2: Timeline & Editor | Panel 3: Inspector | Panel 4: Full-Height 9:16 Preview) === */}
+      {/* === CHANNEL WORKFLOW REMINDER PANEL (auto-opens when selecting a channel) === */}
+      {showWorkflow && (
+        <ChannelWorkflowGuide
+          channel={channel}
+          slug={activeSlug}
+          checkedMap={workflowChecks}
+          onToggleStep={handleToggleWorkflowStep}
+          onResetSteps={handleResetWorkflowSteps}
+          onClose={() => setShowWorkflow(false)}
+        />
+      )}
+
+      {/* === 4-PANEL STUDIO WORKSPACE === */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* PANEL 1: Episodes + Media + Script */}
         <aside className="w-64 xl:w-72 shrink-0 flex flex-col border-r border-slate-800/80 bg-[#0b101b] min-h-0">
@@ -682,7 +748,9 @@ export default function App() {
                 placeholder={
                   isDailyPsych
                     ? `Auto #${nextNumbers[channel] || 46}: mis. chronostasis`
-                    : `Auto #${String(nextNumbers[channel] || 4).padStart(2, '0')}: mis. cek-stok-wa`
+                    : isReelEconomy
+                      ? `Auto #${String(nextNumbers[channel] || 2).padStart(2, '0')}: mis. 1933-bank-holiday`
+                      : `Auto #${String(nextNumbers[channel] || 4).padStart(2, '0')}: mis. cek-stok-wa`
                 }
                 autoFocus
                 className="flex-1 min-w-0 rounded-md bg-[#0a0f1a] border border-slate-700 px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-400"
@@ -750,7 +818,7 @@ export default function App() {
           {project ? (
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
               {/* HTML Scene Picker + Render Clean MP4 (Solo Builder) */}
-              {!isDailyPsych && (
+              {isSoloBuilder && (
                 <div className="rounded-xl bg-[#111827]/90 border border-cyan-500/30 p-2.5 space-y-2">
                   <label className="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
                     <Code2 className="w-3.5 h-3.5" /> HTML Scene (scenes/*.html)
@@ -856,7 +924,7 @@ export default function App() {
               </div>
 
               {/* Solo Builder: B-Roll Wajah (Slot 0-3s) tepat di bawah Video Sumber di Panel 1 */}
-              {!isDailyPsych && (
+              {isSoloBuilder && (
                 <ReplaceSlotSection
                   project={project}
                   assets={episodeState?.assets || []}
@@ -1296,8 +1364,14 @@ export default function App() {
           />
         </aside>
 
-        {/* PANEL 4: Dedicated Full-Height 9:16 Live Preview Stage */}
-        <section className="w-[350px] lg:w-[390px] xl:w-[440px] 2xl:w-[500px] shrink-0 min-h-0 border-l border-slate-800/90 bg-[#070b14]">
+        {/* PANEL 4: Dedicated Full-Height Live Preview Stage (9:16 Shorts or 16:9 Long-Form) */}
+        <section
+          className={`${
+            isReelEconomy
+              ? 'w-[480px] lg:w-[540px] xl:w-[620px] 2xl:w-[700px]'
+              : 'w-[350px] lg:w-[390px] xl:w-[440px] 2xl:w-[500px]'
+          } shrink-0 min-h-0 border-l border-slate-800/90 bg-[#070b14]`}
+        >
           <PreviewStage
             project={project}
             words={words}
