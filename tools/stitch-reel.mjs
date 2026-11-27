@@ -24,13 +24,14 @@ const FFMPEG = path.join(__dirname, 'ffmpeg.exe');
 const SAFE_THREADS = String(Math.max(2, Math.min(4, Math.floor((os.cpus()?.length || 4) / 2))));
 
 function parseArgs(argv) {
-  const opts = { ep: '', opening: 'opt2', out: '', mode: 'copy', auditOnly: false, exportMetaOnly: false };
+  const opts = { ep: '', opening: 'opt2', out: '', mode: 'copy', videoIn: '', auditOnly: false, exportMetaOnly: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--ep') opts.ep = path.resolve(argv[++i] || '');
     else if (a === '--opening') opts.opening = (argv[++i] || 'opt2').toLowerCase();
     else if (a === '--out') opts.out = path.resolve(argv[++i] || '');
     else if (a === '--mode') opts.mode = (argv[++i] || 'copy').toLowerCase();
+    else if (a === '--video-in') opts.videoIn = path.resolve(argv[++i] || '');
     else if (a === '--audit-only') opts.auditOnly = true;
     else if (a === '--export-meta') opts.exportMetaOnly = true;
   }
@@ -252,14 +253,21 @@ function main() {
   console.log(`[Meta] Exported chapters.txt (${entries.length} chapters)${meta.srtPath ? ` + subtitles-en.srt (${meta.cueCount} cues)` : ''}`);
   if (opts.exportMetaOnly) return;
 
-  console.log('[Stitch] Concatenating 1080p video track (-c:v copy, zero re-encode)...');
-  const vidRes = spawnSync(
-    FFMPEG,
-    ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath, '-an', '-c:v', 'copy', tmpVid],
-    { encoding: 'utf8' }
-  );
-  fs.rmSync(listPath, { force: true });
-  if (vidRes.status !== 0) throw new Error(`Video concat failed:\n${vidRes.stderr}`);
+  let videoSource = tmpVid;
+  if (opts.videoIn && fs.existsSync(opts.videoIn)) {
+    fs.rmSync(listPath, { force: true });
+    videoSource = opts.videoIn;
+    console.log(`[Stitch] Reusing existing video stream (-c:v copy, audio-only remux): ${path.basename(videoSource)}`);
+  } else {
+    console.log('[Stitch] Concatenating 1080p video track (-c:v copy, zero re-encode)...');
+    const vidRes = spawnSync(
+      FFMPEG,
+      ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath, '-an', '-c:v', 'copy', tmpVid],
+      { encoding: 'utf8' }
+    );
+    fs.rmSync(listPath, { force: true });
+    if (vidRes.status !== 0) throw new Error(`Video concat failed:\n${vidRes.stderr}`);
+  }
 
   // 3. Group consecutive chapters sharing the SAME BGM file into Continuous Musical Acts!
   const acts = [];
@@ -286,7 +294,7 @@ function main() {
   });
 
   // 4. Build single FFmpeg Master Audio Pass (VO bus + Continuous Crossfaded BGM + Continuous Vinyl + Global SFX)
-  const ffArgs = ['-y', '-v', 'error', '-i', tmpVid];
+  const ffArgs = ['-y', '-v', 'error', '-i', videoSource];
   const filterParts = [];
   let inIdx = 1;
 
@@ -412,7 +420,7 @@ function main() {
   console.log(`[Stitch] Mixing Continuous Master Audio (${entries.length} VO + ${acts.length} crossfaded BGM acts + ${sfxCount} global SFX)...`);
   const muxRes = spawnSync(FFMPEG, ffArgs, { encoding: 'utf8' });
   fs.rmSync(fgPath, { force: true });
-  fs.rmSync(tmpVid, { force: true });
+  if (videoSource === tmpVid) fs.rmSync(tmpVid, { force: true });
   if (muxRes.status !== 0) {
     throw new Error(`Master audio stitch failed:\n${(muxRes.stderr || '').slice(-1400)}`);
   }
