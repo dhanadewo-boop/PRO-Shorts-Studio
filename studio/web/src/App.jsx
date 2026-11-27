@@ -1499,8 +1499,18 @@ export default function App() {
       {project && (
         <PublishPackPanel
           open={showPublishModal}
+          channel={project.channel}
           episodeTitle={project.title}
           publishPack={episodeState?.publishPack}
+          preProdHeader={episodeState?.preProdHeader || ''}
+          savedSchedule={project.publishSchedule || null}
+          onSaveSchedule={async (publishSchedule) => {
+            const nextProj = { ...project, publishSchedule };
+            const saved = await api.saveProject(project.channel, project.slug, { project: nextProj, script });
+            setEpisodeState(saved);
+            setProject(saved.project);
+            notify('Jadwal publish disimpan!');
+          }}
           onClose={() => setShowPublishModal(false)}
           onRefresh={handleRefreshPublishPack}
           onSave={handleSavePublishPack}

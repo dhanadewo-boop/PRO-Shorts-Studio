@@ -9,7 +9,72 @@ import {
   LayoutGrid,
   Save,
   X,
+  Calendar,
+  CalendarDays,
+  Clock,
+  Globe,
+  SlidersHorizontal,
 } from 'lucide-react';
+
+const CHANNEL_SCHEDULE_DEFAULTS = {
+  'daily-psychology': {
+    label: 'Daily Psychology',
+    badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/35',
+    cardAccent: 'border-violet-500/35 bg-violet-500/[0.06]',
+    defaultTime: '14:00 WIB',
+    platforms: 'YouTube Shorts (Utama) + Facebook Reels (<2 mnt)',
+    slotHint: 'Target rutin 14:00 WIB (Tes 14 Hari)',
+  },
+  'solo-builder': {
+    label: 'Solo Builder',
+    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+    cardAccent: 'border-sky-500/35 bg-sky-500/[0.06]',
+    defaultTime: '19:00 WIB',
+    platforms: 'Facebook Pribadi + TikTok (Tanpa Watermark)',
+    slotHint: 'Hari kerja 19:00 WIB • Sabtu 08:30 & 19:00 WIB • Minggu 10:00/19:00 WIB',
+  },
+  'reel-economy': {
+    label: 'Reel Economy',
+    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+    cardAccent: 'border-emerald-500/35 bg-emerald-500/[0.06]',
+    defaultTime: '21:00 – 22:00 WIB',
+    platforms: 'YouTube 16:9 Long-Form (Tier-1 US + UK)',
+    slotHint: 'Utama: Minggu 21:00 WIB (09:00 EST / 14:00 UTC) • Hindari Jum/Sab malam',
+  },
+};
+
+const ID_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const ID_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const MONTH_NAME_MAP = {
+  jan: 0, januari: 0, january: 0,
+  feb: 1, februari: 1, february: 1,
+  mar: 2, maret: 2, march: 2,
+  apr: 3, april: 3,
+  mei: 4, may: 4,
+  jun: 5, juni: 5, june: 5,
+  jul: 6, juli: 6, july: 6,
+  agu: 7, agt: 7, agustus: 7, aug: 7, august: 7,
+  sep: 8, sept: 8, september: 8,
+  okt: 9, oktober: 9, oct: 9, october: 9,
+  nov: 10, november: 10,
+  des: 11, desember: 11, dec: 11, december: 11,
+};
+
+function formatIsoDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (Number.isNaN(dt.getTime())) return null;
+  return {
+    day: ID_DAYS[dt.getDay()],
+    dateLabel: `${d} ${ID_MONTHS[m - 1]} ${y}`,
+    isWeekend: dt.getDay() === 0 || dt.getDay() === 6,
+  };
+}
+
+function toIsoDate(d, monthIdx, year) {
+  return `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 
 function extractSection(md, headingRegex) {
   const lines = String(md || '').split(/\r?\n/);
@@ -49,9 +114,7 @@ function extractNestedSection(md, parentRegex, childRegex) {
 function cleanPublishBlock(raw) {
   if (!raw) return '';
   let s = String(raw).trim();
-  // Remove fenced code block markers (```text, ```markdown, ```) anywhere in block
   s = s.replace(/^```[a-zA-Z0-9_-]*\s*$/gm, '').trim();
-  // Strip single-line wrapping backticks
   if (s.startsWith('`') && s.endsWith('`') && !s.slice(1, -1).includes('`')) {
     s = s.slice(1, -1).trim();
   }
@@ -59,12 +122,147 @@ function cleanPublishBlock(raw) {
 }
 
 function cleanTitleLine(raw) {
-  let s = String(raw || '')
+  return String(raw || '')
     .replace(/^\s*(?:\d+[.)]|[-*])\s+/, '')
     .replace(/^`+|`+$/g, '')
     .replace(/^\*\*(.+?)\*\*$/, '$1')
     .trim();
-  return s;
+}
+
+function parseScheduleMetadata({ scheduleText, md, preProdText, channel, savedSchedule }) {
+  const chMeta = CHANNEL_SCHEDULE_DEFAULTS[channel] || CHANNEL_SCHEDULE_DEFAULTS['daily-psychology'];
+  const combinedSource = [scheduleText || '', preProdText || '', (md || '').split(/\r?\n/).slice(0, 15).join('\n')]
+    .filter(Boolean)
+    .join('\n');
+
+  let day = '';
+  let dateLabel = '';
+  let isoDate = '';
+  let timeLabel = '';
+  let subTimeNote = '';
+  let isWeekend = false;
+  let sourceTag = 'Default Channel';
+
+  // 1) Explicit saved schedule in project.json wins
+  if (savedSchedule?.date || savedSchedule?.time) {
+    sourceTag = 'Disimpan di Episode';
+    if (savedSchedule.date) {
+      const f = formatIsoDate(savedSchedule.date);
+      if (f) {
+        isoDate = savedSchedule.date;
+        day = f.day;
+        dateLabel = f.dateLabel;
+        isWeekend = f.isWeekend;
+      }
+    }
+    if (savedSchedule.time) {
+      timeLabel = /wib|est|utc/i.test(savedSchedule.time) ? savedSchedule.time : `${savedSchedule.time} WIB`;
+    }
+  }
+
+  // 2) Parse date from scheduleText / preProdText (e.g. "Jumat, 27 Nov 2026" or "27 Nov 2026")
+  if (!dateLabel) {
+    const dateRe = /(?:(Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)[,\s]+)?(\d{1,2})\s+(Jan(?:uari)?|Feb(?:ruari)?|Mar(?:et)?|Apr(?:il)?|Mei|May|Jun(?:i)?|Jul(?:i)?|Agu(?:stus)?|Agt|Aug|Sep(?:t(?:ember)?)?|Okt(?:ober)?|Oct|Nov(?:ember)?|Des(?:ember)?|Dec)\s+(\d{4})/i;
+    const dm = combinedSource.match(dateRe);
+    if (dm) {
+      const dNum = Number(dm[2]);
+      const mKey = dm[3].toLowerCase();
+      const yNum = Number(dm[4]);
+      const mIdx = MONTH_NAME_MAP[mKey];
+      if (mIdx !== undefined) {
+        isoDate = toIsoDate(dNum, mIdx, yNum);
+        const f = formatIsoDate(isoDate);
+        if (f) {
+          day = f.day;
+          dateLabel = f.dateLabel;
+          isWeekend = f.isWeekend;
+          sourceTag = scheduleText ? 'publish-pack.md' : 'pre-production.md';
+        }
+      }
+    }
+  }
+
+  // 3) Parse standalone day name if date wasn't specified (e.g. Reel Economy "Slot Utama: Minggu, 21:00 - 22:00 WIB")
+  if (!day) {
+    const dayMatch = combinedSource.match(/\b(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu)\b/i);
+    if (dayMatch) {
+      day = dayMatch[1].charAt(0).toUpperCase() + dayMatch[1].slice(1).toLowerCase();
+      isWeekend = day === 'Sabtu' || day === 'Minggu';
+      if (sourceTag === 'Default Channel') sourceTag = scheduleText ? 'publish-pack.md' : 'pre-production.md';
+    }
+  }
+
+  // 4) Parse publish time (e.g. "21:00 - 22:00 WIB", "08.00–08.30 WIB", "19.00 WIB", "14:00 WIB")
+  if (!timeLabel) {
+    const timeRe = /(\d{1,2}[:.]\d{2}(?:\s*[-–/]\s*\d{1,2}[:.]\d{2})?)\s*(WIB|WITA|WIT|EST|UTC)?/i;
+    const targetLines = combinedSource
+      .split(/\r?\n/)
+      .filter((ln) => /jadwal|target tayang|slot utama|wib|pukul|jam/i.test(ln));
+    const searchPool = targetLines.length ? targetLines.join('\n') : combinedSource;
+    const tm = searchPool.match(timeRe);
+    if (tm) {
+      const cleanT = tm[1].replace(/\./g, ':').replace(/\s*[-–]\s*/g, ' – ');
+      const tz = (tm[2] || 'WIB').toUpperCase();
+      timeLabel = `${cleanT} ${tz}`;
+      if (sourceTag === 'Default Channel') sourceTag = scheduleText ? 'publish-pack.md' : 'pre-production.md';
+    }
+  }
+
+  // Extract EST/UTC sub-note if present (Reel Economy)
+  const tzParen = combinedSource.match(/\(([^)]*(?:EST|UTC)[^)]*)\)/i);
+  if (tzParen) subTimeNote = tzParen[1].trim();
+
+  // Extract extra structured lines from ## Jadwal Publish (Slot Alternatif, Hindari, Prosedur)
+  const extraNotes = [];
+  if (scheduleText) {
+    for (const rawLine of scheduleText.split(/\r?\n/)) {
+      const ln = rawLine.trim().replace(/^[-*]\s*/, '');
+      if (!ln) continue;
+      if (/^(Slot Alternatif|Hindari|Prosedur|Category|Video Siap Upload)/i.test(ln)) {
+        const idx = ln.indexOf(':');
+        if (idx > 0) {
+          extraNotes.push({ label: ln.slice(0, idx).trim(), value: ln.slice(idx + 1).trim() });
+        }
+      }
+    }
+  }
+
+  // Extract platform line from Ringkasan Output if present
+  const platMatch = String(md || '').match(/Platform:\*\*\s*(.+)$/im);
+  const platforms = platMatch ? platMatch[1].replace(/`/g, '').trim() : chMeta.platforms;
+
+  // Defaults for missing fields
+  if (!day) day = channel === 'reel-economy' ? 'Minggu' : 'Belum diatur';
+  if (!dateLabel) dateLabel = channel === 'reel-economy' ? 'Pilih Minggu Terdekat' : 'Belum diatur';
+  if (!timeLabel) timeLabel = chMeta.defaultTime;
+
+  const daySub =
+    channel === 'reel-economy'
+      ? 'Prime Time US + UK'
+      : isWeekend
+        ? channel === 'solo-builder'
+          ? 'Weekend • Efek 6× Reach'
+          : 'Slot Akhir Pekan'
+        : day !== 'Belum diatur'
+          ? 'Slot Hari Kerja'
+          : 'Klik Atur Jadwal';
+
+  const copySummary = `Channel: ${chMeta.label}\nHari: ${day}\nTanggal: ${dateLabel}\nJam Publish: ${timeLabel}${subTimeNote ? ` (${subTimeNote})` : ''}\nPlatform: ${platforms}`;
+
+  return {
+    chMeta,
+    day,
+    daySub,
+    dateLabel,
+    isoDate,
+    timeLabel,
+    subTimeNote: subTimeNote || chMeta.slotHint,
+    platforms,
+    sourceTag,
+    isWeekend,
+    extraNotes,
+    copySummary,
+  };
 }
 
 function parsePublishPack(md) {
@@ -99,8 +297,12 @@ function parsePublishPack(md) {
 
 export default function PublishPackPanel({
   open,
+  channel = 'daily-psychology',
   episodeTitle,
   publishPack,
+  preProdHeader = '',
+  savedSchedule = null,
+  onSaveSchedule,
   onClose,
   onRefresh,
   onSave,
@@ -112,11 +314,16 @@ export default function PublishPackPanel({
   const [copiedKey, setCopiedKey] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Inline schedule editor
+  const [editingSched, setEditingSched] = useState(false);
+  const [schedDate, setSchedDate] = useState('');
+  const [schedTime, setSchedTime] = useState('');
+  const [savingSched, setSavingSched] = useState(false);
+
   useEffect(() => {
     setDraft(publishPack?.content || '');
   }, [publishPack?.content, publishPack?.mtime]);
 
-  // Close on Escape
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -127,6 +334,24 @@ export default function PublishPackPanel({
   }, [open, onClose]);
 
   const parsed = useMemo(() => parsePublishPack(publishPack?.content || ''), [publishPack?.content]);
+  const schedMeta = useMemo(
+    () =>
+      parseScheduleMetadata({
+        scheduleText: parsed?.schedule || '',
+        md: publishPack?.content || '',
+        preProdText: preProdHeader,
+        channel,
+        savedSchedule,
+      }),
+    [parsed?.schedule, publishPack?.content, preProdHeader, channel, savedSchedule]
+  );
+
+  useEffect(() => {
+    setSchedDate(savedSchedule?.date || schedMeta.isoDate || '');
+    const firstTimeMatch = String(savedSchedule?.time || schedMeta.timeLabel || '').match(/(\d{1,2}:\d{2})/);
+    setSchedTime(firstTimeMatch ? firstTimeMatch[1].padStart(5, '0') : '');
+  }, [savedSchedule, schedMeta.isoDate, schedMeta.timeLabel, open]);
+
   const effectiveMode = parsed?.hasStructured ? mode : 'raw';
   const isModified = draft !== (publishPack?.content || '');
 
@@ -153,6 +378,22 @@ export default function PublishPackPanel({
     }
   };
 
+  const handleCommitSchedule = async () => {
+    if (!onSaveSchedule) return;
+    setSavingSched(true);
+    try {
+      await onSaveSchedule({
+        date: schedDate || '',
+        time: schedTime ? `${schedTime} WIB` : '',
+      });
+      setEditingSched(false);
+    } finally {
+      setSavingSched(false);
+    }
+  };
+
+  const previewEditDay = schedDate ? formatIsoDate(schedDate) : null;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-6"
@@ -168,11 +409,16 @@ export default function PublishPackPanel({
               <FileText className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-extrabold text-white truncate">
-                Publish Pack — {episodeTitle || 'Episode'}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-extrabold text-white truncate">
+                  Publish Pack — {episodeTitle || 'Episode'}
+                </h2>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 ${schedMeta.chMeta.badgeClass}`}>
+                  {schedMeta.chMeta.label}
+                </span>
+              </div>
               <div className="text-[11px] font-mono-num text-slate-400">
-                publish-pack.md • Siap 1-klik Copy ke YouTube Shorts, Facebook Reels &amp; TikTok
+                publish-pack.md • {schedMeta.platforms}
               </div>
             </div>
           </div>
@@ -275,15 +521,43 @@ export default function PublishPackPanel({
           </div>
         ) : effectiveMode === 'cards' ? (
           <div className="flex-1 overflow-y-auto p-5 space-y-4">
-            {/* Row 0: Jadwal Publish Terbaik (Full Width) */}
-            {parsed.schedule && (
-              <section className="rounded-xl bg-emerald-500/8 border border-emerald-500/35 p-4 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                    Jadwal Publish Rekomendasi
+            {/* Row 0: Unified 3-Column Schedule Grid (Hari • Tanggal • Jam Publish) for ALL 3 Channels */}
+            <section className={`rounded-xl border p-4 space-y-3 ${schedMeta.chMeta.cardAccent}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-emerald-300" />
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-100">
+                    Jadwal Publish
                   </span>
+                  <span className="px-2 py-0.5 rounded-md bg-slate-900/80 border border-slate-700/80 text-[10px] font-mono-num text-slate-400">
+                    Sumber: {schedMeta.sourceTag}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {onSaveSchedule && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingSched((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer border transition ${
+                        editingSched
+                          ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
+                          : 'bg-slate-900/70 hover:bg-slate-800 text-slate-300 border-slate-700'
+                      }`}
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      {editingSched ? 'Batal' : 'Atur Jadwal'}
+                    </button>
+                  )}
                   <button
-                    onClick={() => copyText('schedule', parsed.schedule, 'Jadwal Publish')}
+                    type="button"
+                    onClick={() =>
+                      copyText(
+                        'schedule',
+                        parsed.schedule || schedMeta.copySummary,
+                        'Jadwal Publish'
+                      )
+                    }
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold cursor-pointer border border-emerald-500/35"
                   >
                     {copiedKey === 'schedule' ? (
@@ -294,11 +568,117 @@ export default function PublishPackPanel({
                     Copy Jadwal
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-emerald-500/20 rounded-xl p-3.5 leading-relaxed">
-                  {parsed.schedule}
-                </pre>
-              </section>
-            )}
+              </div>
+
+              {/* Primary 3-Column Metric Grid: Hari | Tanggal | Jam Publish */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Col 1: Hari */}
+                <div className="rounded-xl bg-[#0a0f1a]/95 border border-slate-800/90 px-4 py-3 flex flex-col justify-between gap-1">
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-amber-400" /> Hari
+                    </span>
+                    {schedMeta.isWeekend && (
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px]">
+                        WEEKEND
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xl font-black text-white tracking-tight leading-tight mt-0.5">
+                    {schedMeta.day}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">{schedMeta.daySub}</div>
+                </div>
+
+                {/* Col 2: Tanggal */}
+                <div className="rounded-xl bg-[#0a0f1a]/95 border border-slate-800/90 px-4 py-3 flex flex-col justify-between gap-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <CalendarDays className="w-3.5 h-3.5 text-sky-400" /> Tanggal
+                  </div>
+                  <div className="text-xl font-black font-mono-num text-sky-200 tracking-tight leading-tight mt-0.5">
+                    {schedMeta.dateLabel}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {schedMeta.isoDate || 'Target kalender tayang'}
+                  </div>
+                </div>
+
+                {/* Col 3: Jam Publish */}
+                <div className="rounded-xl bg-[#0a0f1a]/95 border border-slate-800/90 px-4 py-3 flex flex-col justify-between gap-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <Clock className="w-3.5 h-3.5 text-emerald-400" /> Jam Publish
+                  </div>
+                  <div className="text-xl font-black font-mono-num text-emerald-300 tracking-tight leading-tight mt-0.5">
+                    {schedMeta.timeLabel}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate" title={schedMeta.subTimeNote}>
+                    {schedMeta.subTimeNote}
+                  </div>
+                </div>
+              </div>
+
+              {/* Inline Schedule Quick-Edit Drawer */}
+              {editingSched && (
+                <div className="rounded-xl bg-[#0a0f1a] border border-sky-500/40 p-3 flex flex-wrap items-end gap-3">
+                  <label className="flex flex-col gap-1 text-[11px] font-bold text-slate-300">
+                    <span>Pilih Tanggal</span>
+                    <input
+                      type="date"
+                      value={schedDate}
+                      onChange={(e) => setSchedDate(e.target.value)}
+                      className="rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-400"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1 text-[11px] font-bold text-slate-300">
+                    <span>Jam Publish (WIB)</span>
+                    <input
+                      type="time"
+                      value={schedTime}
+                      onChange={(e) => setSchedTime(e.target.value)}
+                      className="rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-400"
+                    />
+                  </label>
+                  <div className="text-xs text-slate-400 pb-1.5 flex-1 min-w-[140px]">
+                    {previewEditDay ? (
+                      <span>
+                        Hari otomatis: <b className="text-amber-300">{previewEditDay.day}</b>, {previewEditDay.dateLabel}
+                      </span>
+                    ) : (
+                      <span>Hari otomatis dihitung dari tanggal</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCommitSchedule}
+                    disabled={savingSched}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer disabled:opacity-50"
+                  >
+                    <Save className="w-3.5 h-3.5" /> {savingSched ? 'Menyimpan...' : 'Simpan Jadwal'}
+                  </button>
+                </div>
+              )}
+
+              {/* Platform Strip + Optional Extra Notes (e.g. Reel Economy Slot Alternatif / Hindari / Prosedur) */}
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-300 bg-[#0a0f1a]/75 border border-slate-800/80 rounded-lg px-3 py-2">
+                <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="font-bold text-slate-400">Platform:</span>
+                <span className="text-slate-100 font-semibold">{schedMeta.platforms}</span>
+              </div>
+
+              {schedMeta.extraNotes.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {schedMeta.extraNotes.map((note, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg bg-[#0a0f1a]/80 border border-slate-800/80 px-3 py-2 text-xs leading-relaxed"
+                    >
+                      <span className="font-extrabold text-emerald-300 mr-1.5">{note.label}:</span>
+                      <span className="text-slate-300">{note.value}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
 
             {/* Row 1: Opsi Judul (Full Width, Big & Clear) */}
             {parsed.titles.length > 0 && (

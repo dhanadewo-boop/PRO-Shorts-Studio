@@ -423,6 +423,11 @@ function readProjectState(channel, slug) {
       }
     : null;
 
+  const preProdPath = path.join(epDir, 'pre-production.md');
+  const preProdHeader = fs.existsSync(preProdPath)
+    ? fs.readFileSync(preProdPath, 'utf8').split(/\r?\n/).slice(0, 18).join('\n')
+    : '';
+
   const curatedPath = path.join(epDir, 'stock-curated.json');
   let curated = null;
   if (fs.existsSync(curatedPath)) {
@@ -453,6 +458,7 @@ function readProjectState(channel, slug) {
     outputs,
     thumbnailFile,
     publishPack,
+    preProdHeader,
     epDir,
   };
 }
