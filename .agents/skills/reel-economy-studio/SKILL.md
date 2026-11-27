@@ -23,6 +23,7 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
 5. **Master Audio & Transitions:**
    - Normalize **VO only** (`-15 LUFS`, final master `~-14 LUFS`, `True Peak < -0.2 dBFS`) — NEVER apply `loudnorm` after mixing BGM.
    - All inter-chapter BGM transitions MUST be built in **ONE continuous Master Audio Pass** in `tools/stitch-reel.mjs`: **5 continuous Scott Buckley BGM Acts joined with TRUE 3.0s overlap `acrossfade=d=3.0:c1=qsin:c2=qsin`**, 1 uninterrupted vinyl room-tone bed (`-41 dB`), and global VO-synced SFX cues aligned to exact word timestamps in `vo-align/*.json`.
+   - **YouTube Content-ID Safe BGM Rule:** ONLY use verified claim-free tracks in `channels/reel-economy/bgm/` (`01_tension_decoherence.mp3`, `02b_mystery_permafrost.mp3`, `03_somber_adrift.mp3`, plus any newly verified clean tracks). **NEVER use `Passage of Time`** (archived in `_claimed_sentric_avoid/` due to Sentric Music Publishing third-party false Content ID claims).
 6. **Thermal/CPU Safety & Upload-Friendly Size (`180–250 MB`):**
    - `tools/assemble-reel.mjs` & `tools/stitch-reel.mjs` automatically cap FFmpeg `-threads` to half CPU cores (`2..4`) and use compact YouTube-ready defaults (`-profile:v high -preset veryfast -crf 23 -maxrate 2400k -bufsize 4800k -g 120`, subtle grain `noise=alls=2:allf=t`) so 15–16 min 1080p lands naturally around **`180–250 MB`** without overheating/crashing the PC.
 7. **Director's Screening Room Philosophy:**
