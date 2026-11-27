@@ -211,6 +211,71 @@ function opacityToAssAlpha(pct) {
   return a.toString(16).toUpperCase().padStart(2, '0');
 }
 
+// Calibrate CSS pixel font size -> libass Fontsize (1:1 visual match with Live Preview).
+// Browser CSS scales by `unitsPerEm`, while libass scales by `OS/2 (usWinAscent + usWinDescent)`.
+let _fontRatioCache = null;
+function loadFontLibassRatios() {
+  if (_fontRatioCache) return _fontRatioCache;
+  _fontRatioCache = new Map();
+  if (!FONTS_DIR || !fs.existsSync(FONTS_DIR)) return _fontRatioCache;
+  for (const f of fs.readdirSync(FONTS_DIR).filter((x) => /\.(ttf|otf)$/i.test(x))) {
+    try {
+      const buf = fs.readFileSync(path.join(FONTS_DIR, f));
+      const numTables = buf.readUInt16BE(4);
+      const tables = {};
+      for (let i = 0; i < numTables; i++) {
+        const off = 12 + i * 16;
+        tables[buf.toString('ascii', off, off + 4)] = {
+          offset: buf.readUInt32BE(off + 8),
+          length: buf.readUInt32BE(off + 12),
+        };
+      }
+      if (!tables.head) continue;
+      const upm = buf.readUInt16BE(tables.head.offset + 18) || 1000;
+      let winSum = 0;
+      if (tables['OS/2'] && tables['OS/2'].length >= 78) {
+        winSum = buf.readUInt16BE(tables['OS/2'].offset + 74) + buf.readUInt16BE(tables['OS/2'].offset + 76);
+      }
+      let hheaSum = 0;
+      if (tables.hhea) {
+        hheaSum = buf.readInt16BE(tables.hhea.offset + 4) - buf.readInt16BE(tables.hhea.offset + 6);
+      }
+      const metricH = winSum > 0 ? winSum : (hheaSum > 0 ? hheaSum : upm);
+      const ratio = Math.max(1.0, Math.min(2.8, metricH / upm));
+      const names = new Set([f.replace(/\.(ttf|otf)$/i, '').replace(/[-_]/g, ' ')]);
+      if (tables.name) {
+        const base = tables.name.offset;
+        const count = buf.readUInt16BE(base + 2);
+        const strOff = base + buf.readUInt16BE(base + 4);
+        for (let i = 0; i < count; i++) {
+          const rec = base + 6 + i * 12;
+          const plat = buf.readUInt16BE(rec);
+          const nameId = buf.readUInt16BE(rec + 6);
+          const len = buf.readUInt16BE(rec + 8);
+          const off = strOff + buf.readUInt16BE(rec + 10);
+          if ((nameId === 1 || nameId === 4 || nameId === 16) && plat === 3 && off + len <= buf.length) {
+            let s = '';
+            for (let j = 0; j < len; j += 2) s += String.fromCharCode(buf.readUInt16BE(off + j));
+            if (s.trim()) names.add(s.trim());
+          }
+        }
+      }
+      for (const n of names) {
+        const key = n.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (key && !_fontRatioCache.has(key)) _fontRatioCache.set(key, ratio);
+      }
+    } catch {}
+  }
+  return _fontRatioCache;
+}
+
+function cssPxToAssSize(fontName, cssPx) {
+  const map = loadFontLibassRatios();
+  const key = String(fontName || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const ratio = map.get(key) ?? map.get(key.replace(/\s+(bold|extrabold|black|regular|medium)$/i, '')) ?? 1.28;
+  return Math.round(cssPx * ratio);
+}
+
 function buildAssContent(opts, words) {
   const posYMap = {
     'top': 340,
@@ -224,11 +289,13 @@ function buildAssContent(opts, words) {
   const hookSize = opts.hookSize > 0 ? opts.hookSize : 66;
   const hookFont = opts.hookFont || 'Be Vietnam Pro Bold';
   const capFont = opts.capFont || 'Be Vietnam Pro Bold';
+  const assCapSize = cssPxToAssSize(capFont, capSize);
+  const assHookSize = cssPxToAssSize(hookFont, hookSize);
   // Scale glow alpha slightly with caption opacity so glow never overpowers translucent text
   const glowAlphaVal = Math.min(255, Math.round(0x58 + ((100 - Math.max(0, Math.min(100, opts.capOpacity))) / 100) * 165));
   const glowAlphaHex = glowAlphaVal.toString(16).toUpperCase().padStart(2, '0');
 
-  // Scale outline slightly with font size for consistent crispness
+  // Scale outline slightly with visual CSS font size (ASS Outline is directly in PlayRes px)
   const capOutline = Number((capSize * 0.056).toFixed(1));
   const hookOutline = Number((hookSize * 0.068).toFixed(1));
   // Disable drop-shadow offset when glow or dark pill box is enabled
@@ -248,11 +315,11 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: HookGlow,${hookFont},${hookSize},&HFF000000,&HFF000000,&H55000000,&H00000000,1,0,0,0,100,100,0,0,1,12,0,5,70,70,40,1
-Style: HookMain,${hookFont},${hookSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,${hookOutline},0,5,70,70,40,1
-Style: CapGlow,${capFont},${capSize},&HFF47E0FD,&HFF47E0FD,&H${glowAlphaHex}15CCFA,&H00000000,1,0,0,0,100,100,0,0,1,11,0,5,70,70,40,1
-Style: CapMain,${capFont},${capSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${capShadow},5,70,70,40,1
-Style: CapGroupMain,${capFont},${capSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${useBox ? 0 : 2},5,70,70,40,1
+Style: HookGlow,${hookFont},${assHookSize},&HFF000000,&HFF000000,&H55000000,&H00000000,1,0,0,0,100,100,0,0,1,12,0,5,70,70,40,1
+Style: HookMain,${hookFont},${assHookSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,${hookOutline},0,5,70,70,40,1
+Style: CapGlow,${capFont},${assCapSize},&HFF47E0FD,&HFF47E0FD,&H${glowAlphaHex}15CCFA,&H00000000,1,0,0,0,100,100,0,0,1,11,0,5,70,70,40,1
+Style: CapMain,${capFont},${assCapSize},&H${alphaHex}47E0FD,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${capShadow},5,70,70,40,1
+Style: CapGroupMain,${capFont},${assCapSize},&H${alphaHex}FFFFFF,&H${alphaHex}FFFFFF,${capOutlineColor},&H80000000,1,0,0,0,100,100,0,0,${capBorderStyle},${capStyleOutline},${useBox ? 0 : 2},5,70,70,40,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text

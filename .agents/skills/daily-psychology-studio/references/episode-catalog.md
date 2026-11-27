@@ -71,6 +71,9 @@
 | 44 | `video-44-voice-confrontation` — Otakmu Langsung Menolak Saat Mendengar Rekaman Suaramu Sendiri | Voice Confrontation (perbedaan *bone conduction* lewat getaran tulang tengkorak vs *air conduction* yang direkam mikrofon membuat suara rekaman terasa asing) | Pra-Produksi (Tes 14 Hari #2) |
 | 45 | `video-45-saccadic-masking` — Kamu Sebenarnya Buta 40 Menit Setiap Hari | Saccadic Masking (tiap bola mata melirik cepat, otak memutus penglihatan sejenak agar dunia tidak goyang lalu menambal jedanya diam-diam — membuat kita tak pernah bisa melihat mata sendiri bergerak di cermin) | Selesai (Tes 14 Hari #3) |
 | 46 | `video-46-deja-vu` — Deja Vu Bukan Ramalan, Tapi Error Kecil di Sistem Memorimu | Déjà Vu / Memory Fact-Checking Glitch (otak tak sengaja salah menyimpan momen sekarang sebagai ingatan lama, lalu logika mengecek ulang dan sadar momen ini belum pernah terjadi — justru tanda sistem cek memori otak masih sehat) | Selesai (Tes 14 Hari #4) |
+| 47 | `video-47-swearing-hypoalgesia` — Mengumpat Saat Terbentur Benar-Benar Meredakan Rasa Sakit | Swearing-Induced Hypoalgesia (mengumpat memicu lonjakan adrenalin & respons *fight-or-flight* sehingga saraf menaikkan ambang nyeri; efeknya melemah bila terlalu sering diucapkan) | Selesai & Publish (Tes 14 Hari #5) |
+| 48 | `video-48-baader-meinhof` — Mobil Merah Tidak Mendadak Jadi Tren Hanya Karena Kamu Baru Kepikiran Membelinya | Baader-Meinhof Phenomenon / Frequency Illusion (*selective attention* + *confirmation bias* membuat otak menyorot target baru — kasus mobil merah — di mana-mana) | Selesai & Publish (Tes 14 Hari #6) |
+| 49 | `video-49-tetris-effect` — Bayangan Game yang Masih Bergerak Saat Kamu Merem Bukan Halusinasi | Tetris Effect (fokus intens pada satu pola membuat otak otomatis memutar ulang jalur pola tersebut bahkan setelah berhenti hingga terbawa ke persepsi nyata & tidur) | Selesai & Publish (Tes 14 Hari #7) |
 
 ---
 
@@ -78,7 +81,6 @@
 
 | Prioritas | Topik / Fenomena Inti | Hook Layar (0–2.5 dtk) | Catatan |
 | :--- | :--- | :--- | :--- |
-| Antrean 1 | **Swearing-Induced Hypoalgesia** — Mengumpat saat terbentur benar-benar meredakan sakit (lonjakan adrenalin & fight-or-flight menaikkan ambang nyeri; melemah jika terlalu sering mengumpat) | `MENGUMPAT REDAKAN RASA SAKIT` | Disimpan dari sesi Video 46 (opsi #3); aman algoritma (tanpa sebut kata kasar) |
-| Antrean 2 | **Baader-Meinhof Phenomenon (Frequency Illusion)** — Baru tahu satu hal, tiba-tiba muncul di mana-mana (*selective attention* + *confirmation bias*) | `KENAPA TIBA-TIBA MUNCUL TERUS` | Disimpan dari sesi Video 46 (opsi #4) |
-| Antrean 3 | **Tetris Effect** — Terlalu lama fokus satu pola (game/kerja) membuat otak terus memutarnya saat merem dan melihat benda nyata seperti pola | `OTAKMU TERJEBAK POLA` | Disimpan dari sesi Video 46 (opsi #5) |
+| Antrean 1 | **Chronostasis (Stopped-Clock Illusion)** — Kenapa detik pertama saat melirik jam dinding terasa jauh lebih lama dari biasanya (otak menambal celah gerakan mata dengan gambar tujuan) | `KENAPA JAM TERASA BERHENTI` | Fenomena persepsi instan, bisa langsung dites penonton |
+| Antrean 2 | **Semantic Satiation** — Kenapa kata biasa yang diulang 20× berturut-turut tiba-tiba terdengar asing dan kehilangan maknanya (*neural fatigue*) | `KATA BIASA JADI ANEH` | Bisa langsung dites penonton di kolom komentar |
 

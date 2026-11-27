@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Bot WA Cek Stok & Harga Sales — Solo Builder (_lib v2)</title>
+  <link rel="stylesheet" href="_lib/tokens.css" />
+  <link rel="stylesheet" href="_lib/components.css" />
+  <style>
+    #camera-rig { position: absolute; inset: 0; transform-origin: 540px 880px; will-change: transform; }
+    #intro-standby {
+      position: absolute; left: 110px; top: 560px; width: 820px;
+      display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; pointer-events: none;
+    }
+    .standby-badge {
+      padding: 12px 26px; border-radius: 999px; background: rgba(37,211,102,0.16);
+      border: 1.5px solid rgba(74,222,128,0.55); color: #86efac; font-size: 20px; font-weight: 800; letter-spacing: 0.6px;
+    }
+    .standby-title { font-size: 46px; font-weight: 900; line-height: 1.15; color: #f8fafc; }
+    .standby-sub { font-size: 21px; color: #94a3b8; font-weight: 600; }
+
+    .wa-input-bar {
+      height: 82px; padding: 0 20px; background: #1f2c34;
+      border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 14px; flex-shrink: 0;
+    }
+    .wa-input-field {
+      flex: 1; height: 54px; border-radius: 28px; background: #2a3942;
+      padding: 0 22px; display: flex; align-items: center; font-size: 22px; font-weight: 700; color: #f8fafc;
+    }
+    .wa-send-btn {
+      width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #052e16;
+      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; flex-shrink: 0;
+    }
+
+    .stock-box {
+      background: rgba(15,23,42,0.78); border: 1.5px solid rgba(74,222,128,0.42);
+      border-radius: 16px; padding: 14px 16px; margin-top: 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .stock-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(148,163,184,0.16);
+      font-size: 18px;
+    }
+    .stock-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .zero-call-banner {
+      background: rgba(16,42,28,0.95); border: 2px solid rgba(74,222,128,0.65);
+      border-radius: 20px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 12px 34px rgba(34,197,94,0.22); will-change: transform, opacity;
+    }
+
+    .finale-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 26px; position: relative; }
+    .finale-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .big-num-old { font-size: 54px; font-weight: 900; color: #f87171; line-height: 1.05; }
+    .big-num-now { font-size: 64px; font-weight: 900; color: #4ade80; line-height: 1.05; text-shadow: 0 0 32px rgba(74,222,128,0.45); }
+    .burst-layer { position: absolute; left: 560px; top: 520px; width: 0; height: 0; pointer-events: none; z-index: 50; }
+    .burst-dot { position: absolute; width: 14px; height: 14px; border-radius: 4px; will-change: transform, opacity; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="bg-grid"></div>
+    <div class="bg-grain"></div>
+    <div id="orb-a" class="orb" style="width:460px;height:460px;left:-90px;top:240px;background:rgba(37,211,102,0.26);"></div>
+    <div id="orb-b" class="orb" style="width:440px;height:440px;right:-110px;bottom:260px;background:rgba(245,158,11,0.22);"></div>
+
+    <div id="camera-rig">
+      <!-- BEAT 1 (0.0 - 3.8s): Mode B Standby -->
+      <div id="intro-standby">
+        <div class="standby-badge mono">SLOT B-ROLL WAJAH • 0.0 – 3.8s</div>
+        <div class="standby-title">Sales di Jalan Nelepon Terus<br/>Nanya Sisa Stok?</div>
+        <div class="standby-sub">PT. ONE PIECE INDONESIA • Demo dimulai di 3.8s</div>
+      </div>
+
+      <!-- BEAT 2-4 (3.8 - 16.7s): Live WhatsApp Bot Stok Interaction -->
+      <div id="beat-wa" class="studio-scene-layer">
+        <div class="wa-phone-shell">
+          <div class="wa-statusbar">
+            <span class="mono">10:15</span>
+            <span class="mono" style="color:#4ade80;">● SALES: RORONOA ZORO (EBL)</span>
+          </div>
+          <div class="wa-header">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon green" style="border-radius:50%;">PP</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">Bot Stok • PantauPRO</div>
+                <div id="bot-status" style="font-size:14px;color:#4ade80;font-weight:700;">Online • Data Gudang Live 24 Jam</div>
+              </div>
+            </div>
+            <div id="speed-pill" class="pill pill-amber mono" style="opacity:0;">⚡ 0.8 DETIK</div>
+          </div>
+
+          <div class="wa-chat-body">
+            <!-- Welcome system card -->
+            <div id="msg-welcome" class="wa-bubble in" style="max-width:92%;font-size:17px;">
+              <div style="color:#86efac;font-weight:800;font-size:13px;margin-bottom:4px;" class="mono">BOT STOK • PT. ONE PIECE INDONESIA</div>
+              Halo <b>Roronoa Zoro</b> 👋 Ketik <span class="mono" style="color:#fde047;font-weight:800;">!stok [nama barang]</span> untuk cek gudang & harga toko tanpa telepon admin.
+            </div>
+
+            <!-- Sales outgoing command -->
+            <div id="msg-cmd" class="wa-bubble out" style="opacity:0;">
+              <div class="mono" style="font-size:24px;font-weight:900;color:#fef08a;">!stok gomu</div>
+              <div style="font-size:12px;color:#a7f3d0;text-align:right;margin-top:4px;" class="mono">10:15 ✓✓</div>
+            </div>
+
+            <!-- Instant Bot Reply Card -->
+            <div id="msg-reply" class="wa-bubble in" style="width:100%;max-width:100%;opacity:0;padding:18px 20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:20px;font-weight:900;color:#f8fafc;">📦 Gomu Agro Plus 1L</span>
+                <span class="pill pill-green mono" style="font-size:13px;">STOK AMAN ✓</span>
+              </div>
+
+              <div class="stock-box">
+                <div id="row-stok" class="stock-row">
+                  <span style="color:#94a3b8;font-weight:700;">Sisa Gudang EBL</span>
+                  <span class="mono" style="font-size:23px;font-weight:900;color:#4ade80;">148 Dus</span>
+                </div>
+                <div class="stock-row">
+                  <span style="color:#94a3b8;font-weight:700;">Sisa Gudang GRL</span>
+                  <span class="mono" style="font-size:19px;font-weight:800;color:#7dd3fc;">64 Dus</span>
+                </div>
+                <div id="row-harga" class="stock-row">
+                  <span style="color:#94a3b8;font-weight:700;">Harga Grosir Toko</span>
+                  <span class="mono" style="font-size:22px;font-weight:900;color:#fde047;">Rp 145.000/dus</span>
+                </div>
+                <div class="stock-row">
+                  <span style="color:#94a3b8;font-weight:700;">Harga Ecer / Promo</span>
+                  <span class="mono" style="font-size:17px;font-weight:800;color:#f8fafc;">Rp 162.000 • Beli 10+1</span>
+                </div>
+              </div>
+              <div style="font-size:13px;color:#94a3b8;margin-top:8px;display:flex;justify-content:space-between;" class="mono">
+                <span>Update Live: 10:15:02</span>
+                <span style="color:#4ade80;">Respon: 0.8 dtk</span>
+              </div>
+            </div>
+
+            <!-- Zero Admin Interruption Callout -->
+            <div id="zero-call" class="zero-call-banner" style="opacity:0;margin-top:auto;">
+              <div>
+                <div style="font-size:21px;font-weight:900;color:#4ade80;">0 Telepon ke Admin Kantor!</div>
+                <div style="font-size:15px;color:#cbd5e1;font-weight:600;margin-top:2px;">Sales langsung jawab toko • Admin tetap fokus rekap</div>
+              </div>
+              <div class="pill pill-green mono" style="font-size:15px;">24/7</div>
+            </div>
+          </div>
+
+          <div class="wa-input-bar">
+            <div id="wa-input-text" class="wa-input-field mono" style="color:#94a3b8;">Ketik pesan...</div>
+            <div id="wa-send" class="wa-send-btn">➤</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 5 (16.7 - 20.2s): Finale Compare + Share CTA -->
+      <div id="beat-finale" class="studio-scene-layer">
+        <div class="finale-wrap">
+          <div class="finale-hero">
+            <div class="pill pill-green mono" style="font-size:17px;padding:8px 20px;">BOT WA CEK STOK & HARGA</div>
+            <div style="font-size:44px;font-weight:900;color:#f8fafc;line-height:1.15;">Sales Cepat, Admin Tenang</div>
+          </div>
+          <div class="compare-grid">
+            <div id="cmp-old" class="compare-box old">
+              <div class="pill pill-red mono">CARA LAMA</div>
+              <div class="big-num-old mono">Spam Telp</div>
+              <div style="font-size:18px;color:#fca5a5;font-weight:600;line-height:1.45;">
+                Kerjaan admin kepotong terus, sales nunggu lama di depan toko.
+              </div>
+            </div>
+            <div id="cmp-now" class="compare-box now">
+              <div class="pill pill-green mono">BOT WHATSAPP</div>
+              <div class="big-num-now mono">1 Detik</div>
+              <div style="font-size:18px;color:#bbf7d0;font-weight:600;line-height:1.45;">
+                Stok gudang live & harga khusus langsung keluar sendiri 24 jam.
+              </div>
+            </div>
+          </div>
+          <div id="share-cta" class="share-cta-strip">
+            <div>
+              <div style="font-size:24px;font-weight:900;color:#fef08a;">Kirim ke bos atau salesmu!</div>
+              <div style="font-size:16px;color:#cbd5e1;font-weight:600;margin-top:4px;">Biar closing makin cepat dan nggak saling tunggu</div>
+            </div>
+            <div class="pill pill-amber mono" style="font-size:16px;padding:10px 18px;flex-shrink:0;">SHARE ↗</div>
+          </div>
+          <div id="burst-layer" class="burst-layer"></div>
+        </div>
+      </div>
+
+      <div id="cursor-wrap" class="cursor-wrap">
+        <div id="click-ripple" class="click-ripple"></div>
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M5 4L18 38L23 24L37 19L5 4Z" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="_lib/dummy-data.js"></script>
+  <script src="_lib/engine.js"></script>
+  <script>
+    (function initScene() {
+      const { el, clamp, lerp, prog, easeOutCubic, spring, cameraRig, renderBurst, periodicOrb, defineBeats, defineSfx, registerTargets, typewriter, renderCursorTimeline } = window.StudioEngine;
+      const DURATION = 20.2;
+
+      defineBeats([
+        { id: 'broll', start: 0.0, end: 3.8, label: 'B-Roll Wajah (Slot Replace 0-3.8s)' },
+        { id: 'phone', start: 3.8, end: 8.6, label: 'Mockup Bot WA Stok PantauPRO' },
+        { id: 'type', start: 8.6, end: 11.6, label: 'Sales Ketik !stok gomu + Kirim' },
+        { id: 'reply', start: 11.6, end: 16.7, label: 'Balasan 0.8s Stok Live + Harga + 0 Telepon' },
+        { id: 'finale', start: 16.7, end: 20.2, label: 'Compare + Share CTA' },
+      ]);
+
+      defineSfx([
+        { time: 3.8, name: 'earshot/whoosh-cinematic', vol: 0.55 },
+        { time: 8.94, name: 'studio/typing', vol: 0.5 },
+        { time: 10.22, name: 'cinematic/double-click', vol: 0.62 },
+        { time: 11.65, name: 'studio/achievement', vol: 0.65 },
+        { time: 16.84, name: 'cinematic/complete', vol: 0.58 },
+      ]);
+
+      const BURST_COLORS = ['#4ade80', '#fde047', '#38bdf8', '#fbbf24', '#34d399'];
+      const burstLayer = el('burst-layer');
+      const burstNodes = Array.from({ length: 18 }, (_, i) => {
+        const d = document.createElement('div');
+        d.className = 'burst-dot';
+        d.style.background = BURST_COLORS[i % BURST_COLORS.length];
+        d.style.opacity = '0';
+        burstLayer.appendChild(d);
+        return d;
+      });
+
+      const CAM_KEYS = [
+        { t: 0.0, x: 0, y: 0, scale: 1.0 },
+        { t: 3.8, x: 0, y: 0, scale: 1.0 },
+        { t: 9.0, x: 0, y: -18, scale: 1.035 },
+        { t: 10.4, x: 0, y: -22, scale: 1.045 },
+        { t: 11.8, x: 0, y: 8, scale: 1.03 },
+        { t: 16.6, x: 0, y: 0, scale: 1.0 },
+        { t: 17.8, x: 0, y: 0, scale: 1.03 },
+        { t: 20.2, x: 0, y: 0, scale: 1.0 },
+      ];
+
+      function setLayer(node, op, sc, ty) {
+        node.style.opacity = op.toFixed(3);
+        node.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+      function layerEnv(t, start, end) {
+        if (t < start - 0.05 || t > end + 0.35) return { vis: false, op: 0, sc: 0.94, ty: 36 };
+        const sp = spring(t, start, { stiffness: 210, damping: 18 });
+        const fadeOut = t > end ? 1 - easeOutCubic(prog(t, end, end + 0.26)) : 1;
+        const op = clamp(prog(t, start, start + 0.18)) * fadeOut;
+        return { vis: op > 0.01, op, sc: lerp(0.92, 1, sp) * lerp(0.96, 1, fadeOut), ty: lerp(40, 0, sp) - lerp(0, 24, 1 - fadeOut) };
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const oa = periodicOrb(t, DURATION, 46, 36, 1, 1);
+        const ob = periodicOrb(t + 6, DURATION, -40, 34, 1, 1);
+        el('orb-a').style.transform = `translate3d(${oa.x.toFixed(1)}px, ${oa.y.toFixed(1)}px, 0)`;
+        el('orb-b').style.transform = `translate3d(${ob.x.toFixed(1)}px, ${ob.y.toFixed(1)}px, 0)`;
+        el('camera-rig').style.transform = cameraRig(t, CAM_KEYS).css;
+
+        el('intro-standby').style.opacity = clamp(t < 3.6 ? 1 : 1 - easeOutCubic(prog(t, 3.6, 3.85))).toFixed(3);
+
+        const bWa = layerEnv(t, 3.8, 16.55);
+        setLayer(el('beat-wa'), bWa.op, bWa.sc, bWa.ty);
+        if (bWa.vis) {
+          const wSp = spring(t, 4.1, { stiffness: 210, damping: 18 });
+          el('msg-welcome').style.opacity = clamp(prog(t, 4.1, 4.35)).toFixed(3);
+          el('msg-welcome').style.transform = `translate3d(0, ${lerp(20, 0, wSp).toFixed(1)}px, 0)`;
+
+          // Typewriter "!stok gomu" from 8.9s -> 10.1s, send click at 10.22s
+          const inputEl = el('wa-input-text');
+          if (t < 8.9) {
+            inputEl.textContent = 'Ketik pesan...';
+            inputEl.style.color = '#94a3b8';
+          } else if (t < 10.25) {
+            inputEl.textContent = typewriter('!stok gomu', t, 8.9, 10.05) + (Math.floor(t * 6) % 2 === 0 ? '|' : '');
+            inputEl.style.color = '#f8fafc';
+          } else {
+            inputEl.textContent = 'Ketik pesan...';
+            inputEl.style.color = '#94a3b8';
+          }
+
+          const sendBtn = el('wa-send');
+          const press = t >= 10.22 && t < 10.4 ? lerp(1, 0.86, prog(t, 10.22, 10.4)) : 1;
+          sendBtn.style.transform = `scale(${press.toFixed(3)})`;
+          registerTargets({ btnSend: sendBtn });
+
+          // Outgoing bubble pops at 10.3s
+          if (t >= 10.3) {
+            const cSp = spring(t, 10.3, { stiffness: 240, damping: 16 });
+            el('msg-cmd').style.opacity = clamp(prog(t, 10.3, 10.45)).toFixed(3);
+            el('msg-cmd').style.transform = `translate3d(${lerp(28, 0, cSp).toFixed(1)}px, 0, 0) scale(${lerp(0.92, 1, cSp).toFixed(4)})`;
+          } else {
+            el('msg-cmd').style.opacity = '0';
+          }
+
+          // Bot status typing briefly 10.5 - 11.55s
+          el('bot-status').textContent = (t >= 10.5 && t < 11.55) ? 'mengetik balasan...' : 'Online • Data Gudang Live 24 Jam';
+
+          // Instant reply card pops at 11.6s ("langsung muncul sisa stok gudang dan harga tokonya")
+          if (t >= 11.6) {
+            const rSp = spring(t, 11.6, { stiffness: 220, damping: 16 });
+            el('msg-reply').style.opacity = clamp(prog(t, 11.6, 11.8)).toFixed(3);
+            el('msg-reply').style.transform = `translate3d(0, ${lerp(26, 0, rSp).toFixed(1)}px, 0) scale(${lerp(0.94, 1, rSp).toFixed(4)})`;
+            el('speed-pill').style.opacity = clamp(prog(t, 11.6, 11.85)).toFixed(3);
+          } else {
+            el('msg-reply').style.opacity = '0';
+            el('speed-pill').style.opacity = '0';
+          }
+
+          // Highlight stok (~12.6s) & harga (~13.6s)
+          const pStok = prog(t, 12.4, 13.1);
+          el('row-stok').style.background = pStok > 0 && pStok < 1 ? `rgba(74,222,128,${(0.18 * Math.sin(pStok * Math.PI)).toFixed(2)})` : 'transparent';
+          const pHarga = prog(t, 13.5, 14.3);
+          el('row-harga').style.background = pHarga > 0 && pHarga < 1 ? `rgba(250,204,21,${(0.2 * Math.sin(pHarga * Math.PI)).toFixed(2)})` : 'transparent';
+
+          // Zero call banner at 14.44s ("tanpa ganggu admin sama sekali")
+          if (t >= 14.44) {
+            const zSp = spring(t, 14.44, { stiffness: 230, damping: 15 });
+            el('zero-call').style.opacity = clamp(prog(t, 14.44, 14.66)).toFixed(3);
+            el('zero-call').style.transform = `translate3d(0, ${lerp(28, 0, zSp).toFixed(1)}px, 0) scale(${lerp(0.94, 1, zSp).toFixed(4)})`;
+          } else {
+            el('zero-call').style.opacity = '0';
+          }
+        }
+
+        renderCursorTimeline(t, [{
+          enterStart: 9.4, arriveAt: 10.08, clickAt: 10.22, clickEnd: 10.55, exitStart: 10.65, exitEnd: 10.95,
+          fromX: 680, fromY: 1180, toX: 874, toY: 1408, rippleColor: '#25d366'
+        }], el('cursor-wrap'), el('click-ripple'));
+
+        const b5 = layerEnv(t, 16.7, 21.0);
+        setLayer(el('beat-finale'), b5.op, b5.sc, b5.ty);
+        if (b5.vis) {
+          const oldSp = spring(t, 16.85, { stiffness: 210, damping: 17 });
+          el('cmp-old').style.opacity = clamp(prog(t, 16.85, 17.05)).toFixed(3);
+          el('cmp-old').style.transform = `translate3d(${lerp(-36, 0, oldSp).toFixed(1)}px, 0, 0)`;
+          const nowSp = spring(t, 17.05, { stiffness: 230, damping: 14 });
+          el('cmp-now').style.opacity = clamp(prog(t, 17.05, 17.25)).toFixed(3);
+          el('cmp-now').style.transform = `translate3d(${lerp(36, 0, nowSp).toFixed(1)}px, 0, 0) scale(${lerp(0.88, 1, nowSp).toFixed(4)})`;
+          const ctaSp = spring(t, 17.5, { stiffness: 200, damping: 16 });
+          el('share-cta').style.opacity = clamp(prog(t, 17.5, 17.75)).toFixed(3);
+          el('share-cta').style.transform = `translate3d(0, ${lerp(32, 0, ctaSp).toFixed(1)}px, 0)`;
+
+          const parts = renderBurst(t, 17.05, 1.2, burstNodes.length, 37, 240);
+          burstNodes.forEach((node, i) => {
+            const p = parts[i];
+            if (!p) { node.style.opacity = '0'; return; }
+            node.style.opacity = p.opacity.toFixed(3);
+            node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${p.scale.toFixed(3)})`;
+          });
+        }
+      };
+
+      window.renderFrame(12.8);
+    })();
+  </script>
+</body>
+</html>

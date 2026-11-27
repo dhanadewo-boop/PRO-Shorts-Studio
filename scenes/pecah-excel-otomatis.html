@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Pecah 1 File Excel per Cabang 1 Klik — Solo Builder (_lib v2)</title>
+  <link rel="stylesheet" href="_lib/tokens.css" />
+  <link rel="stylesheet" href="_lib/components.css" />
+  <style>
+    #camera-rig { position: absolute; inset: 0; transform-origin: 540px 880px; will-change: transform; }
+    #intro-standby {
+      position: absolute; left: 110px; top: 560px; width: 820px;
+      display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; pointer-events: none;
+    }
+    .standby-badge {
+      padding: 12px 26px; border-radius: 999px; background: rgba(16,185,129,0.16);
+      border: 1.5px solid rgba(52,211,153,0.55); color: #6ee7b7; font-size: 20px; font-weight: 800; letter-spacing: 0.6px;
+    }
+    .standby-title { font-size: 46px; font-weight: 900; line-height: 1.15; color: #f8fafc; }
+    .standby-sub { font-size: 21px; color: #94a3b8; font-weight: 600; }
+
+    .master-file-box {
+      background: #0e1f1c; border: 2px dashed rgba(74,222,128,0.55); border-radius: 22px;
+      padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+    }
+    .xlsx-icon {
+      width: 58px; height: 58px; border-radius: 15px; background: rgba(34,197,94,0.22);
+      border: 1.5px solid rgba(74,222,128,0.65); color: #86efac;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
+    }
+
+    .xl-table {
+      background: #0f1724; border: 1.5px solid rgba(148,163,184,0.2); border-radius: 18px;
+      overflow: hidden; position: relative;
+    }
+    .xl-head {
+      display: grid; grid-template-columns: 90px 1.2fr 1.1fr 1fr; padding: 11px 16px;
+      background: rgba(30,41,59,0.9); font-size: 13px; font-weight: 800; color: #94a3b8;
+    }
+    .xl-row {
+      display: grid; grid-template-columns: 90px 1.2fr 1.1fr 1fr; padding: 12px 16px;
+      border-top: 1px solid rgba(148,163,184,0.12); font-size: 15px; font-weight: 700; color: #e2e8f0;
+      align-items: center; will-change: transform, opacity;
+    }
+    .scan-beam {
+      position: absolute; left: 0; right: 0; height: 6px; top: 0;
+      background: linear-gradient(90deg, transparent, #4ade80, #fde047, #4ade80, transparent);
+      box-shadow: 0 0 26px rgba(74,222,128,0.85); opacity: 0; pointer-events: none;
+    }
+
+    .action-btn {
+      margin-top: auto; width: 100%; height: 92px; border-radius: 22px;
+      background: linear-gradient(135deg, #059669 0%, #10b981 55%, #16a34a 100%);
+      border: 2px solid rgba(134,239,172,0.7);
+      box-shadow: 0 18px 46px rgba(16,185,129,0.42);
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      font-size: 25px; font-weight: 900; color: #fff; letter-spacing: 0.4px;
+      will-change: transform;
+    }
+
+    .out-file-card {
+      background: #0f1b24; border: 1.5px solid rgba(74,222,128,0.38); border-radius: 18px;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      will-change: transform, opacity;
+    }
+    .chart-panel {
+      background: #0d1421; border: 1.5px solid rgba(74,222,128,0.4); border-radius: 26px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .finale-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 26px; position: relative; }
+    .finale-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .big-num-old { font-size: 58px; font-weight: 900; color: #f87171; line-height: 1.05; }
+    .big-num-now { font-size: 64px; font-weight: 900; color: #4ade80; line-height: 1.05; text-shadow: 0 0 32px rgba(74,222,128,0.45); }
+    .burst-layer { position: absolute; left: 560px; top: 520px; width: 0; height: 0; pointer-events: none; z-index: 50; }
+    .burst-dot { position: absolute; width: 14px; height: 14px; border-radius: 4px; will-change: transform, opacity; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="bg-grid"></div>
+    <div class="bg-grain"></div>
+    <div id="orb-a" class="orb" style="width:460px;height:460px;left:-90px;top:240px;background:rgba(16,185,129,0.28);"></div>
+    <div id="orb-b" class="orb" style="width:440px;height:440px;right:-110px;bottom:260px;background:rgba(56,189,248,0.22);"></div>
+
+    <div id="camera-rig">
+      <!-- BEAT 1 (0.0 - 4.3s): Mode B Standby -->
+      <div id="intro-standby">
+        <div class="standby-badge mono">SLOT B-ROLL WAJAH • 0.0 – 4.3s</div>
+        <div class="standby-title">Pisah 1 Excel Ratusan Baris<br/>Masih Copy-Paste Manual?</div>
+        <div class="standby-sub">PT. ONE PIECE INDONESIA • Demo dimulai di 4.3s</div>
+      </div>
+
+      <!-- BEAT 2 (4.3 - 10.2s): 1 File Master Gabungan + Klik Pisah per Area -->
+      <div id="beat-master" class="studio-scene-layer">
+        <div class="studio-shell accent-emerald">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon green">XL</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">Excel Splitter • RekapPRO</div>
+                <div style="font-size:14px;color:#94a3b8;font-weight:600;">PT. ONE PIECE INDONESIA • Nico Robin</div>
+              </div>
+            </div>
+            <div class="pill pill-amber mono">480 BARIS</div>
+          </div>
+
+          <div class="shell-body">
+            <div id="master-box" class="master-file-box">
+              <div class="xlsx-icon mono">XLSX</div>
+              <div style="flex:1;min-width:0;">
+                <div class="mono" style="font-size:19px;font-weight:900;color:#f8fafc;">Laporan_Penjualan_Nov2026.xlsx</div>
+                <div style="font-size:15px;color:#86efac;font-weight:700;margin-top:3px;">1 File Master • 480 Baris • 5 Area Masih Campur</div>
+              </div>
+            </div>
+
+            <div class="xl-table">
+              <div class="xl-head mono"><span>AREA</span><span>PELANGGAN</span><span>NOTA</span><span style="text-align:right;">OMSET</span></div>
+              <div id="xl-rows">
+                <div class="xl-row"><span class="pill pill-blue mono" style="width:fit-content;font-size:12px;">EBL</span><span>PT. Egghead Tekno</span><span class="mono" style="color:#94a3b8;">INV-048</span><span class="mono" style="text-align:right;">Rp 24,0 Jt</span></div>
+                <div class="xl-row"><span class="pill pill-green mono" style="width:fit-content;font-size:12px;">GRL</span><span>CV. Grand Line Jaya</span><span class="mono" style="color:#94a3b8;">INV-049</span><span class="mono" style="text-align:right;">Rp 18,5 Jt</span></div>
+                <div class="xl-row"><span class="pill pill-amber mono" style="width:fit-content;font-size:12px;">ALB</span><span>UD. Alabasta Makmur</span><span class="mono" style="color:#94a3b8;">INV-050</span><span class="mono" style="text-align:right;">Rp 9,2 Jt</span></div>
+                <div class="xl-row"><span class="pill pill-red mono" style="width:fit-content;font-size:12px;">WNO</span><span>PT. Wano Sejahtera</span><span class="mono" style="color:#94a3b8;">INV-051</span><span class="mono" style="text-align:right;">Rp 15,7 Jt</span></div>
+                <div class="xl-row"><span class="pill pill-blue mono" style="width:fit-content;font-size:12px;">W7N</span><span>Toko Water Seven</span><span class="mono" style="color:#94a3b8;">INV-052</span><span class="mono" style="text-align:right;">Rp 11,4 Jt</span></div>
+                <div class="xl-row"><span class="pill pill-green mono" style="width:fit-content;font-size:12px;">GRL</span><span>+ 475 Baris Lainnya</span><span class="mono" style="color:#94a3b8;">...</span><span class="mono" style="text-align:right;color:#4ade80;">Rp 710,0 Jt</span></div>
+              </div>
+              <div id="scan-beam" class="scan-beam"></div>
+            </div>
+
+            <div id="btn-split" class="action-btn">
+              <span>⚡</span><span>PISAH PER AREA (OTOMATIS)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 3 (10.2 - 14.0s): 2 Detik -> 5 File Excel Rapi Muncul -->
+      <div id="beat-files" class="studio-scene-layer">
+        <div class="studio-shell accent-emerald">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon green">5×</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">5 File Excel Cabang Siap!</div>
+                <div style="font-size:14px;color:#4ade80;font-weight:700;">Otomatis terpisah & terhitung subtotalnya</div>
+              </div>
+            </div>
+            <div class="pill pill-green mono">⚡ 2.0 DETIK</div>
+          </div>
+          <div class="shell-body">
+            <div id="file-cards" style="display:flex;flex-direction:column;gap:16px;">
+              <div class="out-file-card">
+                <div style="display:flex;align-items:center;gap:14px;"><div class="xlsx-icon mono" style="width:50px;height:50px;">EBL</div><div><div class="mono" style="font-size:18px;font-weight:900;color:#f8fafc;">Area_EastBlue.xlsx</div><div style="font-size:14px;color:#94a3b8;font-weight:600;">96 Baris • Subtotal Otomatis ✓</div></div></div>
+                <div class="mono" style="font-size:20px;font-weight:900;color:#38bdf8;">Rp 142,8 Jt</div>
+              </div>
+              <div class="out-file-card">
+                <div style="display:flex;align-items:center;gap:14px;"><div class="xlsx-icon mono" style="width:50px;height:50px;">GRL</div><div><div class="mono" style="font-size:18px;font-weight:900;color:#f8fafc;">Area_GrandLine.xlsx</div><div style="font-size:14px;color:#94a3b8;font-weight:600;">124 Baris • Subtotal Otomatis ✓</div></div></div>
+                <div class="mono" style="font-size:20px;font-weight:900;color:#4ade80;">Rp 198,4 Jt</div>
+              </div>
+              <div class="out-file-card">
+                <div style="display:flex;align-items:center;gap:14px;"><div class="xlsx-icon mono" style="width:50px;height:50px;">ALB</div><div><div class="mono" style="font-size:18px;font-weight:900;color:#f8fafc;">Area_Alabasta.xlsx</div><div style="font-size:14px;color:#94a3b8;font-weight:600;">82 Baris • Subtotal Otomatis ✓</div></div></div>
+                <div class="mono" style="font-size:20px;font-weight:900;color:#fbbf24;">Rp 115,2 Jt</div>
+              </div>
+              <div class="out-file-card">
+                <div style="display:flex;align-items:center;gap:14px;"><div class="xlsx-icon mono" style="width:50px;height:50px;">WNO</div><div><div class="mono" style="font-size:18px;font-weight:900;color:#f8fafc;">Area_Wano.xlsx</div><div style="font-size:14px;color:#94a3b8;font-weight:600;">108 Baris • Subtotal Otomatis ✓</div></div></div>
+                <div class="mono" style="font-size:20px;font-weight:900;color:#f87171;">Rp 164,5 Jt</div>
+              </div>
+              <div class="out-file-card">
+                <div style="display:flex;align-items:center;gap:14px;"><div class="xlsx-icon mono" style="width:50px;height:50px;">W7N</div><div><div class="mono" style="font-size:18px;font-weight:900;color:#f8fafc;">Area_WaterSeven.xlsx</div><div style="font-size:14px;color:#94a3b8;font-weight:600;">70 Baris • Subtotal Otomatis ✓</div></div></div>
+                <div class="mono" style="font-size:20px;font-weight:900;color:#a78bfa;">Rp 89,1 Jt</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 4 (14.0 - 17.2s): Total Omset per Cabang + 0 Angka Meleset -->
+      <div id="beat-verify" class="studio-scene-layer">
+        <div class="studio-shell accent-emerald">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon green">✓</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">Audit Total Omset Cabang</div>
+                <div style="font-size:14px;color:#4ade80;font-weight:700;">Verifikasi otomatis vs File Master</div>
+              </div>
+            </div>
+            <div class="pill pill-green mono">0 SELISIH</div>
+          </div>
+          <div class="shell-body" style="justify-content:center;gap:28px;">
+            <div class="chart-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:18px;font-weight:800;color:#f8fafc;">Omset per Cabang (Juta Rp)</span>
+                <span class="mono" style="font-size:18px;font-weight:900;color:#4ade80;">Total: Rp 710,0 Jt</span>
+              </div>
+              <svg id="svg-barchart" width="100%" height="290"></svg>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="metric-card ok">
+                <div style="font-size:14px;color:#86efac;font-weight:800;" class="mono">JUMLAH BARIS COCOK</div>
+                <div id="row-verify-cnt" class="mono" style="font-size:38px;font-weight:900;color:#4ade80;margin-top:6px;">480 / 480</div>
+                <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">0 baris tertinggal / terduplikasi</div>
+              </div>
+              <div class="metric-card ok">
+                <div style="font-size:14px;color:#86efac;font-weight:800;" class="mono">SELISIH ANGKA</div>
+                <div class="mono" style="font-size:38px;font-weight:900;color:#fde047;margin-top:6px;">Rp 0</div>
+                <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">100% klop dengan master Excel</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 5 (17.2 - 20.4s): Finale Compare + Share CTA -->
+      <div id="beat-finale" class="studio-scene-layer">
+        <div class="finale-wrap">
+          <div class="finale-hero">
+            <div class="pill pill-green mono" style="font-size:17px;padding:8px 20px;">EXCEL SPLITTER OTOMATIS</div>
+            <div style="font-size:44px;font-weight:900;color:#f8fafc;line-height:1.15;">Stop Filter Copy-Paste!</div>
+          </div>
+          <div class="compare-grid">
+            <div id="cmp-old" class="compare-box old">
+              <div class="pill pill-red mono">CARA MANUAL</div>
+              <div class="big-num-old mono">45 Mnt</div>
+              <div style="font-size:18px;color:#fca5a5;font-weight:600;line-height:1.45;">
+                Filter ulang, copy-paste, Save As satu-satu, rawan salah blok baris.
+              </div>
+            </div>
+            <div id="cmp-now" class="compare-box now">
+              <div class="pill pill-green mono">1 KLIK OTOMATIS</div>
+              <div class="big-num-now mono">2 Detik</div>
+              <div style="font-size:18px;color:#bbf7d0;font-weight:600;line-height:1.45;">
+                5 file Excel cabang langsung rapi lengkap total omset, 0 selisih.
+              </div>
+            </div>
+          </div>
+          <div id="share-cta" class="share-cta-strip">
+            <div>
+              <div style="font-size:24px;font-weight:900;color:#fef08a;">Kirim ke rekan kantormu!</div>
+              <div style="font-size:16px;color:#cbd5e1;font-weight:600;margin-top:4px;">Yang tiap minggu masih lembur pisahin file Excel manual</div>
+            </div>
+            <div class="pill pill-amber mono" style="font-size:16px;padding:10px 18px;flex-shrink:0;">SHARE ↗</div>
+          </div>
+          <div id="burst-layer" class="burst-layer"></div>
+        </div>
+      </div>
+
+      <div id="cursor-wrap" class="cursor-wrap">
+        <div id="click-ripple" class="click-ripple"></div>
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M5 4L18 38L23 24L37 19L5 4Z" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="_lib/dummy-data.js"></script>
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/charts.js"></script>
+  <script>
+    (function initScene() {
+      const { el, clamp, lerp, prog, easeOutCubic, spring, cameraRig, renderBurst, periodicOrb, defineBeats, defineSfx, registerTargets, countTo, renderCursorTimeline } = window.StudioEngine;
+      const DURATION = 20.4;
+
+      defineBeats([
+        { id: 'broll', start: 0.0, end: 4.3, label: 'B-Roll Wajah (Slot Replace 0-4.3s)' },
+        { id: 'master', start: 4.3, end: 10.2, label: 'Masukkan 1 File Master + Klik Pisah per Area' },
+        { id: 'files', start: 10.2, end: 14.0, label: '2 Detik -> 5 File Excel Cabang Rapi' },
+        { id: 'verify', start: 14.0, end: 17.2, label: 'Total Omset Cabang + 0 Angka Meleset' },
+        { id: 'finale', start: 17.2, end: 20.4, label: '45 Menit -> 2 Detik + Share CTA' },
+      ]);
+
+      defineSfx([
+        { time: 4.3, name: 'earshot/whoosh-cinematic', vol: 0.55 },
+        { time: 8.75, name: 'cinematic/double-click', vol: 0.65 },
+        { time: 10.4, name: 'earshot/whoosh-cinematic', vol: 0.45 },
+        { time: 14.1, name: 'studio/achievement', vol: 0.65 },
+        { time: 17.34, name: 'cinematic/complete', vol: 0.58 },
+      ]);
+
+      const BRANCH_BARS = [
+        { label: 'EBL', value: 143, color: '#38bdf8', highlight: true },
+        { label: 'GRL', value: 198, color: '#4ade80', highlight: true },
+        { label: 'ALB', value: 115, color: '#fbbf24', highlight: true },
+        { label: 'WNO', value: 165, color: '#f87171', highlight: true },
+        { label: 'W7N', value: 89, color: '#a78bfa', highlight: true },
+      ];
+
+      const BURST_COLORS = ['#4ade80', '#fde047', '#38bdf8', '#fbbf24', '#a78bfa'];
+      const burstLayer = el('burst-layer');
+      const burstNodes = Array.from({ length: 18 }, (_, i) => {
+        const d = document.createElement('div');
+        d.className = 'burst-dot';
+        d.style.background = BURST_COLORS[i % BURST_COLORS.length];
+        d.style.opacity = '0';
+        burstLayer.appendChild(d);
+        return d;
+      });
+
+      const xlRows = Array.from(document.querySelectorAll('#xl-rows .xl-row'));
+      const fileCards = Array.from(document.querySelectorAll('#file-cards .out-file-card'));
+      const svgBar = el('svg-barchart');
+
+      const CAM_KEYS = [
+        { t: 0.0, x: 0, y: 0, scale: 1.0 },
+        { t: 4.3, x: 0, y: 0, scale: 1.0 },
+        { t: 8.0, x: 0, y: -16, scale: 1.035 },
+        { t: 8.9, x: 0, y: -22, scale: 1.05 },
+        { t: 10.4, x: 0, y: 0, scale: 1.0 },
+        { t: 14.0, x: 0, y: 8, scale: 1.025 },
+        { t: 17.2, x: 0, y: 0, scale: 1.0 },
+        { t: 18.2, x: 0, y: 0, scale: 1.03 },
+        { t: 20.4, x: 0, y: 0, scale: 1.0 },
+      ];
+
+      function setLayer(node, op, sc, ty) {
+        node.style.opacity = op.toFixed(3);
+        node.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+      function layerEnv(t, start, end) {
+        if (t < start - 0.05 || t > end + 0.35) return { vis: false, op: 0, sc: 0.94, ty: 36 };
+        const sp = spring(t, start, { stiffness: 210, damping: 18 });
+        const fadeOut = t > end ? 1 - easeOutCubic(prog(t, end, end + 0.26)) : 1;
+        const op = clamp(prog(t, start, start + 0.18)) * fadeOut;
+        return { vis: op > 0.01, op, sc: lerp(0.92, 1, sp) * lerp(0.96, 1, fadeOut), ty: lerp(40, 0, sp) - lerp(0, 24, 1 - fadeOut) };
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const oa = periodicOrb(t, DURATION, 46, 36, 1, 1);
+        const ob = periodicOrb(t + 6, DURATION, -40, 34, 1, 1);
+        el('orb-a').style.transform = `translate3d(${oa.x.toFixed(1)}px, ${oa.y.toFixed(1)}px, 0)`;
+        el('orb-b').style.transform = `translate3d(${ob.x.toFixed(1)}px, ${ob.y.toFixed(1)}px, 0)`;
+        el('camera-rig').style.transform = cameraRig(t, CAM_KEYS).css;
+
+        el('intro-standby').style.opacity = clamp(t < 4.1 ? 1 : 1 - easeOutCubic(prog(t, 4.1, 4.35))).toFixed(3);
+
+        // Beat 2
+        const b2 = layerEnv(t, 4.3, 10.05);
+        setLayer(el('beat-master'), b2.op, b2.sc, b2.ty);
+        if (b2.vis) {
+          xlRows.forEach((row, idx) => {
+            const st = 5.4 + idx * 0.18;
+            const sp = spring(t, st, { stiffness: 230, damping: 18 });
+            row.style.opacity = clamp(prog(t, st, st + 0.18)).toFixed(3);
+            row.style.transform = `translate3d(${lerp(-24, 0, sp).toFixed(1)}px, 0, 0)`;
+          });
+          const btn = el('btn-split');
+          const press = t >= 8.75 && t < 8.92 ? lerp(1, 0.94, prog(t, 8.75, 8.92)) : t >= 8.92 ? lerp(0.94, 1.02, prog(t, 8.92, 9.2)) : 1;
+          btn.style.transform = `scale(${press.toFixed(4)})`;
+          if (t >= 8.85) {
+            btn.innerHTML = '<span>✓</span><span>MEMECAH 480 BARIS KE 5 AREA...</span>';
+            btn.style.background = 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)';
+            const scanP = prog(t, 8.9, 9.9);
+            el('scan-beam').style.opacity = scanP > 0 && scanP < 1 ? '1' : '0';
+            el('scan-beam').style.top = `${(scanP * 320).toFixed(1)}px`;
+          } else {
+            btn.innerHTML = '<span>⚡</span><span>PISAH PER AREA (OTOMATIS)</span>';
+            btn.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 55%, #16a34a 100%)';
+            el('scan-beam').style.opacity = '0';
+          }
+          registerTargets({ btnSplit: btn });
+        }
+
+        renderCursorTimeline(t, [{
+          enterStart: 7.9, arriveAt: 8.58, clickAt: 8.75, clickEnd: 9.15, exitStart: 9.3, exitEnd: 9.65,
+          fromX: 760, fromY: 1120, toX: 520, toY: 1378, rippleColor: '#4ade80'
+        }], el('cursor-wrap'), el('click-ripple'));
+
+        // Beat 3: 5 Excel Files pop out
+        const b3 = layerEnv(t, 10.2, 13.85);
+        setLayer(el('beat-files'), b3.op, b3.sc, b3.ty);
+        if (b3.vis) {
+          fileCards.forEach((card, idx) => {
+            const st = 10.45 + idx * 0.34;
+            const sp = spring(t, st, { stiffness: 230, damping: 16 });
+            card.style.opacity = clamp(prog(t, st, st + 0.18)).toFixed(3);
+            card.style.transform = `translate3d(0, ${lerp(28, 0, sp).toFixed(1)}px, 0) scale(${lerp(0.94, 1, sp).toFixed(4)})`;
+          });
+        }
+
+        // Beat 4: Bar Chart + 0 Selisih
+        const b4 = layerEnv(t, 14.0, 17.05);
+        setLayer(el('beat-verify'), b4.op, b4.sc, b4.ty);
+        if (b4.vis) {
+          window.StudioCharts.renderBarChart(svgBar, BRANCH_BARS, t, 14.15, 16.0, {
+            width: 720, height: 270, maxVal: 220, gap: 26, stagger: 0.1,
+            formatValue: (v) => `${v} Jt`,
+          });
+          const cnt = Math.round(countTo(t, 14.2, 16.0, 0, 480));
+          el('row-verify-cnt').textContent = `${cnt} / 480`;
+        }
+
+        // Beat 5: Finale
+        const b5 = layerEnv(t, 17.2, 21.2);
+        setLayer(el('beat-finale'), b5.op, b5.sc, b5.ty);
+        if (b5.vis) {
+          const oldSp = spring(t, 17.35, { stiffness: 210, damping: 17 });
+          el('cmp-old').style.opacity = clamp(prog(t, 17.35, 17.55)).toFixed(3);
+          el('cmp-old').style.transform = `translate3d(${lerp(-36, 0, oldSp).toFixed(1)}px, 0, 0)`;
+          const nowSp = spring(t, 17.55, { stiffness: 230, damping: 14 });
+          el('cmp-now').style.opacity = clamp(prog(t, 17.55, 17.75)).toFixed(3);
+          el('cmp-now').style.transform = `translate3d(${lerp(36, 0, nowSp).toFixed(1)}px, 0, 0) scale(${lerp(0.88, 1, nowSp).toFixed(4)})`;
+          const ctaSp = spring(t, 18.0, { stiffness: 200, damping: 16 });
+          el('share-cta').style.opacity = clamp(prog(t, 18.0, 18.25)).toFixed(3);
+          el('share-cta').style.transform = `translate3d(0, ${lerp(32, 0, ctaSp).toFixed(1)}px, 0)`;
+
+          const parts = renderBurst(t, 17.55, 1.2, burstNodes.length, 38, 240);
+          burstNodes.forEach((node, i) => {
+            const p = parts[i];
+            if (!p) { node.style.opacity = '0'; return; }
+            node.style.opacity = p.opacity.toFixed(3);
+            node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${p.scale.toFixed(3)})`;
+          });
+        }
+      };
+
+      window.renderFrame(11.8);
+    })();
+  </script>
+</body>
+</html>

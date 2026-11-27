@@ -392,8 +392,21 @@ export default function App() {
     try {
       const res = await api.uploadAsset(project.channel, project.slug, kind, file);
       setEpisodeState(res.state);
-      setProject(res.state.project);
-      setIsDirty(false);
+      // Preserve unsaved local edits (e.g. replaces/hook/caption) while applying only the uploaded field
+      setProject((prev) => {
+        if (!prev) return res.state.project;
+        const uploadedPath = res.uploaded?.path || '';
+        const next = { ...prev };
+        if (kind === 'video' && uploadedPath) next.videoPath = uploadedPath;
+        else if (kind === 'audio' && uploadedPath) next.audioPath = uploadedPath;
+        else if (kind === 'bgm' && uploadedPath) {
+          next.bgmPath = uploadedPath;
+          next.bgmStart = 0;
+        } else if (kind === 'thumbBg' && uploadedPath) {
+          next.thumbnail = { ...(prev.thumbnail || {}), bgPath: uploadedPath };
+        }
+        return next;
+      });
       if (kind === 'bgm' || kind === 'audio') {
         setPreviewSource('edit');
       }
@@ -956,6 +969,13 @@ export default function App() {
                     .map((a) => (
                       <option key={a.path} value={a.path}>
                         [assets] {a.name}
+                      </option>
+                    ))}
+                  {(episodeState?.outputs || [])
+                    .filter((o) => /\.mp4$/i.test(o.name) && o.path !== project.videoPath)
+                    .map((o) => (
+                      <option key={o.path} value={o.path}>
+                        [ep-output] {o.name}
                       </option>
                     ))}
                   {(config?.sharedVideos || [])
