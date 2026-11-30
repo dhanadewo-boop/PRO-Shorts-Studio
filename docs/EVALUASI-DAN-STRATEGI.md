@@ -1,0 +1,133 @@
+Video pertama Reel Economy, [The $1 Trade That Broke the World Economy (1929)](https://studio.youtube.com/video/WLT40ENQYyw), baru dipublikasikan sekitar 13 jam yang lalu (29 November 2026). Karena usianya masih sangat baru dan data 1 hari terakhir masih dalam proses pembaruan, angka-angka ini mencerminkan reaksi awal penonton.
+
+### Ringkasan Performa Sejak Dipublikasikan
+
+| Metrik                               | Hasil                     |
+| :----------------------------------- | :------------------------ |
+| **Penayangan**                       | 20                        |
+| **Waktu tonton (jam)**               | 2,18 jam                  |
+| **Durasi tonton rata-rata**          | 7 menit 12 detik (45,23%) |
+| **Tayangan**                         | 312                       |
+| **Rasio klik-tayang (CTR) tayangan** | 2,56%                     |
+| **Subscriber**                       | \+2                       |
+| **Interaksi**                        | 2 suka, 2 komentar        |
+
+-----
+
+### Apa yang Berjalan dengan Baik
+
+*   **Retensi cerita dan kedalaman menonton sangat kuat:** Untuk video berdurasi 15 menit 56 detik dari channel yang baru memulai, durasi tonton rata-rata mencapai **7 menit 12 detik (45,23%)**. Penonton yang memutuskan untuk menonton cenderung bertahan cukup lama mengikuti alur cerita sejarah krisis 1929.
+*   **Performa luar biasa di perangkat TV:** Meskipun porsi penayangan terbesar datang dari ponsel (45%, durasi rata-rata 6 menit 8 detik), penonton di **TV** menyumbang 30% penayangan dengan durasi tonton rata-rata **13 menit 35 detik (85,26%)**. Format dokumenter sejarah ekonomi seperti ini sangat cocok dinikmati di layar besar.
+*   **Konversi subscriber dan sentimen awal positif:** Dari 20 penayangan awal, video ini sudah menghasilkan **2 subscriber baru** (rasio 10%). Dua komentar awal yang masuk juga menunjukkan apresiasi positif terhadap kualitas video secara keseluruhan [![Link to comments](https://www.gstatic.com/youtube/img/creator/creator_chat/link_delhi_icon.svg) Comments](https://studio.youtube.com/channel/UCIbaYxTm-9Vd0RjsFCgovlg/comments/inbox?filter=%5B%7B%22name%22%3A%22COMMENTS_ID%22%2C%22value%22%3A%7B%22referral%22%3A%22ASK_STUDIO%22%2C%22ids%22%3A%5B%22Ugwdb2do-VjzcTeT34R4AaABAg%22%2C%22Ugw4SnP2hYUXr8ZuA394AaABAg%22%5D%7D%7D%5D).
+
+-----
+Video pertama Reel Economy, [The $1 Trade That Broke the World Economy (1929)](https://studio.youtube.com/video/WLT40ENQYyw), baru dipublikasikan sekitar 13 jam yang lalu (29 November 2026). Karena usianya masih sangat baru dan data 1 hari terakhir masih dalam proses pembaruan, angka-angka ini mencerminkan reaksi awal penonton.
+
+### Ringkasan Performa Sejak Dipublikasikan
+
+| Metrik                               | Hasil                     |
+| :----------------------------------- | :------------------------ |
+| **Penayangan**                       | 20                        |
+| **Waktu tonton (jam)**               | 2,18 jam                  |
+| **Durasi tonton rata-rata**          | 7 menit 12 detik (45,23%) |
+| **Tayangan**                         | 312                       |
+| **Rasio klik-tayang (CTR) tayangan** | 2,56%                     |
+| **Subscriber**                       | \+2                       |
+| **Interaksi**                        | 2 suka, 2 komentar        |
+
+-----
+
+### Apa yang Berjalan dengan Baik
+
+*   **Retensi cerita dan kedalaman menonton sangat kuat:** Untuk video berdurasi 15 menit 56 detik dari channel yang baru memulai, durasi tonton rata-rata mencapai **7 menit 12 detik (45,23%)**. Penonton yang memutuskan untuk menonton cenderung bertahan cukup lama mengikuti alur cerita sejarah krisis 1929.
+*   **Performa luar biasa di perangkat TV:** Meskipun porsi penayangan terbesar datang dari ponsel (45%, durasi rata-rata 6 menit 8 detik), penonton di **TV** menyumbang 30% penayangan dengan durasi tonton rata-rata **13 menit 35 detik (85,26%)**. Format dokumenter sejarah ekonomi seperti ini sangat cocok dinikmati di layar besar.
+*   **Konversi subscriber dan sentimen awal positif:** Dari 20 penayangan awal, video ini sudah menghasilkan **2 subscriber baru** (rasio 10%). Dua komentar awal yang masuk juga menunjukkan apresiasi positif terhadap kualitas video secara keseluruhan [![Link to comments](https://www.gstatic.com/youtube/img/creator/creator_chat/link_delhi_icon.svg) Comments](https://studio.youtube.com/channel/UCIbaYxTm-9Vd0RjsFCgovlg/comments/inbox?filter=%5B%7B%22name%22%3A%22COMMENTS_ID%22%2C%22value%22%3A%7B%22referral%22%3A%22ASK_STUDIO%22%2C%22ids%22%3A%5B%22Ugwdb2do-VjzcTeT34R4AaABAg%22%2C%22Ugw4SnP2hYUXr8ZuA394AaABAg%22%5D%7D%7D%5D).
+
+-----
+
+### Apa yang Perlu Ditingkatkan
+
+*   **Rasio klik-tayang (CTR) dari Video yang direkomendasikan masih rendah:** Sebanyak **96,47% tayangan** (301 dari 312 tayangan) berasal dari *Video yang direkomendasikan*, namun CTR di sumber ini berada di angka **1,33%** (total CTR video 2,56%). Ini menunjukkan bahwa ketika video muncul di samping video lain, kemasan judul dan thumbnail belum cukup kuat memicu rasa penasaran penonton baru untuk mengeklik.
+*   **Minimnya penemuan lewat Fitur jelajah (Beranda):** Baru ada 4 tayangan yang berasal dari *Fitur jelajah*. Seiring waktu dan bertambahnya jumlah video di channel, sumber ini biasanya akan menjadi pendorong utama penemuan konten dokumenter.
+
+-----
+
+### Rekomendasi Langkah Selanjutnya
+
+1.  **Uji variasi kemasan untuk menaikkan CTR:** Karena penonton yang sudah masuk bertahan sangat lama (lebih dari 7 menit), fokus utama saat ini adalah membuat lebih banyak orang mau mengeklik. Anda bisa mencoba menguji thumbnail alternatif atau sedikit memperjelas *hook* pada judul agar kontras antara "transaksi $1" dan "kehancuran ekonomi dunia 1929" langsung terasa mendesak saat dilihat sekilas di samping video lain.
+2.  **Manfaatkan minat pada seri lanjutan:** Di akhir video, Anda sudah membangun jembatan cerita yang bagus menuju peristiwa penutupan bank Maret 1933. Jadikan topik tersebut sebagai video kedua untuk menangkap penonton yang menyukai gaya penceritaan sejarah ekonomi Anda dan membangun kebiasaan menonton berkelanjutan di channel Reel Economy.
+3.  **Pertahankan gaya visual dan audio yang ramah layar TV:** Mengingat penonton di TV menonton hampir hingga akhir video (85%), pastikan ukuran teks grafik, peta, atau kutipan sejarah di video berikutnya tetap besar, kontras, dan mudah dibaca dari jarak jauh.
+### Apa yang Perlu Ditingkatkan
+
+*   **Rasio klik-tayang (CTR) dari Video yang direkomendasikan masih rendah:** Sebanyak **96,47% tayangan** (301 dari 312 tayangan) berasal dari *Video yang direkomendasikan*, namun CTR di sumber ini berada di angka **1,33%** (total CTR video 2,56%). Ini menunjukkan bahwa ketika video muncul di samping video lain, kemasan judul dan thumbnail belum cukup kuat memicu rasa penasaran penonton baru untuk mengeklik.
+*   **Minimnya penemuan lewat Fitur jelajah (Beranda):** Baru ada 4 tayangan yang berasal dari *Fitur jelajah*. Seiring waktu dan bertambahnya jumlah video di channel, sumber ini biasanya akan menjadi pendorong utama penemuan konten dokumenter.
+
+-----
+
+### Rekomendasi Langkah Selanjutnya
+
+1.  **Uji variasi kemasan untuk menaikkan CTR:** Karena penonton yang sudah masuk bertahan sangat lama (lebih dari 7 menit), fokus utama saat ini adalah membuat lebih banyak orang mau mengeklik. Anda bisa mencoba menguji thumbnail alternatif atau sedikit memperjelas *hook* pada judul agar kontras antara "transaksi $1" dan "kehancuran ekonomi dunia 1929" langsung terasa mendesak saat dilihat sekilas di samping video lain.
+2.  **Manfaatkan minat pada seri lanjutan:** Di akhir video, Anda sudah membangun jembatan cerita yang bagus menuju peristiwa penutupan bank Maret 1933. Jadikan topik tersebut sebagai video kedua untuk menangkap penonton yang menyukai gaya penceritaan sejarah ekonomi Anda dan membangun kebiasaan menonton berkelanjutan di channel Reel Economy.
+3.  **Pertahankan gaya visual dan audio yang ramah layar TV:** Mengingat penonton di TV menonton hampir hingga akhir video (85%), pastikan ukuran teks grafik, peta, atau kutipan sejarah di video berikutnya tetap besar, kontras, dan mudah dibaca dari jarak jauh.# Evaluasi Performa & Strategi Channel — PRO-Shorts-Studio
+
+> **Periode Audit:** November 2026 (`reports/2026-11/`)  
+> **Tanggal Keputusan:** 30 November 2026  
+> **Status Monetisasi:** Seluruh akun belum monetisasi  
+> **Lokasi Laporan Lokal (gitignored):** `reports/<YYYY-MM>/` (reusable lintas periode)
+
+---
+
+## 1. Ringkasan Data Audit November 2026
+
+| Channel / Platform | Volume (Nov) | Views Avg / Med / Max | Temuan Kritis | Status Keputusan |
+|---|---:|---|---|---|
+| **Daily FB** (`Psikologi Harianmu` — Profile) | 29 Reels | 188 / 195 / 362 | **0 share** (25 video ID), avg 2–3 interaksi, +0 net follower | **STOP TOTAL ❌** |
+| **Daily YT** (`Psikologi Harianmu` — Shorts ID) | 25 ID *(49 total)* | **1.225 / 1.105 / 2.701** *(≥23 Nov)* | **+54 subs** organik, tapi **AVD hanya 6,6–9,8 dtk** (retensi 31–46%) | **SPRINT 14 HARI ⚡** |
+| **Solo Builder** (`Dhana` — FB Profile 1,2K) | 30 Reels | 745 / 262 / **6.021** | <23 Nov avg 924 (Sabtu/Minggu 2,3K–6K); ≥23 Nov anjlok avg 251 (upload 2×/hari 27 Nov + B-Roll lemah → AVD 3,7–4,5 dtk); 0 share | **UJI 14 HARI 🛠️** |
+| **Reel Economy** (`YouTube 16:9` — EN) | 1 Video *(13 jam)* | 20 views *(~18 organik)* | 312 impressions (301 Suggested), **CTR Suggested 1,33% (total 2,56%)**; 2 view & 2 komen awal dari akun sendiri | **AMATI & UJI s/d 25 DES 🎯** |
+
+---
+
+## 2. Keputusan & Catatan Perbaikan Per Channel
+
+### A. Daily FB (`Psikologi Harianmu` — FB Profile) → **STOP TOTAL ❌**
+- Dihapus sepenuhnya dari rutinitas produksi, re-upload, dan ekspor laporan.
+- Tidak membuat FB Page baru untuk Daily Psychology agar energi dan fokus mental 100% tercurah ke YouTube Shorts.
+
+### B. Daily YT (`Psikologi Harianmu` — YouTube Shorts) → **Sprint Perbaikan Retensi**
+- **Target Produksi Minggu Ini:** 30 Nov – 6 Des 2026 (**YouTube Shorts Only**).
+- **Jadwal Evaluasi:** **Senin, 7 Desember 2026** (sebelum memulai produksi minggu berikutnya).
+- **Kill / Scale Gate Final:** **14 Desember 2026** — wajib mencapai **AVD ≥ 15 detik (retensi ≥ 70%)** pada durasi 21–24 dtk dan/atau minimal 1 video tembus **10.000 views**. Jika masih stuck di 1K–2K → STOP/Parkir.
+- **Catatan Perbaikan Teknis:**
+  1. **Rombak Hook 0–2 Detik (*Pattern Interrupt* / Tes Instan):** Buka detik `0.00` dengan tantangan langsung atau klaim ekstrem yang melibatkan penonton secara fisik/instan (meniru pola *Saccadic Masking* yang mencetak rekor **2.701 views**).
+  2. **Pacing Visual Lebih Agresif (1,5–2,0 detik per cut/motion):** Pastikan visual Shot 1 (`0–3s`) paling tajam/unik (prioritaskan 1 klip Google Flow di Shot 1 bila stok terasa generik).
+  3. **Tahan Payoff / Twist Sampai Detik 14–19:** Data menunjukkan penonton swipe keluar di detik 7–9 karena jawaban sudah ketebak terlalu cepat. Geser fakta paling mengejutkan ke paruh akhir agar penonton bertahan sampai *seamless loop*.
+  4. **Fokus 100% YouTube Shorts:** Hapus langkah caption & re-upload FB Reels dari workflow.
+
+### C. Reel Economy (`YouTube 16:9` — Long-Form English) → **Amati Ep. 01 & Uji Terukur s/d 25 Des**
+- **Cakupan Platform:** **YouTube Only** (tunda pembuatan Facebook Page sampai YouTube terbukti menarik).
+- **Kebijakan Ep. 01 vs Ep. 02:**
+  - **File video Ep. 01 TIDAK diedit/re-upload** (agar tidak mereset analitik/URL).
+  - Yang diedit segera pada **Ep. 01** hanya **kemasan (Thumbnail 16:9 + Judul)** di YouTube Studio untuk mengangkat **CTR Suggested (1,33% → >4–5%)**, lalu **amati performa organik murni selama 5–7 hari** sebelum upload Ep. 02.
+  - Seluruh **perbaikan isi/editing video** (keterbacaan teks TV, pacing Cold Open, dll.) dikerjakan pada **Episode 02 (*1933 Bank Holiday*)** berdasarkan data retensi organik Ep. 01.
+- **Aturan 100% Organik Bersih (Wajib):**
+  - **Dilarang** menonton, menyukai, atau berkomentar menggunakan akun sendiri.
+  - **Dilarang** membagikan link ke saudara atau grup circle Indonesia (merusak AVD dan mengacaukan profil audiens Tier-1 US/UK YouTube).
+- **Ritme Upload & Kredit:** Frekuensi santai **1 video per 10–14 hari** (Ep. 02 & Ep. 03) memanfaatkan sisa kredit ElevenLabs Starter (aktif hingga **25 Desember 2026**).
+- **Kill / Scale Gate Final:** **25 Desember 2026** — evaluasi CTR organik (>4%), AVD organik murni, dan pertumbuhan impressions/views sebelum memutuskan perpanjang ElevenLabs atau STOP/pivot.
+
+### D. Solo Builder (`Dhana` — FB Profile 1,2K) → **Uji Perbaikan 14 Hari**
+- **Target Produksi Minggu Ini:** 30 Nov – 6 Des 2026 (diterapkan **sebelum produksi hari ini**).
+- **Jadwal Evaluasi:** **Senin, 7 Desember 2026** (cek pemulihan views & lonjakan akhir pekan).
+- **Kill / Scale Gate Final:** **14 Desember 2026** — kembali menembus **>3.000–6.000 views** dan/atau menghasilkan **DM/komentar serius** terkait jasa setup / produk digital.
+- **Catatan Perbaikan Teknis:**
+  1. **Frekuensi Keras (1×/Hari):** Tetap sanggup tayang setiap hari **1×/hari**, namun **DILARANG KERAS upload 2× dalam 1 hari** (terbukti di 27 Nov mengkanibalisasi distribusi Reels).
+  2. **Durasi Tetap 21–28 Detik:** Jangan diperpanjang ke 35–45 detik (bukti CSV: seluruh video 37–46 dtk hanya mendapat 112–250 views, sedangkan seluruh video 2,3K–6K berdurasi 21–24 dtk).
+  3. **Upgrade B-Roll 0–3 Detik (Prioritas #1):** Rekam ulang stok B-roll wajah/aktivitas meja kerja yang ekspresif, tajam, dan langsung memvisualisasikan rasa sakit admin/bos (mengembalikan AVD dari 3,7–4,5 dtk ke >6–8 dtk).
+  4. **Maksimalkan Slot Emas Sabtu & Minggu:** Cadangkan topik terkuat dengan efek *wow* visual/masalah lapangan nyata (surat jalan, bot WA cek database, approval bos, atau seri *Part*) khusus untuk slot **Sabtu** & **Minggu** (1× per hari).
+  5. **Pemicu Share & Side Income:** Wajib selipkan 1 kalimat pemicu share + Pinned Comment jasa setup/produk digital *(+ opsional cross-post file MP4 bersih ke TikTok)*.
+
+---
+
+## 3. Arsip Ide Masa Depan (Ditunda, Tidak Dibuang)
+- **Multi-Channel Auto-Publish & Analytics Sync:** Ditunda sampai minimal 1 channel lolos Kill Gate. Blueprint lengkap tersimpan di [BLUEPRINT-AUTO-PUBLISH-ANALYTICS.md](BLUEPRINT-AUTO-PUBLISH-ANALYTICS.md).

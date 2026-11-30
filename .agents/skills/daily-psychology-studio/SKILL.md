@@ -11,9 +11,9 @@ description: >-
   video Daily Psychology di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.7` — Rombakan Retensi 14 Hari)
+# Daily Psychology Studio — Living Workflow (`v0.8` — Sprint Retensi YT Shorts Only)
 
-> **Status:** Aktif v0.7 (23 Nov 2026). Rombakan total berbasis data CSV YT & FB untuk memecah tembok retensi 35% / 1.2k views pada uji 14 hari (23 Nov – 7 Des 2026).
+> **Status:** Aktif v0.8 (30 Nov 2026). Diperbarui pasca-audit laporan November (`reports/2026-11/`): **Daily FB STOP TOTAL**, fokus 100% ke **YouTube Shorts** untuk memecah retensi 31–46% (AVD 6,6–9,8 dtk) menuju ≥70% (AVD ≥15 dtk). Produksi minggu ini: **30 Nov – 6 Des** → evaluasi **Senin, 7 Des 2026** → Kill Gate final **14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -26,17 +26,20 @@ description: >-
 3. **Git dari hari pertama.** Perubahan aturan menaikkan versi di Evolution Log; perubahan angka/template/katalog cukup di-commit.
 4. **Terpisah dari `shorts-visual-studio`.** Skill ini khusus video psikologi vertikal padat (18–24 detik) berbasis Google Flow + stok kurasi; `shorts-visual-studio` khusus konten Solo Builder.
 
-## Identitas Channel & Prinsip Inti (`v0.7`)
+## Identitas Channel & Prinsip Inti (`v0.8`)
 
-* **Fokus Platform:** **YouTube Shorts** sebagai prioritas utama eksperimen 14 hari; **Facebook Reels (`Psikologi Harianmu`)** cukup *re-upload* file final + 1-klik copy caption (< 2 menit kerja, minim effort).
-* **Filter Topik Wajib (Data-Driven):** Prioritaskan **fenomena fisik/otak/kebiasaan instan** yang langsung terasa atau bisa dites penonton (*Hypnic Jerk, HP Bergetar, Ikut Bernyanyi, Menguap Menular*). **Hindari topik curhat/galau/motivasi panjang** (*kesepian, menjauh dari orang peduli*) yang terbukti rendah retensi di data CSV.
-* **Durasi Target:** **18–24 detik** (ideal **19–22 detik**, **40–50 kata** dalam **1 paragraf padat tanpa baris kosong**).
-* **Alur Visual Utama (MPT-Style Fast Cuts + AI-Curated Stock Picker + `0–1 Google Flow`):**
-  * **Aturan Pacing Inti:** **Stok = 1 Shot (`2.0–3.0 detik`)** · **Google Flow = 1 Pasang / 2 Shot (`5.0–6.0 detik`)**. Narasi 4 Beat dipecah menjadi **8 Micro-Shots berpasangan** `[S1·S2]` `[S3·S4]` `[S5·S6]` `[S7·S8]`.
+* **Fokus Platform (YT Shorts ONLY):** **100% YouTube Shorts**. **Facebook Reels (`Daily FB / Psikologi Harianmu`) = STOP TOTAL** (data Nov: 29 Reels avg 188 views, 0 share, +0 follower). Tidak perlu membuat caption FB, re-upload FB, atau ekspor laporan FB lagi.
+* **Filter Topik Wajib (Data-Driven):** Prioritaskan **fenomena fisik/otak/kebiasaan instan** yang langsung terasa atau bisa dites penonton detik itu juga (*Saccadic Masking* = rekor 2.701 views, *Swearing Hypoalgesia* = 1.686 views, *HP Bergetar* = 1.889 views). **Hindari topik curhat/galau/motivasi panjang** yang terbukti rendah retensi.
+* **Aturan Hook 0–2 Detik (*Pattern Interrupt* / Tes Instan):** Buka detik `0.00` dengan **tantangan fisik/tes langsung ke penonton** atau klaim ekstrem yang memaksa jempol berhenti (*"Coba sekarang: lihat mata kirimu lalu kananmu di cermin..."*) — bukan sekadar kalimat penjelasan umum.
+* **Durasi Target & Tahan Payoff:** **18–24 detik** (ideal **20–23 detik**, **40–50 kata** dalam **1 paragraf padat tanpa baris kosong**). **Tahan fakta paling mengejutkan / twist sampai detik 14–19** (data Nov menunjukkan AVD jatuh di detik 7–9 karena jawaban sudah tertebak terlalu dini).
+* **Alur Visual Utama (Pacing Agresif `1.5–2.0 dtk` + AI-Curated Stock Picker + `0–1 Google Flow`):**
+  * **Aturan Pacing Inti:** **Stok = 1 Shot (`1.5–2.5 detik`)** · **Google Flow = 1 Pasang / 2 Shot (`5.0–6.0 detik`)**. **Shot 1 (`0–3 dtk`) wajib visual paling dramatis/kontras** (prioritaskan **1 klip Google Flow di Shot 1** bila stok biasa saja agar tidak di-swipe di detik ke-2). Narasi 4 Beat dipecah menjadi **8 Micro-Shots berpasangan** `[S1·S2]` `[S3·S4]` `[S5·S6]` `[S7·S8]`.
   * Buka Web App Studio **`PSS-start.bat`** (`http://127.0.0.1:4321`) → klik **`Stock Picker`** → tab **`Kurasi AI`** menampilkan klip saringan visual dari **5 sumber** (*Pexels, Pixabay, Coverr, Wikimedia, Archive*), kutipan frasa skrip tiap shot, **download paralel non-blocking** + **`Ambil #1 AI (Sisa)`** (4 paralel + *smart skip*), serta **tombol `Copy Prompt Flow (6 dtk)` wajib tersedia di SEMUA pasang shot (`S1+S2`, `S3+S4`, `S5+S6`, `S7+S8`)**.
   * Rakit langsung di tab **`Rakit Shot`** (0% CapCut): klik **`Auto-Sync Urutan Skrip`** (sinkron ke timestamp kata `words.json`) → bila ada pasang yang memakai Flow 6 dtk cukup **1 klik `Gabung`** pada baris awal pasang tersebut → pilih **Mode Transisi Video** (default **`Random`** ala MPT, `0.25s`, via FFmpeg `xfade`) → klik **`Rakit Video Utama`**. *(MPT lama tidak lagi dibutuhkan.)*
-* **Finishing Cepat:** **CapCut** (dengan aturan cut/zoom tiap 2–3 dtk, 0 dtk jeda awal, SFX tipis, Auto-Caption cepat) **atau** mode otomatis lokal (`engine/align.py` + `engine/finish.mjs`) untuk menghemat waktu produksi.
-* **Garis Evaluasi 14 Hari (Kill Switch — 7 Des 2026):** Lanjut *hanya jika* dalam 14 video format baru: *Stayed to Watch* ≥ 70%, *Avg Percentage Viewed* ≥ 75%, dan minimal 2–3 video pecah > 5.000 views di YT Shorts.
+* **Finishing Cepat:** **CapCut** (dengan aturan cut/zoom tiap 1,5–2,0 dtk, 0 dtk jeda awal, SFX tipis, Auto-Caption cepat) **atau** mode otomatis lokal (`engine/align.py` + `engine/finish.mjs`) untuk menghemat waktu produksi.
+* **Jadwal Evaluasi & Kill Gate:**
+  * **Evaluasi Mingguan:** **Senin, 7 Desember 2026** (audit batch 30 Nov – 6 Des sebelum produksi minggu berikutnya).
+  * **Kill Gate Final (14 Desember 2026):** Wajib mencapai **AVD ≥ 15 detik (retensi ≥ 70%)** pada durasi 21–24 dtk dan/atau minimal 1 video tembus **10.000 views** di YT Shorts. Jika gagal → STOP/Parkir.
 
 ## Setting Per Episode
 
@@ -54,7 +57,7 @@ Ditetapkan di awal tiap episode (nilai default **tebal**, detail teknis di `refe
 | `cap_pos` | **`lower-mid`** (`y=1330`) \| opsional: `top`, `upper-mid` |
 | `bgm` | **file MP3/WAV bebas klaim** (volume `0.12–0.14`, tanpa fade-out panjang agar loop mulus) \| `none` |
 | `thumbnail_9x16` | **wajib** (PNG 9:16 via `engine/thumbnail.mjs` atau prompt siap generate) |
-| `platforms` | **YouTube Shorts (utama) + Facebook Reels (<2 mnt re-upload)** |
+| `platforms` | **YouTube Shorts Only** *(Daily FB STOP TOTAL per 30 Nov 2026)* |
 
 ## Alur Produksi (`v0.7` — Tanpa MPT, Padat 18–24 Detik)
 

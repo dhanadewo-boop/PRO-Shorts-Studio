@@ -20,6 +20,8 @@ elevenlabs-key.local.json
 tools/*
 !tools/*.mjs
 sfx/
+reports/
+.studio-data/
 
 
 

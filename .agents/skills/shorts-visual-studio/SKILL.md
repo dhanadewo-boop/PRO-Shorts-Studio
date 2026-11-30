@@ -10,9 +10,9 @@ description: >-
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.4` — Face-Hook, Multi-Platform & Side Income)
+# Shorts Visual Studio — Living Workflow (`v0.5` — 1×/Hari Keras, Upgrade B-Roll & Slot Emas Weekend)
 
-> **Status:** Aktif v0.4 (23 Nov 2026). Mengganti v0.3 berdasarkan audit CSV FB Reels (21 Okt – 22 Nov 2026).
+> **Status:** Aktif v0.5 (30 Nov 2026). Diperbarui pasca-audit laporan November (`reports/2026-11/`): views <23 Nov tembus 2,3K–6,0K pada durasi 21–24 dtk & slot Sabtu/Minggu, tetapi anjlok ke avg 251 pasca-23 Nov akibat **upload 2× dalam 1 hari (27 Nov)** & **B-Roll 0–3 dtk melemah** (AVD jatuh 6,7s → 3,7–4,5s). Evaluasi **Senin, 7 Des 2026** · Kill Gate **14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -35,11 +35,14 @@ description: >-
 * **Aturan Keras 0 Jargon di 5 Detik Pertama:** **DILARANG** membuka video atau caption dengan istilah developer (`ekosistem, otak analitik, PM2, CPU/RAM, Electron, database SQL, webdev, software engineering`). Selalu mulai dari **rasa sakit admin/bos** (foto ketimbun WA, lembur cari selisih, bos minta data pas di jalan, ttd basah macet).
 * **Platform Aktif:** **Facebook Pribadi (`Dhana`) + TikTok (`Dhana | Solo Builder`)** — 1 file MP4 bersih (tanpa watermark) di-upload ke keduanya.
 * **Standar Penomoran Folder Episode:** Wajib memakai format **`channels/solo-builder/video-<NN>-<slug>/`** (melanjutkan nomor urut terakhir di `references/episode-log.md`, sejajar dengan penomoran Daily Psychology agar mudah disortir kronologis).
-* **Durasi Target:** `short` **20–24 detik** (default: **3 detik face-hook + 17–20 detik demo HTML**). Untuk video storytelling Rabu (Pilar D), boleh `medium` **25–35 detik**.
-* **Rotasi Mingguan (Memanfaatkan Efek 6x Lipat Sabtu–Minggu dari CSV):**
-  * **Sabtu & Minggu (2 Video Jagoan / Mesin Viral & Saves):** Topik terkuat **Pilar A & B** (Bot WA, Auto-Arsip Google Drive, Approval Bos lewat WA, Anti-Lembur Excel).
-  * **Senin, Selasa, Kamis, Jumat (4 Video Masalah Spesifik 20–24s):** 1 video = 1 masalah kantor yang menyebalkan → 1 perintah/klik → 1 hasil instan.
-  * **Rabu (1 Video Storytelling Personal — Dominan Wajah):** Cerita otentik *lulusan SMA, 14 tahun admin Excel, belajar bangun alat sendiri pakai AI* (terbukti `+2.6x` distribusi & 25 komen → mesin *trust* untuk konversi pembeli).
+* **Aturan Frekuensi Keras (Anti-Kanibalisasi):** Maksimal **1 video per hari** (tetap sanggup tayang setiap hari 1×/hari). **DILARANG KERAS upload 2× dalam 1 hari** (terbukti di 27 Nov merusak distribusi kedua video sekaligus).
+* **Durasi Target:** **21–28 detik** (sweet spot data: seluruh video 2,3K–6,0K berdurasi **21–24 dtk**; jangan diperpanjang ke 35–45 dtk karena seluruh video 37–46 dtk di data Nov hanya dapat 112–250 views).
+* **Upgrade B-Roll 0–3 Detik (Wajib Sebelum Produksi):** Rekam stok B-roll wajah/aktivitas meja kerja yang ekspresif, tajam, terang, dan langsung menggambarkan *pain point* video (pegang tumpukan nota/HP pusing, tunjuk layar kerja nyata) agar AVD kembali naik dari 3,7–4,5 dtk → **>6–8 dtk**.
+* **Rotasi Mingguan (Maksimalkan Slot Emas Sabtu–Minggu — Efek 6× Lipat):**
+  * **Sabtu & Minggu (2 Video Jagoan / Mesin 3K–6K Views):** WAJIB cadangkan topik terkuat dengan *efek wow visual / masalah lapangan nyata* (**Pilar A & B**: foto surat jalan, Bot WA cek database, Approval Bos via WA, atau **seri Part 1–3**). Tetap **1× per hari**!
+  * **Senin, Selasa, Kamis, Jumat (4 Video Masalah Spesifik 21–26s):** 1 video = 1 masalah kantor yang menyebalkan → 1 perintah/klik → 1 hasil instan (hindari topik Excel/slip gaji yang terasa terlalu datar tanpa konflik visual).
+  * **Rabu (1 Video Storytelling Personal — Dominan Wajah):** Cerita otentik *lulusan SMA, 14 tahun admin Excel, belajar bangun alat sendiri pakai AI* (mesin *trust* konversi jasa/produk).
+* **Jadwal Evaluasi & Kill Gate:** Evaluasi mingguan **Senin, 7 Des 2026** · Kill Gate final **14 Des 2026** (kembali tembus >3K–6K views dan/atau muncul DM/komen serius tanya jasa/produk).
 * **Pemicu Share (Wajib):** Karena data CSV 33 Reels masih `0 shares`, tutup video atau caption dengan 1 kalimat ringan pemicu kirim ke rekan/atasan (mis. *"Kirim ke admin atau bosmu yang masih cek manual tiap sore."*).
 * **Data privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`references/production-spec.md` §3.5). Tidak boleh ada data internal asli di scene.
 

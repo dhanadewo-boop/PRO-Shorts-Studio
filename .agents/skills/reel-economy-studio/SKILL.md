@@ -31,6 +31,12 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
    - The Web App (`Pro Video Studio` → **Reel Economy**) is a clean **16:9 Screening Room & Revision Notes hub** (zero Shorts/auto-caption clutter).
    - User watches chapters or master, sets approval statuses (`approved` / `needs_revision`), and writes general or timestamped notes saved to `channels/reel-economy/<slug>/review-notes.json` (+ `review-notes.md`).
    - When the user says *"kerjakan revisi dari web app"*, read `review-notes.json`, fix ONLY affected chapters, rebuild them, and mark resolved notes `done: true`.
+8. **100% Clean Organic Signal, TV-First Readability & Paced Testing (Updated 30 Nov 2026):**
+   - **NEVER self-view, self-like, or self-comment** with secondary accounts, and **NEVER share links to relatives/Indonesian WA circle groups** (destroys AVD and poisons YouTube's Tier-1 US/UK audience matching).
+   - **YouTube Only** until validated (postpone creating a Facebook Page).
+   - **TV-First Readability:** Keep charts, numbers, editorial emphasis, and historical quotes large and high-contrast for living-room TV viewing.
+   - **Pacing & Iteration Rule:** Publish at a sustainable **1 video per 10–14 days** (Ep. 02–03 using remaining ElevenLabs Starter credits before **25 Dec 2026**). Never re-upload a live episode to tweak edits—only iterate **Thumbnail + Title** for CTR on a live video, and apply structural/editing upgrades to the **next episode** after observing 5–7 days of clean organic data.
+   - **Kill / Scale Gate (25 Dec 2026):** Evaluate clean organic CTR (>4%), AVD, and impressions growth before renewing ElevenLabs.
 
 ---
 
