@@ -13,6 +13,7 @@ import {
   Shuffle,
   AlertTriangle,
   ArrowDownToLine,
+  Scissors,
   ArrowUp,
   ArrowDown,
   X,
@@ -108,12 +109,61 @@ function VideoThumb({ clipPath, poster, className = '', previewOffset = 0.4 }) {
   );
 }
 
+const FLOW_STOP_WORDS = new Set([
+  'the', 'and', 'for', 'with', 'from', 'into', 'that', 'this', 'their', 'they',
+  'your', 'you', 'his', 'her', 'own', 'out', 'off', 'over', 'under', 'shot',
+  'clip', 'video', 'mp4', 'mov', 'webm', 'flow', 'person', 'people', 'young',
+  'man', 'woman', 'close', 'dark', 'cinematic', 'vertical', 'continuous',
+]);
+
+function extractClipKeywords(filename) {
+  const stem = String(filename || '')
+    .replace(/\.[a-z0-9]+$/i, '')
+    .replace(/_[a-f0-9]{6,}$/i, '')
+    .replace(/^flow_s\d+(?:-\d+)?_/i, '');
+  return stem
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !FLOW_STOP_WORDS.has(w));
+}
+
+function scoreFlowPairMatch(clip, pairText) {
+  const kws = extractClipKeywords(clip?.name || '');
+  if (!kws.length || !pairText) return 0;
+  const targetTokens = new Set(
+    String(pairText)
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3)
+  );
+  let score = 0;
+  for (const kw of kws) {
+    if (targetTokens.has(kw)) {
+      score += 3;
+    } else if (kw.length >= 4) {
+      const root = kw.slice(0, 4);
+      for (const tt of targetTokens) {
+        if (tt.startsWith(root)) {
+          score += 1.5;
+          break;
+        }
+      }
+    }
+  }
+  return score;
+}
+
 /**
  * Aligns curated script shots to exact spoken word timestamps from words.json.
- * Falls back to proportional word-count / targetDur split when words.json is absent.
+ * Automatically detects Google Flow 6s pair clips (both explicit `flow_s01-02_*`
+ * uploads and raw Flow filenames matched by keywords against `flowPrompt`),
+ * places them on the right pair, and auto-merges the pair into a single 6s row.
  */
 function buildScriptSyncedTimeline(curatedShots, words, targetDur, clipFiles) {
   const used = new Set();
+  const isStockTagged = (name) => /^(shot|beat)\d+_/i.test(String(name || ''));
+  const isFlowTagged = (name) => /^flow_s0?\d+(?:-0?\d+)?_/i.test(String(name || ''));
+
   const findClipForShot = (shotNum) => {
     const pad = String(shotNum).padStart(2, '0');
     const patterns = [
@@ -138,7 +188,7 @@ function buildScriptSyncedTimeline(curatedShots, words, targetDur, clipFiles) {
   };
 
   if (!curatedShots?.length) {
-    const count = Math.max(4, Math.min(10, Math.round(targetDur / 2.5)));
+    const count = Math.max(4, Math.min(14, Math.round(targetDur / 1.9)));
     const slice = targetDur / count;
     return Array.from({ length: count }, (_, idx) => ({
       start: round2(idx * slice),
@@ -217,27 +267,173 @@ function buildScriptSyncedTimeline(curatedShots, words, targetDur, clipFiles) {
     }
   }
 
-  const result = curatedShots.map((s, idx) => {
+  // Step 1: Match Google Flow pair clips (explicit `flow_s01-02_*` first, then raw Flow keyword match)
+  const pairFlowMap = new Map(); // pairStartIdx -> { clip, span }
+  const pairs = [];
+  for (let i = 0; i < curatedShots.length; i += 2) {
+    const s1 = curatedShots[i];
+    const s2 = curatedShots[i + 1] || null;
+    const s1Num = Number(s1.shot || s1.beat || i + 1);
+    const s2Num = s2 ? Number(s2.shot || s2.beat || i + 2) : s1Num;
+    const pairText = [
+      s1.flowPrompt,
+      s2?.flowPrompt,
+      s1.label,
+      s2?.label,
+      s1.scriptPhrase,
+      s2?.scriptPhrase,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    pairs.push({ idx: i, s1Num, s2Num, span: s2 ? 2 : 1, pairText });
+  }
+
+  // 1a. Explicit `flow_s01-02_*` or `flow_s01_*`
+  for (const p of pairs) {
+    const explicit = clipFiles.find((c) => {
+      if (used.has(c.path)) return false;
+      const m = c.name.match(/^flow_s0?(\d+)(?:-0?(\d+))?_/i);
+      if (!m) return false;
+      const a = Number(m[1]);
+      const b = m[2] ? Number(m[2]) : a;
+      return a === p.s1Num || (p.s1Num >= a && p.s1Num <= b);
+    });
+    if (explicit) {
+      used.add(explicit.path);
+      pairFlowMap.set(p.idx, { clip: explicit.path, span: p.span });
+    }
+  }
+
+  // 1b. Smart keyword fallback for raw manually-dropped Flow files (not `shotXX_` and not `flow_sXX_`)
+  const rawFlowClips = clipFiles.filter(
+    (c) => !used.has(c.path) && !isStockTagged(c.name) && !isFlowTagged(c.name)
+  );
+  if (rawFlowClips.length > 0) {
+    const scoredEdges = [];
+    for (const c of rawFlowClips) {
+      for (const p of pairs) {
+        if (pairFlowMap.has(p.idx)) continue;
+        const score = scoreFlowPairMatch(c, p.pairText);
+        if (score >= 2.5) scoredEdges.push({ c, p, score });
+      }
+    }
+    scoredEdges.sort((a, b) => b.score - a.score);
+    for (const edge of scoredEdges) {
+      if (used.has(edge.c.path) || pairFlowMap.has(edge.p.idx)) continue;
+      used.add(edge.c.path);
+      pairFlowMap.set(edge.p.idx, { clip: edge.c.path, span: edge.p.span });
+    }
+  }
+
+  const findStockOnlyForShot = (shotNum) => {
+    const pad = String(shotNum).padStart(2, '0');
+    const re = new RegExp(`^(shot|beat)0?${shotNum}_|^shot${pad}_`, 'i');
+    return clipFiles.find((c) => re.test(c.name) && !used.has(c.path)) || null;
+  };
+
+  // Step 2: Build timeline rows — smart partial split when 1 shot in a Flow pair has its own stock clip!
+  const result = [];
+  for (let idx = 0; idx < curatedShots.length; ) {
+    const flowHit = pairFlowMap.get(idx);
+    if (flowHit && flowHit.span === 2 && idx + 1 < curatedShots.length) {
+      const s1 = curatedShots[idx];
+      const s2 = curatedShots[idx + 1];
+      const s1Num = Number(s1.shot || s1.beat || idx + 1);
+      const s2Num = Number(s2.shot || s2.beat || idx + 2);
+      const s1Stock = findStockOnlyForShot(s1Num);
+      const s2Stock = findStockOnlyForShot(s2Num);
+
+      const st1 = idx === 0 ? 0 : round2(startTimes[idx] ?? (targetDur * idx) / curatedShots.length);
+      const st2 = round2(Math.max(st1 + 0.8, startTimes[idx + 1] ?? (targetDur * (idx + 1)) / curatedShots.length));
+      const nextIdx = idx + 2;
+      const en2 =
+        nextIdx >= curatedShots.length
+          ? targetDur
+          : round2(Math.max(st2 + 0.8, startTimes[nextIdx] ?? (targetDur * nextIdx) / curatedShots.length));
+
+      // Case A: User downloaded S1 stock and generated Flow to cover S2 -> keep S1 stock + S2 Flow (trimStart 2.0s)
+      if (s1Stock && !s2Stock) {
+        used.add(s1Stock.path);
+        result.push({
+          start: st1,
+          end: st2,
+          clip: s1Stock.path,
+          trimStart: 0,
+          label: s1.label || `Shot ${s1Num}`,
+          scriptPhrase: s1.scriptPhrase || '',
+        });
+        result.push({
+          start: st2,
+          end: en2,
+          clip: flowHit.clip,
+          trimStart: 2,
+          label: `${s2.label || `Shot ${s2Num}`} (Flow)`,
+          scriptPhrase: s2.scriptPhrase || '',
+        });
+        idx += 2;
+        continue;
+      }
+
+      // Case B: User downloaded S2 stock and generated Flow to cover S1 -> S1 Flow (trimStart 0) + keep S2 stock
+      if (!s1Stock && s2Stock) {
+        used.add(s2Stock.path);
+        result.push({
+          start: st1,
+          end: st2,
+          clip: flowHit.clip,
+          trimStart: 0,
+          label: `${s1.label || `Shot ${s1Num}`} (Flow)`,
+          scriptPhrase: s1.scriptPhrase || '',
+        });
+        result.push({
+          start: st2,
+          end: en2,
+          clip: s2Stock.path,
+          trimStart: 0,
+          label: s2.label || `Shot ${s2Num}`,
+          scriptPhrase: s2.scriptPhrase || '',
+        });
+        idx += 2;
+        continue;
+      }
+
+      // Case C: Neither S1 nor S2 has partial stock (full Flow pair) -> auto-merge cleanly into 1 row
+      if (s1Stock) used.add(s1Stock.path);
+      if (s2Stock) used.add(s2Stock.path);
+      result.push({
+        start: st1,
+        end: en2,
+        clip: flowHit.clip,
+        trimStart: 0,
+        label: `${s1.flowPair || `S${s1Num}+S${s2Num}`} (Flow)`,
+        scriptPhrase: [s1.scriptPhrase, s2.scriptPhrase].filter(Boolean).join(' '),
+      });
+      idx += 2;
+      continue;
+    }
+
+    const s = curatedShots[idx];
     const sNum = s.shot || s.beat || idx + 1;
     const st = idx === 0 ? 0 : round2(startTimes[idx] ?? (targetDur * idx) / curatedShots.length);
     const en =
       idx === curatedShots.length - 1
         ? targetDur
         : round2(Math.max(st + 0.8, startTimes[idx + 1] ?? (targetDur * (idx + 1)) / curatedShots.length));
-    return {
+    result.push({
       start: st,
       end: en,
-      clip: findClipForShot(sNum),
+      clip: flowHit ? flowHit.clip : findClipForShot(sNum),
       trimStart: 0,
-      label: s.label || `Shot ${sNum}`,
+      label: flowHit ? `${s.flowPair || `S${sNum}`} (Flow)` : s.label || `Shot ${sNum}`,
       scriptPhrase: s.scriptPhrase || '',
-    };
-  });
+    });
+    idx += 1;
+  }
 
   for (let i = 1; i < result.length; i++) {
     result[i].start = result[i - 1].end;
     if (i < result.length - 1 && result[i].end <= result[i].start + 0.5) {
-      result[i].end = round2(Math.min(targetDur - 0.5, result[i].start + (targetDur * weights[i]) / totalWeight));
+      result[i].end = round2(Math.min(targetDur - 0.5, result[i].start + (targetDur * weights[Math.min(i, weights.length - 1)]) / totalWeight));
     }
   }
   if (result.length > 0) result[result.length - 1].end = targetDur;
@@ -326,7 +522,7 @@ export default function BeatAssemblerPanel({
   const handleAddShot = () => {
     const lastEnd = beats.length ? Number(beats[beats.length - 1].end || 0) : 0;
     const newStart = round2(lastEnd);
-    const newEnd = round2(Math.max(newStart + 2.5, targetDur));
+    const newEnd = round2(newStart + 2.5);
     updateBeats([
       ...beats,
       { start: newStart, end: newEnd, clip: '', trimStart: 0, label: `Shot ${beats.length + 1}`, scriptPhrase: '' },
@@ -385,6 +581,55 @@ export default function BeatAssemblerPanel({
       scriptPhrase: mergedPhrase,
     };
     const nextList = [...beats.slice(0, idx), merged, ...beats.slice(idx + 2)];
+    updateBeats(nextList);
+  };
+
+  // Split 1 shot/pair row into 2 independent rows (e.g. S1 stock + S2 partial Flow clip)
+  const handleSplitShot = (idx) => {
+    const cur = beats[idx];
+    if (!cur) return;
+    const st = Number(cur.start || 0);
+    const en = Number(cur.end || 0);
+    const dur = en - st;
+    if (dur < 1.0) return;
+
+    // Prefer exact word boundary near midpoint when words.json is available
+    let mid = round2(st + dur / 2);
+    if (Array.isArray(words) && words.length > 0) {
+      let bestW = null;
+      let bestDist = Infinity;
+      for (const w of words) {
+        const ws = Number(w.start || 0);
+        if (ws >= st + 0.5 && ws <= en - 0.5) {
+          const d = Math.abs(ws - mid);
+          if (d < bestDist) {
+            bestDist = d;
+            bestW = ws;
+          }
+        }
+      }
+      if (bestW !== null) mid = round2(bestW);
+    }
+
+    const pairMatch = String(cur.label || '').match(/S(\d+)\s*\+\s*S(\d+)/i);
+    const label1 = pairMatch ? `S${pairMatch[1]}` : `${cur.label || `Shot ${idx + 1}`} (A)`;
+    const label2 = pairMatch ? `S${pairMatch[2]}` : `${cur.label || `Shot ${idx + 1}`} (B)`;
+    const baseTrim = Number(cur.trimStart || 0);
+
+    const firstHalf = {
+      ...cur,
+      start: round2(st),
+      end: mid,
+      label: label1,
+    };
+    const secondHalf = {
+      ...cur,
+      start: mid,
+      end: round2(en),
+      trimStart: round2(baseTrim + (mid - st)),
+      label: label2,
+    };
+    const nextList = [...beats.slice(0, idx), firstHalf, secondHalf, ...beats.slice(idx + 1)];
     updateBeats(nextList);
   };
 
@@ -490,16 +735,6 @@ export default function BeatAssemblerPanel({
           >
             {totalShotDur}s / {targetDur}s
           </span>
-
-          <button
-            onClick={() => onAssemble?.(beats, { punchZoom, transition, transitionDur })}
-            disabled={isBusy || validShotCount === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs disabled:opacity-45 cursor-pointer"
-            title="Gabungkan semua Shot dengan Mode Transisi menjadi Video Utama 1080×1920 30fps"
-          >
-            {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Clapperboard className="w-3.5 h-3.5" />}
-            Rakit Video Utama
-          </button>
         </div>
       </div>
 
@@ -598,6 +833,15 @@ export default function BeatAssemblerPanel({
                       >
                         <ArrowDown className="w-3 h-3" />
                       </button>
+                      {dur >= 1.2 && (
+                        <button
+                          onClick={() => handleSplitShot(idx)}
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-500/25 text-slate-300 hover:text-sky-200 border border-slate-700 hover:border-sky-500/40 text-[10px] font-bold cursor-pointer"
+                          title="Pisah baris ini jadi 2 Shot terpisah (mis. S1 pakai stok + S2 pakai sebagian klip Flow)"
+                        >
+                          <Scissors className="w-3 h-3" /> Pisah
+                        </button>
+                      )}
                       {idx + 1 < beats.length && (
                         <button
                           onClick={() => handleMergeWithNext(idx)}

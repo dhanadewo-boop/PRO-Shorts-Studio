@@ -110,6 +110,19 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
     }),
+  uploadFlowClip: async (channel, slug, s1, s2, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const qs = new URLSearchParams({ s1: String(s1) });
+    if (s2) qs.set('s2', String(s2));
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/stock/upload-flow?${qs.toString()}`,
+      { method: 'POST', body: fd }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload Flow gagal (${res.status})`);
+    return data;
+  },
   streamJob: (jobId, { onLog, onDone, onError }) => {
     const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
     es.addEventListener('log', (ev) => {

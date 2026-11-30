@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Sistem Mandiri Multi-Cabang — Solo Builder (_lib v2)</title>
+  <link rel="stylesheet" href="_lib/tokens.css" />
+  <link rel="stylesheet" href="_lib/components.css" />
+  <style>
+    #camera-rig { position: absolute; inset: 0; transform-origin: 540px 880px; will-change: transform; }
+    #intro-standby {
+      position: absolute; left: 90px; top: 540px; width: 820px;
+      display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; pointer-events: none;
+    }
+    .standby-badge {
+      padding: 12px 26px; border-radius: 999px; background: rgba(59,130,246,0.18);
+      border: 1.5px solid rgba(96,165,250,0.55); color: #93c5fd; font-size: 20px; font-weight: 800; letter-spacing: 0.6px;
+    }
+    .standby-title { font-size: 46px; font-weight: 900; line-height: 1.15; color: #f8fafc; }
+    .standby-sub { font-size: 20px; color: #94a3b8; font-weight: 600; }
+
+    .target-branch-card {
+      background: linear-gradient(135deg, rgba(37,99,235,0.22) 0%, rgba(15,23,42,0.95) 100%);
+      border: 1.5px solid rgba(96,165,250,0.45); border-radius: 20px;
+      padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .check-list { display: flex; flex-direction: column; gap: 14px; }
+    .check-item {
+      background: #0f1724; border: 1.5px solid rgba(148,163,184,0.22); border-radius: 18px;
+      padding: 16px 18px; display: flex; align-items: center; gap: 16px;
+      transition: none; will-change: transform, opacity;
+    }
+    .check-item.done {
+      background: #0d1f1c; border-color: rgba(74,222,128,0.6);
+      box-shadow: 0 10px 28px rgba(16,185,129,0.16);
+    }
+    .check-circle {
+      width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(51,65,85,0.7); border: 1.5px solid rgba(148,163,184,0.35);
+      font-size: 22px; font-weight: 900; color: #94a3b8;
+    }
+    .check-item.done .check-circle {
+      background: rgba(34,197,94,0.24); border-color: rgba(74,222,128,0.8); color: #4ade80;
+    }
+
+    .action-btn {
+      margin-top: auto; width: 100%; height: 86px; border-radius: 20px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #0284c7 100%);
+      border: 2px solid rgba(147,197,253,0.7);
+      box-shadow: 0 18px 46px rgba(37,99,235,0.42);
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 23px; font-weight: 900; color: #fff; letter-spacing: 0.4px;
+      will-change: transform;
+    }
+
+    .status-hero-card {
+      background: linear-gradient(135deg, rgba(16,185,129,0.2) 0%, rgba(15,23,42,0.96) 100%);
+      border: 1.5px solid rgba(74,222,128,0.55); border-radius: 22px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .pillar-grid { display: flex; flex-direction: column; gap: 12px; }
+    .pillar-row {
+      background: #0d1624; border: 1.5px solid rgba(56,189,248,0.32); border-radius: 16px;
+      padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      will-change: transform, opacity;
+    }
+    .zero-fee-banner {
+      background: linear-gradient(135deg, rgba(250,204,21,0.16) 0%, rgba(16,185,129,0.22) 100%);
+      border: 2px solid rgba(74,222,128,0.7); border-radius: 22px;
+      padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      will-change: transform, opacity;
+    }
+
+    .branch-monitor-card {
+      background: #0f1724; border: 1.5px solid rgba(148,163,184,0.22); border-radius: 18px;
+      padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      will-change: transform, opacity;
+    }
+    .branch-monitor-card.highlight {
+      background: #0d1f1c; border-color: rgba(74,222,128,0.65);
+      box-shadow: 0 10px 28px rgba(16,185,129,0.18);
+    }
+    .chart-panel {
+      background: #0d1421; border: 1.5px solid rgba(59,130,246,0.42); border-radius: 22px;
+      padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .finale-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 24px; position: relative; }
+    .finale-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .cmp-card {
+      border-radius: 24px; padding: 26px 20px; display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 10px; will-change: transform, opacity;
+    }
+    .cmp-old { background: rgba(127,29,29,0.28); border: 2px solid rgba(248,113,113,0.55); }
+    .cmp-new { background: rgba(6,78,59,0.36); border: 2px solid rgba(74,222,128,0.75); box-shadow: 0 18px 46px rgba(16,185,129,0.25); }
+    .big-old { font-size: 46px; font-weight: 900; color: #f87171; text-decoration: line-through; line-height: 1.05; }
+    .big-new { font-size: 50px; font-weight: 900; color: #4ade80; line-height: 1.05; text-shadow: 0 0 28px rgba(74,222,128,0.45); }
+    .burst-layer { position: absolute; left: 420px; top: 480px; width: 0; height: 0; pointer-events: none; z-index: 50; }
+    .burst-dot { position: absolute; width: 14px; height: 14px; border-radius: 4px; will-change: transform, opacity; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="bg-grid"></div>
+    <div class="bg-grain"></div>
+    <div id="orb-a" class="orb" style="width:460px;height:460px;left:-90px;top:240px;background:rgba(37,99,235,0.28);"></div>
+    <div id="orb-b" class="orb" style="width:440px;height:440px;right:-110px;bottom:260px;background:rgba(16,185,129,0.22);"></div>
+
+    <div id="camera-rig">
+      <!-- BEAT 1 (0.0 - 4.0s): Mode B Standby (POV PC Kantor) -->
+      <div id="intro-standby">
+        <div class="standby-badge mono">SLOT B-ROLL POV PC KANTOR • 0.0 – 4.0s</div>
+        <div class="standby-title">Buka Cabang Baru Masih Kena<br/>Biaya Software Tiap Bulan?</div>
+        <div class="standby-sub">PT. ONE PIECE INDONESIA • Demo dimulai di 4.0s</div>
+      </div>
+
+      <!-- BEAT 2 (4.0 - 11.95s): Fondasi Multi-Cabang + Checklist 3 Kebutuhan -->
+      <div id="beat-setup" class="studio-scene-layer">
+        <div class="studio-shell accent-blue">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon blue">AP</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">AdminPRO • Multi-Cabang</div>
+                <div style="font-size:14px;color:#94a3b8;font-weight:600;">PT. ONE PIECE INDONESIA</div>
+              </div>
+            </div>
+            <div class="pill pill-green mono">SIAP LINTAS CABANG</div>
+          </div>
+
+          <div class="shell-body" style="gap:16px;">
+            <div class="target-branch-card">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#93c5fd;letter-spacing:0.7px;" class="mono">SETUP CABANG BARU</div>
+                <div style="font-size:28px;font-weight:900;color:#f8fafc;margin-top:2px;">Cabang Water 7</div>
+                <div style="font-size:14px;color:#cbd5e1;font-weight:600;margin-top:2px;">Fondasi kode sudah siap • Tinggal siapkan 3 kebutuhan</div>
+              </div>
+              <div class="pill pill-blue mono" style="font-size:15px;">W7N</div>
+            </div>
+
+            <div class="check-list">
+              <div id="chk-1" class="check-item">
+                <div id="chk-1-ico" class="check-circle">1</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:20px;font-weight:800;color:#f8fafc;">Email Faktur Cabang</div>
+                  <div class="mono" style="font-size:14px;color:#94a3b8;margin-top:2px;">water7@onepiece.co.id • Terpisah</div>
+                </div>
+                <div id="chk-1-tag" class="pill pill-amber mono" style="font-size:12px;">SIAPKAN</div>
+              </div>
+
+              <div id="chk-2" class="check-item">
+                <div id="chk-2-ico" class="check-circle">2</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:20px;font-weight:800;color:#f8fafc;">Google Drive Arsip Cabang</div>
+                  <div class="mono" style="font-size:14px;color:#94a3b8;margin-top:2px;">Drive / Arsip_Cabang_Water7</div>
+                </div>
+                <div id="chk-2-tag" class="pill pill-amber mono" style="font-size:12px;">SIAPKAN</div>
+              </div>
+
+              <div id="chk-3" class="check-item">
+                <div id="chk-3-ico" class="check-circle">3</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:20px;font-weight:800;color:#f8fafc;">Nomor WhatsApp Cabang</div>
+                  <div class="mono" style="font-size:14px;color:#94a3b8;margin-top:2px;">Bot WA Operasional • Aktif 24 Jam</div>
+                </div>
+                <div id="chk-3-tag" class="pill pill-amber mono" style="font-size:12px;">SIAPKAN</div>
+              </div>
+            </div>
+
+            <div id="btn-activate" class="action-btn">
+              <span>⚡</span><span>AKTIFKAN CABANG WATER 7</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 3 (12.0 - 16.45s): Operasional Mandiri + Rp 0 Lisensi Bulanan -->
+      <div id="beat-mandiri" class="studio-scene-layer">
+        <div class="studio-shell accent-emerald">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon green">W7</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">Cabang Water 7 • Online</div>
+                <div style="font-size:14px;color:#86efac;font-weight:700;">Operasional Mandiri • Data Terpisah Aman</div>
+              </div>
+            </div>
+            <div class="pill pill-green mono">AKTIF</div>
+          </div>
+
+          <div class="shell-body" style="gap:16px;">
+            <div class="status-hero-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:18px;font-weight:800;color:#f8fafc;">Status Kesiapan Cabang</span>
+                <span id="ready-pct" class="mono" style="font-size:24px;font-weight:900;color:#4ade80;">100%</span>
+              </div>
+              <div style="height:14px;border-radius:999px;background:rgba(15,23,42,0.9);overflow:hidden;border:1px solid rgba(74,222,128,0.35);">
+                <div id="ready-bar" style="height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#10b981,#4ade80,#fde047);"></div>
+              </div>
+            </div>
+
+            <div class="pillar-grid">
+              <div id="pil-1" class="pillar-row">
+                <div>
+                  <div style="font-size:19px;font-weight:800;color:#f8fafc;">Kirim Faktur & Tagihan Email</div>
+                  <div style="font-size:14px;color:#94a3b8;font-weight:600;">Identitas cabang sendiri • Tidak campur pusat</div>
+                </div>
+                <div class="pill pill-green mono">MANDIRI ✓</div>
+              </div>
+              <div id="pil-2" class="pillar-row">
+                <div>
+                  <div style="font-size:19px;font-weight:800;color:#f8fafc;">Arsip Nota Google Drive</div>
+                  <div style="font-size:14px;color:#94a3b8;font-weight:600;">Auto-simpan ke folder cabang Water 7</div>
+                </div>
+                <div class="pill pill-green mono">TERPISAH ✓</div>
+              </div>
+              <div id="pil-3" class="pillar-row">
+                <div>
+                  <div style="font-size:19px;font-weight:800;color:#f8fafc;">Bot WhatsApp Tim & Sales</div>
+                  <div style="font-size:14px;color:#94a3b8;font-weight:600;">Cek piutang, limit & approval mandiri</div>
+                </div>
+                <div class="pill pill-green mono">ONLINE ✓</div>
+              </div>
+            </div>
+
+            <div id="zero-fee-box" class="zero-fee-banner">
+              <div>
+                <div class="mono" style="font-size:13px;font-weight:800;color:#fde047;letter-spacing:0.6px;">BIAYA LISENSI BULANAN CABANG</div>
+                <div style="font-size:20px;font-weight:800;color:#f8fafc;margin-top:3px;">Tanpa Langganan Tambahan Lagi</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="mono" style="font-size:15px;font-weight:800;color:#f87171;text-decoration:line-through;">Rp 4,5 Jt/bln</div>
+                <div class="mono" style="font-size:32px;font-weight:900;color:#4ade80;line-height:1.05;">Rp 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 4 (16.5 - 20.45s): Semua Cabang Terpantau dari 1 Layar PC Kantor -->
+      <div id="beat-monitor" class="studio-scene-layer">
+        <div class="studio-shell accent-blue">
+          <div class="shell-topbar">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="brand-icon blue">PC</div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:#f8fafc;">Pantau Pusat • 1 Layar PC Kantor</div>
+                <div style="font-size:14px;color:#93c5fd;font-weight:700;">3 Cabang Mandiri • Data Tidak Campur</div>
+              </div>
+            </div>
+            <div class="pill pill-blue mono">3 AREA</div>
+          </div>
+
+          <div class="shell-body" style="gap:14px;">
+            <div class="chart-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:16px;font-weight:800;color:#e2e8f0;">Ringkasan Omset Lintas Cabang (Rp Juta)</span>
+                <span class="pill pill-green mono" style="font-size:12px;">LIVE SYNC</span>
+              </div>
+              <svg id="svg-barchart" viewBox="0 0 720 225" style="width:100%;height:225px;overflow:visible;"></svg>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:11px;">
+              <div id="mon-1" class="branch-monitor-card">
+                <div>
+                  <div style="font-size:18px;font-weight:800;color:#f8fafc;">Cabang East Blue (EBL)</div>
+                  <div style="font-size:13px;color:#94a3b8;font-weight:600;">Email + Drive + Bot WA Mandiri</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="mono" style="font-size:20px;font-weight:900;color:#38bdf8;">Rp 184 Jt</div>
+                  <div class="mono" style="font-size:12px;color:#4ade80;font-weight:800;">● ONLINE</div>
+                </div>
+              </div>
+
+              <div id="mon-2" class="branch-monitor-card">
+                <div>
+                  <div style="font-size:18px;font-weight:800;color:#f8fafc;">Cabang Alabasta (ALB)</div>
+                  <div style="font-size:13px;color:#94a3b8;font-weight:600;">Email + Drive + Bot WA Mandiri</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="mono" style="font-size:20px;font-weight:900;color:#fbbf24;">Rp 142 Jt</div>
+                  <div class="mono" style="font-size:12px;color:#4ade80;font-weight:800;">● ONLINE</div>
+                </div>
+              </div>
+
+              <div id="mon-3" class="branch-monitor-card highlight">
+                <div>
+                  <div style="font-size:18px;font-weight:800;color:#f8fafc;">Cabang Water 7 (W7N)</div>
+                  <div style="font-size:13px;color:#86efac;font-weight:700;">Cabang Baru • Langsung Jalan Mandiri</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="mono" style="font-size:20px;font-weight:900;color:#4ade80;">Rp 68 Jt</div>
+                  <div class="mono" style="font-size:12px;color:#fde047;font-weight:800;">★ BARU AKTIF</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BEAT 5 (20.5 - 22.8s): Finale Kontras Jujur + CTA Share -->
+      <div id="beat-finale" class="studio-scene-layer">
+        <div class="finale-wrap">
+          <div id="burst-layer" class="burst-layer"></div>
+          <div style="text-align:center;">
+            <div class="pill pill-blue mono" style="display:inline-block;font-size:15px;padding:8px 18px;">1 FONDASI • MULTI-CABANG MANDIRI</div>
+          </div>
+          <div class="finale-compare">
+            <div id="cmp-old" class="cmp-card cmp-old">
+              <div style="font-size:16px;font-weight:800;color:#fca5a5;">LANGGANAN / CABANG</div>
+              <div class="big-old mono">Rp 4,5 Jt</div>
+              <div style="font-size:15px;color:#fecaca;font-weight:700;">Bayar Terus Tiap Bulan</div>
+            </div>
+            <div id="cmp-new" class="cmp-card cmp-new">
+              <div style="font-size:16px;font-weight:800;color:#86efac;">DI SISTEM INI</div>
+              <div class="big-new mono">Rp 0 / bln</div>
+              <div style="font-size:15px;color:#d1fae5;font-weight:700;">Cukup Setup Cabang Baru</div>
+            </div>
+          </div>
+          <div id="share-cta" style="background:rgba(15,23,42,0.92);border:1.5px solid rgba(96,165,250,0.45);border-radius:22px;padding:22px 24px;text-align:center;">
+            <div style="font-size:25px;font-weight:900;color:#f8fafc;">Kirim ke bosmu yang mau buka cabang 👇</div>
+            <div style="font-size:16px;color:#93c5fd;font-weight:700;margin-top:6px;">PT. ONE PIECE INDONESIA • Solo Builder</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Cursor Overlay -->
+      <div id="cursor-wrap" class="cursor-wrap" style="opacity:0;">
+        <svg width="42" height="42" viewBox="0 0 36 36" fill="none">
+          <path d="M5 3L30 16L18 19.5L13 31L5 3Z" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="click-ripple" class="click-ripple" style="opacity:0;"></div>
+    </div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/charts.js"></script>
+  <script>
+    (function () {
+      const { clamp, prog, lerp, easeOutCubic, spring, countTo, periodicOrb, cameraRig, renderCursorTimeline, renderBurst, registerTargets } = window.StudioEngine;
+      const DURATION = 22.8;
+      const el = (id) => document.getElementById(id);
+
+      const BRANCH_BARS = [
+        { label: 'East Blue', value: 184, color: '#38bdf8', highlight: true },
+        { label: 'Alabasta', value: 142, color: '#fbbf24', highlight: true },
+        { label: 'Water 7', value: 68, color: '#4ade80', highlight: true },
+      ];
+
+      const BURST_COLORS = ['#4ade80', '#fde047', '#38bdf8', '#60a5fa', '#a78bfa'];
+      const burstLayer = el('burst-layer');
+      const burstNodes = Array.from({ length: 18 }, (_, i) => {
+        const d = document.createElement('div');
+        d.className = 'burst-dot';
+        d.style.background = BURST_COLORS[i % BURST_COLORS.length];
+        d.style.opacity = '0';
+        burstLayer.appendChild(d);
+        return d;
+      });
+
+      const svgBar = el('svg-barchart');
+
+      const CAM_KEYS = [
+        { t: 0.0, x: 0, y: 0, scale: 1.0 },
+        { t: 4.0, x: 0, y: 0, scale: 1.0 },
+        { t: 8.5, x: 0, y: -12, scale: 1.028 },
+        { t: 11.4, x: 0, y: -22, scale: 1.045 },
+        { t: 12.1, x: 0, y: 0, scale: 1.0 },
+        { t: 14.8, x: 0, y: -10, scale: 1.025 },
+        { t: 16.6, x: 0, y: 0, scale: 1.0 },
+        { t: 20.5, x: 0, y: 0, scale: 1.03 },
+        { t: 22.8, x: 0, y: 0, scale: 1.0 },
+      ];
+
+      function setLayer(node, op, sc, ty) {
+        node.style.opacity = op.toFixed(3);
+        node.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+      function layerEnv(t, start, end) {
+        if (t < start - 0.05 || t > end + 0.35) return { vis: false, op: 0, sc: 0.94, ty: 36 };
+        const sp = spring(t, start, { stiffness: 215, damping: 18 });
+        const fadeOut = t > end ? 1 - easeOutCubic(prog(t, end, end + 0.24)) : 1;
+        const op = clamp(prog(t, start, start + 0.16)) * fadeOut;
+        return { vis: op > 0.01, op, sc: lerp(0.93, 1, sp) * lerp(0.96, 1, fadeOut), ty: lerp(38, 0, sp) - lerp(0, 22, 1 - fadeOut) };
+      }
+
+      function setCheckItem(id, t, doneAt, idx) {
+        const box = el(id);
+        const ico = el(id + '-ico');
+        const tag = el(id + '-tag');
+        const isDone = t >= doneAt;
+        box.className = isDone ? 'check-item done' : 'check-item';
+        ico.textContent = isDone ? '✓' : String(idx);
+        tag.textContent = isDone ? 'SIAP ✓' : 'SIAPKAN';
+        tag.className = isDone ? 'pill pill-green mono' : 'pill pill-amber mono';
+        tag.style.fontSize = '12px';
+        const pop = isDone ? spring(t, doneAt, { stiffness: 260, damping: 15 }) : 0;
+        const sc = isDone ? lerp(0.97, 1.0, pop) : 1;
+        box.style.transform = `scale(${sc.toFixed(4)})`;
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        const oa = periodicOrb(t, DURATION, 46, 36, 1, 1);
+        const ob = periodicOrb(t + 6, DURATION, -40, 34, 1, 1);
+        el('orb-a').style.transform = `translate3d(${oa.x.toFixed(1)}px, ${oa.y.toFixed(1)}px, 0)`;
+        el('orb-b').style.transform = `translate3d(${ob.x.toFixed(1)}px, ${ob.y.toFixed(1)}px, 0)`;
+        el('camera-rig').style.transform = cameraRig(t, CAM_KEYS).css;
+
+        el('intro-standby').style.opacity = clamp(t < 3.8 ? 1 : 1 - easeOutCubic(prog(t, 3.8, 4.05))).toFixed(3);
+
+        // Beat 2: Setup Cabang + 3 Checklist (8.52s Email, 9.34s Google Drive, 10.22s WhatsApp) + Click at 11.45s
+        const b2 = layerEnv(t, 4.0, 11.85);
+        setLayer(el('beat-setup'), b2.op, b2.sc, b2.ty);
+        if (b2.vis) {
+          setCheckItem('chk-1', t, 8.48, 1);
+          setCheckItem('chk-2', t, 9.32, 2);
+          setCheckItem('chk-3', t, 10.22, 3);
+
+          const btn = el('btn-activate');
+          const press = t >= 11.42 && t < 11.58 ? lerp(1, 0.94, prog(t, 11.42, 11.58)) : t >= 11.58 ? lerp(0.94, 1.02, prog(t, 11.58, 11.85)) : 1;
+          btn.style.transform = `scale(${press.toFixed(4)})`;
+          if (t >= 11.5) {
+            btn.innerHTML = '<span>✓</span><span>CABANG WATER 7 AKTIF!</span>';
+            btn.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
+          } else {
+            btn.innerHTML = '<span>⚡</span><span>AKTIFKAN CABANG WATER 7</span>';
+            btn.style.background = 'linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #0284c7 100%)';
+          }
+          registerTargets({ btnActivate: btn });
+        }
+
+        renderCursorTimeline(t, [{
+          enterStart: 10.65, arriveAt: 11.28, clickAt: 11.42, clickEnd: 11.75, exitStart: 11.78, exitEnd: 12.0,
+          fromX: 760, fromY: 1080, toX: 500, toY: 1365, rippleColor: '#4ade80'
+        }], el('cursor-wrap'), el('click-ripple'));
+
+        // Beat 3: Operasional Mandiri + Rp 0 Lisensi Bulanan
+        const b3 = layerEnv(t, 12.0, 16.35);
+        setLayer(el('beat-mandiri'), b3.op, b3.sc, b3.ty);
+        if (b3.vis) {
+          const pct = Math.round(countTo(t, 12.05, 13.5, 0, 100));
+          el('ready-pct').textContent = `${pct}%`;
+          el('ready-bar').style.width = `${pct}%`;
+          ['pil-1', 'pil-2', 'pil-3'].forEach((pid, i) => {
+            const st = 12.2 + i * 0.35;
+            const sp = spring(t, st, { stiffness: 230, damping: 17 });
+            const node = el(pid);
+            node.style.opacity = clamp(prog(t, st, st + 0.16)).toFixed(3);
+            node.style.transform = `translate3d(${lerp(-24, 0, sp).toFixed(1)}px, 0, 0)`;
+          });
+          const zSp = spring(t, 14.1, { stiffness: 220, damping: 15 });
+          const zBox = el('zero-fee-box');
+          zBox.style.opacity = clamp(prog(t, 14.05, 14.28)).toFixed(3);
+          zBox.style.transform = `translate3d(0, ${lerp(28, 0, zSp).toFixed(1)}px, 0) scale(${lerp(0.92, 1, zSp).toFixed(4)})`;
+        }
+
+        // Beat 4: Dashboard Pantau Pusat (1 Layar PC Kantor)
+        const b4 = layerEnv(t, 16.5, 20.35);
+        setLayer(el('beat-monitor'), b4.op, b4.sc, b4.ty);
+        if (b4.vis) {
+          window.StudioCharts.renderBarChart(svgBar, BRANCH_BARS, t, 16.65, 18.4, {
+            width: 720, height: 220, maxVal: 210, gap: 48, stagger: 0.14,
+            formatValue: (v) => `${v} Jt`,
+          });
+          ['mon-1', 'mon-2', 'mon-3'].forEach((mid, i) => {
+            const st = 16.75 + i * 0.28;
+            const sp = spring(t, st, { stiffness: 230, damping: 17 });
+            const node = el(mid);
+            node.style.opacity = clamp(prog(t, st, st + 0.16)).toFixed(3);
+            node.style.transform = `translate3d(0, ${lerp(24, 0, sp).toFixed(1)}px, 0)`;
+          });
+        }
+
+        // Beat 5: Finale Compare + Share CTA
+        const b5 = layerEnv(t, 20.5, 23.2);
+        setLayer(el('beat-finale'), b5.op, b5.sc, b5.ty);
+        if (b5.vis) {
+          const oldSp = spring(t, 20.6, { stiffness: 215, damping: 17 });
+          el('cmp-old').style.opacity = clamp(prog(t, 20.58, 20.78)).toFixed(3);
+          el('cmp-old').style.transform = `translate3d(${lerp(-32, 0, oldSp).toFixed(1)}px, 0, 0)`;
+
+          const newSp = spring(t, 20.78, { stiffness: 235, damping: 14 });
+          el('cmp-new').style.opacity = clamp(prog(t, 20.76, 20.96)).toFixed(3);
+          el('cmp-new').style.transform = `translate3d(${lerp(32, 0, newSp).toFixed(1)}px, 0, 0) scale(${lerp(0.88, 1, newSp).toFixed(4)})`;
+
+          const ctaSp = spring(t, 21.05, { stiffness: 210, damping: 16 });
+          el('share-cta').style.opacity = clamp(prog(t, 21.02, 21.25)).toFixed(3);
+          el('share-cta').style.transform = `translate3d(0, ${lerp(28, 0, ctaSp).toFixed(1)}px, 0)`;
+
+          const parts = renderBurst(t, 20.8, 1.3, burstNodes.length, 38, 240);
+          burstNodes.forEach((node, i) => {
+            const p = parts[i];
+            if (!p) { node.style.opacity = '0'; return; }
+            node.style.opacity = p.opacity.toFixed(3);
+            node.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${p.scale.toFixed(3)})`;
+          });
+        }
+      };
+
+      window.renderFrame(14.8);
+    })();
+  </script>
+</body>
+</html>

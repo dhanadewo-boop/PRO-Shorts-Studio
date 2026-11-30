@@ -488,19 +488,22 @@ export default function App() {
     }
   };
 
-  const runJob = async (type, extraBody = {}) => {
-    if (!project || busyJob) return;
+  const runJob = async (type, extraBody = {}, { appendLogs = false, onSuccessChain = null } = {}) => {
+    if (!project || (busyJob && !appendLogs)) return;
     try {
-      if (isDirty) await handleSave();
+      if (isDirty && !appendLogs) await handleSave();
       setBusyJob(type);
       setBottomTab('console');
-      setLogs([{ ts: Date.now(), stream: 'info', text: `>>> Memulai job: ${type} ...` }]);
+      if (appendLogs) {
+        setLogs((prev) => [...prev, { ts: Date.now(), stream: 'info', text: `>>> Lanjut tahap: ${type} ...` }]);
+      } else {
+        setLogs([{ ts: Date.now(), stream: 'info', text: `>>> Memulai job: ${type} ...` }]);
+      }
 
       const { jobId } = await api.startJob(project.channel, project.slug, type, extraBody);
       api.streamJob(jobId, {
         onLog: (entry) => setLogs((prev) => [...prev, entry]),
         onDone: async (info) => {
-          setBusyJob(null);
           const fresh = await api.getProject(project.channel, project.slug);
           setEpisodeState(fresh);
           setProject(fresh.project);
@@ -509,6 +512,11 @@ export default function App() {
           await refreshList();
 
           if (info.status === 'done') {
+            if (typeof onSuccessChain === 'function') {
+              await onSuccessChain(fresh.project);
+              return;
+            }
+            setBusyJob(null);
             notify(`Job "${type}" selesai sukses!`);
             if (type === 'align') {
               setAudioBust(Date.now());
@@ -530,6 +538,7 @@ export default function App() {
               }
             }
           } else {
+            setBusyJob(null);
             notify(`Job "${type}" gagal (exit ${info.exitCode}). Cek Console Log.`, 'err');
           }
         },
@@ -541,6 +550,34 @@ export default function App() {
     } catch (err) {
       setBusyJob(null);
       notify(err.message, 'err');
+    }
+  };
+
+  // Unified 1-click Render Final: if Rakit Shot beats exist, auto-assemble them first then immediately run finish!
+  const runRenderFinalPipeline = async (overrideBeats = null, overrideOpts = null) => {
+    if (!project || busyJob) return;
+    const activeBeats = Array.isArray(overrideBeats) ? overrideBeats : project.beats || [];
+    const hasValidBeats =
+      project.channel === 'daily-psychology' &&
+      activeBeats.some((b) => b?.clip && Number(b.end || 0) > Number(b.start || 0) + 0.25);
+
+    if (hasValidBeats) {
+      await runJob(
+        'assemble',
+        {
+          beats: activeBeats,
+          punchZoom: overrideOpts?.punchZoom ?? project.assemblePunchZoom !== false,
+          transition: overrideOpts?.transition ?? project.assembleTransition ?? 'random',
+          transitionDur: overrideOpts?.transitionDur ?? project.assembleTransitionDur ?? 0.25,
+        },
+        {
+          onSuccessChain: async () => {
+            await runJob('finish', {}, { appendLogs: true });
+          },
+        }
+      );
+    } else {
+      await runJob('finish');
     }
   };
 
@@ -1346,14 +1383,7 @@ export default function App() {
                   }}
                   onSeek={handleSeek}
                   onOpenStockPicker={() => setShowStockModal(true)}
-                  onAssemble={(beats, opts) =>
-                    runJob('assemble', {
-                      beats,
-                      punchZoom: opts?.punchZoom,
-                      transition: opts?.transition,
-                      transitionDur: opts?.transitionDur,
-                    })
-                  }
+                  onAssemble={(beats, opts) => runRenderFinalPipeline(beats, opts)}
                 />
               )}
 
@@ -1429,7 +1459,7 @@ export default function App() {
             onUploadBroll={handleUploadBroll}
             onOpenFolder={handleOpenFolder}
             onRenderClean={() => runJob('render-clean', { duration: project?.renderDuration })}
-            onRenderFinal={() => runJob('finish')}
+            onRenderFinal={() => runRenderFinalPipeline()}
           />
         </aside>
 

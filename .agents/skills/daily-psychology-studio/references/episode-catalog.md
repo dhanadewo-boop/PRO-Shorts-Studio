@@ -74,6 +74,7 @@
 | 47 | `video-47-swearing-hypoalgesia` — Mengumpat Saat Terbentur Benar-Benar Meredakan Rasa Sakit | Swearing-Induced Hypoalgesia (mengumpat memicu lonjakan adrenalin & respons *fight-or-flight* sehingga saraf menaikkan ambang nyeri; efeknya melemah bila terlalu sering diucapkan) | Selesai & Publish (Tes 14 Hari #5) |
 | 48 | `video-48-baader-meinhof` — Mobil Merah Tidak Mendadak Jadi Tren Hanya Karena Kamu Baru Kepikiran Membelinya | Baader-Meinhof Phenomenon / Frequency Illusion (*selective attention* + *confirmation bias* membuat otak menyorot target baru — kasus mobil merah — di mana-mana) | Selesai & Publish (Tes 14 Hari #6) |
 | 49 | `video-49-tetris-effect` — Bayangan Game yang Masih Bergerak Saat Kamu Merem Bukan Halusinasi | Tetris Effect (fokus intens pada satu pola membuat otak otomatis memutar ulang jalur pola tersebut bahkan setelah berhenti hingga terbawa ke persepsi nyata & tidur) | Selesai & Publish (Tes 14 Hari #7) |
+| 50 | `video-50-sensory-attenuation` — Coba Gelitik Tanganmu Sendiri Sekarang, Nggak Kerasa Geli, Kan? | Sensory Attenuation (cerebellum memprediksi gerakan jari sendiri sebelum kulit tersentuh lalu membatalkan sinyal geli agar otak fokus pada ancaman luar; jika sistem prediksi rusak, seseorang benar-benar bisa menggelitik dirinya sendiri) | Produksi (Sprint v0.8 #1 — YT Only) |
 
 ---
 

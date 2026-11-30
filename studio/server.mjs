@@ -1614,11 +1614,51 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
     if (type === 'thumbnail') {
       const t = project.thumbnail || {};
       const outFile = path.join(epDir, 'thumbnail_9x16.png');
-      const bgSrc = t.bgPath || project.videoPath || '';
+      const reqFrameTime = Number(t.frameTime ?? 4.0);
+      let bgSrc = t.bgPath || '';
+      let effFrameTime = reqFrameTime;
+
+      if (!bgSrc) {
+        // 1) If frameTime falls inside an active B-Roll / Flow Replace slot, extract cleanly from that clip!
+        const hitRep = Array.isArray(project.replaces)
+          ? project.replaces.find(
+              (r) =>
+                r?.clip &&
+                fs.existsSync(r.clip) &&
+                reqFrameTime >= Number(r.start || 0) &&
+                reqFrameTime <= Number(r.end || 0)
+            )
+          : null;
+        if (hitRep) {
+          bgSrc = hitRep.clip;
+          effFrameTime = Math.max(0, Number((reqFrameTime - Number(hitRep.start || 0)).toFixed(3)));
+        } else {
+          // 2) Else if frameTime falls inside a Rakit Shot beat, extract directly from that shot clip!
+          const hitBeat = Array.isArray(project.beats)
+            ? project.beats.find(
+                (b) =>
+                  b?.clip &&
+                  fs.existsSync(b.clip) &&
+                  reqFrameTime >= Number(b.start || 0) &&
+                  reqFrameTime <= Number(b.end || 0)
+              )
+            : null;
+          if (hitBeat) {
+            bgSrc = hitBeat.clip;
+            effFrameTime = Math.max(
+              0,
+              Number((Number(hitBeat.trimStart || 0) + (reqFrameTime - Number(hitBeat.start || 0))).toFixed(3))
+            );
+          } else {
+            bgSrc = project.videoPath || '';
+          }
+        }
+      }
+
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'thumbnail.mjs'),
         '--out', outFile,
-        '--frame-time', String(t.frameTime ?? 4.0),
+        '--frame-time', String(effFrameTime),
         '--bg-pos', t.bgPos || '50% 42%',
         '--zoom', String(t.zoom ?? 1.0),
         '--align', t.align || 'left',
@@ -1929,6 +1969,51 @@ app.delete('/api/projects/:channel/:slug/stock/clip', (req, res) => {
     const target = path.join(epDir, 'clips', name);
     if (name && fs.existsSync(target)) fs.unlinkSync(target);
     res.json({ ok: true, clips: listEpisodeStockClips(epDir) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+const flowClipUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, _file, cb) => {
+      try {
+        const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+        const clipsDir = path.join(epDir, 'clips');
+        fs.mkdirSync(clipsDir, { recursive: true });
+        cb(null, clipsDir);
+      } catch (err) {
+        cb(err);
+      }
+    },
+    filename: (req, file, cb) => {
+      const s1 = Math.max(1, Number(req.query.s1 || 1));
+      const s2Raw = Number(req.query.s2 || 0);
+      const s1Tag = String(s1).padStart(2, '0');
+      const pairTag = s2Raw > s1 ? `flow_s${s1Tag}-${String(s2Raw).padStart(2, '0')}` : `flow_s${s1Tag}`;
+      const ext = (path.extname(file.originalname || '') || '.mp4').toLowerCase();
+      const rawBase = path
+        .basename(file.originalname || 'flow', ext)
+        .replace(/^flow_s\d+(?:-\d+)?_/i, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 40) || 'clip';
+      cb(null, `${pairTag}_${rawBase}${ext}`);
+    },
+  }),
+  limits: { fileSize: 512 * 1024 * 1024 },
+});
+
+app.post('/api/projects/:channel/:slug/stock/upload-flow', flowClipUpload.single('file'), (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Tidak ada file klip Google Flow yang diupload' });
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    res.json({
+      ok: true,
+      filename: req.file.filename,
+      path: req.file.path,
+      clips: listEpisodeStockClips(epDir),
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

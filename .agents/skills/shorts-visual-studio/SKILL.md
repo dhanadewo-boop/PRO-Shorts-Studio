@@ -32,12 +32,15 @@ description: >-
   1. **Jalur Jasa Setup / Custom Mini-System UMKM & Kantor** (dipancing halus lewat Pinned Comment & DM pada video demo solusi Pilar A/B).
   2. **Jalur Produk Digital (Template / Panduan Admin Non-IT Bangun Sistem Pakai AI)** (divalidasi minatnya lewat Pinned Comment pada video storytelling Pilar D).
 * **Audiens Inti (Bukti CSV):** **Admin kantoran, staff gudang/logistik, dan pemilik UMKM/bos** — **BUKAN programmer**.
+* **Aturan Bahasa Wajib (PC Kantor & "Di Sistem Ini"):**
+  * User bekerja menggunakan **PC kantor** — **DILARANG** menyebut kata *"laptop"* di script, caption, maupun panduan B-roll (selalu sebut **PC kantor / layar komputer / monitor**).
+  * **DILARANG** memakai frasa *"di alat ini"* / *"alat ini"* di script — selalu gunakan **`"di sistem ini"`** / **`"sistem ini"`** agar terdengar lebih profesional dan meyakinkan bagi pemilik usaha.
 * **Aturan Keras 0 Jargon di 5 Detik Pertama:** **DILARANG** membuka video atau caption dengan istilah developer (`ekosistem, otak analitik, PM2, CPU/RAM, Electron, database SQL, webdev, software engineering`). Selalu mulai dari **rasa sakit admin/bos** (foto ketimbun WA, lembur cari selisih, bos minta data pas di jalan, ttd basah macet).
 * **Platform Aktif:** **Facebook Pribadi (`Dhana`) + TikTok (`Dhana | Solo Builder`)** — 1 file MP4 bersih (tanpa watermark) di-upload ke keduanya.
 * **Standar Penomoran Folder Episode:** Wajib memakai format **`channels/solo-builder/video-<NN>-<slug>/`** (melanjutkan nomor urut terakhir di `references/episode-log.md`, sejajar dengan penomoran Daily Psychology agar mudah disortir kronologis).
 * **Aturan Frekuensi Keras (Anti-Kanibalisasi):** Maksimal **1 video per hari** (tetap sanggup tayang setiap hari 1×/hari). **DILARANG KERAS upload 2× dalam 1 hari** (terbukti di 27 Nov merusak distribusi kedua video sekaligus).
 * **Durasi Target:** **21–28 detik** (sweet spot data: seluruh video 2,3K–6,0K berdurasi **21–24 dtk**; jangan diperpanjang ke 35–45 dtk karena seluruh video 37–46 dtk di data Nov hanya dapat 112–250 views).
-* **Upgrade B-Roll 0–3 Detik (Wajib Sebelum Produksi):** Rekam stok B-roll wajah/aktivitas meja kerja yang ekspresif, tajam, terang, dan langsung menggambarkan *pain point* video (pegang tumpukan nota/HP pusing, tunjuk layar kerja nyata) agar AVD kembali naik dari 3,7–4,5 dtk → **>6–8 dtk**.
+* **Upgrade B-Roll 0–3 Detik (Wajib Sebelum Produksi):** Tidak harus close-up wajah jika pencahayaan ruangan bikin wajah terlihat kusam — prioritaskan **POV tangan + HP/tumpukan nota di meja PC kantor** atau *over-the-shoulder* menghadap monitor PC yang terang, tajam, dan langsung menggambarkan *pain point* video agar AVD kembali naik dari 3,7–4,5 dtk → **>6–8 dtk**.
 * **Rotasi Mingguan (Maksimalkan Slot Emas Sabtu–Minggu — Efek 6× Lipat):**
   * **Sabtu & Minggu (2 Video Jagoan / Mesin 3K–6K Views):** WAJIB cadangkan topik terkuat dengan *efek wow visual / masalah lapangan nyata* (**Pilar A & B**: foto surat jalan, Bot WA cek database, Approval Bos via WA, atau **seri Part 1–3**). Tetap **1× per hari**!
   * **Senin, Selasa, Kamis, Jumat (4 Video Masalah Spesifik 21–26s):** 1 video = 1 masalah kantor yang menyebalkan → 1 perintah/klik → 1 hasil instan (hindari topik Excel/slip gaji yang terasa terlalu datar tanpa konflik visual).

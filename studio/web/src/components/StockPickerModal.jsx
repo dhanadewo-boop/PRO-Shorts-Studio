@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Film,
@@ -14,6 +14,7 @@ import {
   Copy,
   ChevronDown,
   ChevronUp,
+  Upload,
 } from 'lucide-react';
 import { api } from '../api.js';
 
@@ -34,9 +35,19 @@ const SOURCE_LABEL = {
 };
 
 function hasClipForShot(clips, shotNum) {
-  const pad = String(shotNum).padStart(2, '0');
-  const re = new RegExp(`^(shot|beat)0?${shotNum}_|^shot${pad}_`, 'i');
-  return (clips || []).some((c) => re.test(c.name));
+  const n = Number(shotNum);
+  const pad = String(n).padStart(2, '0');
+  const re = new RegExp(`^(shot|beat)0?${n}_|^shot${pad}_`, 'i');
+  return (clips || []).some((c) => {
+    if (re.test(c.name)) return true;
+    const fm = c.name.match(/^flow_s0?(\d+)(?:-0?(\d+))?_/i);
+    if (fm) {
+      const a = Number(fm[1]);
+      const b = fm[2] ? Number(fm[2]) : a;
+      if (n >= a && n <= b) return true;
+    }
+    return false;
+  });
 }
 
 function buildFallbackFlowPrompt(shotObj, partnerObj, pairLabel) {
@@ -61,6 +72,8 @@ export default function StockPickerModal({
   const [curatedShotIdx, setCuratedShotIdx] = useState(0);
   const [showFlowPrompt, setShowFlowPrompt] = useState(false);
   const [copiedFlow, setCopiedFlow] = useState(false);
+  const [uploadingFlow, setUploadingFlow] = useState(false);
+  const flowFileRef = useRef(null);
 
   const [query, setQuery] = useState('');
   const [source, setSource] = useState('core');
@@ -203,7 +216,7 @@ export default function StockPickerModal({
     const isRecommended =
       currentCuratedShot.recommendation === 'flow-recommended' ||
       first?.recommendation === 'flow-recommended';
-    return { pairLabel, promptText, isRecommended };
+    return { pairLabel, promptText, isRecommended, s1Num, s2Num };
   }, [currentCuratedShot, curatedShotIdx, curatedShots]);
 
   if (!open) return null;
@@ -332,6 +345,28 @@ export default function StockPickerModal({
       setTimeout(() => setCopiedFlow(false), 2000);
     } catch {
       onNotify?.('Gagal copy otomatis — klik "Prompt" untuk salin manual.', 'err');
+    }
+  };
+
+  const handleUploadFlowFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !activeFlowMeta) return;
+    setUploadingFlow(true);
+    try {
+      const res = await api.uploadFlowClip(
+        channel,
+        slug,
+        activeFlowMeta.s1Num,
+        activeFlowMeta.s2Num,
+        file
+      );
+      setClips(res.clips || []);
+      onNotify?.(`Flow ${activeFlowMeta.pairLabel} tersimpan otomatis: ${res.filename}`);
+    } catch (err) {
+      onNotify?.(err.message, 'err');
+    } finally {
+      setUploadingFlow(false);
     }
   };
 
@@ -528,7 +563,27 @@ export default function StockPickerModal({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
+                        <input
+                          ref={flowFileRef}
+                          type="file"
+                          accept="video/*"
+                          onChange={handleUploadFlowFile}
+                          className="hidden"
+                        />
+                        <button
+                          onClick={() => flowFileRef.current?.click()}
+                          disabled={uploadingFlow}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] disabled:opacity-50 cursor-pointer"
+                          title={`Upload video MP4 hasil Google Flow langsung dengan tag otomatis ${activeFlowMeta.pairLabel} agar Auto-Sync urut & gabung otomatis`}
+                        >
+                          {uploadingFlow ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Upload className="w-3 h-3" />
+                          )}
+                          {uploadingFlow ? 'Uploading...' : `Upload Flow (${activeFlowMeta.pairLabel})`}
+                        </button>
                         <button
                           onClick={() =>
                             handleCopyFlowPrompt(activeFlowMeta.promptText, activeFlowMeta.pairLabel)

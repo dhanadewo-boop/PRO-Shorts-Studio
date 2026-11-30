@@ -87,6 +87,7 @@ export default function PreviewStage({
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const repVideoRef = useRef(null);
+  const beatVideoRefs = useRef({});
   const iframeRef = useRef(null);
   const [scale, setScale] = useState(0.32);
   const [showGuides, setShowGuides] = useState(true);
@@ -131,6 +132,72 @@ export default function PreviewStage({
     : '';
 
   const sceneName = project?.scenePath ? project.scenePath.split(/[\\/]/).pop() : '';
+
+  // Live Multi-Shot Preview directly from Rakit Shot (`project.beats`) without needing to Assemble first!
+  const liveBeats = useMemo(() => {
+    if (previewSource !== 'edit' || overrideVideo?.path || !Array.isArray(project?.beats)) return [];
+    const valid = project.beats.filter((b) => b.clip && Number(b.end) > Number(b.start) + 0.1);
+    return valid.length > 0 ? project.beats : [];
+  }, [previewSource, overrideVideo?.path, project?.beats]);
+
+  const activeBeatIdx = useMemo(() => {
+    if (!liveBeats.length) return -1;
+    for (let i = 0; i < liveBeats.length; i++) {
+      const b = liveBeats[i];
+      const st = Number(b.start || 0);
+      const en = Number(b.end || 0);
+      if (currentTime >= st && currentTime < en) return i;
+    }
+    // Clamp to last valid beat at very end of timeline
+    for (let i = liveBeats.length - 1; i >= 0; i--) {
+      if (liveBeats[i]?.clip) return i;
+    }
+    return 0;
+  }, [liveBeats, currentTime]);
+
+  const activeBeat = activeBeatIdx >= 0 ? liveBeats[activeBeatIdx] : null;
+  const useLiveBeats = liveBeats.length > 0 && Boolean(activeBeat?.clip);
+
+  // Sync preloaded beat <video> layers (active plays smoothly; next beat pre-parks at trimStart for zero-flash cuts)
+  useEffect(() => {
+    if (!useLiveBeats) return;
+    liveBeats.forEach((b, idx) => {
+      const el = beatVideoRefs.current[idx];
+      if (!el || !b.clip) return;
+      const trimStart = Math.max(0, Number(b.trimStart || 0));
+      if (idx === activeBeatIdx) {
+        const localT = trimStart + Math.max(0, currentTime - Number(b.start || 0));
+        if (isPlaying && el.paused) el.play().catch(() => {});
+        if (!isPlaying && !el.paused) el.pause();
+        if (!el.seeking && el.readyState >= 1) {
+          const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+          const targetT = dur > 0 ? (localT < dur ? localT : localT % dur) : localT;
+          const threshold = isPlaying ? 0.45 : 0.1;
+          if (Math.abs(el.currentTime - targetT) > threshold) {
+            try {
+              el.currentTime = targetT;
+            } catch {
+              // ignore
+            }
+          }
+        }
+      } else {
+        if (!el.paused) el.pause();
+        // Pre-park the upcoming shot right at its trimStart so the transition frame is instant
+        if (idx === activeBeatIdx + 1 && !el.seeking && el.readyState >= 1) {
+          const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+          const parkT = dur > 0 ? Math.min(trimStart, Math.max(0, dur - 0.1)) : trimStart;
+          if (Math.abs(el.currentTime - parkT) > 0.15) {
+            try {
+              el.currentTime = parkT;
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+    });
+  }, [useLiveBeats, liveBeats, activeBeatIdx, currentTime, isPlaying]);
 
   // Active Google Flow replacement slot at currentTime
   const activeReplace = useMemo(() => {
@@ -305,6 +372,14 @@ export default function PreviewStage({
               ▶ {overrideVideo.label || 'Bab'} ×
             </button>
           )}
+          {useLiveBeats && activeBeat && (
+            <span
+              className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/20 text-violet-200 border border-violet-500/40 truncate max-w-36"
+              title={`Live Preview langsung dari tab Rakit Shot: ${activeBeat.label || `S${activeBeatIdx + 1}`}`}
+            >
+              Live {activeBeat.label ? activeBeat.label.split(':')[0] : `S${activeBeatIdx + 1}`}
+            </span>
+          )}
           {activeReplace && (
             <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
               Rep #{activeReplace.index + 1}
@@ -361,6 +436,45 @@ export default function PreviewStage({
                   }
                 }}
               />
+            ) : useLiveBeats ? (
+              <div className="relative w-full h-full bg-black">
+                {liveBeats.map((b, idx) => {
+                  if (!b.clip) return null;
+                  const isAct = idx === activeBeatIdx;
+                  return (
+                    <video
+                      key={`${idx}-${b.clip}`}
+                      ref={(node) => {
+                        if (node) beatVideoRefs.current[idx] = node;
+                        else delete beatVideoRefs.current[idx];
+                      }}
+                      src={mediaUrl(b.clip)}
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      onLoadedMetadata={(e) => {
+                        const trimStart = Math.max(0, Number(b.trimStart || 0));
+                        const dur = e.currentTarget.duration || 0;
+                        const initT = isAct
+                          ? trimStart + Math.max(0, currentTime - Number(b.start || 0))
+                          : trimStart;
+                        if (dur > 0) {
+                          try {
+                            e.currentTarget.currentTime = initT < dur ? initT : initT % dur;
+                          } catch {
+                            // ignore
+                          }
+                        }
+                        if (isAct && isPlaying) e.currentTarget.play().catch(() => {});
+                      }}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
+                        isAct ? 'opacity-100 z-[2]' : 'opacity-0 z-[1] pointer-events-none'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             ) : activeVideoSrc ? (
               <video
                 key={activeVideoSrc}
