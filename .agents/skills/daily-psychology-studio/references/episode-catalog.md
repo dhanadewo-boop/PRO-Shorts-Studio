@@ -74,7 +74,8 @@
 | 47 | `video-47-swearing-hypoalgesia` — Mengumpat Saat Terbentur Benar-Benar Meredakan Rasa Sakit | Swearing-Induced Hypoalgesia (mengumpat memicu lonjakan adrenalin & respons *fight-or-flight* sehingga saraf menaikkan ambang nyeri; efeknya melemah bila terlalu sering diucapkan) | Selesai & Publish (Tes 14 Hari #5) |
 | 48 | `video-48-baader-meinhof` — Mobil Merah Tidak Mendadak Jadi Tren Hanya Karena Kamu Baru Kepikiran Membelinya | Baader-Meinhof Phenomenon / Frequency Illusion (*selective attention* + *confirmation bias* membuat otak menyorot target baru — kasus mobil merah — di mana-mana) | Selesai & Publish (Tes 14 Hari #6) |
 | 49 | `video-49-tetris-effect` — Bayangan Game yang Masih Bergerak Saat Kamu Merem Bukan Halusinasi | Tetris Effect (fokus intens pada satu pola membuat otak otomatis memutar ulang jalur pola tersebut bahkan setelah berhenti hingga terbawa ke persepsi nyata & tidur) | Selesai & Publish (Tes 14 Hari #7) |
-| 50 | `video-50-sensory-attenuation` — Coba Gelitik Tanganmu Sendiri Sekarang, Nggak Kerasa Geli, Kan? | Sensory Attenuation (cerebellum memprediksi gerakan jari sendiri sebelum kulit tersentuh lalu membatalkan sinyal geli agar otak fokus pada ancaman luar; jika sistem prediksi rusak, seseorang benar-benar bisa menggelitik dirinya sendiri) | Produksi (Sprint v0.8 #1 — YT Only) |
+| 50 | `video-50-sensory-attenuation` — Coba Gelitik Tanganmu Sendiri Sekarang, Nggak Kerasa Geli, Kan? | Sensory Attenuation (cerebellum memprediksi gerakan jari sendiri sebelum kulit tersentuh lalu membatalkan sinyal geli agar otak fokus pada ancaman luar; jika sistem prediksi rusak, seseorang benar-benar bisa menggelitik dirinya sendiri) | Selesai & Publish (Sprint v0.8 #1 — YT Only) |
+| 51 | `video-51-blind-spot-filling-in` — Di Kedua Matamu Ada Titik Buta Permanen, Tapi Otakmu Memalsukannya | Perceptual Filling-In / Physiological Blind Spot (cakram optik tanpa sel fotoreseptor menciptakan titik buta nyata di tiap mata; korteks visual V1 aktif menambal kekosongan itu real-time memakai warna & pola sekitarnya sehingga benda bisa "lenyap" saat satu mata ditutup) | Produksi (Sprint v0.8 #2 — DNA Winner Saccadic Masking) |
 
 ---
 
@@ -82,6 +83,9 @@
 
 | Prioritas | Topik / Fenomena Inti | Hook Layar (0–2.5 dtk) | Catatan |
 | :--- | :--- | :--- | :--- |
-| Antrean 1 | **Chronostasis (Stopped-Clock Illusion)** — Kenapa detik pertama saat melirik jam dinding terasa jauh lebih lama dari biasanya (otak menambal celah gerakan mata dengan gambar tujuan) | `KENAPA JAM TERASA BERHENTI` | Fenomena persepsi instan, bisa langsung dites penonton |
-| Antrean 2 | **Semantic Satiation** — Kenapa kata biasa yang diulang 20× berturut-turut tiba-tiba terdengar asing dan kehilangan maknanya (*neural fatigue*) | `KATA BIASA JADI ANEH` | Bisa langsung dites penonton di kolom komentar |
+| Antrean 1 | **Chronostasis (Stopped-Clock Illusion)** — Kenapa detik pertama saat melirik jam dinding terasa jauh lebih lama dari biasanya (otak memanjangkan gambar jam ke belakang untuk menambal celah gerakan mata — sekuel langsung *Saccadic Masking*) | `OTAKMU MENGEDIT WAKTU` | DNA Winner Saccadic Masking; bisa langsung dites ke jam dinding |
+| Antrean 2 | **Troxler's Fading (Ilusi Cermin Gelap)** — Tatap matamu sendiri di cermin redup 10 detik tanpa berkedip, wajahmu pelan-pelan berubah bentuk/menghilang karena neuron penglihatan kelelahan lalu otak menambalnya pakai bayangan aneh | `WAJAHMU HILANG DI CERMIN` | Efek cermin + nuansa misteri psikologi; penahan swipe 0–2 dtk sangat kuat |
+| Antrean 3 | **80-Millisecond Rule (Neural Lag)** — Kamu tidak pernah hidup di masa sekarang; otak menahan realitas ~80 milidetik untuk menyinkronkan cahaya dan suara agar dunia terasa serempak | `KAMU HIDUP DI MASA LALU` | Klaim ekstrem setara *"kamu buta 40 menit sehari"* |
+| Antrean 4 | **McGurk Effect (Mata Menipu Telinga)** — Saat audio berbunyi "BA" tapi bibir membentuk "GA", otak memaksa telinga mendengar "DA"; tutup mata dan suaranya langsung berubah | `MATAMU MENIPU TELINGAMU` | Kontras indera + tes tutup mata yang memicu replay |
+| Antrean 5 | **Semantic Satiation** — Kenapa kata biasa yang diulang 20× berturut-turut tiba-tiba terdengar asing dan kehilangan maknanya (*neural fatigue*) | `KATA BIASA JADI ANEH` | Bisa langsung dites penonton di kolom komentar |
 

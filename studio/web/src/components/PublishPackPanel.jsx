@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileText,
   Copy,
@@ -24,7 +24,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { api } from '../api.js';
+import { api, mediaUrl } from '../api.js';
 
 const CHANNEL_SCHEDULE_DEFAULTS = {
   'daily-psychology': {
@@ -342,6 +342,9 @@ export default function PublishPackPanel({
   const [ytIncludeSchedule, setYtIncludeSchedule] = useState(false);
   const [ytUploadJob, setYtUploadJob] = useState(null);
   const [ytUploading, setYtUploading] = useState(false);
+  const [ytUploadingThumb, setYtUploadingThumb] = useState(false);
+  const [thumbBust, setThumbBust] = useState(Date.now());
+  const customThumbInputRef = useRef(null);
 
   useEffect(() => {
     setDraft(publishPack?.content || '');
@@ -416,6 +419,24 @@ export default function PublishPackPanel({
     if (Number.isNaN(ms) || ms < Date.now() + 5 * 60_000) return null;
     return candidate;
   }, [schedDate, schedTime, channel]);
+
+  const handlePickCustomThumb = async (file) => {
+    if (!file || ytUploadingThumb || !slug) return;
+    setYtUploadingThumb(true);
+    try {
+      const res = await api.uploadCustomThumbnail(channel, slug, file);
+      setYtReady((prev) => (prev ? { ...prev, assets: res.assets } : prev));
+      if (res.uploaded?.path) {
+        setYtThumbPath(res.uploaded.path);
+        setThumbBust(Date.now());
+      }
+      onNotify?.(`Thumbnail "${res.uploaded?.name}" tersimpan di episode & siap upload!`);
+    } catch (err) {
+      onNotify?.(err.message, 'err');
+    } finally {
+      setYtUploadingThumb(false);
+    }
+  };
 
   const handleStartYouTubeUpload = async () => {
     if (ytUploading || !ytVideoPath || !ytTitle.trim()) return;
@@ -939,24 +960,65 @@ export default function PublishPackPanel({
                             )}
                           </label>
 
-                          <label className="space-y-1 text-[11px] block">
-                            <span className="font-bold text-slate-300 flex items-center gap-1.5">
-                              <ImageIcon className="w-3.5 h-3.5 text-amber-400" /> Thumbnail Kustom (auto-kompres &lt;2MB)
-                            </span>
-                            <select
-                              value={ytThumbPath}
-                              onChange={(e) => setYtThumbPath(e.target.value)}
-                              disabled={ytUploading}
-                              className="w-full rounded-lg bg-[#080d19] border border-slate-700 px-2.5 py-2 text-xs font-mono-num text-slate-100 focus:outline-none focus:border-amber-400"
-                            >
-                              <option value="">(Tanpa Thumbnail Kustom)</option>
-                              {(ytReady?.assets?.thumbnails || []).map((t) => (
-                                <option key={t.path} value={t.path}>
-                                  {t.label} ({t.sizeKB} KB)
-                                </option>
-                              ))}
-                            </select>
-                          </label>
+                          <div
+                            className="space-y-1.5 text-[11px]"
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const f = e.dataTransfer?.files?.[0];
+                              if (f && f.type.startsWith('image/')) handlePickCustomThumb(f);
+                            }}
+                          >
+                            <input
+                              ref={customThumbInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              className="hidden"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) handlePickCustomThumb(f);
+                                e.target.value = '';
+                              }}
+                            />
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-slate-300 flex items-center gap-1.5">
+                                <ImageIcon className="w-3.5 h-3.5 text-amber-400" /> Thumbnail (Web App / GPT)
+                              </span>
+                              <button
+                                type="button"
+                                disabled={ytUploading || ytUploadingThumb}
+                                onClick={() => customThumbInputRef.current?.click()}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 text-[10px] font-extrabold cursor-pointer disabled:opacity-50"
+                                title="Pilih gambar PNG/JPG hasil GPT dari komputer Anda (atau drag-drop ke sini)"
+                              >
+                                <Upload className="w-3 h-3" />
+                                {ytUploadingThumb ? 'Menyimpan...' : 'Pilih File / GPT'}
+                              </button>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <select
+                                value={ytThumbPath}
+                                onChange={(e) => setYtThumbPath(e.target.value)}
+                                disabled={ytUploading}
+                                className="flex-1 min-w-0 rounded-lg bg-[#080d19] border border-slate-700 px-2.5 py-2 text-xs font-mono-num text-slate-100 focus:outline-none focus:border-amber-400"
+                              >
+                                <option value="">(Tanpa Thumbnail Kustom)</option>
+                                {(ytReady?.assets?.thumbnails || []).map((t) => (
+                                  <option key={t.path} value={t.path}>
+                                    {t.label} ({t.sizeKB} KB)
+                                  </option>
+                                ))}
+                              </select>
+                              {ytThumbPath && (
+                                <img
+                                  src={mediaUrl(ytThumbPath, thumbBust)}
+                                  alt="Preview thumbnail"
+                                  className="h-10 w-10 rounded-md object-cover border border-amber-500/40 bg-slate-900 shrink-0"
+                                  title="Preview thumbnail terpilih (auto-kompres <2 MB saat upload)"
+                                />
+                              )}
+                            </div>
+                          </div>
                         </div>
 
                         {/* Metadata summary + optional publishAt + Upload button */}

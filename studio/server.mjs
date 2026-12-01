@@ -2171,6 +2171,42 @@ app.get('/api/projects/:channel/:slug/youtube-upload/ready', (req, res) => {
   }
 });
 
+const customThumbUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
+
+app.post('/api/projects/:channel/:slug/youtube-upload/thumbnail', customThumbUpload.single('file'), (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    const slug = String(req.params.slug || '');
+    const epDir = getEpisodeDir(ch, slug);
+    if (!req.file?.buffer) {
+      return res.status(400).json({ error: 'Tidak ada file gambar thumbnail yang diupload.' });
+    }
+    const origExt = path.extname(req.file.originalname || '').toLowerCase();
+    const ext = ['.png', '.jpg', '.jpeg', '.webp'].includes(origExt) ? origExt : '.png';
+    const baseClean = path
+      .basename(req.file.originalname || 'custom', origExt)
+      .replace(/[^a-zA-Z0-9-_]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 32) || 'gpt';
+    const fileName = `thumbnail_custom_${baseClean}${ext}`;
+    const targetPath = path.join(epDir, fileName);
+    fs.mkdirSync(epDir, { recursive: true });
+    fs.writeFileSync(targetPath, req.file.buffer);
+
+    const assets = listUploadableAssets(epDir);
+    res.json({
+      ok: true,
+      uploaded: { name: fileName, path: targetPath, sizeKB: Math.round(req.file.buffer.length / 1024) },
+      assets,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.post('/api/projects/:channel/:slug/youtube-upload', (req, res) => {
   try {
     const ch = String(req.params.channel || '');

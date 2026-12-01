@@ -159,6 +159,17 @@ export const api = {
     `/api/youtube/oauth/start?account=${encodeURIComponent(channel)}`,
   getYouTubeUploadReady: (channel, slug) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload/ready`),
+  uploadCustomThumbnail: async (channel, slug, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload/thumbnail`,
+      { method: 'POST', body: fd }
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Upload thumbnail gagal (${res.status})`);
+    return data;
+  },
   startYouTubeUpload: (channel, slug, payload) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload`, {
       method: 'POST',

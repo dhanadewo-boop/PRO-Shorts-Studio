@@ -50,11 +50,12 @@ function scoreVideoFile(name) {
 
 function scoreThumbFile(name) {
   const n = name.toLowerCase();
+  if (n.includes('thumbnail_custom')) return 110;
   if (n.includes('16x9_main')) return 100;
   if (n.includes('9x16') && n.includes('thumb')) return 95;
   if (n.includes('main')) return 90;
   if (n.includes('thumb')) return 80;
-  return 50;
+  return 60;
 }
 
 export function listUploadableAssets(epDir) {
@@ -91,7 +92,7 @@ export function listUploadableAssets(epDir) {
         });
       } else if (
         (ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp') &&
-        /thumb/i.test(entry.name)
+        !/^(qa_|contact_)/i.test(entry.name)
       ) {
         thumbnails.push({
           name: entry.name,
