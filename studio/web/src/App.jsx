@@ -20,8 +20,10 @@ import {
   Cpu,
   ArrowLeft,
   ListChecks,
+  BarChart3,
 } from 'lucide-react';
 import { api } from './api.js';
+import AnalyticsPanel from './components/AnalyticsPanel.jsx';
 import PreviewStage from './components/PreviewStage.jsx';
 import WaveformTimeline from './components/WaveformTimeline.jsx';
 import WordEditor from './components/WordEditor.jsx';
@@ -140,6 +142,8 @@ export default function App() {
   const [nextNumbers, setNextNumbers] = useState({});
   // Always start on the Welcome Channel Launcher screen whenever Pro Video opens
   const [channel, setChannel] = useState('');
+  const [workspaceView, setWorkspaceView] = useState('studio'); // 'studio' | 'analytics'
+  const [analyticsSummary, setAnalyticsSummary] = useState({});
   const [activeSlug, setActiveSlug] = useState('');
   const [episodeState, setEpisodeState] = useState(null);
   const [showWorkflow, setShowWorkflow] = useState(true);
@@ -187,10 +191,15 @@ export default function App() {
   }, []);
 
   const refreshList = useCallback(async () => {
-    const [cfg, list] = await Promise.all([api.getConfig(), api.getProjects()]);
+    const [cfg, list, summaryRes] = await Promise.all([
+      api.getConfig(),
+      api.getProjects(),
+      api.getAnalyticsSummary().catch(() => ({ summary: {} })),
+    ]);
     setConfig(cfg);
     setProjects(list.projects || []);
     setNextNumbers(list.nextNumbers || {});
+    if (summaryRes?.summary) setAnalyticsSummary(summaryRes.summary);
     return list.projects || [];
   }, []);
 
@@ -287,9 +296,10 @@ export default function App() {
 
   const channelProjects = projects.filter((p) => p.channel === channel);
 
-  const handleSwitchChannel = async (ch) => {
+  const handleSwitchChannel = async (ch, initialView = 'studio') => {
     setChannel(ch);
-    setShowWorkflow(true);
+    setWorkspaceView(initialView);
+    setShowWorkflow(initialView === 'studio');
     setShowNewForm(false);
     if (ch === 'reel-economy') {
       setBottomTab('longform');
@@ -667,7 +677,14 @@ export default function App() {
 
   // Show Welcome Channel Launcher first every time Pro Video opens
   if (!channel) {
-    return <ChannelLauncher projects={projects} onSelectChannel={handleSwitchChannel} />;
+    return (
+      <ChannelLauncher
+        projects={projects}
+        analyticsSummary={analyticsSummary}
+        onSelectChannel={(ch) => handleSwitchChannel(ch, 'studio')}
+        onOpenAnalytics={(ch) => handleSwitchChannel(ch, 'analytics')}
+      />
+    );
   }
 
   const activeAudioPath = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
@@ -714,6 +731,39 @@ export default function App() {
                 </span>
               )}
             </div>
+          </div>
+
+          <div className="h-5 w-px bg-slate-800" />
+
+          {/* Mode Switcher: Studio Produksi <-> Analytics */}
+          <div className="inline-flex items-center rounded-lg bg-[#070b14] border border-slate-800 p-0.5 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setWorkspaceView('studio')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md transition cursor-pointer ${
+                workspaceView === 'studio'
+                  ? 'bg-slate-800 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Clapperboard className="w-3.5 h-3.5 text-sky-400" />
+              Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsPlaying(false);
+                setWorkspaceView('analytics');
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md transition cursor-pointer ${
+                workspaceView === 'analytics'
+                  ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-sky-400" />
+              Analytics
+            </button>
           </div>
         </div>
 
@@ -780,7 +830,7 @@ export default function App() {
       </header>
 
       {/* === CHANNEL WORKFLOW REMINDER PANEL (auto-opens when selecting a channel) === */}
-      {showWorkflow && (
+      {showWorkflow && workspaceView === 'studio' && (
         <ChannelWorkflowGuide
           channel={channel}
           slug={activeSlug}
@@ -791,8 +841,14 @@ export default function App() {
         />
       )}
 
-      {/* === WORKSPACE: REEL ECONOMY SCREENING ROOM (16:9) vs 4-PANEL SHORTS STUDIO (9:16) === */}
-      {isReelEconomy ? (
+      {/* === WORKSPACE: ANALYTICS vs REEL ECONOMY SCREENING ROOM (16:9) vs 4-PANEL SHORTS STUDIO (9:16) === */}
+      {workspaceView === 'analytics' ? (
+        <AnalyticsPanel
+          channel={channel}
+          onBackToStudio={() => setWorkspaceView('studio')}
+          notify={notify}
+        />
+      ) : isReelEconomy ? (
         <ReelScreeningRoom
           channel={channel}
           activeSlug={activeSlug}
@@ -1530,6 +1586,7 @@ export default function App() {
         <PublishPackPanel
           open={showPublishModal}
           channel={project.channel}
+          slug={project.slug}
           episodeTitle={project.title}
           publishPack={episodeState?.publishPack}
           preProdHeader={episodeState?.preProdHeader || ''}

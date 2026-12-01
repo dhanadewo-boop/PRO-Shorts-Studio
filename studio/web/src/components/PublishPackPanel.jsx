@@ -14,7 +14,17 @@ import {
   Clock,
   Globe,
   SlidersHorizontal,
+  Upload,
+  ExternalLink,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Film,
+  Image as ImageIcon,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
+import { api } from '../api.js';
 
 const CHANNEL_SCHEDULE_DEFAULTS = {
   'daily-psychology': {
@@ -298,6 +308,7 @@ function parsePublishPack(md) {
 export default function PublishPackPanel({
   open,
   channel = 'daily-psychology',
+  slug = '',
   episodeTitle,
   publishPack,
   preProdHeader = '',
@@ -319,6 +330,18 @@ export default function PublishPackPanel({
   const [schedDate, setSchedDate] = useState('');
   const [schedTime, setSchedTime] = useState('');
   const [savingSched, setSavingSched] = useState(false);
+
+  // Phase 2: YouTube Auto-Upload (Private Draft) state
+  const isYouTubeChannel = channel === 'daily-psychology' || channel === 'reel-economy';
+  const [ytPanelOpen, setYtPanelOpen] = useState(true);
+  const [ytReady, setYtReady] = useState(null);
+  const [ytLoadingReady, setYtLoadingReady] = useState(false);
+  const [ytTitle, setYtTitle] = useState('');
+  const [ytVideoPath, setYtVideoPath] = useState('');
+  const [ytThumbPath, setYtThumbPath] = useState('');
+  const [ytIncludeSchedule, setYtIncludeSchedule] = useState(false);
+  const [ytUploadJob, setYtUploadJob] = useState(null);
+  const [ytUploading, setYtUploading] = useState(false);
 
   useEffect(() => {
     setDraft(publishPack?.content || '');
@@ -351,6 +374,95 @@ export default function PublishPackPanel({
     const firstTimeMatch = String(savedSchedule?.time || schedMeta.timeLabel || '').match(/(\d{1,2}:\d{2})/);
     setSchedTime(firstTimeMatch ? firstTimeMatch[1].padStart(5, '0') : '');
   }, [savedSchedule, schedMeta.isoDate, schedMeta.timeLabel, open]);
+
+  // Load uploadable MP4 / Thumbnail assets + YouTube account status when Publish Pack opens
+  useEffect(() => {
+    if (!open || !isYouTubeChannel || !slug) return;
+    let cancelled = false;
+    setYtLoadingReady(true);
+    setYtUploadJob(null);
+    setYtUploading(false);
+    api
+      .getYouTubeUploadReady(channel, slug)
+      .then((res) => {
+        if (cancelled) return;
+        setYtReady(res);
+        setYtVideoPath(res.assets?.videos?.[0]?.path || '');
+        setYtThumbPath(res.assets?.thumbnails?.[0]?.path || '');
+      })
+      .catch((err) => {
+        if (!cancelled) onNotify?.(err.message, 'err');
+      })
+      .finally(() => {
+        if (!cancelled) setYtLoadingReady(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isYouTubeChannel, channel, slug, onNotify]);
+
+  // Default YouTube title from parsed publish-pack titles
+  useEffect(() => {
+    if (!open) return;
+    const firstTitle = parsed?.titles?.[0] || episodeTitle || '';
+    setYtTitle(firstTitle.slice(0, 100));
+  }, [open, parsed?.titles, episodeTitle]);
+
+  const computedPublishAtIso = useMemo(() => {
+    if (!schedDate || !/^\d{4}-\d{2}-\d{2}$/.test(schedDate)) return null;
+    const hhmm = /^\d{2}:\d{2}$/.test(schedTime) ? schedTime : channel === 'reel-economy' ? '21:00' : '14:00';
+    const candidate = `${schedDate}T${hhmm}:00+07:00`;
+    const ms = Date.parse(candidate);
+    if (Number.isNaN(ms) || ms < Date.now() + 5 * 60_000) return null;
+    return candidate;
+  }, [schedDate, schedTime, channel]);
+
+  const handleStartYouTubeUpload = async () => {
+    if (ytUploading || !ytVideoPath || !ytTitle.trim()) return;
+    setYtUploading(true);
+    setYtUploadJob({ status: 'running', pct: 2, message: 'Memulai upload ke YouTube...' });
+    try {
+      const { jobId } = await api.startYouTubeUpload(channel, slug, {
+        videoPath: ytVideoPath,
+        thumbnailPath: ytThumbPath || '',
+        title: ytTitle.trim(),
+        description: parsed?.ytDesc || '',
+        tags: parsed?.tags || '',
+        categoryId: '27',
+        publishAt: ytIncludeSchedule && computedPublishAtIso ? computedPublishAtIso : null,
+      });
+
+      const poll = async () => {
+        try {
+          const st = await api.getYouTubeUploadStatus(jobId);
+          setYtUploadJob(st);
+          if (st.status === 'running') {
+            setTimeout(poll, 700);
+          } else {
+            setYtUploading(false);
+            if (st.status === 'done') {
+              onNotify?.(`Video berhasil di-upload ke YouTube (${st.result?.videoId})!`);
+              api
+                .getYouTubeUploadReady(channel, slug)
+                .then((fresh) => setYtReady(fresh))
+                .catch(() => {});
+            } else {
+              onNotify?.(st.error || 'Upload YouTube gagal', 'err');
+            }
+          }
+        } catch (err) {
+          setYtUploading(false);
+          setYtUploadJob({ status: 'error', error: err.message, message: err.message });
+          onNotify?.(err.message, 'err');
+        }
+      };
+      setTimeout(poll, 600);
+    } catch (err) {
+      setYtUploading(false);
+      setYtUploadJob({ status: 'error', error: err.message, message: err.message });
+      onNotify?.(err.message, 'err');
+    }
+  };
 
   const effectiveMode = parsed?.hasStructured ? mode : 'raw';
   const isModified = draft !== (publishPack?.content || '');
@@ -679,6 +791,270 @@ export default function PublishPackPanel({
                 </div>
               )}
             </section>
+
+            {/* Row 0.5: YouTube Auto-Upload Private Draft (OAuth2) — Daily Psychology & Reel Economy */}
+            {isYouTubeChannel && (
+              <section className="rounded-xl bg-[#101626] border border-rose-500/35 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Upload className="w-4 h-4 text-rose-400" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                      Upload Draft ke YouTube (OAuth2)
+                    </span>
+                    {ytReady?.account?.connected ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                        <ShieldCheck className="w-3 h-3" />
+                        {ytReady.account.customUrl || ytReady.account.channelTitle}
+                        {ytReady.account.hasUploadScope ? ' • Upload Ready' : ' • Perlu Re-Auth'}
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+                        Belum Terhubung
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setYtPanelOpen((v) => !v)}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-[11px] font-bold text-slate-300 border border-slate-700 cursor-pointer"
+                  >
+                    {ytPanelOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    {ytPanelOpen ? 'Sembunyikan' : 'Buka Panel Upload'}
+                  </button>
+                </div>
+
+                {/* Previous upload history for this episode */}
+                {ytReady?.history?.length > 0 && (
+                  <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/35 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-1.5 font-extrabold text-emerald-300">
+                        <CheckCircle2 className="w-4 h-4" />
+                        Episode ini sudah pernah di-upload ({ytReady.history[0].videoId})
+                      </div>
+                      <div className="text-[11px] text-slate-300">
+                        Status: <strong className="uppercase">{ytReady.history[0].privacyStatus}</strong>
+                        {ytReady.history[0].publishAt ? ` • Jadwal: ${new Date(ytReady.history[0].publishAt).toLocaleString('id-ID')}` : ''}
+                        {' • '}
+                        {new Date(ytReady.history[0].uploadedAt).toLocaleString('id-ID')}
+                        {ytReady.history[0].thumbnailNote ? ` • ${ytReady.history[0].thumbnailNote}` : ''}
+                      </div>
+                    </div>
+                    <a
+                      href={ytReady.history[0].studioUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0"
+                    >
+                      Buka di YT Studio <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                )}
+
+                {ytPanelOpen && (
+                  <div className="space-y-3 pt-1">
+                    {ytLoadingReady ? (
+                      <div className="text-xs text-slate-400 flex items-center gap-2 py-2">
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-sky-400" />
+                        Memindai file MP4 final & thumbnail episode...
+                      </div>
+                    ) : !ytReady?.account?.connected || !ytReady?.account?.hasUploadScope ? (
+                      <div className="rounded-lg bg-amber-500/10 border border-amber-500/35 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+                        <span className="flex items-center gap-2">
+                          <AlertTriangle className="w-4 h-4 shrink-0" />
+                          Akun YouTube belum terhubung atau belum punya scope <code>youtube.upload</code>.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            window.open(api.getYouTubeOAuthStartUrl(channel), '_blank', 'width=560,height=680')
+                          }
+                          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold cursor-pointer"
+                        >
+                          Hubungkan OAuth
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Title Selector & Editor */}
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span className="font-bold text-slate-300">Judul Video YouTube</span>
+                            <div className="flex items-center gap-1.5">
+                              {(parsed?.titles || []).slice(0, 3).map((t, i) => (
+                                <button
+                                  key={i}
+                                  type="button"
+                                  onClick={() => setYtTitle(t.slice(0, 100))}
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
+                                    ytTitle === t.slice(0, 100)
+                                      ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
+                                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                                  }`}
+                                >
+                                  Opsi {i + 1}
+                                </button>
+                              ))}
+                              <span
+                                className={`font-mono-num text-[10px] ${
+                                  ytTitle.length > 95 ? 'text-amber-300' : 'text-slate-500'
+                                }`}
+                              >
+                                {ytTitle.length}/100
+                              </span>
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            maxLength={100}
+                            value={ytTitle}
+                            onChange={(e) => setYtTitle(e.target.value)}
+                            placeholder="Masukkan judul video YouTube..."
+                            className="w-full rounded-lg bg-[#080d19] border border-slate-700 px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:border-rose-400"
+                          />
+                        </div>
+
+                        {/* File Pickers: Video MP4 + Thumbnail */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <label className="space-y-1 text-[11px] block">
+                            <span className="font-bold text-slate-300 flex items-center gap-1.5">
+                              <Film className="w-3.5 h-3.5 text-sky-400" /> File Video Final (MP4)
+                            </span>
+                            {ytReady?.assets?.videos?.length > 0 ? (
+                              <select
+                                value={ytVideoPath}
+                                onChange={(e) => setYtVideoPath(e.target.value)}
+                                disabled={ytUploading}
+                                className="w-full rounded-lg bg-[#080d19] border border-slate-700 px-2.5 py-2 text-xs font-mono-num text-slate-100 focus:outline-none focus:border-sky-400"
+                              >
+                                {ytReady.assets.videos.map((v) => (
+                                  <option key={v.path} value={v.path}>
+                                    {v.label} ({v.sizeMB} MB)
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-2.5 py-2 text-rose-200">
+                                Belum ada file MP4 di folder episode/output. Render final dulu.
+                              </div>
+                            )}
+                          </label>
+
+                          <label className="space-y-1 text-[11px] block">
+                            <span className="font-bold text-slate-300 flex items-center gap-1.5">
+                              <ImageIcon className="w-3.5 h-3.5 text-amber-400" /> Thumbnail Kustom (auto-kompres &lt;2MB)
+                            </span>
+                            <select
+                              value={ytThumbPath}
+                              onChange={(e) => setYtThumbPath(e.target.value)}
+                              disabled={ytUploading}
+                              className="w-full rounded-lg bg-[#080d19] border border-slate-700 px-2.5 py-2 text-xs font-mono-num text-slate-100 focus:outline-none focus:border-amber-400"
+                            >
+                              <option value="">(Tanpa Thumbnail Kustom)</option>
+                              {(ytReady?.assets?.thumbnails || []).map((t) => (
+                                <option key={t.path} value={t.path}>
+                                  {t.label} ({t.sizeKB} KB)
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+
+                        {/* Metadata summary + optional publishAt + Upload button */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <div className="space-y-1">
+                            <div className="text-[11px] text-slate-400">
+                              Ikut ter-upload: <strong className="text-slate-200">Deskripsi YT</strong> ({(parsed?.ytDesc || '').length} kar) •{' '}
+                              <strong className="text-slate-200">Tags</strong> ({parsed?.tags ? parsed.tags.split(/[,\n]+/).filter(Boolean).length : 0} tag) •{' '}
+                              <strong className="text-emerald-300">Private Draft</strong>
+                            </div>
+                            <label className="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={ytIncludeSchedule && Boolean(computedPublishAtIso)}
+                                disabled={!computedPublishAtIso || ytUploading}
+                                onChange={(e) => setYtIncludeSchedule(e.target.checked)}
+                                className="rounded border-slate-600 bg-slate-900 text-rose-500"
+                              />
+                              {computedPublishAtIso ? (
+                                <span>
+                                  Sertakan jadwal tayang (<code className="text-emerald-300">{schedDate} {schedTime || '14:00'} WIB</code>)
+                                </span>
+                              ) : (
+                                <span className="text-slate-500">
+                                  (Atur tanggal & jam di masa depan pada Jadwal Publish di atas jika ingin sertakan jadwal)
+                                </span>
+                              )}
+                            </label>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={handleStartYouTubeUpload}
+                            disabled={ytUploading || !ytVideoPath || !ytTitle.trim()}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-500 hover:bg-rose-400 disabled:opacity-45 text-white font-extrabold text-xs shadow-lg transition cursor-pointer shrink-0"
+                          >
+                            {ytUploading ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            {ytUploading
+                              ? `Mengupload (${ytUploadJob?.pct || 0}%)...`
+                              : 'Upload Draft ke YouTube'}
+                          </button>
+                        </div>
+
+                        {/* Live Upload Progress Bar & Result */}
+                        {ytUploadJob && (
+                          <div
+                            className={`rounded-lg border p-3 space-y-2 text-xs ${
+                              ytUploadJob.status === 'done'
+                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100'
+                                : ytUploadJob.status === 'error'
+                                  ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
+                                  : 'bg-[#080d19] border-sky-500/40 text-sky-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold">{ytUploadJob.message}</span>
+                              <span className="font-mono-num font-extrabold">{ytUploadJob.pct || 0}%</span>
+                            </div>
+                            {ytUploadJob.status === 'running' && (
+                              <div className="h-2 rounded-full bg-slate-900 overflow-hidden">
+                                <div
+                                  className="h-full bg-rose-400 transition-all duration-300"
+                                  style={{ width: `${Math.max(3, ytUploadJob.pct || 0)}%` }}
+                                />
+                              </div>
+                            )}
+                            {ytUploadJob.status === 'done' && ytUploadJob.result && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                                <div className="text-slate-300">
+                                  {ytUploadJob.result.thumbnailNote || 'Draft siap dicek di YouTube Studio.'}{' '}
+                                  {ytUploadJob.result.scheduleNote ? `• ${ytUploadJob.result.scheduleNote}` : ''}
+                                </div>
+                                <a
+                                  href={ytUploadJob.result.studioUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold"
+                                >
+                                  1-Klik Publish di YT Studio <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="text-[10px] text-slate-500 leading-relaxed">
+                          Catatan Google Cloud: Selama app berstatus <b>Testing/Unverified</b>, upload via API masuk sebagai <b>Private Draft</b> agar aman. Setelah selesai upload, klik <b>Buka di YT Studio</b> untuk 1-klik ubah visibilitas ke <i>Public / Scheduled</i>.
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* Row 1: Opsi Judul (Full Width, Big & Clear) */}
             {parsed.titles.length > 0 && (

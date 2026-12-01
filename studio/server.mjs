@@ -11,6 +11,22 @@ import {
   searchAllStock,
 } from '../engine/stock-providers.mjs';
 import { auditZeroReuse } from '../tools/stitch-reel.mjs';
+import {
+  buildChannelDashboard,
+  getAllChannelsAnalyticsSummary,
+  syncYouTubeChannel,
+  getVideoRetention,
+  importReportBuffer,
+  importReportFromDisk,
+  createOAuthSession,
+  completeOAuthCallback,
+  getAccountSummary,
+} from './lib/analytics-service.mjs';
+import {
+  listUploadableAssets,
+  getEpisodePublishHistory,
+  uploadYouTubeDraft,
+} from './lib/youtube-uploader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -2017,6 +2033,248 @@ app.post('/api/projects/:channel/:slug/stock/upload-flow', flowClipUpload.single
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+});
+
+// === API: CHANNEL ANALYTICS, RETENTION, CSV/ZIP IMPORT & OAUTH ===
+const analyticsReportUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
+
+app.get('/api/analytics/summary', (_req, res) => {
+  try {
+    res.json({ ok: true, summary: getAllChannelsAnalyticsSummary() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/analytics/:channel', (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    res.json(buildChannelDashboard(ch));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/analytics/:channel/sync', async (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (ch === 'solo-builder') {
+      return res.status(400).json({ error: 'Solo Builder memakai mode import CSV Meta Insights.' });
+    }
+    const days = Number(req.body?.days || 28);
+    await syncYouTubeChannel(ch, days);
+    res.json({ ok: true, dashboard: buildChannelDashboard(ch) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/analytics/:channel/videos/:videoId/retention', async (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    const videoId = String(req.params.videoId || '').trim();
+    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!videoId) return res.status(400).json({ error: 'videoId kosong' });
+    const force = req.query.force === '1' || req.query.force === 'true';
+    const retention = await getVideoRetention(ch, videoId, { force });
+    res.json({ ok: true, retention });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/analytics/:channel/import-csv', analyticsReportUpload.single('file'), (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!req.file?.buffer) return res.status(400).json({ error: 'Tidak ada file CSV/ZIP yang diupload.' });
+    const imported = importReportBuffer(ch, req.file.buffer, req.file.originalname || 'report.csv');
+    res.json({ ok: true, imported, dashboard: buildChannelDashboard(ch) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/analytics/:channel/import-from-reports', (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    const relPath = String(req.body?.relPath || '');
+    const imported = importReportFromDisk(ch, relPath);
+    res.json({ ok: true, imported, dashboard: buildChannelDashboard(ch) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/youtube/oauth/start', (req, res) => {
+  try {
+    const account = String(req.query.account || '');
+    if (!CHANNELS.includes(account) || account === 'solo-builder') {
+      return res.status(400).json({ error: 'Pilih channel YouTube yang valid (daily-psychology / reel-economy).' });
+    }
+    const session = createOAuthSession(account);
+    if (req.query.json === '1') {
+      return res.json({ ok: true, authUrl: session.authUrl });
+    }
+    res.redirect(session.authUrl);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/youtube/oauth/callback', async (req, res) => {
+  try {
+    const result = await completeOAuthCallback({
+      code: String(req.query.code || ''),
+      state: String(req.query.state || ''),
+      error: req.query.error ? String(req.query.error) : '',
+    });
+    res.status(200).send(`<!doctype html>
+<html><body style="font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:24px;background:#0a0f1c;color:#f8fafc;border-radius:14px;border:1px solid #1e293b;">
+  <h2 style="color:#4ade80;margin-top:0;">YouTube Berhasil Terhubung!</h2>
+  <p>Channel Studio: <strong>${result.accountId}</strong></p>
+  <p>YouTube: <strong>${result.channelTitle}</strong> (${result.customUrl || '-'})</p>
+  <p>Subscribers: <strong>${result.subscribers.toLocaleString('id-ID')}</strong></p>
+  <p style="color:#94a3b8;font-size:13px;">Scope aktif: ${result.scopes.length} izin. Tab ini bisa ditutup — Studio akan otomatis menyegarkan status koneksi.</p>
+  <script>try{window.opener&&window.opener.postMessage({type:'pss_oauth_done',accountId:${JSON.stringify(result.accountId)}},'*');}catch{}</script>
+</body></html>`);
+  } catch (err) {
+    res.status(400).send(`<!doctype html>
+<html><body style="font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:24px;background:#0a0f1c;color:#f8fafc;border-radius:14px;border:1px solid #7f1d1d;">
+  <h2 style="color:#f87171;margin-top:0;">Gagal Menghubungkan YouTube</h2>
+  <pre style="white-space:pre-wrap;color:#fecaca;">${String(err.message || err)}</pre>
+  <p style="color:#94a3b8;font-size:13px;">Silakan tutup tab ini dan coba lagi dari halaman Analytics Studio.</p>
+</body></html>`);
+  }
+});
+
+// === API: YOUTUBE DRAFT UPLOAD (RESUMABLE + THUMBNAIL + PUBLISH LOG) ===
+const ytUploadJobs = new Map();
+
+app.get('/api/projects/:channel/:slug/youtube-upload/ready', (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    const slug = String(req.params.slug || '');
+    const epDir = getEpisodeDir(ch, slug);
+    const account = getAccountSummary(ch);
+    const assets = listUploadableAssets(epDir);
+    const history = getEpisodePublishHistory(ch, slug);
+    res.json({ ok: true, account, assets, history });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/projects/:channel/:slug/youtube-upload', (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    const slug = String(req.params.slug || '');
+    if (ch === 'solo-builder') {
+      return res.status(400).json({ error: 'Channel Solo Builder tidak memakai YouTube Upload API.' });
+    }
+    const epDir = getEpisodeDir(ch, slug);
+    const {
+      videoPath = '',
+      thumbnailPath = '',
+      title = '',
+      description = '',
+      tags = '',
+      categoryId = '27',
+      publishAt = null,
+    } = req.body || {};
+
+    if (!videoPath || !isAllowedPath(videoPath) || !fs.existsSync(videoPath)) {
+      return res.status(400).json({ error: 'File video MP4 tidak ditemukan atau path tidak valid.' });
+    }
+    if (thumbnailPath && (!isAllowedPath(thumbnailPath) || !fs.existsSync(thumbnailPath))) {
+      return res.status(400).json({ error: 'File thumbnail tidak ditemukan atau path tidak valid.' });
+    }
+    if (!String(title).trim()) {
+      return res.status(400).json({ error: 'Judul video wajib diisi sebelum upload.' });
+    }
+
+    const jobId = `ytup-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const job = {
+      jobId,
+      channel: ch,
+      slug,
+      epDir,
+      status: 'running',
+      stage: 'init',
+      pct: 1,
+      uploadedBytes: 0,
+      totalBytes: fs.statSync(videoPath).size,
+      message: 'Menyiapkan upload YouTube...',
+      result: null,
+      error: null,
+      startedAt: new Date().toISOString(),
+    };
+    ytUploadJobs.set(jobId, job);
+
+    // Keep last 40 jobs in memory
+    if (ytUploadJobs.size > 40) {
+      const oldestKey = ytUploadJobs.keys().next().value;
+      if (oldestKey) ytUploadJobs.delete(oldestKey);
+    }
+
+    uploadYouTubeDraft({
+      channel: ch,
+      slug,
+      videoPath,
+      thumbnailPath,
+      title,
+      description,
+      tags,
+      categoryId,
+      publishAt,
+      onProgress: (p) => {
+        job.stage = p.stage || job.stage;
+        job.pct = p.pct ?? job.pct;
+        job.uploadedBytes = p.uploadedBytes ?? job.uploadedBytes;
+        job.totalBytes = p.totalBytes ?? job.totalBytes;
+        job.message = p.message || job.message;
+      },
+    })
+      .then((result) => {
+        job.status = 'done';
+        job.stage = 'done';
+        job.pct = 100;
+        job.result = result;
+        job.message = `Berhasil diupload sebagai ${result.privacyStatus.toUpperCase()} (${result.videoId})`;
+      })
+      .catch((err) => {
+        job.status = 'error';
+        job.error = err.message || String(err);
+        job.message = `Gagal: ${job.error}`;
+      });
+
+    res.json({ ok: true, jobId });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/youtube-upload/:jobId/status', (req, res) => {
+  const job = ytUploadJobs.get(String(req.params.jobId || ''));
+  if (!job) return res.status(404).json({ error: 'Upload job tidak ditemukan.' });
+  res.json({
+    ok: true,
+    jobId: job.jobId,
+    status: job.status,
+    stage: job.stage,
+    pct: job.pct,
+    uploadedBytes: job.uploadedBytes,
+    totalBytes: job.totalBytes,
+    message: job.message,
+    result: job.result,
+    error: job.error,
+  });
 });
 
 // === API: OPEN FOLDER / REVEAL FILE IN OS FILE EXPLORER ===

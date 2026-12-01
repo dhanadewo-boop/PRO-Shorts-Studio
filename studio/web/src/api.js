@@ -123,6 +123,50 @@ export const api = {
     if (!res.ok) throw new Error(data.error || `Upload Flow gagal (${res.status})`);
     return data;
   },
+  getAnalyticsSummary: () => reqJson('/api/analytics/summary'),
+  getChannelAnalytics: (channel) =>
+    reqJson(`/api/analytics/${encodeURIComponent(channel)}`),
+  syncChannelAnalytics: (channel, days = 28) =>
+    reqJson(`/api/analytics/${encodeURIComponent(channel)}/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days }),
+    }),
+  getVideoRetention: (channel, videoId, force = false) =>
+    reqJson(
+      `/api/analytics/${encodeURIComponent(channel)}/videos/${encodeURIComponent(videoId)}/retention${
+        force ? '?force=1' : ''
+      }`
+    ),
+  importAnalyticsCsv: async (channel, file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    const res = await fetch(`/api/analytics/${encodeURIComponent(channel)}/import-csv`, {
+      method: 'POST',
+      body: fd,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Import CSV/ZIP gagal (${res.status})`);
+    return data;
+  },
+  importAnalyticsFromReports: (channel, relPath = '') =>
+    reqJson(`/api/analytics/${encodeURIComponent(channel)}/import-from-reports`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ relPath }),
+    }),
+  getYouTubeOAuthStartUrl: (channel) =>
+    `/api/youtube/oauth/start?account=${encodeURIComponent(channel)}`,
+  getYouTubeUploadReady: (channel, slug) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload/ready`),
+  startYouTubeUpload: (channel, slug, payload) =>
+    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  getYouTubeUploadStatus: (jobId) =>
+    reqJson(`/api/youtube-upload/${encodeURIComponent(jobId)}/status`),
   streamJob: (jobId, { onLog, onDone, onError }) => {
     const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/stream`);
     es.addEventListener('log', (ev) => {

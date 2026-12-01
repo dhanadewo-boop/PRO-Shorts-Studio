@@ -1,4 +1,4 @@
-import { Brain, Terminal, Landmark, ArrowRight, Film, Clock, Sparkles } from 'lucide-react';
+import { Brain, Terminal, Landmark, ArrowRight, Film, Clock, Sparkles, BarChart3, ShieldCheck } from 'lucide-react';
 
 export const CHANNEL_PROFILES = {
   'daily-psychology': {
@@ -51,7 +51,12 @@ export const CHANNEL_PROFILES = {
   },
 };
 
-export default function ChannelLauncher({ projects = [], onSelectChannel }) {
+export default function ChannelLauncher({
+  projects = [],
+  analyticsSummary = {},
+  onSelectChannel,
+  onOpenAnalytics,
+}) {
   const countsByChannel = projects.reduce((acc, p) => {
     acc[p.channel] = (acc[p.channel] || 0) + 1;
     return acc;
@@ -91,6 +96,7 @@ export default function ChannelLauncher({ projects = [], onSelectChannel }) {
             const Icon = ch.icon;
             const epCount = countsByChannel[ch.id] || 0;
             const latest = latestByChannel[ch.id];
+            const stat = analyticsSummary?.[ch.id] || null;
 
             return (
               <div
@@ -111,9 +117,17 @@ export default function ChannelLauncher({ projects = [], onSelectChannel }) {
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center border ${ch.badgeClass}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full border tracking-wider ${ch.badgeClass}`}>
-                      {ch.format}
-                    </span>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full border tracking-wider ${ch.badgeClass}`}>
+                        {ch.format}
+                      </span>
+                      {stat?.connected && (
+                        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-300">
+                          <ShieldCheck className="w-3 h-3" />
+                          OAuth {stat.hasUploadScope ? '• Upload Ready' : 'Aktif'}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div>
@@ -134,6 +148,24 @@ export default function ChannelLauncher({ projects = [], onSelectChannel }) {
                     </span>
                   </div>
 
+                  {stat?.hasData && (
+                    <div className="rounded-lg bg-[#091121] border border-sky-500/25 px-2.5 py-2 text-[11px] space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] uppercase tracking-wider text-sky-400 font-extrabold inline-flex items-center gap-1">
+                          <BarChart3 className="w-3 h-3" /> Snapshot Performa
+                        </span>
+                        <span className="font-mono-num text-[10px] text-slate-300 font-bold">
+                          {stat.headlineKpi} views
+                        </span>
+                      </div>
+                      {stat.retentionKpi && (
+                        <div className="font-mono-num text-[11px] text-slate-300 truncate">
+                          AVD/Ret: <strong className="text-white">{stat.retentionKpi}</strong>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {latest && (
                     <div className="rounded-lg bg-[#080c16] border border-slate-800/90 px-2.5 py-2 text-[11px]">
                       <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Terakhir dikerjakan</div>
@@ -142,14 +174,28 @@ export default function ChannelLauncher({ projects = [], onSelectChannel }) {
                   )}
                 </div>
 
-                <div className="pt-5 mt-4 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400">{ch.platforms}</span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${ch.buttonBg}`}
-                  >
-                    Buka
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
+                <div className="pt-4 mt-4 border-t border-slate-800/80 space-y-2.5">
+                  <div className="text-[11px] text-slate-400">{ch.platforms}</div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpenAnalytics?.(ch.id);
+                      }}
+                      title={`Buka Analytics & arahan perbaikan untuk ${ch.label}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#111827] hover:bg-slate-800 text-sky-300 border border-slate-700/90 transition cursor-pointer"
+                    >
+                      <BarChart3 className="w-3.5 h-3.5" />
+                      Analytics
+                    </button>
+                    <span
+                      className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${ch.buttonBg}`}
+                    >
+                      Studio
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
                 </div>
               </div>
             );
