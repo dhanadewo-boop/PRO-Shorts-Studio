@@ -12,6 +12,7 @@
 * **Scenes:** `...\scenes\`
 * **Output:** `...\channels\<channel>\<slug>\output\`
 * **Preview keyframe:** `...\channels\<channel>\<slug>\previews\`
+* **File Latihan Solo Builder (Lokal & Auto-Sync GDrive):** `...\channels\solo-builder\_shared-files\` → **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`) ✅
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
 * **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`.
@@ -40,8 +41,10 @@ Semua pita berada di dalam safe zone. Angka final ditentukan lewat preview denga
 
 Caption menimpa hero zone, jadi gunakan opacity/latar semi-transparan yang dapat diatur.
 
-## 3. Token Identitas Visual PRO-System
-Turunan `UI Polish Design System v2.0`. Dipakai untuk seri PRO-System (lihat `series-pro-system.md`). Seri lain boleh punya token sendiri.
+## 3. Token Identitas Visual
+
+### 3.1 Token PRO-System (Arsip Dark Mode)
+Turunan `UI Polish Design System v2.0`. Dipakai hanya untuk arsip seri PRO-System (lihat `series-pro-system.md`).
 
 | Modul | Aksen utama | Glow / Border | Surface gelap |
 | :--- | :--- | :--- | :--- |
@@ -49,8 +52,19 @@ Turunan `UI Polish Design System v2.0`. Dipakai untuk seri PRO-System (lihat `se
 | RekapPRO | Emerald `#1B8A4C` / `#22C55E` | `rgba(34,197,94,0.28)` | sama |
 | PantauPRO | Amber `#D4620A` / `#F59E0B` (+ WA Green `#25D366` untuk UI chat) | `rgba(245,158,11,0.28)` | sama |
 
-* **Status:** Paid/Matched `#4ade80` | Warning/Partial `#fbbf24` | Stop/Mismatch/Error `#f87171` (`#ef4444`)
-* **Tipografi:** `Inter` (fallback `Segoe UI`) untuk UI; `JetBrains Mono` (fallback `Consolas`) untuk angka, mata uang, ID, kode, log, dengan `font-variant-numeric: tabular-nums`.
+### 3.2 Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode — Default Aktif)
+Digunakan mulai `video-41` untuk menghilangkan *banner blindness* dari template dark-mode berulang:
+
+| Set Visual | Latar Canvas | Surface Kartu / UI | Aksen Utama | Teks Utama / Sekunder | Elemen Khas |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Set A — Excel / Sheets** | `#F1F5F9` → `#E2E8F0` | `#FFFFFF`, grid `#CBD5E1` | Excel Green `#107C41` / `#16A34A` | `#0F172A` / `#475569` | Header kolom `A B C`, formula bar, tombol keyboard 3D (`#1E293B` + keycap putih) |
+| **Set B — Chat AI Admin** | `#F8FAFC` → `#EEF2FF` | `#FFFFFF`, border `#E2E8F0` | Indigo `#4F46E5` / Sparkle `#2563EB` | `#0F172A` / `#475569` | Bubble user + kotak Prompt besar (font ≥ 34px), kartu tabel hasil siap copy |
+| **Set C — WhatsApp Terang** | `#E5DDD5` (pola halus WA) | Bubble masuk `#FFFFFF`, keluar `#DCF8C6` | WA Teal `#075E54` / `#128C7E` | `#111B21` / `#667781` | Header grup WA, jam centang biru, transisi langsung ke tabel rekap putih |
+| **Set D — Kertas & Stabilo** | `#F5F0E6` (tekstur meja/kertas) | Kertas nota `#FFFDF8`, garis `#E7E0D2` | Stabilo Kuning `#FDE047` (`rgba(253,224,71,0.75)`), Tinta `#1E293B` | `#1C1917` / `#57534E` | Coretan stabilo animasi (`clip-path`), stempel merah `#DC2626` miring (`-8deg`) |
+
+* **Status Universal (Light Mode):** Error/Stop Manual `#DC2626` (bg `#FEE2E2`) | Sukses/Beres `#16A34A` (bg `#DCFCE7`) | Highlight/Stabilo `#FDE047`
+* **Kontras Caption Wajib (Light Mode):** Karena latar terang, gunakan **`capBox: true`** (Caption Pill latar gelap `rgba(15,23,42,0.88)` + teks putih/kuning) di Web App Studio, atau letakkan pita kontras halus pada zona bawah `y 1360–1510`.
+* **Tipografi:** `Inter` / `Be Vietnam Pro` (fallback `Segoe UI`) untuk UI; `JetBrains Mono` (fallback `Consolas`) untuk rumus Excel, shortcut, angka, dan prompt kode, dengan `font-variant-numeric: tabular-nums`.
 
 ## 3.5 Standar Data Dummy (`PT. ONE PIECE INDONESIA`) ✅
 Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100% data dummy** yang merujuk pada entitas fiktif **`PT. ONE PIECE INDONESIA`** (nantinya disentralisasi di `scenes/_lib/dummy-data.js` 🛠). Dilarang mencampur dengan nama perusahaan, pelanggan, staff, area, atau barang internal asli.
@@ -125,3 +139,4 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 
 ## 7. Catatan Perubahan
 * **v0.2 (2026-11-20):** safe zone dan hero zone distandarkan (margin 70px, kolom kanan); ditambah standar data dummy `PT. ONE PIECE INDONESIA` (§3.5), standar encode CapCut-safe (§5), pita caption, daftar flag rencana; penanda ✅/🛠.
+* **v0.3 (2026-12-01):** ditambahkan §3.2 **Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode)** (Excel, AI Chat, WA Terang, Kertas & Stabilo) serta aturan wajib kontras Caption Pill di latar terang.

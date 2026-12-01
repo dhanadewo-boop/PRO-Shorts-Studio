@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 41 — Trik Excel Pisah Data 2 Detik (Ctrl + E) — Light Mode v0.6</title>
+  <style>
+    :root {
+      --canvas-w: 1080px;
+      --canvas-h: 1920px;
+
+      /* Set A — Excel / Sheets Light Mode (production-spec.md §3.2) */
+      --bg-top: #FFFFFF;
+      --bg-mid: #F1F5F9;
+      --bg-bot: #E2E8F0;
+
+      --excel-green: #107C41;
+      --excel-green-dark: #0B5C30;
+      --excel-green-bright: #16A34A;
+      --excel-green-soft: #DCFCE7;
+      --excel-green-tint: #ECFDF5;
+
+      --err-red: #DC2626;
+      --err-red-soft: #FEE2E2;
+      --warn-amber: #D97706;
+      --warn-yellow: #FEF08A;
+
+      --surface: #FFFFFF;
+      --surface-sub: #F8FAFC;
+      --grid-line: #CBD5E1;
+      --grid-header: #F1F5F9;
+
+      --ink-1: #0F172A;
+      --ink-2: #334155;
+      --ink-3: #64748B;
+
+      --font-ui: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Consolas', 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      overflow: hidden;
+      background: var(--bg-mid);
+      font-family: var(--font-ui);
+      color: var(--ink-1);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* === CANVAS STAGE (LIGHT MODE — FRESH WORKSPACE) === */
+    #stage {
+      position: relative;
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(16, 124, 65, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(22, 163, 74, 0.07) 0%, transparent 48%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+    }
+
+    /* Subtle clean graph-paper texture */
+    .bg-paper-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* Soft safe-zone bottom gradient so dark Caption Pill stands out cleanly */
+    .bottom-calm-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 540px;
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0) 0%, rgba(226, 232, 240, 0.85) 38%, rgba(203, 213, 225, 0.95) 100%);
+      pointer-events: none;
+    }
+
+    /* === HERO WRAPPER (y: 265 - 1345, x: 56 - 946) === */
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      transform-origin: 480px 680px;
+      will-change: transform;
+    }
+
+    /* === TOP STATUS HEADER INSIDE SAFE ZONE (Centered 76..1004) === */
+    .top-status-bar {
+      position: absolute;
+      top: 266px;
+      left: 76px;
+      width: 928px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 2px solid transparent;
+    }
+
+    .mode-pill.danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+
+    .mode-pill.excel {
+      background: #ECFDF5;
+      color: var(--excel-green-dark);
+      border-color: #86EFAC;
+    }
+
+    .pill-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .timer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .timer-chip.danger {
+      border-color: #FCA5A5;
+      color: var(--err-red);
+      background: #FEF2F2;
+    }
+
+    .timer-chip.success {
+      border-color: #4ADE80;
+      color: var(--excel-green);
+      background: #F0FDF4;
+    }
+
+    /* === STEP TRACKER PILLS === */
+    .step-strip {
+      position: absolute;
+      top: 336px;
+      left: 76px;
+      width: 928px;
+      display: flex;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .step-chip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      color: var(--ink-3);
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .step-chip .num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .step-chip.active {
+      background: var(--excel-green);
+      border-color: var(--excel-green-dark);
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(16, 124, 65, 0.28);
+    }
+
+    .step-chip.active .num {
+      background: #FFFFFF;
+      color: var(--excel-green);
+    }
+
+    .step-chip.done {
+      background: var(--excel-green-tint);
+      border-color: #86EFAC;
+      color: var(--excel-green-dark);
+    }
+
+    .step-chip.done .num {
+      background: var(--excel-green-bright);
+      color: #FFFFFF;
+    }
+
+    /* === EXCEL WINDOW CARD (Centered 76..1004, Ends at y=998 -> 0 overlap with Right UI & Keycaps!) === */
+    .excel-window {
+      position: absolute;
+      top: 404px;
+      left: 76px;
+      width: 928px;
+      background: var(--surface);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #CBD5E1;
+      box-shadow:
+        0 26px 60px rgba(15, 23, 42, 0.14),
+        0 4px 14px rgba(15, 23, 42, 0.06);
+      z-index: 5;
+    }
+
+    /* Authentic Excel Green Title Bar */
+    .excel-titlebar {
+      height: 54px;
+      background: linear-gradient(90deg, var(--excel-green-dark) 0%, var(--excel-green) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: #FFFFFF;
+    }
+
+    .excel-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .excel-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: var(--excel-green);
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .excel-meta {
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.92;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    /* Formula Bar */
+    .excel-formulabar {
+      height: 48px;
+      background: #F8FAFC;
+      border-bottom: 2px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+
+    .name-box {
+      width: 78px;
+      height: 32px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-1);
+    }
+
+    .fx-icon {
+      font-style: italic;
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-3);
+      padding: 0 6px;
+    }
+
+    .fx-input {
+      flex: 1;
+      height: 32px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* Spreadsheet Table (Total width = 924px inner: 52 + 422 + 236 + 214) */
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .sheet-table th {
+      background: #F1F5F9;
+      color: var(--ink-2);
+      font-size: 18px;
+      font-weight: 800;
+      height: 36px;
+      border-right: 1.5px solid var(--grid-line);
+      border-bottom: 2px solid #94A3B8;
+      text-align: center;
+    }
+
+    .sheet-table th.col-idx { width: 52px; }
+    .sheet-table th.col-a { width: 422px; }
+    .sheet-table th.col-b { width: 236px; }
+    .sheet-table th.col-c { width: 214px; border-right: none; }
+
+    .sheet-table td {
+      height: 46px;
+      border-right: 1.5px solid #E2E8F0;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding: 0 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      background: #FFFFFF;
+    }
+
+    .sheet-table td:last-child {
+      border-right: none;
+    }
+
+    .sheet-table td.row-num {
+      background: #F1F5F9;
+      color: var(--ink-3);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0;
+      border-right: 2px solid #CBD5E1;
+    }
+
+    .sheet-table tr.hdr-row td:not(.row-num) {
+      background: #E8F5EE;
+      color: var(--excel-green-dark);
+      font-size: 19px;
+      font-weight: 800;
+      border-bottom: 2px solid #86EFAC;
+    }
+
+    .cell-muted {
+      color: #475569;
+      font-size: 18px;
+    }
+
+    .cell-name {
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    .cell-phone {
+      color: #0F766E;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Active Excel Cell Box (Authentic Thick Green Border + Fill Handle) */
+    .active-cell-ring {
+      position: absolute;
+      border: 4px solid var(--excel-green);
+      background: rgba(16, 124, 65, 0.08);
+      box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.14);
+      pointer-events: none;
+      z-index: 12;
+      border-radius: 2px;
+    }
+
+    .active-cell-ring::after {
+      content: '';
+      position: absolute;
+      right: -7px;
+      bottom: -7px;
+      width: 13px;
+      height: 13px;
+      background: var(--excel-green);
+      border: 2px solid #FFFFFF;
+    }
+
+    .caret-bar {
+      display: inline-block;
+      width: 3px;
+      height: 22px;
+      background: var(--ink-1);
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    /* Sheet Footer Strip */
+    .excel-footer {
+      height: 44px;
+      background: #F8FAFC;
+      border-top: 2px solid #E2E8F0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-3);
+    }
+
+    .sheet-tab {
+      background: #FFFFFF;
+      color: var(--excel-green);
+      padding: 5px 16px;
+      border-radius: 8px 8px 0 0;
+      border: 1.5px solid #CBD5E1;
+      border-bottom: 3px solid var(--excel-green);
+      font-weight: 800;
+    }
+
+    .row-counter-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: var(--ink-2);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .row-counter-badge.lit {
+      background: var(--excel-green-soft);
+      color: var(--excel-green-dark);
+    }
+
+    /* === STAMP OVERLAY ("❌ STOP CARA INI!") === */
+    #stop-stamp {
+      position: absolute;
+      top: 565px;
+      left: 175px;
+      width: 730px;
+      padding: 26px 34px;
+      background: rgba(254, 242, 242, 0.96);
+      border: 8px solid var(--err-red);
+      border-radius: 24px;
+      box-shadow:
+        0 24px 55px rgba(220, 38, 38, 0.32),
+        0 0 0 6px rgba(255, 255, 255, 0.85);
+      text-align: center;
+      z-index: 30;
+      opacity: 0;
+      transform-origin: center center;
+    }
+
+    .stamp-main {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--err-red);
+      letter-spacing: 2px;
+      line-height: 1.05;
+    }
+
+    .stamp-sub {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #7F1D1D;
+    }
+
+    /* === 3D TACTILE KEYBOARD SHORTCUT DOCK (Clean Open Area y: 1038 - 1270, x: 76..924 safe from Right UI!) === */
+    #keycap-dock {
+      position: absolute;
+      top: 1044px;
+      left: 76px;
+      width: 848px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 25;
+      opacity: 0;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .keycap {
+      min-width: 176px;
+      height: 120px;
+      padding: 0 36px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      border: 3px solid #94A3B8;
+      box-shadow:
+        0 14px 0 #64748B,
+        0 22px 34px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-1);
+      font-size: 48px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .keycap.wide {
+      min-width: 270px;
+    }
+
+    .keycap.pressed {
+      background: linear-gradient(180deg, #DCFCE7 0%, #86EFAC 100%);
+      border-color: var(--excel-green);
+      color: var(--excel-green-dark);
+      box-shadow:
+        0 4px 0 var(--excel-green-dark),
+        0 0 36px rgba(22, 163, 74, 0.45);
+      transform: translateY(10px);
+    }
+
+    .key-plus {
+      font-size: 54px;
+      font-weight: 900;
+      color: var(--ink-3);
+    }
+
+    .key-caption {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--excel-green-dark);
+      background: #ECFDF5;
+      border: 2px solid #86EFAC;
+      padding: 10px 26px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(16, 124, 65, 0.12);
+    }
+
+    /* === SUCCESS BANNER (BEAT 4 — Cleanly below Excel, x: 76..924 safe from Right UI) === */
+    #success-banner {
+      position: absolute;
+      top: 1056px;
+      left: 76px;
+      width: 848px;
+      background: linear-gradient(135deg, #107C41 0%, #16A34A 100%);
+      border-radius: 24px;
+      padding: 26px 30px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 22px 48px rgba(16, 124, 65, 0.34);
+      z-index: 26;
+      opacity: 0;
+    }
+
+    .succ-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .succ-check {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--excel-green);
+      font-size: 38px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .succ-title {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .succ-sub {
+      font-size: 21px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .succ-compare {
+      text-align: right;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 12px 20px;
+      border-radius: 16px;
+    }
+
+    .succ-old {
+      font-size: 20px;
+      text-decoration: line-through;
+      opacity: 0.8;
+      font-weight: 700;
+    }
+
+    .succ-new {
+      font-size: 34px;
+      font-weight: 900;
+      color: #FEF08A;
+      line-height: 1.1;
+    }
+
+    /* === BEAT 5: CHEAT SHEET CARD (Centered 76..1004, Ends at y=992 -> 0 overlap with Right UI & Caption!) === */
+    #cheatsheet-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cs-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(241, 245, 249, 0.94);
+    }
+
+    .cs-card {
+      position: absolute;
+      top: 280px;
+      left: 76px;
+      width: 928px;
+      background: #FFFFFF;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 3px solid #CBD5E1;
+      box-shadow:
+        0 34px 80px rgba(15, 23, 42, 0.16),
+        0 8px 24px rgba(16, 124, 65, 0.1);
+    }
+
+    .cs-header {
+      background: linear-gradient(135deg, var(--excel-green-dark) 0%, var(--excel-green) 100%);
+      padding: 28px 36px 26px;
+      color: #FFFFFF;
+    }
+
+    .cs-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      color: #FEF08A;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .cs-title {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .cs-subtitle {
+      font-size: 23px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 6px;
+    }
+
+    .cs-body {
+      padding: 26px 36px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cs-step {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 22px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+    }
+
+    .cs-step.highlight {
+      background: #ECFDF5;
+      border-color: #4ADE80;
+    }
+
+    .cs-num {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: var(--excel-green);
+      color: #FFFFFF;
+      font-size: 30px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cs-text {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--ink-1);
+      line-height: 1.22;
+    }
+
+    .cs-text small {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-top: 3px;
+    }
+
+    .kbd-inline {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-bottom-width: 5px;
+      border-radius: 10px;
+      padding: 2px 14px;
+      font-family: var(--font-mono);
+      font-size: 27px;
+      font-weight: 900;
+      color: var(--excel-green-dark);
+      margin: 0 3px;
+    }
+
+    .cs-footer-cta {
+      margin-top: 4px;
+      background: #FEF9C3;
+      border: 2.5px solid #FACC15;
+      border-radius: 18px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cs-cta-main {
+      font-size: 25px;
+      font-weight: 900;
+      color: #713F12;
+      line-height: 1.2;
+    }
+
+    .cs-save-pill {
+      background: #0F172A;
+      color: #FEF08A;
+      padding: 11px 22px;
+      border-radius: 14px;
+      font-size: 22px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div class="bg-paper-grid"></div>
+    <div class="bottom-calm-band"></div>
+
+    <div id="camera-rig">
+      <!-- Top Status Header -->
+      <div class="top-status-bar">
+        <div id="mode-pill" class="mode-pill danger">
+          <span class="pill-dot"></span>
+          <span id="mode-pill-text">CARA MANUAL · KETIK SATU-SATU</span>
+        </div>
+        <div id="timer-chip" class="timer-chip danger mono">
+          <span>⏱</span>
+          <span id="timer-val">00:08</span>
+        </div>
+      </div>
+
+      <!-- 3-Step Tracker -->
+      <div class="step-strip">
+        <div id="step-1" class="step-chip">
+          <span class="num">1</span>
+          <span>Ketik 1 Contoh</span>
+        </div>
+        <div id="step-2" class="step-chip">
+          <span class="num">2</span>
+          <span>Tekan Ctrl + E</span>
+        </div>
+        <div id="step-3" class="step-chip">
+          <span class="num">3</span>
+          <span>500 Baris Beres!</span>
+        </div>
+      </div>
+
+      <!-- Authentic Excel Light-Mode Window -->
+      <div class="excel-window" id="excel-window">
+        <div class="excel-titlebar">
+          <div class="excel-brand">
+            <div class="excel-logo">X</div>
+            <span>Data_Pelanggan_OnePiece.xlsx</span>
+          </div>
+          <div class="excel-meta">PT. ONE PIECE INDONESIA</div>
+        </div>
+
+        <div class="excel-formulabar">
+          <div class="name-box mono" id="name-box">B2</div>
+          <div class="fx-icon">fx</div>
+          <div class="fx-input" id="fx-input"></div>
+        </div>
+
+        <div style="position: relative;">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-idx"></th>
+                <th class="col-a">A</th>
+                <th class="col-b">B</th>
+                <th class="col-c">C</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-body"></tbody>
+          </table>
+          <!-- Authentic Green Active Cell Selector -->
+          <div id="active-cell-ring" class="active-cell-ring"></div>
+        </div>
+
+        <div class="excel-footer">
+          <div class="sheet-tab">Database_Kontak</div>
+          <div id="row-counter-badge" class="row-counter-badge mono">1 / 500 baris</div>
+        </div>
+      </div>
+
+      <!-- Beat 1 Red Stamp -->
+      <div id="stop-stamp">
+        <div class="stamp-main">❌ STOP CARA INI!</div>
+        <div class="stamp-sub">500 baris pisah manual = lembur 45 menit</div>
+      </div>
+
+      <!-- Beat 3 & 4 Tactile 3D Keycaps -->
+      <div id="keycap-dock">
+        <div class="key-row" id="key-row-enter" style="display:none;">
+          <div class="keycap wide" id="key-enter">Enter ↵</div>
+        </div>
+        <div class="key-row" id="key-row-ctrle" style="display:none;">
+          <div class="keycap" id="key-ctrl">Ctrl</div>
+          <div class="key-plus">+</div>
+          <div class="keycap" id="key-e">E</div>
+        </div>
+        <div class="key-caption" id="key-caption">Tekan Enter untuk turun ke baris B3</div>
+      </div>
+
+      <!-- Beat 4 Success Banner -->
+      <div id="success-banner">
+        <div class="succ-left">
+          <div class="succ-check">✓</div>
+          <div>
+            <div class="succ-title" id="succ-title">500 Baris Rapi Otomatis!</div>
+            <div class="succ-sub">Tanpa rumus · langsung jalan di Excel</div>
+          </div>
+        </div>
+        <div class="succ-compare mono">
+          <div class="succ-old">45 mnt</div>
+          <div class="succ-new">2 dtk!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 5: Clean Cheat Sheet Card (High-Save Summary) -->
+    <div id="cheatsheet-layer">
+      <div class="cs-backdrop"></div>
+      <div class="cs-card" id="cs-card">
+        <div class="cs-header">
+          <div class="cs-kicker">📌 CHEAT SHEET EXCEL · 0 RUMUS</div>
+          <div class="cs-title">Pisah Data 2 Detik</div>
+          <div class="cs-subtitle">Pakai fitur bawaan Excel: Flash Fill</div>
+        </div>
+        <div class="cs-body">
+          <div class="cs-step" id="cs-s1">
+            <div class="cs-num">1</div>
+            <div class="cs-text">
+              Ketik 1 contoh di kolom sebelah
+              <small>Misal: ketik nama saja di sel B2</small>
+            </div>
+          </div>
+          <div class="cs-step" id="cs-s2">
+            <div class="cs-num">2</div>
+            <div class="cs-text">
+              Tekan <span class="kbd-inline">Enter ↵</span>
+              <small>Pindah kursor tepat ke sel B3 di bawahnya</small>
+            </div>
+          </div>
+          <div class="cs-step highlight" id="cs-s3">
+            <div class="cs-num">3</div>
+            <div class="cs-text">
+              Tekan <span class="kbd-inline">Ctrl</span> + <span class="kbd-inline">E</span>
+              <small>500 baris otomatis terpisah rapi!</small>
+            </div>
+          </div>
+          <div class="cs-footer-cta" id="cs-cta">
+            <div class="cs-cta-main">Biar nggak lupa besok di PC kantor!</div>
+            <div class="cs-save-pill">🔖 SAVE &amp; SHARE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const {
+        clamp,
+        lerp,
+        prog,
+        easeOutCubic,
+        easeInOutCubic,
+        easeOutBack,
+        spring,
+        cameraRig,
+        typewriter,
+      } = window.StudioEngine;
+
+      // 100% Dummy Data — PT. ONE PIECE INDONESIA (production-spec.md §3.5)
+      const ROWS = [
+        { name: 'Monkey D. Luffy', phone: '0812-1101-8890' },
+        { name: 'Roronoa Zoro',    phone: '0813-2204-7712' },
+        { name: 'Nami',            phone: '0815-3309-4421' },
+        { name: 'Vinsmoke Sanji',  phone: '0817-4402-9910' },
+        { name: 'Nico Robin',      phone: '0819-5508-3314' },
+        { name: 'Usopp',           phone: '0812-6601-2289' },
+        { name: 'Franky',          phone: '0811-7704-9951' },
+        { name: 'Tony Chopper',    phone: '0816-8803-1142' },
+      ];
+
+      // Master Beat Timing — Synced to words.json (VO dur = 20.32s, total video = 20.8s)
+      const T = {
+        stopStamp: 3.42,       // "Stop!" (3.46s)
+        solutionStart: 4.28,   // "Pakai trik dua detik..." (4.28s)
+        step1Start: 6.90,      // "Pertama," (6.92s)
+        typeStart: 7.72,       // "ketik satu contoh nama..." (7.76s)
+        typeEnd: 9.75,         // "...sebelah" (9.84s)
+        enterShow: 9.85,       // "lalu" (9.84s)
+        enterPress: 10.54,     // "Enter" (10.56s)
+        step2Start: 11.42,     // "Kedua," (11.44s)
+        ctrlEPress: 12.88,     // "Control E" (12.88s)
+        flashFillBStart: 13.32,// Right as "E" finishes (13.28-13.58s)
+        flashFillCStart: 14.55,// "Lima ratus baris..." (14.74s)
+        successShow: 15.45,    // "...langsung rapi otomatis!" (15.62s)
+        cheatSheetStart: 17.55,// "Save buat kerjaan besok..." (17.64s)
+        duration: 20.8,
+      };
+
+      // Build static spreadsheet DOM rows once
+      const tbody = document.getElementById('sheet-body');
+      let html = `
+        <tr class="hdr-row">
+          <td class="row-num">1</td>
+          <td>Data Gabungan</td>
+          <td>Nama</td>
+          <td>No. HP</td>
+        </tr>
+      `;
+      ROWS.forEach((r, idx) => {
+        const rowNum = idx + 2;
+        html += `
+          <tr id="row-${rowNum}">
+            <td class="row-num">${rowNum}</td>
+            <td class="cell-muted mono">${r.name} - ${r.phone}</td>
+            <td class="cell-name" id="cell-b-${rowNum}"></td>
+            <td class="cell-phone mono" id="cell-c-${rowNum}"></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+
+      // Cache DOM elements
+      const elCamera = document.getElementById('camera-rig');
+      const elModePill = document.getElementById('mode-pill');
+      const elModePillText = document.getElementById('mode-pill-text');
+      const elTimerChip = document.getElementById('timer-chip');
+      const elTimerVal = document.getElementById('timer-val');
+      const elStep1 = document.getElementById('step-1');
+      const elStep2 = document.getElementById('step-2');
+      const elStep3 = document.getElementById('step-3');
+      const elNameBox = document.getElementById('name-box');
+      const elFxInput = document.getElementById('fx-input');
+      const elActiveRing = document.getElementById('active-cell-ring');
+      const elRowBadge = document.getElementById('row-counter-badge');
+      const elStopStamp = document.getElementById('stop-stamp');
+      const elKeyDock = document.getElementById('keycap-dock');
+      const elKeyRowEnter = document.getElementById('key-row-enter');
+      const elKeyRowCtrlE = document.getElementById('key-row-ctrle');
+      const elKeyEnter = document.getElementById('key-enter');
+      const elKeyCtrl = document.getElementById('key-ctrl');
+      const elKeyE = document.getElementById('key-e');
+      const elKeyCaption = document.getElementById('key-caption');
+      const elSuccessBanner = document.getElementById('success-banner');
+      const elSuccTitle = document.getElementById('succ-title');
+      const elCheatLayer = document.getElementById('cheatsheet-layer');
+      const elCsCard = document.getElementById('cs-card');
+      const elCsSteps = [
+        document.getElementById('cs-s1'),
+        document.getElementById('cs-s2'),
+        document.getElementById('cs-s3'),
+        document.getElementById('cs-cta'),
+      ];
+
+      // Helper to position the Excel green selector over column ('B' or 'C') & row (2..9)
+      // Table header height = 36px, each row = 46px; col widths: idx=52, A=422, B=236, C=214
+      function setActiveCell(col, rowNum, visible = true) {
+        if (!visible) {
+          elActiveRing.style.opacity = '0';
+          return;
+        }
+        elActiveRing.style.opacity = '1';
+        const left = col === 'B' ? 52 + 422 : col === 'C' ? 52 + 422 + 236 : 52;
+        const width = col === 'B' ? 236 : col === 'C' ? 214 : 422;
+        const top = 36 + (rowNum - 1) * 46;
+        elActiveRing.style.left = `${left}px`;
+        elActiveRing.style.top = `${top}px`;
+        elActiveRing.style.width = `${width}px`;
+        elActiveRing.style.height = `46px`;
+        elNameBox.textContent = `${col}${rowNum}`;
+      }
+
+      function renderFrame(t) {
+        // 1. Virtual Camera Rig (stay strictly inside SAFE-X 70..1010 & above y=1000!)
+        const cam = cameraRig(t, [
+          { t: 0.0,  x: 0, y: 0,  scale: 1.0 },
+          { t: 6.7,  x: 0, y: 0,  scale: 1.0 },
+          { t: 7.6,  x: 0, y: -6, scale: 1.01 },
+          { t: 10.9, x: 0, y: -6, scale: 1.01 },
+          { t: 11.5, x: 0, y: 0,  scale: 1.0 },
+          { t: 20.8, x: 0, y: 0,  scale: 1.0 },
+        ]);
+
+        // Deterministic micro-shake right when "❌ STOP CARA INI!" slams at 1.75s
+        let shakeX = 0;
+        let shakeY = 0;
+        if (t >= T.stopStamp && t < T.stopStamp + 0.35) {
+          const decay = 1 - prog(t, T.stopStamp, T.stopStamp + 0.35);
+          shakeX = Math.sin((t - T.stopStamp) * 95) * 14 * decay;
+          shakeY = Math.cos((t - T.stopStamp) * 80) * 10 * decay;
+        }
+        elCamera.style.transform = `translate3d(${(cam.x + shakeX).toFixed(1)}px, ${(cam.y + shakeY).toFixed(1)}px, 0) scale(${cam.scale.toFixed(4)})`;
+
+        // 2. Top Status Pill & Timer
+        if (t < T.solutionStart) {
+          elModePill.className = 'mode-pill danger';
+          elModePillText.textContent = 'CARA MANUAL · KETIK SATU-SATU';
+          elTimerChip.className = 'timer-chip danger mono';
+          const mins = Math.min(45, Math.floor(lerp(1, 45, easeOutCubic(prog(t, 0.0, T.stopStamp)))));
+          const secs = t < T.stopStamp ? Math.floor((t * 37) % 60) : 0;
+          elTimerVal.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        } else if (t < T.flashFillBStart) {
+          elModePill.className = 'mode-pill excel';
+          elModePillText.textContent = 'TRIK FLASH FILL · 0 RUMUS';
+          elTimerChip.className = 'timer-chip mono';
+          elTimerVal.textContent = '00:00';
+        } else {
+          elModePill.className = 'mode-pill excel';
+          elModePillText.textContent = 'FLASH FILL AKTIF · OTOMATIS';
+          elTimerChip.className = 'timer-chip success mono';
+          const secVal = lerp(0.0, 2.0, easeOutCubic(prog(t, T.flashFillBStart, T.successShow)));
+          elTimerVal.textContent = `00:0${Math.min(2, Math.round(secVal))}`;
+        }
+
+        // 3. Step Strip States
+        elStep1.className = 'step-chip';
+        elStep2.className = 'step-chip';
+        elStep3.className = 'step-chip';
+        if (t >= T.step1Start && t < T.step2Start) {
+          elStep1.className = 'step-chip active';
+        } else if (t >= T.step2Start && t < T.flashFillBStart + 0.8) {
+          elStep1.className = 'step-chip done';
+          elStep2.className = 'step-chip active';
+        } else if (t >= T.flashFillBStart + 0.8) {
+          elStep1.className = 'step-chip done';
+          elStep2.className = 'step-chip done';
+          elStep3.className = 'step-chip active';
+        }
+
+        // 4. Red STOP Stamp (1.75s - 3.1s)
+        if (t >= T.stopStamp && t < T.solutionStart + 0.25) {
+          const sp = spring(t, T.stopStamp, { stiffness: 280, damping: 18 });
+          const fadeOut = 1 - prog(t, T.solutionStart - 0.15, T.solutionStart + 0.2);
+          const scale = lerp(2.1, 1.0, clamp(sp, 0, 1.25));
+          elStopStamp.style.opacity = (clamp(sp * 2.5, 0, 1) * fadeOut).toFixed(3);
+          elStopStamp.style.transform = `rotate(-7deg) scale(${scale.toFixed(3)})`;
+        } else {
+          elStopStamp.style.opacity = '0';
+        }
+
+        // 5. Spreadsheet Cell Contents & Active Selector
+        const blinkCaret = Math.floor(t * 2.6) % 2 === 0;
+        for (let i = 0; i < ROWS.length; i++) {
+          const rowNum = i + 2;
+          const cellB = document.getElementById(`cell-b-${rowNum}`);
+          const cellC = document.getElementById(`cell-c-${rowNum}`);
+          cellB.style.background = '#FFFFFF';
+          cellC.style.background = '#FFFFFF';
+          cellB.innerHTML = '';
+          cellC.innerHTML = '';
+        }
+
+        if (t < T.solutionStart) {
+          // Beat 1: Painful slow manual typing in B2
+          setActiveCell('B', 2, true);
+          const typedSlow = typewriter('Monkey D. Luf', prog(t, 0.25, T.stopStamp - 0.15));
+          document.getElementById('cell-b-2').innerHTML = `${typedSlow}${blinkCaret ? '<span class="caret-bar"></span>' : ''}`;
+          elFxInput.textContent = typedSlow;
+          elRowBadge.className = 'row-counter-badge mono';
+          elRowBadge.textContent = '1 / 500 baris (manual...)';
+        } else if (t < T.step1Start) {
+          // Beat 2: Clean reset ready for trick
+          setActiveCell('B', 2, true);
+          elFxInput.textContent = '';
+          elRowBadge.className = 'row-counter-badge mono';
+          elRowBadge.textContent = '500 baris siap dipisah';
+        } else if (t < T.enterPress) {
+          // Beat 3a: Type 1 clean example in B2
+          setActiveCell('B', 2, true);
+          const typed = typewriter(ROWS[0].name, prog(t, T.typeStart, T.typeEnd));
+          const showCaret = t < T.typeEnd + 0.3 && blinkCaret;
+          document.getElementById('cell-b-2').innerHTML = `${typed}${showCaret ? '<span class="caret-bar"></span>' : ''}`;
+          document.getElementById('cell-b-2').style.background = '#F0FDF4';
+          elFxInput.textContent = typed;
+          elRowBadge.className = 'row-counter-badge mono';
+          elRowBadge.textContent = 'Contoh 1 baris diisi';
+        } else if (t < T.flashFillBStart) {
+          // Beat 3b / 4a: Enter pressed -> active cell moves cleanly down to B3
+          setActiveCell('B', 3, true);
+          document.getElementById('cell-b-2').textContent = ROWS[0].name;
+          elFxInput.textContent = '';
+          elRowBadge.className = 'row-counter-badge mono';
+          elRowBadge.textContent = 'Siap tekan Ctrl + E';
+        } else {
+          // Beat 4b: Flash Fill ZIP down Column B, then Column C!
+          document.getElementById('cell-b-2').textContent = ROWS[0].name;
+          setActiveCell('B', 3, t < T.flashFillCStart);
+
+          for (let i = 1; i < ROWS.length; i++) {
+            const rowNum = i + 2;
+            const startT = T.flashFillBStart + (i - 1) * 0.11;
+            if (t >= startT) {
+              const cellB = document.getElementById(`cell-b-${rowNum}`);
+              cellB.textContent = ROWS[i].name;
+              const flash = 1 - prog(t, startT, startT + 0.55);
+              if (flash > 0.01) {
+                cellB.style.background = `rgba(134, 239, 172, ${(flash * 0.65).toFixed(3)})`;
+              }
+            }
+          }
+
+          // Column C (No. HP) also zips cleanly right after
+          if (t >= T.flashFillCStart) {
+            setActiveCell('C', 2, false);
+            for (let i = 0; i < ROWS.length; i++) {
+              const rowNum = i + 2;
+              const startC = T.flashFillCStart + i * 0.09;
+              if (t >= startC) {
+                const cellC = document.getElementById(`cell-c-${rowNum}`);
+                cellC.textContent = ROWS[i].phone;
+                const flashC = 1 - prog(t, startC, startC + 0.5);
+                if (flashC > 0.01) {
+                  cellC.style.background = `rgba(134, 239, 172, ${(flashC * 0.65).toFixed(3)})`;
+                }
+              }
+            }
+          }
+
+          elFxInput.textContent = '⚡ Flash Fill Applied (0 Rumus)';
+          const rowsFilled = Math.round(lerp(1, 500, easeOutCubic(prog(t, T.flashFillBStart, T.successShow))));
+          elRowBadge.className = 'row-counter-badge lit mono';
+          elRowBadge.textContent = `✓ ${rowsFilled} / 500 baris rapi!`;
+        }
+
+        // 6. Tactile 3D Keycaps Dock (Enter at 8.7–10.6s, Ctrl+E at 10.7–15.0s)
+        if (t >= T.enterShow && t < T.step2Start) {
+          const sp = spring(t, T.enterShow, { stiffness: 240, damping: 18 });
+          const fadeOut = 1 - prog(t, T.step2Start - 0.25, T.step2Start);
+          elKeyDock.style.opacity = (clamp(sp, 0, 1) * fadeOut).toFixed(3);
+          elKeyDock.style.transform = `translateY(${lerp(28, 0, clamp(sp, 0, 1)).toFixed(1)}px)`;
+          elKeyRowEnter.style.display = 'flex';
+          elKeyRowCtrlE.style.display = 'none';
+          elKeyCaption.textContent = 'Tekan Enter untuk turun ke sel B3';
+          const isPressed = t >= T.enterPress && t < T.enterPress + 0.45;
+          elKeyEnter.className = isPressed ? 'keycap wide pressed' : 'keycap wide';
+        } else if (t >= T.step2Start && t < T.successShow) {
+          const sp = spring(t, T.step2Start, { stiffness: 240, damping: 18 });
+          const fadeOut = 1 - prog(t, T.successShow - 0.28, T.successShow);
+          elKeyDock.style.opacity = (clamp(sp, 0, 1) * fadeOut).toFixed(3);
+          elKeyDock.style.transform = `translateY(${lerp(28, 0, clamp(sp, 0, 1)).toFixed(1)}px)`;
+          elKeyRowEnter.style.display = 'none';
+          elKeyRowCtrlE.style.display = 'flex';
+          elKeyCaption.textContent = t >= T.ctrlEPress
+            ? '⚡ Flash Fill aktif! Semua baris otomatis terpisah'
+            : 'Tekan bersamaan: Ctrl + E di keyboard';
+          const isPressed = t >= T.ctrlEPress && t < T.ctrlEPress + 1.0;
+          elKeyCtrl.className = isPressed ? 'keycap pressed' : 'keycap';
+          elKeyE.className = isPressed ? 'keycap pressed' : 'keycap';
+        } else {
+          elKeyDock.style.opacity = '0';
+        }
+
+        // 7. Success Banner (15.2s - 17.6s)
+        if (t >= T.successShow && t < T.cheatSheetStart + 0.2) {
+          const sp = spring(t, T.successShow, { stiffness: 240, damping: 18 });
+          const fadeOut = 1 - prog(t, T.cheatSheetStart - 0.15, T.cheatSheetStart + 0.15);
+          elSuccessBanner.style.opacity = (clamp(sp, 0, 1) * fadeOut).toFixed(3);
+          elSuccessBanner.style.transform = `translateY(${lerp(32, 0, clamp(sp, 0, 1)).toFixed(1)}px) scale(${lerp(0.95, 1, clamp(sp, 0, 1)).toFixed(3)})`;
+          elSuccTitle.textContent = '500 Baris Rapi Otomatis!';
+        } else {
+          elSuccessBanner.style.opacity = '0';
+        }
+
+        // 8. Beat 5: Cheat Sheet Card (17.6s - 22.5s)
+        if (t >= T.cheatSheetStart) {
+          const pIn = easeOutCubic(prog(t, T.cheatSheetStart, T.cheatSheetStart + 0.45));
+          elCheatLayer.style.opacity = pIn.toFixed(3);
+          const cardSp = spring(t, T.cheatSheetStart, { stiffness: 210, damping: 19 });
+          elCsCard.style.transform = `translateY(${lerp(48, 0, clamp(cardSp, 0, 1)).toFixed(1)}px) scale(${lerp(0.94, 1, clamp(cardSp, 0, 1)).toFixed(3)})`;
+
+          elCsSteps.forEach((stepEl, idx) => {
+            const st = T.cheatSheetStart + 0.25 + idx * 0.22;
+            const sProg = easeOutCubic(prog(t, st, st + 0.35));
+            stepEl.style.opacity = sProg.toFixed(3);
+            stepEl.style.transform = `translateX(${lerp(-24, 0, sProg).toFixed(1)}px)`;
+          });
+        } else {
+          elCheatLayer.style.opacity = '0';
+        }
+      }
+
+      // Expose deterministic frame hook for render.mjs
+      window.renderFrame = renderFrame;
+      window.SCENE_DURATION = T.duration;
+
+      // Render initial frame at t = 0
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>

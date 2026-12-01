@@ -6,7 +6,8 @@
     "sfxDir": "sfx",
     "python": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Scripts\\python.exe",
     "whisperModelsDir": "models",
-    "mptTasksDir": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\storage\\tasks"
+    "mptTasksDir": "D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\storage\\tasks",
+    "soloBuilderSharedDriveDir": "G:\\My Drive\\File Latihan Admin - Dhana"
   },
   "whisper": {
     "defaultModel": "base",

@@ -34,6 +34,7 @@ function parseArgs() {
     scene: path.join(__dirname, 'scenes', 'part1-adminpro.html'),
     out: path.join(__dirname, 'output', 'Part1_AdminPRO_Clean_9x16.mp4'),
     previewDir: '',
+    sfxOut: '',
     fps: CONFIG.video.fps || 30,
     duration: 23.0,
     width: CONFIG.video.width || 1080,
@@ -47,6 +48,7 @@ function parseArgs() {
     if (a === '--scene') opts.scene = path.resolve(args[++i]);
     else if (a === '--out') opts.out = path.resolve(args[++i]);
     else if (a === '--preview-dir') opts.previewDir = path.resolve(args[++i]);
+    else if (a === '--sfx-out') opts.sfxOut = path.resolve(args[++i]);
     else if (a === '--fps') opts.fps = Number(args[++i]);
     else if (a === '--duration') opts.duration = Number(args[++i]);
     else if (a === '--width') opts.width = Number(args[++i]);
@@ -242,6 +244,7 @@ function buildLayoutQaScript(sz) {
     const nodes = document.querySelectorAll('body *');
     for (const el of nodes) {
       if (el.id === '__studio-guides' || el.closest('#__studio-guides')) continue;
+      if (el.getAttribute('data-qa-ignore') === '1' || el.closest('[data-qa-ignore="1"]')) continue;
       // Only check leaf-like text elements to avoid flagging large background containers
       let hasDirectText = false;
       for (const ch of el.childNodes) {
@@ -315,6 +318,23 @@ async function main() {
       awaitPromise: true,
     });
     await new Promise((r) => setTimeout(r, 250));
+
+    // Export declarative visual SFX cues from window.__sfx (StudioEngine.defineSfx / OfficeDirector)
+    const sfxRes = await cdp.send('Runtime.evaluate', {
+      expression: `Array.isArray(window.__sfx) ? window.__sfx : []`,
+      returnByValue: true,
+    });
+    const sceneSfx = Array.isArray(sfxRes?.result?.value) ? sfxRes.result.value : [];
+    if (sceneSfx.length > 0) {
+      const sfxTarget =
+        opts.sfxOut ||
+        (opts.previewOnly
+          ? path.join(previewDir, 'sfx-cues.json')
+          : opts.out.replace(/\.mp4$/i, '.sfx.json'));
+      fs.mkdirSync(path.dirname(sfxTarget), { recursive: true });
+      fs.writeFileSync(sfxTarget, JSON.stringify(sceneSfx, null, 2), 'utf8');
+      console.log(`[Render] Exported ${sceneSfx.length} visual SFX cue(s) -> ${sfxTarget}`);
+    }
 
     if (opts.previewOnly) {
       if (opts.guides) {

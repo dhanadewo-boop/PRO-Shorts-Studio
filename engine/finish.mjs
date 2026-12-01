@@ -110,6 +110,7 @@ function parseArgs() {
     autoSfx: true,          // auto soft whoosh at B-Roll -> HTML transition
     replaces: [],           // { start, end, zoom, offsetY, clip }
     sfx: [],                // { time, name, vol, file }
+    sfxFile: '',            // optional JSON array of [{ time, name, vol }] exported by render.mjs
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -151,6 +152,34 @@ function parseArgs() {
     } else if (a === '--sfx') {
       const fx = parseSfxSpec(args[++i]);
       if (fx) opts.sfx.push(fx);
+    } else if (a === '--sfx-file') {
+      opts.sfxFile = args[++i] ? path.resolve(args[i]) : '';
+    }
+  }
+
+  // Load visual-synced SFX cues from --sfx-file OR auto-sidecar <video>.sfx.json (when no manual --sfx given)
+  const autoSidecar = opts.video ? opts.video.replace(/\.mp4$/i, '.sfx.json') : '';
+  const sfxJsonPath = opts.sfxFile || (opts.sfx.length === 0 && autoSidecar && fs.existsSync(autoSidecar) ? autoSidecar : '');
+  if (sfxJsonPath && fs.existsSync(sfxJsonPath)) {
+    try {
+      const raw = JSON.parse(fs.readFileSync(sfxJsonPath, 'utf8').replace(/^\uFEFF/, ''));
+      const list = Array.isArray(raw) ? raw : [];
+      let loaded = 0;
+      for (const item of list) {
+        const time = Math.max(0, Number(item.time) || 0);
+        const name = String(item.name || '').trim();
+        const vol = Math.max(0.05, Math.min(1.5, Number(item.vol ?? 0.45)));
+        const file = resolveSfxPath(name);
+        if (file) {
+          opts.sfx.push({ time, name, vol, file });
+          loaded++;
+        }
+      }
+      if (loaded > 0) {
+        console.log(`[Finish] Loaded ${loaded} visual-synced SFX cue(s) from ${path.basename(sfxJsonPath)}`);
+      }
+    } catch (e) {
+      console.warn(`[Finish] Failed reading sfx file ${sfxJsonPath}:`, e.message);
     }
   }
 

@@ -5,7 +5,7 @@
 > 2. Melakukan **live-scan** ke `scenes/`, `output/`, dan `channels/solo-builder/`.
 > 3. Menambahkan 1 baris baru di tabel Episode setiap kali episode baru disetujui/diproduksi.
 >
-> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 22 Nov 2026`, Halaman `Dhana` / `Solo Builder`, 33 Reels, Total `24.749 views`, `34 saves`, `87 komentar`, `0 shares`).
+> **Sumber Analitik Terakhir:** Meta/FB Reels Export (`21 Okt – 30 Nov 2026`, Halaman `Dhana` / `Solo Builder`, 51 Reels, Total `29.841 views`, `37 saves`, `0 shares`, AVD 10 reel terakhir `5.07s` akibat banner blindness template dark-mode identik). Mulai **`video-41` (`v0.6`)**, arah konten resmi pivot ke **Tutorial Admin Praktis (100% Motion Graphic HTML — 4 Set Visual Light-Mode)**.
 
 ---
 
@@ -88,28 +88,42 @@
 | 38 | 28 Nov 2026 | `video-38-pecah-excel-otomatis` | Pilar A | `short` (20.4s) | **Selesai & Publish (Sabtu Slot 2 `19.00 WIB` — Tetap)** | Pecah 1 File Excel Gabungan Jadi Laporan per Cabang/Sales 1 Klik: masukkan 1 file ratusan baris campur → 1 klik Pisah per Area → 2 detik langsung jadi 5 file Excel rapi lengkap total omset per cabang tanpa angka meleset (**Mode B** `0.0–4.3s` B-roll + Demo HTML `_lib v2`) |
 | 39 | 29 Nov 2026 | `video-39-auto-slip-gaji-wa` | Pilar A/B | `short` (21.8s) | **Selesai & Publish (Minggu — H-1 Gajian)** | Hitung Lembur & Kirim Slip Gaji PDF Privat ke WA Karyawan 1 Klik: masukkan data absen bulanan → klik Proses → gaji, lembur & potongan terhitung otomatis + PDF slip gaji terkirim privat ke WA 30 karyawan dalam 8 detik tanpa salah orang (**Mode B** `0.0–3.7s` B-roll + Demo HTML `_lib v2`) |
 | 40 | 30 Nov 2026 | `video-40-sistem-multi-cabang` | Pilar B/Enterprise | `short` (~22s) | **Produksi (`v0.5` #1 — Senin 19:00 WIB)** | Kloning Sistem Mandiri per Cabang Baru Tanpa Lisensi Puluhan Juta: 1 klik aktifkan cabang baru (`Cabang Water 7`) → langsung punya email faktur, arsip Google Drive, & Bot WA mandiri terpisah aman, namun semua cabang tetap terpantau dari 1 layar PC kantor (**Mode B** POV PC kantor + Demo HTML `_lib v2` + `earshot` SFX) |
+| 41 | 01 Des 2026 | `video-41-excel-pisah-data-ctrl-e` | Pilar 1 (Excel) | `short` (20.7s) | **Selesai & Siap Publish (`v0.6` Pilot #1 — Selasa 19:00 WIB)** | Pisah Nama & Nomor HP 500 Baris di Excel dalam 2 Detik Tanpa Rumus (`Ctrl + E` / Flash Fill): Hook `❌ STOP CARA INI` → ketik 1 contoh + tekan `Enter ↵` → tekan `Ctrl + E` → 500 baris otomatis terpisah + Kartu Cheat Sheet `🔖 SAVE & SHARE` (**Mode A** 100% Motion Graphic HTML Light-Mode, 0% kamera/OBS, Caption Pill gelap + 9 SFX) |
 
 ---
 
-## 4. Bank Pilar Ide Segar (Data-Driven, 0% Duplikat)
+## 4. Bank Ide Tutorial Admin Kantor Segar (`v0.6.1` — Excel, Word, PPT, PDF + File Latihan Gratis)
 
-Saat brainstorm episode baru setelah Part 2–4, prioritaskan 4 pilar ini (diselaraskan dengan data pemenang 5.9K & 2.2K views):
+Mulai `video-41` (`1 Des 2026`), seluruh ide baru diprioritaskan dari **4 Pilar Aplikasi Kantor Tradisional** (berbagi ilmu nyata admin kantoran, gratis file latihan di `_shared-files/` untuk memicu **Save, Share, & Komen `"MAU"`**):
 
-### Pilar A — Masalah File, Foto & Chat Grup Berantakan *(Terbukti #1: 5.9K views, 10 saves)*
-* **Tarik PDF Faktur Pajak dari Email Otomatis:** 100 email faktur pajak masuk → auto-download, rename sesuai nomor invoice, kirim massal ke customer.
-* **Rename & Arsip Massal PDF/Bukti Transfer:** folder *Downloads* penuh `IMG_8492.jpg` → 1 klik semua berubah jadi `2026-11-20_CV-GrandLine_INV048.pdf`.
-* **Anti-Hilang Bukti Transfer di Grup WA:** sales kirim foto bukti transfer → bot langsung baca/catat & arsipkan per toko.
+### Pilar 1 — Microsoft Excel: Trik Cepat & Mini-Template (50% — Output `.xlsx` 3-Tab `Latihan | Jawaban | Langkah`)
+* **Jadwal Shift Kerja Bergilir Otomatis & Warna-Warni (`INDEX + MOD` + Conditional Formatting):** `[Full-Screen Excel]` — ganti 1 tanggal mulai → seluruh jadwal Pagi/Siang/Malam/Libur bergeser & berubah warna otomatis! *(Kandidat Slot Emas Weekend)*
+* **Monitoring Stok Menipis & Tagihan Jatuh Tempo Otomatis Merah (Conditional Formatting + `IF`):** `[Full-Screen Excel]` — angka stok turun `< 10` atau lewat tanggal jatuh tempo → 1 baris penuh langsung menyala merah & status berubah `"RESTOCK!"` / `"TELAT"`.
+* **Hapus Ratusan Baris Kosong Sekaligus Tanpa Klik Satu-Satu (`Ctrl + G` → Blanks):** `[Full-Screen Excel]` — blok tabel → `Ctrl + G` → Special → Blanks → `Ctrl + -` → semua baris bolong hilang dalam 3 detik.
+* **Cek Data Ganda / Dobel Input dari 2 Laporan dalam 3 Klik:** `[Full-Screen Excel]` — Highlight Duplicate Values → nomor invoice/SKU dobel langsung menyala merah.
+* **Buku Kas Harian Saldo Berjalan Otomatis + Warna Masuk/Keluar:** `[Full-Screen Excel]` — isi kolom Masuk/Keluar → saldo otomatis terhitung rapi dan baris kosong tidak menampilkan angka berulang (`IF`).
+* **Bikin Dropdown Pilihan Nama Barang / Status Biar Tim Nggak Salah Ketik (Data Validation):** `[Full-Screen Excel]` — cegah laporan kacau karena typo (`PT ABC` vs `PT. ABC`).
+* **Rapikan Tulisan Besar-Kecil & Spasi Berantakan Massal (`=PROPER(TRIM(...))`):** `[Full-Screen Excel]` — ubah `"  budi   SANTOSO  "` jadi `"Budi Santoso"` otomatis.
+* **Print Tabel Excel Lebar Biar Nggak Kepotong Jadi 2 Halaman (Fit All Columns on One Page + Repeat Header Rows):** `[Full-Screen Excel]` — masalah klasik admin tiap mau print laporan buat bos!
 
-### Pilar B — Masalah Bos, Sales & Approval Lapangan *(Terbukti #2: 2.2K views)*
-* **Deteksi Pelanggan Over-Limit Sebelum Barang Jalan:** order masuk saat piutang jebol → sistem otomatis kunci & kirim tombol Approve/Tolak ke WA bos.
-* **Laporan Pagi Otomatis ke WA Bos Jam 08.00:** tanpa admin bikin rangkuman manual, tiap pagi omset & jatuh tempo terkirim sendiri.
-* **Cek Stok / Harga Cepat untuk Sales di Jalan:** sales tidak perlu spam telepon admin, cukup chat bot.
+### Pilar 2 — Microsoft Word: Surat, Laporan & Dokumen Kantor (20% — Output `.docx` + `.xlsx`)
+* **Titik Dua (`:`) Surat Resmi Lurus Rapi Tanpa Spasi Berantakan (Tab Stop):** `[Full-Screen Word]` — klik penggaris atas (Ruler) → tekan `Tab` → semua titik dua sejajar sempurna dalam 5 detik.
+* **Bikin 100 Surat Undangan / Slip / Sertifikat Sekaligus dari Excel (Mail Merge):** `[Full-Screen Word + Excel]` — hubungkan 1 template surat Word ke daftar nama Excel → 100 surat langsung jadi otomatis!
+* **Header Tabel Word Muncul Otomatis di Halaman Berikutnya (Repeat Header Rows):** `[Full-Screen Word]` — tabel panjang pindah halaman nggak perlu copy-paste judul kolom manual lagi.
+* **Daftar Isi Otomatis Tanpa Ketik Titik-Titik Manual (Heading + Table of Contents):** `[Full-Screen Word]` — nomor halaman berubah tinggal 1 klik *Update Table*.
+* **Nomor Halaman Beda Format (Romawi `i, ii` di Awal → Angka `1, 2` di Isi — Section Break):** `[Full-Screen Word]` — trik wajib laporan resmi & proposal.
 
-### Pilar C — Tooling Kreator & Build-in-Public Nyata *(Sudut Pandang Unik Baru)*
-* **Bikin Pengganti CapCut Sendiri (0% Langganan):** bangun **PRO-Shorts-Studio** (Node + FFmpeg + Whisper Lokal + React) untuk auto-caption kuning & thumbnail otomatis dari admin lulusan SMA!
-* **Bikin Video Animasi Tanpa After Effects:** kode HTML sederhana berubah jadi video 9:16 mulus pakai Headless Chrome.
+### Pilar 3 — PDF: Arsip & Dokumen Resmi Kantor (15% — Output `.pdf` / `.xlsx`)
+* **Ubah Tabel di File PDF Jadi Tabel Excel Rapi Tanpa Ketik Ulang (Excel Data → Get Data → From PDF):** `[Full-Screen Excel + PDF]` — fitur bawaan Excel yang banyak admin belum tahu!
+* **Ubah File Word/Excel Jadi PDF Rapi Tanpa Format Geser + Password Proteksi:** `[Full-Screen Word/PDF]` — simpan PDF resmi siap kirim ke bos/klien.
+* **Bersihkan & Tempel Tanda Tangan di Word/PDF Biar Nggak Ada Kotak Abu-Abu (Remove Background / Set Transparent Color):** `[Full-Screen Word/PDF]` — tanda tangan foto kertas langsung menyatu bersih di surat resmi!
 
-### Pilar D — Storytelling & Edukasi VibeCoding Jujur *(Terbukti #4: +2.8x distribusi, 25 komen)*
-* **Cara Saya Cek Kode AI Supaya Data Kantor Tidak Rusak** *(janji lanjutan dari Reel 29 Okt yang belum sempat dibuat!)*
-* **Kenapa Sistem Buatan Sendiri Bisa Lebih Enak dari Software Mahal:** pas 100% dengan alur kerja kantor sendiri.
-* **Dari 1 File Excel Error → Jadi 4 Platform Terhubung** (story recap perjalanan 1 bulan).
+### Pilar 4 — Microsoft PowerPoint / PPT: Laporan & Presentasi ke Bos (15% — Output `.pptx` + `.xlsx`)
+* **Grafik Excel Nyambung Otomatis ke Slide PPT (Paste Link):** `[Full-Screen Excel + PPT]` — tiap bulan cukup update angka di Excel, grafik di slide presentasi bos ikut berubah otomatis!
+* **Ratakan Kotak & Ikon Slide Berantakan dalam 2 Klik (Align & Distribute):** `[Full-Screen PPT]` — ubah slide berantakan jadi rapi selevel desainer dalam 5 detik.
+* **Bikin Slide Laporan Bulanan Profesional Pakai Transisi Morph (Zoom Fokus Angka Penting):** `[Full-Screen PPT]` — cara simpel bikin presentasi laporan bulanan kelihatan mahal di depan bos.
+
+---
+
+### Arsip Ide Lama (`v0.4` — PRO-System / Showcase, Ditahan Dulu)
+*(Pilar A/B/C/D lama disimpan sebagai arsip; tidak dipakai dulu selama fase berbagi ilmu Tutorial Kantor `v0.6.1` kecuali diminta user.)*
