@@ -3,8 +3,9 @@
  * Short-Form VO Generator via ElevenLabs API (Daily Psychology & Solo Builder)
  *
  * Features:
- * 1. Uses local `elevenlabs-key.local.json` (`voices.mahaputra` by default).
- * 2. DRY-RUN by default (0 credits): shows exact character count, voice, speed, and target output.
+ * 1. Uses local `elevenlabs-key.local.json` with automatic multi-account routing per channel (`channelAccounts`)
+ *    or manual `--account el1|el2` override (`voices.mahaputra` by default).
+ * 2. DRY-RUN by default (0 credits): shows exact character count, account, voice, speed, and target output.
  *    Pass `--run` to actually call ElevenLabs API.
  * 3. Automatically skips existing VO unless `--force` is passed.
  * 4. Automatically trims dead silence at start (0.00s instant voice) & end (tight for seamless loop).
@@ -14,6 +15,7 @@
  *   node tools/gen-short-vo.mjs --ep channels/daily-psychology/video-47-swearing-hypoalgesia
  *   node tools/gen-short-vo.mjs --ep channels/daily-psychology/video-47-swearing-hypoalgesia --speed 1.09 --run
  *   node tools/gen-short-vo.mjs --ep channels/solo-builder/video-36-auto-tagih-jatuh-tempo --speed 1.03 --run
+ *   node tools/gen-short-vo.mjs --ep channels/solo-builder/video-36-auto-tagih-jatuh-tempo --account el1 --run
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,6 +33,7 @@ function parseArgs(argv) {
     run: false,
     force: false,
     voice: 'mahaputra',
+    account: '',
     lang: 'id',
     speed: null,
     skipAlign: false,
@@ -42,6 +45,7 @@ function parseArgs(argv) {
     else if (a === '--run') opts.run = true;
     else if (a === '--force') opts.force = true;
     else if (a === '--voice') opts.voice = String(argv[++i] || 'mahaputra').trim().toLowerCase();
+    else if (a === '--account') opts.account = String(argv[++i] || '').trim().toLowerCase();
     else if (a === '--lang') opts.lang = String(argv[++i] || 'id').trim().toLowerCase();
     else if (a === '--speed') opts.speed = Number(argv[++i]);
     else if (a === '--skip-align') opts.skipAlign = true;
@@ -50,14 +54,54 @@ function parseArgs(argv) {
   return opts;
 }
 
-function loadVoiceConfig(voiceProfile, speedOverride) {
+function resolveApiKey(fileCfg, epDir = '', accountOverride = '') {
+  if (process.env.ELEVENLABS_API_KEY) {
+    return {
+      accountName: 'env',
+      apiKey: String(process.env.ELEVENLABS_API_KEY).trim(),
+    };
+  }
+
+  const accounts = fileCfg.accounts && typeof fileCfg.accounts === 'object' ? fileCfg.accounts : {};
+
+  // Prioritas 1: Override manual via --account el1 / --account el2
+  if (accountOverride) {
+    if (!accounts[accountOverride]) {
+      throw new Error(`Account "${accountOverride}" not found in elevenlabs-key.local.json -> accounts`);
+    }
+    return {
+      accountName: accountOverride,
+      apiKey: String(accounts[accountOverride]).trim(),
+    };
+  }
+
+  // Prioritas 2: Auto-detect dari path folder --ep berdasarkan channelAccounts
+  const normPath = String(epDir || '').toLowerCase().replace(/\\/g, '/');
+  const routing = fileCfg.channelAccounts && typeof fileCfg.channelAccounts === 'object' ? fileCfg.channelAccounts : {};
+  for (const [channelSlug, accName] of Object.entries(routing)) {
+    if (normPath.includes(channelSlug.toLowerCase()) && accounts[accName]) {
+      return {
+        accountName: accName,
+        apiKey: String(accounts[accName]).trim(),
+      };
+    }
+  }
+
+  // Fallback ke apiKey utama
+  return {
+    accountName: 'default',
+    apiKey: String(fileCfg.apiKey || '').trim(),
+  };
+}
+
+function loadVoiceConfig(voiceProfile, speedOverride, epDir = '', accountOverride = '') {
   if (!fs.existsSync(KEY_FILE)) {
     throw new Error(`Missing ${KEY_FILE}`);
   }
   const fileCfg = JSON.parse(fs.readFileSync(KEY_FILE, 'utf8').replace(/^\uFEFF/, ''));
   const voices = fileCfg.voices || {};
   const profile = voices[voiceProfile] || {};
-  const apiKey = String(process.env.ELEVENLABS_API_KEY || fileCfg.apiKey || '').trim();
+  const { accountName, apiKey } = resolveApiKey(fileCfg, epDir, accountOverride);
   const voiceId = String(profile.voiceId || fileCfg.voiceId || '').trim();
   const modelId = String(profile.modelId || fileCfg.modelId || 'eleven_multilingual_v2').trim();
   const voiceSettings = {
@@ -69,7 +113,7 @@ function loadVoiceConfig(voiceProfile, speedOverride) {
   if (Number.isFinite(speedOverride) && speedOverride >= 0.7 && speedOverride <= 1.2) {
     voiceSettings.speed = Number(speedOverride.toFixed(2));
   }
-  return { apiKey, voiceProfile, voiceId, modelId, voiceSettings };
+  return { accountName, apiKey, voiceProfile, voiceId, modelId, voiceSettings };
 }
 
 function probeDuration(filePath) {
@@ -108,7 +152,7 @@ function trimSilence(audioPath, { keepLead = 0.01, keepTrail = 0.04, noiseDb = '
   const af = `afade=t=in:st=0:d=0.008,afade=t=out:st=${fadeOutSt.toFixed(3)}:d=0.015`;
   const res = spawnSync(FFMPEG, ['-y', '-v', 'error', '-i', audioPath, '-ss', cutStart.toFixed(3), '-to', trimEnd.toFixed(3), '-af', af, '-c:a', 'libmp3lame', '-b:a', '192k', tmpOut], { encoding: 'utf8' });
   if (res.status !== 0 || !fs.existsSync(tmpOut)) {
-    try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch {}
+    try { if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut); } catch { }
     throw new Error(`Silence trim failed: ${(res.stderr || '').slice(-300)}`);
   }
   fs.renameSync(tmpOut, audioPath);
@@ -162,7 +206,7 @@ function alignVo(mp3Path, scriptPath, outJson, lang) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.eps.length) {
-    console.error('Usage: node tools/gen-short-vo.mjs --ep <dir> [--ep <dir2> ...] [--voice mahaputra] [--speed 1.09] [--run] [--force]');
+    console.error('Usage: node tools/gen-short-vo.mjs --ep <dir> [--ep <dir2> ...] [--voice mahaputra] [--account el1|el2] [--speed 1.09] [--run] [--force]');
     process.exit(1);
   }
 
@@ -180,7 +224,8 @@ async function main() {
     const isDp = epDir.toLowerCase().includes('daily-psychology');
     const defaultSpeed = isDp ? 1.09 : 1.04;
     const speed = opts.speed ?? defaultSpeed;
-    const cfg = loadVoiceConfig(opts.voice, speed);
+    const cfg = loadVoiceConfig(opts.voice, speed, epDir, opts.account);
+    const keyHint = cfg.apiKey ? `...${cfg.apiKey.slice(-4)}` : 'MISSING';
 
     const assetsDir = path.join(epDir, 'assets');
     fs.mkdirSync(assetsDir, { recursive: true });
@@ -188,7 +233,7 @@ async function main() {
     const exists = fs.existsSync(outMp3);
     const words = text.split(/\s+/).filter(Boolean).length;
 
-    console.log(`\n[${slug}] ${words} words | ${text.length} chars | voice=${cfg.voiceProfile} (${cfg.voiceId}) | model=${cfg.modelId} | speed=${cfg.voiceSettings.speed ?? 1.0}x`);
+    console.log(`\n[${slug}] ${words} words | ${text.length} chars | account=${cfg.accountName} (${keyHint}) | voice=${cfg.voiceProfile} (${cfg.voiceId}) | model=${cfg.modelId} | speed=${cfg.voiceSettings.speed ?? 1.0}x`);
     console.log(`  Output: ${outMp3} ${exists ? '(EXISTS)' : '(NEW)'}`);
 
     if (!opts.run) {
@@ -200,8 +245,8 @@ async function main() {
     }
 
     if (!exists || opts.force) {
-      if (!cfg.apiKey) throw new Error('ELEVENLABS_API_KEY missing in elevenlabs-key.local.json');
-      console.log('  -> Calling ElevenLabs API...');
+      if (!cfg.apiKey) throw new Error(`API key missing for account "${cfg.accountName}" in elevenlabs-key.local.json`);
+      console.log(`  -> Calling ElevenLabs API [account=${cfg.accountName} (${keyHint})]...`);
       await callElevenLabs(text, outMp3, cfg);
       const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
       console.log(`  -> Saved & trimmed: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
