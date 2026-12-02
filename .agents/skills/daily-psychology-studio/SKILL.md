@@ -6,14 +6,14 @@ description: >-
   anti-duplikat, script 40-50 kata tanpa intro santai, visual 100% terkontrol
   tanpa MPT (3-4 klip Google Flow 6 detik + opsi stok kurasi per adegan),
   finishing di CapCut atau engine lokal (align.py + finish.mjs), Thumbnail 9:16,
-  serta paket publikasi YouTube Shorts (prioritas) & Facebook Reels (<2 menit
-  re-upload). Gunakan saat user ingin membuat, merevisi, atau menyelesaikan
-  video Daily Psychology di D:\PROYEK\PRO-Shorts-Studio.
+  paket publikasi YouTube Shorts Only, serta auto-push Pinned Comment & Publish
+  Pack 1-tap Copy ke Notion HP. Gunakan saat user ingin membuat, merevisi, atau
+  menyelesaikan video Daily Psychology di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.8` — Sprint Retensi YT Shorts Only)
+# Daily Psychology Studio — Living Workflow (`v0.8.1` — Sprint Retensi YT Shorts Only + Auto-Push Notion HP)
 
-> **Status:** Aktif v0.8 (30 Nov 2026). Diperbarui pasca-audit laporan November (`reports/2026-11/`): **Daily FB STOP TOTAL**, fokus 100% ke **YouTube Shorts** untuk memecah retensi 31–46% (AVD 6,6–9,8 dtk) menuju ≥70% (AVD ≥15 dtk). Produksi minggu ini: **30 Nov – 6 Des** → evaluasi **Senin, 7 Des 2026** → Kill Gate final **14 Des 2026**.
+> **Status:** Aktif v0.8.1 (2 Des 2026). Diperbarui pasca-audit laporan November (`reports/2026-11/`): **Daily FB STOP TOTAL**, fokus 100% ke **YouTube Shorts** untuk memecah retensi 31–46% (AVD 6,6–9,8 dtk) menuju ≥70% (AVD ≥15 dtk), plus **Auto-Push Publish Pack & Pinned Comment 1-Tap Copy ke Notion HP** (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f`). Produksi minggu ini: **30 Nov – 6 Des** → evaluasi **Senin, 7 Des 2026** → Kill Gate final **14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -88,8 +88,9 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
    * Tulis `stock-queries.json` di folder episode, lalu jalankan `node engine/gather-stock.mjs --episode <epDir>` untuk mengumpulkan kandidat dari **5 sumber** (Pexels, Pixabay, Coverr, Wikimedia, Archive) + contact sheet per beat.
    * **Kurasi Visual AI:** Agent meninjau contact sheet tiap beat, menyaring hanya **Top 3–5 klip paling cocok per beat**, lalu menyimpannya ke `stock-curated.json` (tampil langsung di tab **Kurasi AI** Stock Picker). Jika ada 1 beat yang tidak memiliki stok pas, tandai `"recommendation": "flow-recommended"` dan siapkan **1 prompt Google Flow 6 detik terkunci** (`6-second continuous single-take vertical 9:16 cinematic video`, fase `0-2s`/`2-4s`/`4-6s`, pagar konsistensi — lihat spec §4).
    * Sertakan panduan titik **cut / punch-in zoom (112–118%) tiap 1,5–2,0 detik** dan **4–7 titik SFX organik/film pro** via **`python -m earshot make`** (wajib pilih desain film/foley/instrumen akustik seperti `whoosh/deep`, `boom/deep`, `switch/industrial`, `riser/dark`, `slam/title`, `sting/soft` felt piano, `laugh/person`, dll. — **HINDARI SFX UI aplikasi garing** seperti `studio/achievement`, `double-click`, atau `boom-sub` sintetik root!). **Mekanisme Sinkronisasi SFX Wajib (Visual Cut + Word Accent):** jangan hanya mengacu ke `words.json` — selaraskan titik `sfxCues` ke **gabungan pergantian scene (`beats[].start` + aksi di klip visual)** DAN **kata kunci `words.json`** dengan memperhitungkan **peak offset** file SFX agar puncak suara jatuh tepat di frame pergantian gambar/aksi!
-3. **`publish-pack.md` Sekaligus di Folder Episode (YouTube Shorts Only):**
+3. **`publish-pack.md` Sekaligus di Folder Episode + Auto-Push Notion HP (YouTube Shorts Only):**
    * Berisi Jadwal Publish (`14:00 WIB`), 3 Opsi Judul YT Shorts (<65 karakter), Deskripsi YT Shorts bernilai tambah (tidak mengulang script), Pinned Comment pemicu diskusi, **`## Tags YouTube`** (koma-separated <500 karakter siap 1-klik copy ke kolom Tags YouTube Studio), dan Prompt Thumbnail 9:16. *(Bagian Facebook Reels dihapus karena Daily FB STOP TOTAL.)*
+   * **WAJIB Auto-Push ke Notion HP (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f` — `https://app.notion.com/p/42a5466fb5d481cbafddfaddb03c7a5f`):** Segera setelah `publish-pack.md` dibuat (atau diperbarui saat revisi final), agent **WAJIB** memanggil `notion-update-page` (`insert_content`, `after_content` pada anchor `## Daftar Episode & Pinned Comment (Terbaru di Atas)`) untuk menambahkan **1 kartu `<toggle heading="h3">` 1-Tap Copy paling atas** di halaman **🧠 Publish Pack & Pinned Comment — Daily Psychology (YT Shorts)**. Taruh blok ````txt```` **Pinned Comment YT Shorts** di posisi **paling atas** di dalam kartu (agar jam `14:01 WIB` tinggal 1 ketuk Copy di HP!), diikuti blok Copy untuk Opsi Judul, Deskripsi YT Shorts, dan Tags YouTube.
 
 ### Langkah 3 — Produksi & Finishing Cepat (`capcut-fast` atau `auto-engine`) ✅
 1. User membuat **VO ElevenLabs** (`1.08x – 1.12x`, potong dead-air awal hingga **0.00s langsung bersuara**, potong ujung rapat untuk seamless loop).
@@ -100,10 +101,10 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
    * Pasang Auto-Caption cepat, BGM tipis (`0.12–0.14`, jangan fade out panjang di akhir agar loop tidak ketahuan), lalu export `1080×1920`, 30fps.
    * *(Alternatif `auto-engine`: jalankan `engine/align.py` + `engine/finish.mjs` bila user ingin 0% CapCut.)*
 
-### Langkah 4 — Thumbnail 9:16 & Publikasi Cepat ✅
+### Langkah 4 — Thumbnail 9:16, Auto-Push Notion HP & Publikasi Cepat ✅
 1. **Thumbnail 9:16:** Generate via `engine/thumbnail.mjs` atau `image-generator` (Visual DNA di spec §5).
-2. **Upload YouTube Shorts** (jadwal target **14:00 WIB**) memakai judul, deskripsi, dan pinned comment dari `publish-pack.md`.
-3. **Upload Facebook Reels (<2 menit):** Gunakan file MP4 yang persis sama + copy-paste caption dari `publish-pack.md`. Selesai.
+2. **Verifikasi Kartu Notion HP (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f`):** Pastikan kartu episode terbaru (dengan blok 1-tap Copy **Pinned Comment**, Judul, Deskripsi, dan Tags) sudah ter-push paling atas di halaman **🧠 Publish Pack & Pinned Comment — Daily Psychology (YT Shorts)**; perbarui jika ada perubahan judul/pinned comment saat finishing.
+3. **Upload YouTube Shorts** (jadwal target **14:00 WIB**) memakai judul, deskripsi, dan tags dari `publish-pack.md`, lalu jam **14:01 WIB** buka Notion di HP untuk 1-tap Copy & sematkan **Pinned Comment**. Selesai.
 
 ## Status Implementasi
 
@@ -117,9 +118,12 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
 | Web App Studio lokal (`PSS-start.bat` → `http://127.0.0.1:4321`) | ✅ |
 | Stock Picker terintegrasi (5 sumber: Pexels, Pixabay, Coverr, Wikimedia, Archive + Kurasi AI `stock-curated.json` di `PSS-start.bat`) | ✅ |
 | Rakit Beat 0% CapCut (`engine/assemble.mjs` + tab `Rakit Beat` di `PSS-start.bat`: auto trim/slow-mo/loop + auto punch-zoom 113%) | ✅ |
+| Auto-Push Publish Pack & Pinned Comment 1-Tap Copy ke Notion HP (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f`) | ✅ |
 
 ## Evolution Log
 
 * **v0.1–v0.6 (2026-11-20 – 2026-11-21):** Pembentukan workflow awal 25–35 dtk berbasis MPT + CapCut + Google Flow 6 dtk + auto-engine lokal + `publish-pack.md` sejak Langkah 2.
 * **v0.7 (2026-11-23):** **Rombakan total berbasis audit CSV YT & FB (Tes 14 Hari):** pangkas durasi dari 25–35 dtk → **18–24 detik** (40–50 kata, 1 paragraf padat tanpa baris kosong, speed VO `1.08–1.12x`); ubah struktur dari 5 beat santai → **4 Beat Padat** (larang *"Pernah nggak..."*, payoff + istilah <7 dtk, hapus CTA akhir ganti **Seamless Loop**); lepas ketergantungan MPT menjadi **`flow-first`** (3–4 klip Google Flow 6 dtk + aturan *visual shift* tiap 2–3 dtk + klip terkuat di detik 0–3); turunkan FB Psikologi ke mode re-upload <2 menit.
 * **v0.7.1 (2026-11-26):** Hubungkan workflow SFX Daily Psychology ke `AUDIO-TOOLKIT.md` (prioritas pack `earshot/`, `cinematic/`, `archival/` + custom `earshot make` / Openverse CC0, sinkron presisi ke `words.json`), tambah **SFX Browser Modal** di Studio UI (search + filter pack + preview 1-klik), hapus slot redundant `Replace Klip Flow / Stok` & `Auto-Whoosh / Fade B-Roll` dari Inspector Daily Psychology, serta padatkan toggle *Mode Video Jadi* di Panel 1.
+* **v0.8 (2026-11-30):** **Sprint Retensi YT Shorts Only:** Daily FB STOP TOTAL, fokus 100% YouTube Shorts, pola 8 Micro-Shots berpasangan + Stock Picker 5 sumber (`Kurasi AI`) + `0–1` Google Flow hemat kredit + `Rakit Shot` 0% CapCut.
+* **v0.8.1 (2026-12-02):** Tambahkan aturan wajib **Auto-Push Publish Pack & Pinned Comment 1-Tap Copy ke Notion HP** (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f` di bawah `Antigravity Hub`) setiap kali `publish-pack.md` selesai dibuat/direvisi, serta bersihkan sisa instruksi upload FB Reels di Langkah 4.
