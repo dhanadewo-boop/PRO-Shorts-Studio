@@ -96,11 +96,13 @@ description: >-
    * **Peta Banner Instruksi Langkah** & rencana file latihan `_shared-files/`
 3. **STOP — tunggu ACC user** sebelum mencatat `episode-log.md` dan masuk Langkah 2–3.
 
-### Langkah 2 — Buat File Latihan Asli (`_shared-files/` → Auto-Sync GDrive) + Cover Produk Lynk.id ✅
+### Langkah 2 — Buat File Latihan Asli (`_shared-files/` → Auto-Sync GDrive) + Cover Produk Lynk.id + Draf `publish-pack.md` ✅
+*(Langsung dikerjakan sekaligus tepat setelah GATE 1 ACC agar user bisa langsung buat blok Lynk.id secara paralel tanpa tunggu render selesai!)*
 1. Generate file latihan asli (`.xlsx` 3-tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) ke:
    * Lokal: **`channels/solo-builder/_shared-files/video-<NN>_<Nama_File>.<ext>`**
    * Auto-Sync Google Drive: otomatis disalin ke **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap `Restricted`).
 2. Generate **Cover Produk Lynk.id (`1280×720`)** ke `channels/solo-builder/_brand/video-<NN>-product-cover.png`.
+3. **Langsung buat draf `channels/solo-builder/video-<NN>-<slug>/publish-pack.md`** berisi **Judul Produk, Deskripsi Produk, Path Cover, Caption FB, Pinned Comment (tanpa link), Balasan Publik, & template Pesan DM** (dengan placeholder `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]`) sehingga **sejak Langkah 2** kartu **Paket GDrive & Lynk.id (0× Bolak-Balik)** di tab `Publish Pack` Studio sudah langsung terisi dan bisa dikerjakan user sambil menunggu VO/render!
 
 ### Langkah 3 — Generate VO ElevenLabs & Forced Alignment (`tools/gen-short-vo.mjs`) ✅
 *(Hanya dijalankan setelah GATE 1 di-ACC user!)*
