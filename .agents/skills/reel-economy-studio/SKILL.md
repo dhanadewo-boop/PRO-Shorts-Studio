@@ -37,6 +37,11 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
    - **TV-First Readability:** Keep charts, numbers, editorial emphasis, and historical quotes large and high-contrast for living-room TV viewing.
    - **Pacing & Iteration Rule:** Publish at a sustainable **1 video per 10–14 days** (Ep. 02–03 using remaining ElevenLabs Starter credits before **25 Dec 2026**). Never re-upload a live episode to tweak edits—only iterate **Thumbnail + Title** for CTR on a live video, and apply structural/editing upgrades to the **next episode** after observing 5–7 days of clean organic data.
    - **Kill / Scale Gate (25 Dec 2026):** Evaluate clean organic CTR (>4%), AVD, and impressions growth before renewing ElevenLabs.
+9. **3 Structural Upgrades Mandatory for Ep 02+ (From Ep 01 Ask Studio Audit, 2 Dec 2026 — AVD 7:53 / 49.6%, Browse CTR 4.04% vs Suggested CTR 1.54%):**
+   - **Tighten Post-Hook Bridge (`1:00–2:00` anti-drop):** Ep 01 dropped `100% → 60%` when pivoting straight from the `$1 trade` cold open into broad 1920s historical context. **Rule:** Immediately after the 60–75s Cold Open, spend **45–60s directly on the core mystery / stakes / mechanism** before zooming out into broader historical background.
+   - **Hard Act-Reset at the ~5:30–6:00 Turning Point (`6:00` anti-drop):** Ep 01 stepped down `60% → 44%` (`5:54–7:01`) at the shift from bubble buildup into the crash. **Rule:** Insert an unmistakable **pattern interrupt** when shifting from setup to crisis—brief audio/BGM drop + impact hit + dramatic full-screen Date/Title card + faster pacing / fresh animation style.
+   - **Suggested-First Thumbnail Clarity (`168×94px` mobile sidebar):** Because Suggested delivers ~75–80% of early impressions, every thumbnail MUST use **1 clear human/object focal point + extreme contrast + max 2–3 words or 1 bold numeric contrast** (like `$48 ↓ $1`), never abstract/text-only designs.
+   - **Locked Next Episode (Teased in Ep 01 Outro):** **Ep 02 = March 1933 — The National Bank Holiday** (*"the week every bank in America shut its doors, and the bold plan that opened them again"*), target publish **Sunday 13 Dec 2026, 21:00 WIB** (after observing Ep 01 clean organic data through day 5–7).
 
 ---
 
