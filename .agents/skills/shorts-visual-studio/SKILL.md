@@ -116,9 +116,11 @@ description: >-
 1. Render Clean MP4 (`render.mjs`) → otomatis mengekspor `<video>.sfx.json`.
 2. Jalankan `engine/finish.mjs` (otomatis memuat `.sfx.json`, `-14 LUFS`) menghasilkan `Final_NoBGM_9x16.mp4` (siap Audio Trending FB `6–10%`) dan/atau `Final_WithBGM_9x16.mp4`.
 
-### Langkah 6 — Link GDrive → Lynk.id → Publish Pack & Auto-Push Notion HP (GATE 3 🛑)
-1. User klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share (`Anyone with the link = Viewer`)* → kirim link ke agent → agent konversi ke link **Direct Download** (`https://drive.google.com/uc?export=download&id=<ID>`).
-2. User buat blok produk gratis di `lynk.id/dhana_mulya` (pakai Cover + Deskripsi dari `publish-pack.md`) → kirim link produk Lynk.id ke agent.
+### Langkah 6 — Link GDrive → Lynk.id (0× Bolak-Balik di Studio) → Publish Pack & Auto-Push Notion HP (GATE 3 🛑)
+1. **Di tab `Publish Pack` Web App Studio (`PSS-start.bat`) — 0× Bolak-Balik:**
+   * User klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share (`Anyone with the link = Viewer`)* → paste link ke kotak **1. GDrive → Auto Direct Download** di tab `Publish Pack` Studio → klik **Copy Direct Link**.
+   * User klik 1-tap Copy **Judul Produk**, **Deskripsi Produk**, & **Cover** di kotak **2. Bahan Add Block Lynk.id** → buat produk gratis di `lynk.id/dhana_mulya`.
+   * User paste link produk final `lynk.id/dhana_mulya/...` ke kotak **3.** lalu klik **Simpan ke Publish Pack** (otomatis memperbarui `publish-pack.md` termasuk blok Pesan DM), lalu cukup bilang **`"push notion"`** ke agent! *(User juga tetap boleh mengirim link langsung lewat chat bila mau.)*
 3. **Standar Funnel Komentar → DM FB Reels (WAJIB — DILARANG menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik Komentar!):**
    * **Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN bocorkan langkah rumus di caption):**
      * Baris 1: Pancingan langsung komen kata kunci pemicu — variasikan antar episode antara **`"MAU"`**, **`"LATIHAN"`**, atau **`"TEMPLATE"`** (harus selaras dengan CTA video & Pinned Comment).

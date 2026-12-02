@@ -23,6 +23,7 @@ import {
   Image as ImageIcon,
   ChevronDown,
   ChevronUp,
+  Link2,
 } from 'lucide-react';
 import { api, mediaUrl } from '../api.js';
 
@@ -305,6 +306,67 @@ function parsePublishPack(md) {
   return { hasStructured, isLongForm, schedule, titles, ytDesc, fbCaption, tiktokCaption, pinned, tags };
 }
 
+function extractGDriveFileId(input) {
+  const s = String(input || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+  if (m2) return m2[1];
+  if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+  return '';
+}
+
+function toGDriveDirectUrl(input) {
+  const id = extractGDriveFileId(input);
+  return id ? `https://drive.google.com/uc?export=download&id=${id}` : '';
+}
+
+function parseSoloLynkPack(md) {
+  const text = String(md || '');
+  const gdriveMatch = text.match(/Link Direct Download GDrive:\*\*\s*(.+)$/im);
+  const lynkMatch = text.match(/Link Produk Lynk\.id Final:\*\*\s*(.+)$/im);
+  const titleMatch = text.match(/Judul Produk:\*\*\s*(.+)$/im);
+  const coverMatch = text.match(/Cover Produk[^:]*:\*\*\s*(.+)$/im);
+  const descMatch = text.match(/Deskripsi Produk:\*\*\s*\r?\n\s*```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)```/i);
+
+  const cleanVal = (m) => {
+    const v = m ? m[1].trim().replace(/^`|`$/g, '') : '';
+    return /MENUNGGU/i.test(v) ? '' : v;
+  };
+  return {
+    gdriveUrl: cleanVal(gdriveMatch),
+    lynkUrl: cleanVal(lynkMatch),
+    productTitle: cleanVal(titleMatch),
+    coverPath: cleanVal(coverMatch),
+    productDesc: descMatch ? descMatch[1].trim() : '',
+  };
+}
+
+function patchSoloLinksInMarkdown(md, { gdriveDirect, lynkUrl }) {
+  let out = String(md || '');
+  if (gdriveDirect) {
+    out = out.replace(
+      /(-\s*\*\*Link Direct Download GDrive:\*\*\s*).+$/im,
+      `$1${gdriveDirect}`
+    );
+  }
+  if (lynkUrl) {
+    const cleanLynk = lynkUrl.trim();
+    out = out.replace(
+      /(-\s*\*\*Link Produk Lynk\.id Final:\*\*\s*).+$/im,
+      `$1${cleanLynk}`
+    );
+    out = out.replace(/\[MENUNGGU LINK LYNK\.ID\]/gi, cleanLynk);
+    // Also update any existing lynk.id product URL inside ## Pesan DM section
+    out = out.replace(
+      /(##\s*Pesan DM[\s\S]*?)https:\/\/lynk\.id\/dhana_mulya\/[a-zA-Z0-9_-]+/i,
+      `$1${cleanLynk}`
+    );
+  }
+  return out;
+}
+
 export default function PublishPackPanel({
   open,
   channel = 'daily-psychology',
@@ -333,6 +395,10 @@ export default function PublishPackPanel({
 
   // Phase 2: YouTube Auto-Upload (Private Draft) state
   const isYouTubeChannel = channel === 'daily-psychology' || channel === 'reel-economy';
+  const isSoloChannel = channel === 'solo-builder';
+  const [gdriveInput, setGdriveInput] = useState('');
+  const [lynkInput, setLynkInput] = useState('');
+  const [savingLinks, setSavingLinks] = useState(false);
   const [ytPanelOpen, setYtPanelOpen] = useState(true);
   const [ytReady, setYtReady] = useState(null);
   const [ytLoadingReady, setYtLoadingReady] = useState(false);
@@ -360,6 +426,40 @@ export default function PublishPackPanel({
   }, [open, onClose]);
 
   const parsed = useMemo(() => parsePublishPack(publishPack?.content || ''), [publishPack?.content]);
+  const soloPack = useMemo(() => parseSoloLynkPack(publishPack?.content || ''), [publishPack?.content]);
+  const convertedGdrive = useMemo(() => toGDriveDirectUrl(gdriveInput), [gdriveInput]);
+
+  useEffect(() => {
+    if (!open || !isSoloChannel) return;
+    setGdriveInput(soloPack.gdriveUrl || '');
+    setLynkInput(soloPack.lynkUrl || '');
+  }, [open, isSoloChannel, soloPack.gdriveUrl, soloPack.lynkUrl]);
+
+  const handleSaveSoloLinks = async () => {
+    if (!onSave || savingLinks) return;
+    const direct = convertedGdrive || soloPack.gdriveUrl;
+    const lynk = lynkInput.trim();
+    if (!direct && !lynk) {
+      onNotify?.('Paste link GDrive atau link Lynk.id dulu sebelum menyimpan.', 'err');
+      return;
+    }
+    setSavingLinks(true);
+    try {
+      const updated = patchSoloLinksInMarkdown(publishPack?.content || draft, {
+        gdriveDirect: direct,
+        lynkUrl: lynk,
+      });
+      await onSave(updated);
+      setDraft(updated);
+      onNotify?.(
+        lynk
+          ? 'Link GDrive & Lynk.id tersimpan ke publish-pack.md! Tinggal bilang "push notion" ke Antigravity.'
+          : 'Link Direct Download GDrive tersimpan ke publish-pack.md!'
+      );
+    } finally {
+      setSavingLinks(false);
+    }
+  };
   const schedMeta = useMemo(
     () =>
       parseScheduleMetadata({
@@ -812,6 +912,134 @@ export default function PublishPackPanel({
                 </div>
               )}
             </section>
+
+            {/* Row 0.5 (Solo Builder): 1-Stop GDrive Direct Download Converter + Lynk.id Saver */}
+            {isSoloChannel && (
+              <section className="rounded-xl bg-[#0f172a] border border-sky-500/40 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Link2 className="w-4 h-4 text-sky-400" />
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                      Paket GDrive &amp; Lynk.id (0× Bolak-Balik)
+                    </span>
+                    {soloPack.gdriveUrl && soloPack.lynkUrl ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                        <CheckCircle2 className="w-3 h-3" /> Lengkap • Siap &quot;push notion&quot;
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/35">
+                        Menunggu Link
+                      </span>
+                    )}
+                  </div>
+                  <a
+                    href="https://lynk.id/dhana_mulya"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 text-[11px] font-bold border border-sky-500/35"
+                  >
+                    Buka Lynk.id <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
+                {/* Step 1: Paste GDrive Share Link -> Instant Direct Download */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-300 block">
+                    1. Paste Link Share GDrive (View/Edit Docs/Sheets/File) → Auto Direct Download
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={gdriveInput}
+                      onChange={(e) => setGdriveInput(e.target.value)}
+                      placeholder="https://docs.google.com/... atau https://drive.google.com/file/d/..."
+                      className="flex-1 rounded-lg bg-[#080d19] border border-slate-700 px-3 py-2 text-xs font-mono-num text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="button"
+                      disabled={!convertedGdrive}
+                      onClick={() => copyText('gdrive-direct', convertedGdrive, 'Link Direct Download GDrive')}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs shrink-0 cursor-pointer"
+                    >
+                      {copiedKey === 'gdrive-direct' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      Copy Direct Link
+                    </button>
+                  </div>
+                  {convertedGdrive && (
+                    <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-mono-num text-emerald-200 truncate">
+                      ✓ Direct: {convertedGdrive}
+                    </div>
+                  )}
+                </div>
+
+                {/* Step 2: Quick 1-Click Copy Judul, Deskripsi & Cover for Lynk.id Block */}
+                {(soloPack.productTitle || soloPack.productDesc || soloPack.coverPath) && (
+                  <div className="rounded-lg bg-[#080d19] border border-slate-800 p-2.5 space-y-2">
+                    <div className="text-[11px] font-bold text-slate-300">
+                      2. Bahan Add Block Lynk.id (1-Klik Copy)
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {soloPack.productTitle && (
+                        <button
+                          type="button"
+                          onClick={() => copyText('lynk-title', soloPack.productTitle, 'Judul Produk Lynk.id')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold border border-slate-700 cursor-pointer"
+                        >
+                          {copiedKey === 'lynk-title' ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-sky-300" />}
+                          Copy Judul Produk
+                        </button>
+                      )}
+                      {soloPack.productDesc && (
+                        <button
+                          type="button"
+                          onClick={() => copyText('lynk-desc', soloPack.productDesc, 'Deskripsi Produk Lynk.id')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold border border-slate-700 cursor-pointer"
+                        >
+                          {copiedKey === 'lynk-desc' ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5 text-sky-300" />}
+                          Copy Deskripsi Produk
+                        </button>
+                      )}
+                      {soloPack.coverPath && (
+                        <button
+                          type="button"
+                          onClick={() => copyText('lynk-cover', soloPack.coverPath, 'Path Cover Lynk.id')}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] font-bold border border-slate-700 cursor-pointer"
+                          title={soloPack.coverPath}
+                        >
+                          {copiedKey === 'lynk-cover' ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <ImageIcon className="w-3.5 h-3.5 text-amber-300" />}
+                          Copy Path Cover
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Paste Final Lynk.id Product URL & Save into publish-pack.md */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-bold text-slate-300 block">
+                    3. Paste Link Produk Lynk.id Final → Simpan ke <code>publish-pack.md</code> (lalu bilang &quot;push notion&quot;)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={lynkInput}
+                      onChange={(e) => setLynkInput(e.target.value)}
+                      placeholder="https://lynk.id/dhana_mulya/xxxxxxxxxxxx"
+                      className="flex-1 rounded-lg bg-[#080d19] border border-slate-700 px-3 py-2 text-xs font-mono-num text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="button"
+                      disabled={savingLinks || (!convertedGdrive && !lynkInput.trim())}
+                      onClick={handleSaveSoloLinks}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs shrink-0 cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      {savingLinks ? 'Menyimpan...' : 'Simpan ke Publish Pack'}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Row 0.5: YouTube Auto-Upload Private Draft (OAuth2) — Daily Psychology & Reel Economy */}
             {isYouTubeChannel && (
