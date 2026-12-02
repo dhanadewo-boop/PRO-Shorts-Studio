@@ -1385,8 +1385,8 @@ export default function PublishPackPanel({
               </section>
             )}
 
-            {/* Row 2: Deskripsi YouTube (FULL WIDTH utuh jika Long-Form, atau 2 kolom jika ada FB/TikTok) */}
-            <div className={`grid grid-cols-1 ${parsed.fbCaption || parsed.tiktokCaption ? 'lg:grid-cols-2' : ''} gap-4`}>
+            {/* Row 2: Deskripsi/Caption (FULL WIDTH single card jika cuma 1 platform, 2 kolom hanya jika ≥2 platform) */}
+            <div className={`grid grid-cols-1 ${[parsed.ytDesc, parsed.fbCaption, parsed.tiktokCaption].filter(Boolean).length > 1 ? 'lg:grid-cols-2' : ''} gap-4`}>
               {parsed.ytDesc && (
                 <section className="rounded-xl bg-[#111827] border border-slate-800 p-4 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
