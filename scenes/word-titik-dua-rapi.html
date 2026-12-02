@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 43 — Titik Dua Surat Word Lurus Rapi (Full-Screen Word v0.6.2 Zero-Skip)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Microsoft Word Letter Formatting */
+    .wd-page {
+      font-family: "Times New Roman", Georgia, serif;
+      padding: 46px 58px 40px;
+    }
+    .wd-kop {
+      border-bottom: 4px double #185ABD;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    .wd-kop-title {
+      font-size: 31px;
+      color: #185ABD;
+      letter-spacing: 0.8px;
+    }
+    .wd-kop-sub {
+      font-family: var(--font-office);
+      font-size: 16px;
+      color: #475569;
+    }
+    .wd-doc-heading {
+      font-size: 25px;
+      margin-bottom: 4px;
+      color: #0F172A;
+    }
+    .wd-doc-num {
+      font-family: var(--font-office);
+      font-size: 16px;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .wd-para {
+      font-size: 22px;
+      line-height: 1.5;
+      color: #1E293B;
+      margin-bottom: 18px;
+      text-align: justify;
+    }
+    .wd-biodata-wrap {
+      position: relative;
+      margin: 12px 0 22px;
+      padding: 4px 0;
+    }
+    .wd-field-row {
+      position: relative;
+      height: 52px;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 25px;
+      font-weight: 400;
+      color: #0F172A;
+      padding: 0 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .wd-field-row.selected {
+      background: rgba(24, 90, 189, 0.17);
+    }
+    .wd-field-row.flash-ok {
+      background: rgba(22, 163, 74, 0.14);
+    }
+    .wd-lbl {
+      display: inline-block;
+      color: #1E293B;
+      white-space: nowrap;
+    }
+    .wd-spaces {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 4px;
+      color: rgba(220, 38, 38, 0.65);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .wd-tab-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-office);
+      font-size: 16px;
+      font-weight: 800;
+      color: rgba(24, 90, 189, 0.55);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .wd-col-val {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .wd-colon {
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .wd-colon.aligned {
+      color: #185ABD;
+    }
+    .wd-colon.messy {
+      color: #DC2626;
+    }
+    .wd-val {
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .wd-caret {
+      position: absolute;
+      width: 3px;
+      height: 32px;
+      background: #185ABD;
+      top: 10px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wd-zigzag-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+    }
+    .wd-sig-block {
+      margin-top: 26px;
+      text-align: right;
+      font-size: 21px;
+      line-height: 1.5;
+      color: #1E293B;
+    }
+    .wd-sig-name {
+      margin-top: 56px;
+      font-weight: 700;
+      text-decoration: underline;
+      color: #0F172A;
+    }
+
+    /* Crisp Callout Badges inside Workspace (strictly clear of Right-UI x>930!) */
+    .wd-status-badge {
+      position: absolute;
+      left: 118px;
+      top: 974px;
+      font-family: var(--font-office);
+      font-size: 24px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      z-index: 15;
+    }
+    .wd-status-badge.ok {
+      background: #DCFCE7;
+      color: #166534;
+      border: 2.5px solid #16A34A;
+    }
+    .wd-status-badge.warn {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 2.5px solid #DC2626;
+    }
+
+    /* Ruler Left Tab Callout Pill */
+    #wd-tab-callout {
+      position: absolute;
+      top: 274px;
+      left: 254px;
+      background: #185ABD;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 21px;
+      font-weight: 800;
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 12px 26px rgba(24, 90, 189, 0.34);
+      opacity: 0;
+      z-index: 25;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #wd-tab-callout::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 48px;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 10px solid #FACC15;
+    }
+
+    /* 3D Keyboard Keycap (Tab) */
+    #wd-keycap-tab {
+      position: absolute;
+      left: 608px;
+      top: 966px;
+      width: 248px;
+      height: 104px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      border: 3px solid #1E293B;
+      box-shadow: 0 11px 0 #1E293B, 0 22px 38px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-family: var(--font-office);
+      font-size: 40px;
+      font-weight: 900;
+      color: #0F172A;
+      opacity: 0;
+      z-index: 26;
+      pointer-events: none;
+    }
+    #wd-keycap-tab.pressed {
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #854D0E;
+      box-shadow: 0 3px 0 #854D0E, 0 10px 22px rgba(234, 179, 8, 0.42);
+      transform: translateY(8px);
+    }
+
+    /* Ruler tick highlight */
+    .wd-ruler-num.lit-cm {
+      color: #DC2626 !important;
+      font-size: 16px;
+      font-weight: 900;
+      background: #FEF08A;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const E = window.StudioEngine;
+
+      // 100% Dummy Data — PT. ONE PIECE INDONESIA (matches .docx latihan file!)
+      const ROWS = [
+        { label: 'Nama',          val: 'Monkey D. Luffy',  lblW: 72,  messyPx: 306 },
+        { label: 'NIK',           val: 'OPI-2026-0043',    lblW: 54,  messyPx: 356 },
+        { label: 'Jabatan',       val: 'Area Manager',     lblW: 92,  messyPx: 276 },
+        { label: 'Area Kerja',    val: 'East Blue (EBL)',  lblW: 126, messyPx: 344 },
+        { label: 'Tanggal Masuk', val: '01 Januari 2024',  lblW: 168, messyPx: 286 },
+      ];
+
+      const rowsHtml = ROWS.map((r, i) => `
+        <div class="wd-field-row" id="wd-row-${i}">
+          <span class="wd-lbl">${r.label}</span>
+          <span class="wd-spaces" id="wd-sp-${i}" style="left: ${r.lblW + 18}px;">············</span>
+          <span class="wd-tab-arrow" id="wd-arr-${i}" style="left: ${r.lblW + 18}px; opacity:0;">──────▸</span>
+          <div class="wd-caret" id="wd-caret-${i}"></div>
+          <span class="wd-col-val" id="wd-cv-${i}" style="left: ${r.messyPx - 58}px;">
+            <span class="wd-colon" id="wd-col-${i}">:</span>
+            <span class="wd-val">${r.val}</span>
+          </span>
+        </div>
+      `).join('');
+
+      const pageHtml = `
+        <div class="wd-kop">
+          <div class="wd-kop-title">PT. ONE PIECE INDONESIA</div>
+          <div class="wd-kop-sub">Jl. Grand Line Raya No. 48, Kawasan Industri Water Seven · Telp. (021) 555-0148</div>
+        </div>
+        <div class="wd-doc-heading">SURAT KETERANGAN KERJA</div>
+        <div class="wd-doc-num">Nomor: 043/HRD-SKK/XII/2026</div>
+        <div class="wd-para">
+          Yang bertanda tangan di bawah ini, Manajemen HRD PT. ONE PIECE INDONESIA menerangkan dengan sebenarnya bahwa:
+        </div>
+        <div class="wd-biodata-wrap" id="wd-biodata-wrap">
+          <svg class="wd-zigzag-svg" id="wd-zigzag-svg" viewBox="0 0 844 270" preserveAspectRatio="none">
+            <polyline id="wd-zigzag-line"
+              points="${ROWS.map((r, i) => `${r.messyPx - 54},${i * 52 + 28}`).join(' ')}"
+              fill="none" stroke="#DC2626" stroke-width="4" stroke-dasharray="9 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          ${rowsHtml}
+        </div>
+        <div class="wd-para">
+          Adalah benar karyawan aktif PT. ONE PIECE INDONESIA yang menjalankan tugas dengan penuh tanggung jawab. Surat ini dibuat untuk dipergunakan sebagaimana mestinya.
+        </div>
+        <div class="wd-sig-block">
+          <div>Jakarta, 03 Desember 2026</div>
+          <div>Manajer HRD &amp; Operasional,</div>
+          <div class="wd-sig-name">Nami</div>
+        </div>
+      `;
+
+      // Mount authentic Full-Screen 9:16 Microsoft Word Workspace
+      const wd = window.OfficeWord.mountWord('#office-stage', {
+        filename: 'Surat_Keterangan_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml,
+      });
+
+      // Inject floating overlay widgets inside #office-camera so they zoom coherently with document
+      const camEl = document.getElementById('office-camera');
+      const extraWrap = document.createElement('div');
+      extraWrap.innerHTML = `
+        <div id="wd-tab-callout">∟ Left Tab Stop (5 cm)</div>
+        <div id="wd-keycap-tab"><span>Tab</span><span style="font-size:34px;color:#185ABD;">⇥</span></div>
+        <div class="wd-status-badge ok" id="wd-badge-ok">✓ Lurus Sempurna!</div>
+        <div class="wd-status-badge warn" id="wd-badge-warn">✗ Tanpa Spasi Manual</div>
+      `;
+      while (extraWrap.firstElementChild) camEl.appendChild(extraWrap.firstElementChild);
+
+      // Measure exact canvas pixel coordinates from real DOM!
+      const viewTabPt = wd.getTabCenter('View');
+      const rulerChkPt = wd.getRulerCheckboxCenter();
+      const cm5LeftPx = wd.getCmLeftPx(5);     // exact X of "5" inside .wd-ruler-bar & .wd-page
+      const cm7LeftPx = wd.getCmLeftPx(7);     // exact X of "7"
+      const cm55LeftPx = wd.getCmLeftPx(5.5);  // final polished resting position
+      const ruler5Pt = wd.getRulerPoint(cm5LeftPx);
+      const ruler7Pt = wd.getRulerPoint(cm7LeftPx);
+      const ruler55Pt = wd.getRulerPoint(cm55LeftPx);
+
+      // Measure biodata row positions on canvas (with ruler visible)
+      const rowRects = ROWS.map((_, i) => {
+        const r = document.getElementById(`wd-row-${i}`).getBoundingClientRect();
+        return { top: r.top, cy: r.top + r.height / 2, left: r.left, right: r.right };
+      });
+      const bioCenterY = (rowRects[0].cy + rowRects[4].cy) / 2;
+
+      // Exact VO-synced Timestamps (from words.json, VO dur = 31.37s, render dur = 31.80s)
+      const T = {
+        hookSnap: 1.64,         // "langsung lurus rapi kayak gini" (1.64-3.34s)
+        hookNoSpace: 3.34,      // "tanpa spasi manual!" (3.34-4.80s)
+        resetStart: 5.20,       // "Caranya gampang." (5.28-6.30s) -> messy + Home tab + Ruler hidden!
+        step1Start: 6.74,       // "Pertama," (6.74s)
+        clickView: 7.74,        // "klik tab View" (7.62-8.32s) -> View Ribbon opens!
+        clickRulerChk: 9.20,    // "lalu centang Ruler" (8.98-9.72s) -> ☑ Ruler + Ruler slides open!
+        step2Start: 10.20,      // "Kedua," (10.20s)
+        selectStart: 11.18,     // "blok semua baris biodata" (11.18-12.48s)
+        selectEnd: 12.48,
+        zoomRuler: 12.60,       // "lalu klik angka lima di penggaris atas" (12.48-15.00s)
+        clickRuler5: 13.72,     // "lima" (13.72s) -> Left Tab Stop ∟ appears!
+        showSiku: 15.10,        // "sampai muncul tanda siku" (15.00-16.50s)
+        step3Start: 17.02,      // "Ketiga," (17.02s)
+        clickColon: 18.00,      // "klik depan titik dua tiap baris" (17.98-19.62s)
+        tabPresses: [20.18, 20.46, 20.74, 21.02, 21.30], // "tekan Tab... langsung sejajar!" (20.06-22.22s)
+        allAligned: 21.52,      // "sejajar!" (21.52-22.22s)
+        proofStart: 22.66,      // "Kerennya," (22.66s)
+        dragStart: 23.62,       // "geser tanda sikunya" (23.62-24.68s)
+        dragRightEnd: 25.25,    // "semua ikut pindah" (24.68-25.90s)
+        dragBackEnd: 26.38,     // "tetap lurus." (25.90-26.66s)
+        ctaStart: 26.66,        // "Save dulu buat kerjaan besok, dan komen TEMPLATE..." (26.66-31.10s) — B-Roll CTA slot!
+      };
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: 31.8,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 0,
+      });
+
+      // 1. Virtual Camera Motion Zoom (smooth, zero clipping, keeps safe zones clean!)
+      dir.addCameraReset(0.0);
+      dir.addCameraReset(6.65);
+      // Step 1: Zoom gently to top Ribbon so "View" tab & "Show -> ☑ Ruler" are HUGE & crystal clear!
+      dir.addCameraFocus(7.35, 580, 145, 1.38, 540, 210);
+      dir.addCameraFocus(9.95, 580, 145, 1.38, 540, 210);
+      dir.addCameraReset(10.55);
+      // Step 2b: Zoom cleanly onto Ruler number "5" so clicking "5" & seeing ∟ is unmistakable!
+      dir.addCameraReset(12.50);
+      dir.addCameraFocus(13.20, ruler5Pt.cx + 40, 320, 1.50, 480, 380);
+      dir.addCameraFocus(16.65, ruler5Pt.cx + 40, 320, 1.50, 480, 380);
+      // Step 3 & Live Proof: Clean slightly zoomed framing covering Ruler 5..7 + all 5 biodata rows above banner!
+      dir.addCameraFocus(17.30, 500, 620, 1.14, 520, 635);
+      dir.addCameraFocus(26.45, 500, 620, 1.14, 520, 635);
+      dir.addCameraReset(26.95);
+      dir.addCameraReset(31.80);
+
+      // 2. Cursor Choreography + Auto-Synced Visual SFX!
+      // Hook Result First: snap sound + success chime
+      dir.addSfx(T.hookSnap, 'mechanical/press', 0.46);
+      dir.addSuccessSfx(T.hookSnap + 0.14, { sfx: 'cinematic/success', vol: 0.44 });
+      dir.addSfx(T.hookNoSpace, 'mechanical/pop', 0.34);
+
+      // Step 1: Click Tab "View" -> Click Checkbox "☑ Ruler"
+      dir.addCursorMove(6.75, 7.62, 680, 740, viewTabPt.cx, viewTabPt.cy);
+      dir.addClick(T.clickView, viewTabPt.cx, viewTabPt.cy, { sfx: 'mechanical/select', vol: 0.48 });
+      dir.addCursorMove(8.15, 9.08, viewTabPt.cx, viewTabPt.cy, rulerChkPt.cx, rulerChkPt.cy);
+      dir.addClick(T.clickRulerChk, rulerChkPt.cx, rulerChkPt.cy, { sfx: 'mechanical/check', vol: 0.50 });
+      dir.addSfx(T.clickRulerChk + 0.12, 'mechanical/swipe', 0.34);
+
+      // Step 2a: Select all 5 biodata rows (Row 0 -> Row 4)
+      dir.addCursorMove(10.25, 11.10, rulerChkPt.cx, rulerChkPt.cy, 132, rowRects[0].cy);
+      dir.addDragSfx(T.selectStart, { sfx: 'mechanical/swipe', vol: 0.36 });
+      dir.addCursorMove(T.selectStart, T.selectEnd, 132, rowRects[0].cy, 620, rowRects[4].cy);
+
+      // Step 2b: Click exact "5" on Horizontal Ruler -> Left Tab Stop ∟ appears!
+      dir.addCursorMove(12.60, 13.60, 620, rowRects[4].cy, ruler5Pt.cx, ruler5Pt.cy);
+      dir.addClick(T.clickRuler5, ruler5Pt.cx, ruler5Pt.cy, { sfx: 'mechanical/select', vol: 0.50 });
+      dir.addSfx(T.clickRuler5 + 0.14, 'cinematic/notification', 0.38);
+
+      // Step 3: Click in front of ":" on Row 0 -> Press Tab 5x -> Snap straight!
+      const colon0X = 60 + ROWS[0].messyPx - 6;
+      dir.addCursorMove(17.05, 17.90, ruler5Pt.cx, ruler5Pt.cy, colon0X, rowRects[0].cy);
+      dir.addClick(T.clickColon, colon0X, rowRects[0].cy, { sfx: 'mechanical/select', vol: 0.46 });
+      dir.addCursorMove(18.30, 19.30, colon0X, rowRects[0].cy, 730, 1020);
+      T.tabPresses.forEach((tp, idx) => {
+        dir.addKeyPress(tp, { sfx: idx === 0 ? 'mechanical/press' : 'mechanical/typing', vol: idx === 0 ? 0.52 : 0.38 });
+      });
+      dir.addSuccessSfx(T.allAligned, { sfx: 'cinematic/success', vol: 0.50 });
+
+      // Live Proof: Grab ∟ at 5 cm -> Drag smoothly to 7 cm -> back to 5.5 cm!
+      dir.addCursorMove(22.68, 23.52, 730, 1020, ruler5Pt.cx, ruler5Pt.cy);
+      dir.addClick(T.dragStart, ruler5Pt.cx, ruler5Pt.cy, { sfx: 'mechanical/select', vol: 0.42 });
+      dir.addDragSfx(T.dragStart + 0.08, { sfx: 'mechanical/swipe', vol: 0.38 });
+      dir.addCursorMove(T.dragStart + 0.10, T.dragRightEnd, ruler5Pt.cx, ruler5Pt.cy, ruler7Pt.cx, ruler7Pt.cy);
+      dir.addDragSfx(T.dragRightEnd + 0.08, { sfx: 'mechanical/swipe', vol: 0.34 });
+      dir.addCursorMove(T.dragRightEnd + 0.10, T.dragBackEnd, ruler7Pt.cx, ruler7Pt.cy, ruler55Pt.cx, ruler55Pt.cy);
+      dir.addSuccessSfx(T.dragBackEnd, { sfx: 'cinematic/success', vol: 0.48 });
+
+      // 3. Instruction Step Banners (Zero-Skip! Outside Camera Zoom)
+      dir.addBanner(0.05, 5.15, 'Titik dua surat Word <span class="hl">lurus rapi otomatis</span> tanpa spasi manual!');
+      dir.addBanner(5.20, 10.15, '1. Klik tab <span class="hl">View</span> → centang <span class="hl">☑ Ruler</span>');
+      dir.addBanner(10.20, 16.95, '2. <span class="hl">Blok semua baris</span> → klik angka <span class="hl">5</span> di penggaris (muncul <span class="hl">∟</span>)');
+      dir.addBanner(17.00, 22.60, '3. Klik depan <span class="hl">":"</span> tiap baris → tekan <span class="hl">Tab</span> → langsung sejajar!');
+      dir.addBanner(22.65, 26.62, 'Geser tanda siku <span class="hl">∟</span> → semua titik dua <span class="hl">ikut pindah lurus!</span>');
+      dir.addBanner(26.66, 31.80, '🔖 <span class="hl">SAVE</span> buat besok · komen <span class="hl">"TEMPLATE"</span> buat file Word gratis!');
+
+      dir.commitSfx();
+
+      // Cache DOM elements
+      const elRows = ROWS.map((_, i) => document.getElementById(`wd-row-${i}`));
+      const elSpaces = ROWS.map((_, i) => document.getElementById(`wd-sp-${i}`));
+      const elArrows = ROWS.map((_, i) => document.getElementById(`wd-arr-${i}`));
+      const elColVals = ROWS.map((_, i) => document.getElementById(`wd-cv-${i}`));
+      const elColons = ROWS.map((_, i) => document.getElementById(`wd-col-${i}`));
+      const elCarets = ROWS.map((_, i) => document.getElementById(`wd-caret-${i}`));
+      const elZigzag = document.getElementById('wd-zigzag-svg');
+      const elTabCallout = document.getElementById('wd-tab-callout');
+      const elKeycapTab = document.getElementById('wd-keycap-tab');
+      const elBadgeOk = document.getElementById('wd-badge-ok');
+      const elBadgeWarn = document.getElementById('wd-badge-warn');
+      const elCm5Num = document.querySelector('.wd-ruler-num[data-cm="5"]');
+
+      function renderFrame(t) {
+        const isHook = t < T.resetStart;
+
+        // A. Ribbon Tab & Ruler Visibility (Zero-Skip View -> ☑ Ruler!)
+        if (isHook) {
+          wd.setActiveTab('Home');
+          wd.setRulerVisible(true, 1);
+          wd.setRulerCheckbox(true, false);
+        } else if (t < T.clickView) {
+          wd.setActiveTab('Home');
+          wd.setRulerVisible(false, 0);
+          wd.setRulerCheckbox(false, false);
+        } else {
+          // Stay cleanly on View tab (authentic Word behavior — you don't need to switch back to Home!)
+          wd.setActiveTab('View');
+          const rulerChecked = t >= T.clickRulerChk;
+          const chkLit = t >= T.clickView + 0.25 && t < T.step2Start;
+          wd.setRulerCheckbox(rulerChecked, chkLit);
+          if (rulerChecked) {
+            const pSlide = E.easeOutCubic(E.prog(t, T.clickRulerChk, T.clickRulerChk + 0.35));
+            wd.setRulerVisible(true, pSlide);
+          } else {
+            wd.setRulerVisible(false, 0);
+          }
+        }
+
+        // B. Current Tab Stop X Position (cm5 -> drag to cm7 -> back to cm5.5)
+        let activeTabLeftPx = cm5LeftPx;
+        if (t >= T.dragStart + 0.10 && t < T.dragRightEnd) {
+          const p = E.easeInOutCubic(E.prog(t, T.dragStart + 0.10, T.dragRightEnd));
+          activeTabLeftPx = E.lerp(cm5LeftPx, cm7LeftPx, p);
+        } else if (t >= T.dragRightEnd && t < T.dragRightEnd + 0.10) {
+          activeTabLeftPx = cm7LeftPx;
+        } else if (t >= T.dragRightEnd + 0.10 && t < T.dragBackEnd) {
+          const p = E.easeInOutCubic(E.prog(t, T.dragRightEnd + 0.10, T.dragBackEnd));
+          activeTabLeftPx = E.lerp(cm7LeftPx, cm55LeftPx, p);
+        } else if (t >= T.dragBackEnd) {
+          activeTabLeftPx = cm55LeftPx;
+        }
+
+        const tabStopVisible = (isHook && t >= T.hookSnap) || (!isHook && t >= T.clickRuler5);
+        const tabStopLit =
+          (isHook && t >= T.hookSnap) ||
+          (t >= T.clickRuler5 && t < T.step3Start) ||
+          (t >= T.dragStart && t < T.ctaStart);
+        const showGuide =
+          (isHook && t >= T.hookSnap) ||
+          (t >= T.clickRuler5 && t < T.ctaStart);
+
+        wd.setTabStop({
+          visible: tabStopVisible,
+          leftPx: Math.round(activeTabLeftPx),
+          lit: tabStopLit,
+          showGuide,
+        });
+
+        // Highlight tick "5" on ruler when clicking it
+        if (elCm5Num) {
+          elCm5Num.classList.toggle('lit-cm', t >= T.zoomRuler && t < T.step3Start);
+        }
+
+        // Floating Callout "∟ Left Tab Stop (5 cm)"
+        if (t >= T.clickRuler5 + 0.08 && t < T.step3Start - 0.1) {
+          const pIn = E.easeOutBack(E.prog(t, T.clickRuler5 + 0.08, T.clickRuler5 + 0.40));
+          const pOut = 1 - E.prog(t, T.step3Start - 0.35, T.step3Start - 0.1);
+          elTabCallout.style.opacity = Math.min(1, pIn, pOut).toFixed(3);
+          elTabCallout.style.left = `${Math.round(60 + cm5LeftPx - 58)}px`;
+          elTabCallout.style.transform = `scale(${E.lerp(0.85, 1, pIn).toFixed(3)})`;
+        } else {
+          elTabCallout.style.opacity = '0';
+        }
+
+        // C. Row Selection Highlight, Colon Alignment, Spaces vs Tab Arrows, Caret
+        let anyMessy = false;
+        ROWS.forEach((r, i) => {
+          // 1. Is row aligned?
+          let alignProg = 0;
+          if (isHook) {
+            alignProg = E.easeOutCubic(E.prog(t, T.hookSnap + i * 0.05, T.hookSnap + 0.28 + i * 0.05));
+          } else if (t >= T.tabPresses[i]) {
+            alignProg = E.easeOutCubic(E.prog(t, T.tabPresses[i], T.tabPresses[i] + 0.18));
+          }
+          if (alignProg < 0.5) anyMessy = true;
+
+          const curPx = E.lerp(r.messyPx, activeTabLeftPx, alignProg);
+          elColVals[i].style.left = `${(curPx - 58).toFixed(1)}px`;
+
+          // Color of colon
+          elColons[i].classList.toggle('aligned', alignProg >= 0.5);
+          elColons[i].classList.toggle('messy', alignProg < 0.5);
+
+          // Red manual space dots visible when messy
+          const spWidth = Math.max(0, (curPx - 58) - (r.lblW + 24));
+          elSpaces[i].style.width = `${spWidth.toFixed(0)}px`;
+          elSpaces[i].style.opacity = alignProg < 0.35 ? (1 - alignProg / 0.35).toFixed(3) : '0';
+
+          // Subtle blue Word Tab arrow (──▸) visible during alignment & drag proof
+          const showTabArr = alignProg >= 0.7 && ((t >= T.tabPresses[i] && t < T.ctaStart) || (isHook && t >= T.hookSnap + 0.25));
+          elArrows[i].style.width = `${Math.max(0, (curPx - 58) - (r.lblW + 26)).toFixed(0)}px`;
+          elArrows[i].style.opacity = showTabArr ? '0.65' : '0';
+
+          // Word Blue Selection (Step 2 & Live Proof Drag)
+          let isSelected = false;
+          if (t >= T.selectStart && t < T.clickColon) {
+            const selProgress = E.prog(t, T.selectStart, T.selectEnd);
+            isSelected = selProgress >= i / ROWS.length;
+          } else if (t >= T.proofStart && t < T.ctaStart) {
+            isSelected = true;
+          }
+          elRows[i].classList.toggle('selected', isSelected);
+
+          // Brief green flash right when row snaps straight!
+          const flashWindow =
+            (!isHook && t >= T.allAligned && t < T.proofStart - 0.15) ||
+            (isHook && t >= T.hookSnap + 0.25 && t < T.hookNoSpace);
+          elRows[i].classList.toggle('flash-ok', flashWindow && !isSelected);
+
+          // Blinking caret before ":" on Row 0 during Step 3 before Tab
+          const showCaret = !isHook && i === 0 && t >= T.clickColon && t < T.tabPresses[0];
+          elCarets[i].style.left = `${(curPx - 64).toFixed(1)}px`;
+          elCarets[i].style.opacity = showCaret && Math.floor(t * 3) % 2 === 0 ? '1' : '0';
+        });
+
+        // Crooked red zig-zag line across messy colons (disappears cleanly as soon as Tab starts!)
+        elZigzag.style.opacity = anyMessy && (t < T.hookSnap || (t >= T.resetStart && t < T.tabPresses[0])) ? '0.82' : '0';
+
+        // D. 3D Keyboard Keycap `Tab ⇥` during Step 3
+        if (t >= 19.60 && t < 22.35) {
+          const pIn = E.easeOutBack(E.prog(t, 19.60, 19.95));
+          const pOut = 1 - E.prog(t, 22.05, 22.35);
+          elKeycapTab.style.opacity = Math.min(1, pIn, pOut).toFixed(3);
+          const isPressed = T.tabPresses.some((tp) => t >= tp && t < tp + 0.16);
+          elKeycapTab.classList.toggle('pressed', isPressed);
+        } else {
+          elKeycapTab.style.opacity = '0';
+          elKeycapTab.classList.remove('pressed');
+        }
+
+        // E. Status Badges (Hook + Step 3 Success + Live Proof)
+        const showOk =
+          (isHook && t >= T.hookSnap + 0.18 && t < T.hookNoSpace - 0.1) ||
+          (t >= T.allAligned && t < T.proofStart - 0.1) ||
+          (t >= T.dragBackEnd - 0.05 && t < T.ctaStart);
+        if (showOk) {
+          elBadgeOk.style.opacity = '1';
+          elBadgeOk.textContent = t >= T.dragBackEnd - 0.05 ? '✓ Geser ∟ · Tetap Lurus!' : '✓ Lurus Sempurna!';
+        } else {
+          elBadgeOk.style.opacity = '0';
+        }
+
+        const showWarn = isHook && t >= T.hookNoSpace && t < T.resetStart - 0.12;
+        elBadgeWarn.style.opacity = showWarn ? '1' : '0';
+
+        // F. Update Office Director (Camera + Cursor + Click Ring + Instruction Banner)
+        dir.update(t);
+      }
+
+      window.renderFrame = renderFrame;
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>
