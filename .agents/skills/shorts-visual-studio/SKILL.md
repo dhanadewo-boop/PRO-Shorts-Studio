@@ -118,11 +118,15 @@ description: >-
 ### Langkah 6 — Link GDrive → Lynk.id → Publish Pack & Auto-Push Notion HP (GATE 3 🛑)
 1. User klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share (`Anyone with the link = Viewer`)* → kirim link ke agent → agent konversi ke link **Direct Download** (`https://drive.google.com/uc?export=download&id=<ID>`).
 2. User buat blok produk gratis di `lynk.id/dhana_mulya` (pakai Cover + Deskripsi dari `publish-pack.md`) → kirim link produk Lynk.id ke agent.
-3. **Standar Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN membocorkan semua langkah rumus di caption agar penonton replay video & komen):**
-   * Baris 1: Pancingan langsung komen `"MAU"` (*"Ketik 'MAU' di kolom komentar, aku kirimin file latihan lengkap beserta contoh jawaban & langkah yang bisa langsung kamu pakai di PC kantor 🙌🏻"*).
-   * Baris 2: 1 kalimat manfaat kerja praktis.
-   * Baris 3: CTA Follow singkat + maksimal 5 hashtag inti.
-4. Agent simpan link permanen ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` **dan otomatis menambahkan 1 kartu toggle 1-tap Copy paling atas** di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
+3. **Standar Funnel Komentar → DM FB Reels (WAJIB — DILARANG menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik Komentar!):**
+   * **Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN bocorkan langkah rumus di caption):**
+     * Baris 1: Pancingan langsung komen kata kunci pemicu — variasikan antar episode antara **`"MAU"`**, **`"LATIHAN"`**, atau **`"TEMPLATE"`** (harus selaras dengan CTA video & Pinned Comment).
+     * Baris 2: 1 kalimat manfaat kerja praktis di PC kantor.
+     * Baris 3: CTA Follow singkat + maksimal 5 hashtag inti.
+   * **Pinned Comment FB Reels (TANPA LINK):** Hanya berisi ajakan komen kata kunci pemicu (`"MAU"` / `"LATIHAN"` / `"TEMPLATE"`) supaya file dikirim lewat DM + pancingan request topik.
+   * **Balasan Publik Komentar (TANPA LINK):** Saat penonton mulai komen, balas publik secara singkat & natural — misal `"Silakan kak, file sudah saya kirim lewat DM ya! 🙌"` atau `"Paket filenya sudah dikirim ke DM ya kak! 🙌"` (menjaga engagement & aman dari filter spam FB).
+   * **Pesan DM (BERISI LINK `lynk.id/dhana_mulya/...`):** Blok khusus 1-tap Copy untuk dikirim via DM ke penonton agar mereka membuka file dari sana.
+4. Agent simpan link permanen & 4 blok siap salin (Caption, Pinned Comment tanpa link, Balasan Publik tanpa link, Pesan DM berisi link `lynk.id`) ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` **dan otomatis menambahkan 1 kartu toggle 1-tap Copy paling atas** di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
 
 ## Status Implementasi
 
