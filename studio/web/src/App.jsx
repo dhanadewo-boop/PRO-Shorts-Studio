@@ -165,6 +165,15 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(25);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [previewVolume, setPreviewVolume] = useState(() => {
+    try {
+      const v = Number(localStorage.getItem('pss_preview_volume'));
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 1;
+    } catch {
+      return 1;
+    }
+  });
+  const [previewMuted, setPreviewMuted] = useState(false);
   const [previewSource, setPreviewSource] = useState('edit');
   const [overridePreview, setOverridePreview] = useState(null);
   const [outputBust, setOutputBust] = useState(Date.now());
@@ -1329,6 +1338,7 @@ export default function App() {
             duration={duration}
             isPlaying={isPlaying && previewSource === 'edit'}
             disabled={previewSource !== 'edit'}
+            masterVolume={previewMuted ? 0 : previewVolume}
             onReadyDuration={(d) => d && setDuration(d)}
             onTimeUpdate={(t) => setCurrentTime(t)}
             onFinish={() => setIsPlaying(false)}
@@ -1525,8 +1535,8 @@ export default function App() {
         <section
           className={`${
             isReelEconomy
-              ? 'w-[480px] lg:w-[540px] xl:w-[620px] 2xl:w-[700px]'
-              : 'w-[350px] lg:w-[390px] xl:w-[440px] 2xl:w-[500px]'
+              ? 'w-120 lg:w-135 xl:w-155 2xl:w-175'
+              : 'w-87.5 lg:w-97.5 xl:w-110 2xl:w-125'
           } shrink-0 min-h-0 border-l border-slate-800/90 bg-[#070b14]`}
         >
           <PreviewStage
@@ -1538,6 +1548,19 @@ export default function App() {
             currentTime={currentTime}
             duration={duration}
             isPlaying={isPlaying}
+            volume={previewVolume}
+            muted={previewMuted}
+            onChangeVolume={(v) => {
+              const clamped = Math.max(0, Math.min(1, Number(v)));
+              setPreviewVolume(clamped);
+              if (clamped > 0 && previewMuted) setPreviewMuted(false);
+              try {
+                localStorage.setItem('pss_preview_volume', String(clamped));
+              } catch {
+                // ignore
+              }
+            }}
+            onToggleMute={() => setPreviewMuted((m) => !m)}
             hasAudioMaster={hasAudioMaster}
             onTogglePlay={() => setIsPlaying((p) => !p)}
             onSeek={handleSeek}

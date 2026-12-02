@@ -28,6 +28,7 @@ export default function WaveformTimeline({
   duration,
   isPlaying,
   disabled,
+  masterVolume = 1,
   onReadyDuration,
   onTimeUpdate,
   onFinish,
@@ -78,6 +79,7 @@ export default function WaveformTimeline({
   const sfxActiveAudiosRef = useRef([]);
 
   const activeBgmPath = !useVideoAudio && bgmPath ? bgmPath : '';
+  const safeMasterVol = Math.max(0, Math.min(1, Number(masterVolume ?? 1)));
   const safeBgmVol = Math.max(0, Math.min(1, Number(bgmVol ?? 0.2)));
   const safeBgmStart = Math.max(0, Number(bgmStart ?? 0));
   const safeFadeOut = Math.max(0, Number(fadeOut ?? 2.0));
@@ -116,6 +118,7 @@ export default function WaveformTimeline({
 
     ws.on('ready', (dur) => {
       if (dur > 0) setVoDuration(dur);
+      ws.setVolume(safeMasterVol);
       latestCallbacks.current.onReadyDuration?.(dur);
     });
     ws.on('timeupdate', (t) => {
@@ -175,6 +178,25 @@ export default function WaveformTimeline({
       ws.pause();
     }
   }, [isPlaying, disabled]);
+
+  // Sync Master Preview Volume (Panel 4) to VO WaveSurfer & currently playing SFX
+  useEffect(() => {
+    if (wsRef.current) {
+      try {
+        wsRef.current.setVolume(safeMasterVol);
+      } catch {
+        // ignore
+      }
+    }
+    sfxActiveAudiosRef.current.forEach((a) => {
+      try {
+        const base = Number(a.__baseVol ?? 0.55);
+        a.volume = Math.max(0, Math.min(1, base * safeMasterVol));
+      } catch {
+        // ignore
+      }
+    });
+  }, [safeMasterVol]);
 
   // Sync Google Flow Replace regions onto the VO waveform
   useEffect(() => {
@@ -293,7 +315,7 @@ export default function WaveformTimeline({
     if (safeFadeOut > 0 && currentTime > fadeStart) {
       fadeGain = Math.max(0, Math.min(1, (targetDur - currentTime) / safeFadeOut));
     }
-    aud.volume = bgmMuted ? 0 : Math.max(0, Math.min(1, safeBgmVol * fadeGain));
+    aud.volume = bgmMuted ? 0 : Math.max(0, Math.min(1, safeBgmVol * fadeGain * safeMasterVol));
 
     const dur = aud.duration && Number.isFinite(aud.duration) ? aud.duration : bgmDuration;
     const expectedBgmT = dur > 0 ? (safeBgmStart + currentTime) % dur : safeBgmStart + currentTime;
@@ -330,7 +352,7 @@ export default function WaveformTimeline({
     if (aud.paused) {
       aud.play().catch(() => {});
     }
-  }, [activeBgmPath, isPlaying, disabled, currentTime, safeBgmStart, safeBgmVol, bgmMuted, safeFadeOut, targetDur, bgmDuration]);
+  }, [activeBgmPath, isPlaying, disabled, currentTime, safeBgmStart, safeBgmVol, bgmMuted, safeFadeOut, targetDur, bgmDuration, safeMasterVol]);
 
   // Snap BGM audio immediately whenever user drags/nudges bgmStart
   useEffect(() => {
@@ -392,7 +414,9 @@ export default function WaveformTimeline({
           sfxFiredRef.current.add(key);
           try {
             const aud = new Audio(mediaUrl(found.path));
-            aud.volume = Math.max(0.05, Math.min(1, Number(cue.vol ?? 0.55)));
+            const baseVol = Math.max(0.05, Math.min(1, Number(cue.vol ?? 0.55)));
+            aud.__baseVol = baseVol;
+            aud.volume = Math.max(0, Math.min(1, baseVol * safeMasterVol));
             sfxActiveAudiosRef.current.push(aud);
             aud.addEventListener('ended', () => {
               sfxActiveAudiosRef.current = sfxActiveAudiosRef.current.filter((x) => x !== aud);
@@ -554,7 +578,7 @@ export default function WaveformTimeline({
                         left: `${pct}%`,
                         transform: `translateX(${shift})`,
                       }}
-                      className={`absolute top-0 h-[18px] px-1.5 rounded-full text-[9px] font-bold flex items-center gap-1 whitespace-nowrap cursor-ew-resize transition-colors border shadow-sm ${
+                      className={`absolute top-0 h-4.5 px-1.5 rounded-full text-[9px] font-bold flex items-center gap-1 whitespace-nowrap cursor-ew-resize transition-colors border shadow-sm ${
                         isDragging
                           ? 'z-30 bg-amber-400 text-slate-950 border-amber-200 ring-2 ring-amber-400/50'
                           : 'z-20 bg-violet-600/85 hover:bg-violet-500 text-white border-violet-300/60'
@@ -587,7 +611,7 @@ export default function WaveformTimeline({
                         style={{ left: `${pct}%` }}
                         className={`absolute top-0 bottom-0 ${
                           isDragging
-                            ? 'w-[2px] bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
+                            ? 'w-0.5 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)]'
                             : 'w-[1.5px] bg-violet-400/80'
                         }`}
                       />

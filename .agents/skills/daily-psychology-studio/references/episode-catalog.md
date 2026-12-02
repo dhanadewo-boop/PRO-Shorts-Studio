@@ -77,6 +77,7 @@
 | 50 | `video-50-sensory-attenuation` — Coba Gelitik Tanganmu Sendiri Sekarang, Nggak Kerasa Geli, Kan? | Sensory Attenuation (cerebellum memprediksi gerakan jari sendiri sebelum kulit tersentuh lalu membatalkan sinyal geli agar otak fokus pada ancaman luar; jika sistem prediksi rusak, seseorang benar-benar bisa menggelitik dirinya sendiri) | Selesai & Publish (Sprint v0.8 #1 — YT Only) |
 | 51 | `video-51-blind-spot-filling-in` — Di Kedua Matamu Ada Titik Buta Permanen, Tapi Otakmu Memalsukannya | Perceptual Filling-In / Physiological Blind Spot (cakram optik tanpa sel fotoreseptor menciptakan titik buta nyata di tiap mata; korteks visual V1 aktif menambal kekosongan itu real-time memakai warna & pola sekitarnya sehingga benda bisa "lenyap" saat satu mata ditutup) | Selesai & Publish (Sprint v0.8 #2 — DNA Winner Saccadic Masking) |
 | 52 | `video-52-chronostasis` — Kenapa Detik Pertama Jam Dinding Terasa Membeku Lebih Lama? | Chronostasis / Stopped-Clock Illusion (saat bola mata melirik cepat terjadi jeda kebutaan *saccadic suppression*, lalu otak menambalnya dengan menarik persepsi gambar jam mundur ke masa lalu sehingga detik pertama terasa membeku lebih lama dan seolah sudah terlihat sebelum mata sampai) | Selesai & Publish (Sprint v0.8 #3 — Sekuel Saccadic Masking) |
+| 53 | `video-53-troxler-fading` — Kenapa Wajahmu Pelan-Pelan Berubah Bentuk Saat Menatap Cermin Gelap? | Troxler's Fading / Strange-Face-in-the-Mirror Illusion (menatap satu titik di cermin redup tanpa berkedip membuat neuron penglihatan jenuh/*neural adaptation* lalu berhenti mengirim sinyal demi menghemat energi, sehingga otak menambal ruang kosong itu dengan bayangan acak yang sering dikira sosok aneh/hantu) | Selesai & Publish (Sprint v0.8 #4 — Buffer Kamis 3 Des) |
 
 ---
 
@@ -84,8 +85,7 @@
 
 | Prioritas | Topik / Fenomena Inti | Hook Layar (0–2.5 dtk) | Catatan |
 | :--- | :--- | :--- | :--- |
-| Antrean 1 | **Troxler's Fading (Ilusi Cermin Gelap)** — Tatap matamu sendiri di cermin redup 10 detik tanpa berkedip, wajahmu pelan-pelan berubah bentuk/menghilang karena neuron penglihatan kelelahan lalu otak menambalnya pakai bayangan aneh | `WAJAHMU HILANG DI CERMIN` | Efek cermin + nuansa misteri psikologi; penahan swipe 0–2 dtk sangat kuat |
-| Antrean 2 | **80-Millisecond Rule (Neural Lag)** — Kamu tidak pernah hidup di masa sekarang; otak menahan realitas ~80 milidetik untuk menyinkronkan cahaya dan suara agar dunia terasa serempak | `KAMU HIDUP DI MASA LALU` | Klaim ekstrem setara *"kamu buta 40 menit sehari"* |
-| Antrean 3 | **McGurk Effect (Mata Menipu Telinga)** — Saat audio berbunyi "BA" tapi bibir membentuk "GA", otak memaksa telinga mendengar "DA"; tutup mata dan suaranya langsung berubah | `MATAMU MENIPU TELINGAMU` | Kontras indera + tes tutup mata yang memicu replay |
-| Antrean 4 | **Semantic Satiation** — Kenapa kata biasa yang diulang 20× berturut-turut tiba-tiba terdengar asing dan kehilangan maknanya (*neural fatigue*) | `KATA BIASA JADI ANEH` | Bisa langsung dites penonton di kolom komentar |
+| Antrean 1 | **80-Millisecond Rule (Neural Lag)** — Kamu tidak pernah hidup di masa sekarang; otak menahan realitas ~80 milidetik untuk menyinkronkan cahaya dan suara agar dunia terasa serempak | `KAMU HIDUP DI MASA LALU` | Klaim ekstrem setara *"kamu buta 40 menit sehari"* |
+| Antrean 2 | **McGurk Effect (Mata Menipu Telinga)** — Saat audio berbunyi "BA" tapi bibir membentuk "GA", otak memaksa telinga mendengar "DA"; tutup mata dan suaranya langsung berubah | `MATAMU MENIPU TELINGAMU` | Kontras indera + tes tutup mata yang memicu replay |
+| Antrean 3 | **Semantic Satiation** — Kenapa kata biasa yang diulang 20× berturut-turut tiba-tiba terdengar asing dan kehilangan maknanya (*neural fatigue*) | `KATA BIASA JADI ANEH` | Bisa langsung dites penonton di kolom komentar |
 

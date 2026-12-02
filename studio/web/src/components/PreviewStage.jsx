@@ -9,6 +9,9 @@ import {
   Code2,
   CheckCircle2,
   Layers,
+  Volume2,
+  Volume1,
+  VolumeX,
 } from 'lucide-react';
 import { mediaUrl } from '../api.js';
 import { splitHookLines, defaultHookBadge } from '../hookStyles.js';
@@ -73,6 +76,10 @@ export default function PreviewStage({
   currentTime,
   duration,
   isPlaying,
+  volume = 1,
+  muted = false,
+  onChangeVolume,
+  onToggleMute,
   hasAudioMaster,
   onTogglePlay,
   onSeek,
@@ -89,8 +96,11 @@ export default function PreviewStage({
   const repVideoRef = useRef(null);
   const beatVideoRefs = useRef({});
   const iframeRef = useRef(null);
+  const scrubBarRef = useRef(null);
   const [scale, setScale] = useState(0.32);
   const [showGuides, setShowGuides] = useState(true);
+  const [isScrubbing, setIsScrubbing] = useState(false);
+  const [hoverInfo, setHoverInfo] = useState(null); // { pct, time }
 
   const sz = safeZone || {
     top: 250,
@@ -215,7 +225,8 @@ export default function PreviewStage({
     if (previewSource === 'final' || overrideVideo?.path) {
       if (isPlaying && v.paused) v.play().catch(() => {});
       if (!isPlaying && !v.paused) v.pause();
-      if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > 0.45) {
+      const threshold = isPlaying ? 0.45 : 0.06;
+      if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > threshold) {
         try {
           v.currentTime = Math.min(currentTime, v.duration || currentTime);
         } catch {
@@ -271,6 +282,18 @@ export default function PreviewStage({
       }
     }
   }, [activeReplace, currentTime, isPlaying]);
+
+  // Sync volume & mute to Panel 4 <video> (Final / Override / video-only modes)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const effVol = muted ? 0 : Math.max(0, Math.min(1, Number(volume ?? 1)));
+    try {
+      v.volume = effVol;
+    } catch {
+      // ignore
+    }
+  }, [volume, muted, activeVideoSrc, previewSource]);
 
   // Sync HTML Scene iframe renderFrame(t) for Solo Builder live scrub
   useEffect(() => {
@@ -342,6 +365,62 @@ export default function PreviewStage({
   const hookBadgeText = (project?.hookBadge || '').trim() || defaultHookBadge(project?.channel);
   const hookStrokePx = Math.max(3, Number((hookSize * 0.068).toFixed(1)));
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s % 1) * 10)}`;
+
+  const safeDuration = Math.max(0.01, Number(duration || 0));
+  const progressPct = Math.max(0, Math.min(100, (currentTime / safeDuration) * 100));
+
+  const calcScrubFromClientX = (clientX) => {
+    const el = scrubBarRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width) return null;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    return { pct: ratio * 100, time: ratio * safeDuration };
+  };
+
+  const applyPanelSeek = (targetSec) => {
+    const clamped = Math.max(0, Math.min(targetSec, safeDuration));
+    onSeek(clamped);
+    // Snap Final / Override / video-only preview immediately on click or drag
+    if (previewSource === 'final' || overrideVideo?.path || !hasAudioMaster) {
+      const v = videoRef.current;
+      if (v && v.readyState >= 1) {
+        try {
+          v.currentTime = Math.min(clamped, Number.isFinite(v.duration) ? v.duration : clamped);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  };
+
+  const handleScrubPointerDown = (e) => {
+    if (!duration || duration <= 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setIsScrubbing(true);
+    const info = calcScrubFromClientX(e.clientX);
+    if (info) {
+      setHoverInfo(info);
+      applyPanelSeek(info.time);
+    }
+  };
+
+  const handleScrubPointerMove = (e) => {
+    if (!duration || duration <= 0) return;
+    const info = calcScrubFromClientX(e.clientX);
+    if (!info) return;
+    setHoverInfo(info);
+    if (isScrubbing) {
+      applyPanelSeek(info.time);
+    }
+  };
+
+  const handleScrubPointerUp = (e) => {
+    if (isScrubbing) {
+      setIsScrubbing(false);
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    }
+  };
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -494,7 +573,7 @@ export default function PreviewStage({
                         if (isAct && isPlaying) e.currentTarget.play().catch(() => {});
                       }}
                       className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
-                        isAct ? 'opacity-100 z-[2]' : 'opacity-0 z-[1] pointer-events-none'
+                        isAct ? 'opacity-100 z-2' : 'opacity-0 z-1 pointer-events-none'
                       }`}
                     />
                   );
@@ -505,11 +584,16 @@ export default function PreviewStage({
                 key={activeVideoSrc}
                 ref={videoRef}
                 src={activeVideoSrc}
-                muted={!overrideVideo?.path && previewSource === 'edit' && hasAudioMaster}
+                muted={muted || (!overrideVideo?.path && previewSource === 'edit' && hasAudioMaster)}
                 loop={!overrideVideo?.path && previewSource === 'edit'}
                 playsInline
                 preload="auto"
                 onCanPlay={(e) => {
+                  try {
+                    e.currentTarget.volume = muted ? 0 : Math.max(0, Math.min(1, Number(volume ?? 1)));
+                  } catch {
+                    // ignore
+                  }
                   if (isPlaying && e.currentTarget.paused) {
                     e.currentTarget.play().catch(() => {});
                   }
@@ -566,7 +650,7 @@ export default function PreviewStage({
                   transform: 'translate(-50%, -50%)',
                   fontFamily: hookFontFamily,
                 }}
-                className="absolute left-1/2 z-20 w-[940px] flex justify-center items-center text-center pointer-events-none"
+                className="absolute left-1/2 z-20 w-235 flex justify-center items-center text-center pointer-events-none"
               >
                 {hookStyle === 'brush' ? (
                   <div className="flex flex-col items-center gap-[10px]">
@@ -735,7 +819,7 @@ export default function PreviewStage({
                   >
                     <div
                       style={{ background: isSolo ? '#38BDF8' : '#FDE047' }}
-                      className="absolute top-0 left-0 right-0 h-[6px]"
+                      className="absolute top-0 left-0 right-0 h-1.5"
                     />
                     {project.hookBadge?.trim() && (
                       <div
@@ -964,35 +1048,165 @@ export default function PreviewStage({
         </div>
       </div>
 
-      {/* Transport Controls */}
-      <div className="flex items-center justify-between gap-3 px-4 py-2 border-t border-slate-800/80 bg-[#0d1117] shrink-0">
+      {/* Interactive Timeline Scrubber directly inside Panel 4 (works in Live, Scene & Final modes) */}
+      <div className="px-3.5 pt-2.5 pb-1 border-t border-slate-800/80 bg-[#0b1019] shrink-0 select-none">
+        <div
+          ref={scrubBarRef}
+          role="slider"
+          aria-label="Timeline Preview Panel 4"
+          aria-valuemin={0}
+          aria-valuemax={Number(duration || 0)}
+          aria-valuenow={Number(currentTime || 0)}
+          tabIndex={0}
+          onPointerDown={handleScrubPointerDown}
+          onPointerMove={handleScrubPointerMove}
+          onPointerUp={handleScrubPointerUp}
+          onPointerCancel={handleScrubPointerUp}
+          onPointerLeave={() => {
+            if (!isScrubbing) setHoverInfo(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              applyPanelSeek(currentTime - 0.5);
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              applyPanelSeek(currentTime + 0.5);
+            }
+          }}
+          className="relative py-2 cursor-pointer group touch-none"
+          title="Klik atau geser untuk langsung lompat ke detik mana saja"
+        >
+          {/* Floating Hover Time Tooltip */}
+          {hoverInfo && duration > 0 && (
+            <div
+              style={{ left: `${Math.max(8, Math.min(92, hoverInfo.pct))}%` }}
+              className="absolute -top-6 -translate-x-1/2 px-1.5 py-0.5 rounded bg-slate-900/95 border border-sky-500/50 text-[10px] font-mono-num font-bold text-sky-300 shadow-lg pointer-events-none whitespace-nowrap z-20"
+            >
+              {fmtTime(hoverInfo.time)}
+            </div>
+          )}
+
+          {/* Track Background */}
+          <div className="relative h-2 rounded-full bg-slate-800/95 overflow-visible ring-1 ring-slate-700/60 group-hover:h-2.5 transition-all">
+            {/* Beat Cut Markers (subtle vertical ticks from project.beats) */}
+            {Array.isArray(project?.beats) &&
+              duration > 0 &&
+              project.beats.map((b, i) => {
+                const st = Number(b.start || 0);
+                if (st <= 0.05 || st >= duration - 0.05) return null;
+                const leftPct = (st / safeDuration) * 100;
+                return (
+                  <span
+                    key={`beat-tick-${i}`}
+                    style={{ left: `${leftPct}%` }}
+                    className="absolute top-0 bottom-0 w-[1.5px] bg-slate-400/45 pointer-events-none z-10"
+                  />
+                );
+              })}
+
+            {/* SFX Cue Dots (amber markers from project.sfxCues) */}
+            {Array.isArray(project?.sfxCues) &&
+              duration > 0 &&
+              project.sfxCues.map((c, i) => {
+                const ct = Number(c.time || 0);
+                if (ct < 0 || ct > duration) return null;
+                const leftPct = (ct / safeDuration) * 100;
+                return (
+                  <span
+                    key={`sfx-dot-${i}`}
+                    style={{ left: `${leftPct}%` }}
+                    className="absolute -top-1 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400/90 pointer-events-none z-10"
+                  />
+                );
+              })}
+
+            {/* Progress Fill */}
+            <div
+              style={{ width: `${progressPct}%` }}
+              className={`h-full rounded-full transition-[width] duration-75 ${
+                previewSource === 'final'
+                  ? 'bg-linear-to-r from-emerald-500 to-teal-300'
+                  : 'bg-linear-to-r from-blue-600 to-sky-400'
+              }`}
+            />
+
+            {/* Draggable Playhead Thumb */}
+            <div
+              style={{ left: `${progressPct}%` }}
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 shadow-md transition-transform z-20 ${
+                previewSource === 'final' ? 'bg-emerald-300' : 'bg-sky-300'
+              } ${isScrubbing ? 'w-4 h-4 scale-110' : 'w-3.5 h-3.5 group-hover:scale-115'}`}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Transport Controls + Volume Control */}
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2 bg-[#0d1117] shrink-0">
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => onSeek(Math.max(0, currentTime - 1))}
-            className="p-1.5 rounded-lg bg-[#161b22] hover:bg-slate-800 text-slate-300 border border-slate-800"
+            className="p-1.5 rounded-lg bg-[#161b22] hover:bg-slate-800 text-slate-300 border border-slate-800 cursor-pointer"
             title="Mundur 1 detik"
           >
-            <SkipBack className="w-4 h-4" />
+            <SkipBack className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onTogglePlay}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow cursor-pointer"
           >
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {isPlaying ? 'Pause' : 'Play'}
           </button>
           <button
             onClick={() => onSeek(Math.min(duration || 35, currentTime + 1))}
-            className="p-1.5 rounded-lg bg-[#161b22] hover:bg-slate-800 text-slate-300 border border-slate-800"
+            className="p-1.5 rounded-lg bg-[#161b22] hover:bg-slate-800 text-slate-300 border border-slate-800 cursor-pointer"
             title="Maju 1 detik"
           >
-            <SkipForward className="w-4 h-4" />
+            <SkipForward className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="font-mono-num text-xs text-slate-300">
+        {/* Master Preview Volume (controls Live VO+BGM+SFX and Final MP4) */}
+        <div
+          className="flex items-center gap-1.5 bg-[#161b22] px-2 py-1 rounded-lg border border-slate-800"
+          title={`Volume Preview: ${muted ? 0 : Math.round(volume * 100)}%`}
+        >
+          <button
+            type="button"
+            onClick={() => onToggleMute?.()}
+            className={`transition cursor-pointer ${
+              muted || volume === 0 ? 'text-rose-400 hover:text-rose-300' : 'text-slate-300 hover:text-sky-300'
+            }`}
+            title={muted || volume === 0 ? 'Unmute Preview' : 'Mute Preview'}
+          >
+            {muted || volume === 0 ? (
+              <VolumeX className="w-3.5 h-3.5" />
+            ) : volume < 0.5 ? (
+              <Volume1 className="w-3.5 h-3.5" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5" />
+            )}
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.05"
+            value={muted ? 0 : volume}
+            onChange={(e) => onChangeVolume?.(parseFloat(e.target.value))}
+            aria-label="Volume Preview"
+            className="w-16 xl:w-20 h-1 accent-sky-400 cursor-pointer"
+          />
+          <span className="font-mono-num text-[10px] text-slate-400 w-7 text-right">
+            {muted ? '0%' : `${Math.round(volume * 100)}%`}
+          </span>
+        </div>
+
+        <div className="font-mono-num text-[11px] text-slate-300 shrink-0">
           <span className="text-sky-400 font-bold">{fmtTime(currentTime)}</span>
-          <span className="text-slate-600 mx-1.5">/</span>
+          <span className="text-slate-600 mx-1">/</span>
           <span className="text-slate-400">{fmtTime(duration || 0)}</span>
         </div>
       </div>

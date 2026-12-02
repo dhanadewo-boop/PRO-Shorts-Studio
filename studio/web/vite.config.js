@@ -29,6 +29,26 @@ export default defineConfig({
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('wavesurfer.js')) return 'vendor-wavesurfer';
+            return 'vendor-misc';
+          }
+          if (
+            id.includes('AnalyticsPanel') ||
+            id.includes('ReelScreeningRoom') ||
+            id.includes('PublishPackPanel') ||
+            id.includes('StockPickerModal')
+          ) {
+            return 'studio-modals';
+          }
+        },
+      },
+    },
   },
 });
 
