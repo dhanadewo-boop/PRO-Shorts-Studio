@@ -287,5 +287,8 @@ async function main() {
 
 main().catch((err) => {
   console.error('[ERROR]', err.message);
+  if (/ElevenLabs HTTP/i.test(String(err.message || ''))) {
+    console.error('[GUARD] Generate VO API gagal pada akun default channel. DILARANG pindah ke --account lain tanpa izin user — STOP dan tanyakan apakah user ingin generate VO secara manual!');
+  }
   process.exit(1);
 });

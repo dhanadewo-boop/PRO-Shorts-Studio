@@ -105,6 +105,7 @@ description: >-
 ### Langkah 3 — Generate VO ElevenLabs & Forced Alignment (`tools/gen-short-vo.mjs`) ✅
 *(Hanya dijalankan setelah GATE 1 di-ACC user!)*
 * Jalankan `node tools/gen-short-vo.mjs --ep channels/solo-builder/video-<NN>-<slug> --speed 1.04 --run` → otomatis generate VO `Mahaputra`, potong hening, jalankan `engine/align.py` → `words.json`.
+* **GUARD GAGAL API ELEVENLABS (WAJIB STOP):** Jika panggilan ElevenLabs gagal pada akun default channel (`HTTP 402` / kuota habis / error API), agent **DILARANG** pindah ke `--account` lain secara sepihak — **WAJIB STOP dan tanyakan ke user apakah ingin generate VO secara manual** (lalu setelah file MP3 manual ditaruh di `assets/`, cukup jalankan `--trim-only --run` untuk potong hening + alignment `words.json`).
 
 ### Langkah 4 — Scene HTML Full-Screen Office + Preview Menu Asli (GATE 2 🛑)
 1. Bangun `scenes/<slug>.html` memakai `scenes/_lib/office/` (termasuk `office-menus.js` untuk menu bertingkat asli + pergantian kursor Cross `╋` ↔ Panah `↖`), sinkronkan seluruh aksi & Auto-SFX ke `words.json`.
