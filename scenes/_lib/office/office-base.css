@@ -887,3 +887,151 @@ html, body {
 .ppt-handle.bl { left: -7px; bottom: -7px; }
 .ppt-handle.br { right: -7px; bottom: -7px; }
 
+/* ==========================================================================
+   AUTHENTIC MICROSOFT OFFICE CASCADING DROPDOWN & FLYOUT MENUS (v0.6.2)
+   ========================================================================== */
+.om-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 36;
+}
+
+.om-panel {
+  position: absolute;
+  background: #FFFFFF;
+  border: 1.5px solid #C8C6C4;
+  border-radius: 10px;
+  padding: 8px 6px;
+  box-shadow:
+    0 18px 46px rgba(15, 23, 42, 0.24),
+    0 3px 10px rgba(15, 23, 42, 0.10);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.om-item {
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #1B1A19;
+  white-space: nowrap;
+}
+
+.om-item.active {
+  background: #E8F5EE;
+  color: #0B5C30;
+  font-weight: 800;
+  box-shadow: inset 4px 0 0 #107C41;
+}
+
+.om-item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.om-ico {
+  width: 26px;
+  height: 24px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.om-chevron {
+  font-size: 15px;
+  color: #605E5C;
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
+.om-item.active .om-chevron {
+  color: #107C41;
+}
+
+.om-divider {
+  height: 1.5px;
+  background: #E1DFDD;
+  margin: 6px 8px;
+}
+
+/* Mini visual icons matching real Excel Conditional Formatting */
+.om-ico-hl {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: 1.5px solid #F87171;
+  font-size: 14px;
+}
+.om-ico-top {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1.5px solid #FBBF24;
+  font-size: 13px;
+}
+.om-ico-bars {
+  background: #FFFFFF;
+  border: 1.5px solid #94A3B8;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2px 3px;
+  gap: 2px;
+}
+.om-ico-bars i {
+  display: block;
+  height: 3.5px;
+  border-radius: 1px;
+  background: #2563EB;
+}
+.om-ico-scales {
+  background: linear-gradient(180deg, #22C55E 0%, #FACC15 50%, #EF4444 100%);
+  border: 1px solid #94A3B8;
+}
+.om-ico-icons {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  gap: 2px;
+  padding: 0 2px;
+}
+.om-ico-icons i {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.om-ico-rule {
+  background: #ECFDF5;
+  color: #107C41;
+  border: 1.5px solid #86EFAC;
+}
+.om-ico-clear {
+  background: #FFF1F2;
+  color: #E11D48;
+  border: 1.5px solid #FDA4AF;
+}
+.om-ico-manage {
+  background: #F1F5F9;
+  color: #334155;
+  border: 1.5px solid #CBD5E1;
+}
+.om-ico-op {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1.5px solid #FCA5A5;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+

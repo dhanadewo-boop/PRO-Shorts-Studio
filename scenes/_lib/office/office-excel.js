@@ -207,6 +207,8 @@
     const elDialogTitle = document.getElementById('xl-dialog-title');
     const elDialogBody = document.getElementById('xl-dialog-body');
     const elBtnCf = document.getElementById('xl-btn-cf');
+    const xlAppEl = root.querySelector('.xl-app');
+    const menus = global.OfficeMenus ? global.OfficeMenus.mountMenuSystem(xlAppEl) : null;
 
     let prevActiveCol = -1;
     let prevActiveRow = -1;
@@ -325,6 +327,7 @@
       showDialog,
       setRibbonCfLit,
       getRibbonCfCenter,
+      menus,
     };
   }
 

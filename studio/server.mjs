@@ -171,6 +171,7 @@ function buildFinishSignature(project, wordsData) {
     hookY: Number(project.hookY ?? 250),
     hookFont: project.hookFont || 'Be Vietnam Pro Bold',
     hookSize: Number(project.hookSize ?? 66),
+    capEnabled: project.capEnabled !== false && project.capMode !== 'off' && project.capMode !== 'none',
     capMode: project.capMode || 'single',
     capPos: project.capPos || 'lower-mid',
     capFont: project.capFont || 'Be Vietnam Pro Bold',
@@ -211,7 +212,7 @@ const CHANNEL_PREF_KEYS = [
   // 1. Teks Hook Besar (Awal Video)
   'hookStyle', 'hookAnim', 'hookBadge', 'hookDur', 'hookY', 'hookFont', 'hookSize',
   // 2. Auto-Caption
-  'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox',
+  'capEnabled', 'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox',
   // 3. BGM & Audio Mixing (termasuk file BGM & detik mulai)
   'bgmPath', 'bgmVol', 'bgmStart', 'bgmDuck', 'loudnorm', 'autoSfx', 'replaceFade', 'fadeOut', 'padEnd',
 ];
@@ -1547,6 +1548,10 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       const outName = hasBgm ? `${slug}_Final_WithBGM_9x16.mp4` : `${slug}_Final_9x16.mp4`;
       const outFile = path.join(outDir, outName);
 
+      const capOn =
+        project.capEnabled !== false &&
+        project.capMode !== 'off' &&
+        project.capMode !== 'none';
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'finish.mjs'),
         '--video', project.videoPath,
@@ -1555,7 +1560,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--hook-y', String(project.hookY ?? 250),
         '--hook-font', project.hookFont || 'Be Vietnam Pro Bold',
         '--hook-size', String(project.hookSize ?? 66),
-        '--cap-mode', project.capMode || 'single',
+        '--cap-mode', capOn ? (project.capMode || 'single') : 'off',
         '--cap-pos', project.capPos || 'lower-mid',
         '--cap-font', project.capFont || 'Be Vietnam Pro Bold',
         '--cap-size', String(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
@@ -1585,7 +1590,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           args.push('--hook-badge', project.hookBadge.trim());
         }
       }
-      if (fs.existsSync(wordsPath)) {
+      if (capOn && fs.existsSync(wordsPath)) {
         args.push('--words', wordsPath);
       }
       if (hasBgm) {

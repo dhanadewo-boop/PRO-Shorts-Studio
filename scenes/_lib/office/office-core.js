@@ -34,8 +34,15 @@
     return { x, y, scale };
   }
 
+  const CURSOR_SVGS = {
+    cross: `<svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M17 4 H27 V17 H40 V27 H27 V40 H17 V27 H4 V17 H17 Z" fill="#FFFFFF" stroke="#1B1A19" stroke-width="3.2" stroke-linejoin="round" /></svg>`,
+    arrow: `<svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M10 6 L10 34 L17.5 27 L23 38 L28 35.5 L22.5 24.5 L33 24.5 Z" fill="#FFFFFF" stroke="#1B1A19" stroke-width="3" stroke-linejoin="round" /></svg>`,
+  };
+
   function createDirector({
     duration = 26.0,
+    defaultCursorMode = 'cross',
+    autoArrowAboveY = 272, // Auto-switch to Arrow pointer when cursor enters Office Ribbon/Menus!
     cameraEl = '#office-camera',
     cursorEl = '#office-cursor',
     clickRingEl = '#office-click-ring',
@@ -53,10 +60,16 @@
 
     const camKeyframes = [];
     const cursorSegments = []; // { start, end, fromX, fromY, toX, toY }
+    const cursorModeRanges = []; // { start, end, mode: 'cross' | 'arrow' }
     const clickPulses = [];    // { at, x, y, color }
     const banners = [];        // { start, end, html }
     const sfxCues = [];        // { time, name, vol }
     let lastBannerHtml = null;
+    let lastCursorMode = null;
+
+    function addCursorMode(start, end, mode = 'arrow') {
+      cursorModeRanges.push({ start: Number(start), end: Number(end), mode: mode === 'arrow' ? 'arrow' : 'cross' });
+    }
 
     function addSfx(time, name, vol = 0.45) {
       if (!name) return;
@@ -175,6 +188,25 @@
         elCur.style.opacity = visible ? '1' : '0';
         elCur.style.left = `${cx.toFixed(1)}px`;
         elCur.style.top = `${cy.toFixed(1)}px`;
+
+        // Authentic Office Cursor Switching: Cross inside Excel grid <-> Arrow on Ribbon/Menus/Dialogs!
+        let mode = defaultCursorMode;
+        if (autoArrowAboveY > 0 && cy < autoArrowAboveY) {
+          mode = 'arrow';
+        }
+        for (const r of cursorModeRanges) {
+          if (t >= r.start && t < r.end) {
+            mode = r.mode;
+            break;
+          }
+        }
+        if (lastCursorMode !== mode) {
+          elCur.innerHTML = CURSOR_SVGS[mode];
+          // Arrow tip is near (10, 6) inside 44x44 SVG; Cross center is (22, 22)
+          elCur.style.marginLeft = mode === 'arrow' ? '-10px' : '-22px';
+          elCur.style.marginTop = mode === 'arrow' ? '-6px' : '-22px';
+          lastCursorMode = mode;
+        }
       }
 
       // 3. Click Highlight Ring (0.42s burst)
@@ -234,6 +266,7 @@
       addCameraFocus,
       addBanner,
       addCursorMove,
+      addCursorMode,
       addClick,
       addTypingSfx,
       addKeyPress,

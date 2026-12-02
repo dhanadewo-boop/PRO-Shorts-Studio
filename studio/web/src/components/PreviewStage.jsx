@@ -292,9 +292,14 @@ export default function PreviewStage({
     currentTime >= 0 &&
     currentTime <= Number(project.hookDur ?? 3.0);
 
+  const capEnabled =
+    project?.capEnabled !== false &&
+    project?.capMode !== 'off' &&
+    project?.capMode !== 'none';
+
   const activeCap = useMemo(
-    () => (showOverlayText ? getActiveCaption(words, currentTime, project?.capMode || 'single') : null),
-    [showOverlayText, words, currentTime, project?.capMode]
+    () => (showOverlayText && capEnabled ? getActiveCaption(words, currentTime, project?.capMode || 'single') : null),
+    [showOverlayText, capEnabled, words, currentTime, project?.capMode]
   );
 
   const capY = CAP_Y_MAP[project?.capPos || 'lower-mid'] ?? 1330;

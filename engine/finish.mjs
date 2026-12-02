@@ -365,7 +365,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   }
 
   // 2) Auto-Caption from words.json — strictly non-overlapping in integer centiseconds!
-  if (words && words.length > 0) {
+  if (words && words.length > 0 && opts.capMode !== 'off' && opts.capMode !== 'none') {
     // Normalize monotonic centisecond boundaries so NO two events can ever overlap on the same frame
     const slots = [];
     for (let i = 0; i < words.length; i++) {

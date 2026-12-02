@@ -1,25 +1,26 @@
 ---
 name: shorts-visual-studio
 description: >-
-  Workflow produksi video pendek vertikal (FB Reels & TikTok, 9:16) khusus
-  channel Solo Builder (Dhana) v0.6.1: Tutorial Admin Kantor Praktis (Excel,
-  Word, PowerPoint/PPT, & PDF) 100% Motion Graphic HTML Full-Screen Office 9:16
-  deterministik (0% kamera HP, 0% OBS), memakai VO pemandu + Banner Instruksi
-  Langkah, struktur Result-First -> Langkah Cepat -> Bukti Live, serta file
-  latihan/output asli gratis di channels/solo-builder/_shared-files/ untuk
-  memicu Save, Share, & komen "MAU". Gunakan saat user ingin brainstorm,
-  merancang, atau merender video pendek di D:\PROYEK\PRO-Shorts-Studio.
+  Workflow produksi video pendek vertikal (Facebook Reels, 9:16) khusus channel
+  Solo Builder (Dhana) v0.6.2: Tutorial Admin Kantor Praktis (Excel, Word,
+  PowerPoint/PPT, & PDF) 100% Motion Graphic HTML Full-Screen Office 9:16
+  deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip Beginner-Proof
+  (tampilan menu dropdown & flyout asli Office, 3 Gerbang ACC Hard Stop), VO
+  pemandu + Banner Instruksi Langkah + Auto-SFX Visual, file latihan asli gratis
+  auto-sync ke GDrive (share per-file -> Lynk.id), dan auto-push Publish Pack
+  ke Notion HP. Gunakan saat user ingin brainstorm, merancang, atau merender
+  video pendek di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.1` — Tutorial Admin Kantor: Excel, Word, PPT, PDF + Gratis File Latihan)
+# Shorts Visual Studio — Living Workflow (`v0.6.2` — Zero-Skip Beginner-Proof, Akurasi Menu Office Asli & 3 Gerbang ACC)
 
-> **Status:** Aktif `v0.6.1` (1 Des 2026). **Arah baru murni berbagi ilmu admin kantoran tradisional (Excel, Word, PPT, PDF)** untuk memicu **Save, Share, & Komen `"MAU"`** secara organik (tidak perlu memaksa jualan template di fase ini). Mulai `video-42`, tampilan naik kelas ke **Full-Screen Office `9:16` edge-to-edge** (adopsi formula viral: Ribbon lengkap, Kursor Cross + Zoom-In, Result First, Banner Instruksi Langkah) dengan **tetap mempertahankan keunggulan VO pemandu** + **file latihan asli gratis** di `channels/solo-builder/_shared-files/`. Evaluasi **Senin, 14 Des 2026**.
+> **Status:** Aktif `v0.6.2` (1 Des 2026). **Fokus 100% berbagi ilmu admin kantoran tradisional (Excel, Word, PPT, PDF) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
 
 1. **Pembagian file (stabil vs sering berubah):**
-   * `SKILL.md` (ini): arah channel `v0.6.1`, 4 Pilar Aplikasi Kantor, standar Full-Screen Office `9:16`, aturan VO + Banner Instruksi, dan sistem file latihan gratis.
+   * `SKILL.md` (ini): arah channel `v0.6.2`, 4 Pilar Aplikasi Kantor, standar Zero-Skip & Akurasi Menu Office Asli, 3 Gerbang ACC, dan sistem file latihan gratis.
    * `references/production-spec.md`: angka, path, token warna Light Mode Office, dan perintah CLI.
    * `references/series-<nama>.md`: arsip aturan khusus seri lama (mis. PRO-System).
    * `references/episode-log.md`: log episode tayang + pola performa CSV + bank ide tutorial **Excel, Word, PPT, & PDF** anti-duplikat.
@@ -27,107 +28,113 @@ description: >-
 3. **Git dari hari pertama.** Satu commit per perubahan, tag versi skill bila ada perubahan aturan besar.
 4. **Aturan yang tidak berlaku lagi dihapus** dari badan dokumen, bukan ditumpuk.
 
-## Posisi, Audiens & Prinsip Inti (`v0.6.1`)
+## Posisi, Audiens & Prinsip Inti (`v0.6.2`)
 
-* **Identitas Channel:** **Tutorial Kerja Admin Kantor Praktis (Excel, Word, PowerPoint, PDF)** — berbagi pengalaman nyata 14 tahun admin kantoran agar rekan admin lain yang masih manual bisa kerja jauh lebih cepat dan anti-lembur.
+* **Identitas Channel:** **Tutorial Kerja Admin Kantor Praktis (Excel, Word, PowerPoint, PDF)** — berbagi pengalaman nyata 14 tahun admin kantoran agar rekan admin lain (termasuk pemula) bisa langsung mempraktikkannya besok di PC kantor tanpa bingung.
 * **Tujuan Utama Fase Ini (Pertumbuhan Organik & Trust):**
   * **Fokus berbagi ilmu, bukan hard-sell.** Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"MAU"`**.
-  * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`**). Penonton yang komen `"MAU"` hanya diberi link file yang relevan dengan episode tersebut.
-* **Audiens Inti:** **Admin kantoran, staf HR/keuangan/gudang, mahasiswa/pencari kerja admin, dan staf operasional** — **BUKAN programmer**.
-* **Aturan Bahasa Wajib:**
+  * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`** → dikonversi ke link Direct Download → dipasang di `lynk.id/dhana_mulya`).
+* **Audiens Inti:** **Admin kantoran, staf HR/keuangan/gudang, pemula Excel/Office, mahasiswa/pencari kerja admin, dan staf operasional** — **BUKAN programmer**.
+* **Aturan Bahasa & Tanda Baca Script VO Wajib:**
   * User bekerja menggunakan **PC kantor** — **DILARANG** menyebut kata *"laptop"* di script maupun caption (selalu sebut **PC kantor / komputer / Excel / Word**).
-  * **0 Jargon Developer:** Gunakan bahasa kerja kantor sehari-hari (*rapikan tabel, pisah nama, jadwal shift, kop surat, daftar isi otomatis, gabung PDF, slide presentasi*).
-* **Keunggulan VO Pemandu + Banner Instruksi:**
-  * **VO ElevenLabs (`Mahaputra`) TETAP DIPERTAHANKAN** sebagai keunggulan pembeda (audiens FB Reels kantoran usia 25–45 tahun lebih nyaman dipandu suara tenang + membangun brand `Dhana`).
-  * Dipadukan dengan **Banner Instruksi Langkah** di dalam scene HTML (kotak kontras tinggi dengan kata kunci sel/tombol kuning), sehingga video tetap **100% jelas bahkan bila ditonton dalam mode *mute* di kantor**!
-  * *(Opsional A/B test: sesekali boleh menguji 1 episode musik-only untuk membandingkan AVD & Save secara objektif.)*
-* **Platform Aktif:** **Facebook Reels (`FB Pribadi Dhana`)** — fokus 100% di 1 platform dulu (TikTok ditunda sampai user siap membuka/mengurus akunnya).
+  * **0 Jargon Developer:** Gunakan bahasa kerja kantor sehari-hari.
+  * **Tanda Baca Ramah Intonasi VO:** Beri koma, titik, atau elipsis (`...`) yang alami pada setiap jeda argumen rumus, perpindahan menu, dan CTA (mis. *"komen MAU, kalau butuh file latihannya!"*) agar nada Mahaputra tenang, tidak terburu-buru, dan mudah diikuti pemula.
+* **Keunggulan VO Pemandu + Banner Instruksi + Opsi Audio Trending FB:**
+  * **VO ElevenLabs (`Mahaputra`) + Auto-SFX Visual TETAP DIPERTAHANKAN** sebagai keunggulan pembeda, dipadukan dengan **Banner Instruksi Langkah** (sehingga tetap 100% jelas meski ditonton *mute* di kantor).
+  * **Audio Trending FB Aman Hak Cipta:** Output utama boleh **`NoBGM`** (`VO + Auto-SFX` bersih `-14 LUFS`) agar user bisa menambahkan Audio Trending bawaan FB Reels di volume `6–10%` saat upload (plus opsi cadangan **`WithBGM`** `minimal tech.MP3`).
+* **Platform Aktif:** **Facebook Reels (`FB Pribadi Dhana`)** — fokus 100% di 1 platform dulu (TikTok ditunda sampai user siap).
 * **Standar Penomoran Folder Episode:** **`channels/solo-builder/video-<NN>-<slug>/`** (melanjutkan `episode-log.md`).
 * **Aturan Frekuensi Keras (Anti-Kanibalisasi):** Maksimal **1 video per hari** (rekomendasi sehat: **4–5×/minggu** atau 1×/hari bila kualitas tetap terjaga). **DILARANG KERAS upload 2× dalam 1 hari.**
-* **Durasi Target:** **21–32 detik** (21–25s untuk trik cepat 1 shortcut; 26–32s untuk tutorial *mini-template* seperti Jadwal Shift / Stok Warna Otomatis yang memicu Replay & Save).
-* **0% Beban Footage (100% Motion Graphic HTML):** Tidak perlu kamera HP, tidak perlu OBS, tidak perlu B-roll wajah.
+* **Durasi Target (Utamakan Kejelasan Pemula):** **21–26 detik** untuk trik 1 shortcut sederhana (`Ctrl + E`); **28–45 detik** untuk tutorial bertahap / mini-template yang melibatkan rumus & sub-menu bertingkat. **JANGAN korbankan detail langkah demi memaksa durasi pendek!**
+* **0% Beban Footage (100% Motion Graphic HTML):** Tidak perlu kamera HP dan tidak perlu OBS (B-Roll `0–3s` bersifat opsional sesuai keinginan user per episode).
 * **Data Privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`production-spec.md` §3.5) atau nama/angka fiktif umum.
 
-## 4 Pilar Aplikasi Kantor (`v0.6.1`)
+## Aturan Keras "Zero-Skip & Akurasi Menu Office Asli" (`v0.6.2`)
+
+1. **0% Langkah Terlewati (*Beginner-Proof Rule*):**
+   * Setiap aksi menu **WAJIB** ditunjukkan dan dijelaskan berurutan penuh dari **Tab Ribbon → Tombol → Dropdown Level 1 → Flyout Sub-Menu Level 2 → Dialog Popup → Tombol OK**.
+   * *Contoh Wajib:* **`Home → Conditional Formatting → Highlight Cells Rules → Equal To... → ketik RESTOCK! → klik OK`**.
+   * **DILARANG** melompati sub-menu (mis. langsung memunculkan dialog `Equal To` tanpa menampilkan Dropdown `Conditional Formatting` & Flyout `Highlight Cells Rules`), dan **DILARANG** mengganti jalur menu visual dengan shortcut 5 tombol rumit (seperti `Alt + H + L + H + E`) yang membingungkan pemula.
+2. **Tampilan Menu Library (`scenes/_lib/office/`) Wajib Mirip Aplikasi Asli:**
+   * Setiap menu Dropdown Level 1 & Flyout Level 2 di `scenes/_lib/office/office-menus.js` wajib memuat daftar item, urutan, ikon, dan garis pemisah asli Microsoft Office (mis. `Highlight Cells Rules ▸`, `Top/Bottom Rules ▸`, `Data Bars ▸`, `Color Scales ▸`, `Icon Sets ▸`, `New Rule...`, `Clear Rules ▸`, `Manage Rules...`) agar layar terasa 100% familier saat penonton membuka PC kantornya.
+   * **Bentuk Kursor Akurat:** Gunakan kursor **Cross (`╋`)** saat berada di dalam sel/grid Excel, dan ubah otomatis menjadi kursor **Panah (`↖`)** saat mengarah ke Ribbon, Dropdown Menu, Flyout, atau Dialog Popup.
+   * **Akurasi Target Klik:** Koordinat klik kursor + lingkaran kuning wajib tepat di tengah tombol/menu target (terverifikasi visual di preview GATE 2 — dilarang meleset ke tombol sebelah seperti `Cancel`).
+
+## 4 Pilar Aplikasi Kantor (`v0.6.2`)
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |
-| **1. Microsoft Excel (Trik Cepat & Mini-Template)** | 50% | Pisah data (`Ctrl+E`), Jadwal Shift Otomatis warna-warni (`INDEX+MOD`), Stok/Jatuh Tempo otomatis merah (Conditional Formatting), Cek data ganda, Kas harian saldo otomatis, Dropdown anti-typo, `XLOOKUP`/`SUMIFS`. Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Mesin Utama Save, Replay & Komen `"MAU"`** |
-| **2. Microsoft Word (Surat, Laporan & Dokumen Kantor)** | 20% | Mail Merge cetak 100 surat/sertifikat dari Excel 1 klik, Daftar Isi otomatis tanpa titik-titik manual, Titik dua (`:`) lurus rapi pakai Tab Stop, Nomor halaman beda (Romawi + Angka), Header tabel berulang di halaman baru. Output: **`.docx`**. | **High Share ke sesama admin & mahasiswa** |
-| **3. PDF (Kerjaan Arsip & Dokumen Resmi)** | 15% | Rapikan tabel PDF berantakan masuk Excel tanpa ketik ulang, Kompres/gabung/pisah PDF rapi, Scan/tanda tangan bersih di dokumen PDF, Print banyak halaman Excel biar tidak terpotong ke PDF. Output: **`.pdf` / `.xlsx`**. | **Masalah harian semua karyawan kantor** |
-| **4. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | 15% | Bikin slide laporan bulanan rapi 10 detik, Grafik Excel nyambung otomatis ke PPT (update Excel → PPT ikut berubah), Ratakan objek/ikon rapi 1 klik (Align), Transisi Morph profesional untuk laporan bos. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
+| **1. Microsoft Excel (Trik Cepat & Mini-Template)** | 50% | Pisah data (`Ctrl+E`), Monitoring Stok/Jatuh Tempo otomatis merah (`=IF` + Conditional Formatting), Jadwal Shift Otomatis (`INDEX+MOD`), Cek data ganda, Kas harian saldo otomatis, Dropdown anti-typo, `XLOOKUP`/`SUMIFS`. Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Mesin Utama Save, Replay & Komen `"MAU"`** |
+| **2. Microsoft Word (Surat, Laporan & Dokumen Kantor)** | 20% | Titik dua (`:`) lurus rapi pakai Ruler Tab Stop, Mail Merge 100 surat dari Excel, Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka), Repeat Header Rows tabel. Output: **`.docx`**. | **High Share ke sesama admin & mahasiswa** |
+| **3. PDF (Kerjaan Arsip & Dokumen Resmi)** | 15% | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From File → From PDF`), Print Excel lebar biar tidak terpotong ke PDF, Bersihkan tanda tangan di Word/PDF. Output: **`.pdf` / `.xlsx`**. | **Masalah harian semua karyawan kantor** |
+| **4. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | 15% | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
 
-### Rotasi Mingguan
-* **Sabtu & Minggu (Slot Emas — efek views hingga 5–6×):** Cadangkan **Mini-Template Visual Warna-Warni** (*Jadwal Shift Otomatis*, *Stok Menipis Otomatis Merah*, *Mail Merge 100 Surat*, atau *Grafik Excel → PPT Otomatis*).
-* **Hari Kerja (Senin–Jumat, 19:00 WIB):** Rotasi **Excel → Word → PDF → Excel → PPT** agar feed selalu terasa segar dan tidak pernah monoton!
+## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`)
 
-## Standar Visual Full-Screen Office `9:16` (Mulai `video-42` — Adopsi Formula Viral)
+1. **Full-Screen Edge-to-Edge Office UI:** Excel (`#107C41`, tab `Latihan | Jawaban | Langkah`), Word (`#185ABD`, Ruler Tab Stop & kertas A4), PowerPoint (`#C43E1C`, Slide Strip & Smart Guides), PDF (`#DC2626`).
+2. **Menu Bertingkat Asli (`office-menus.js`):** Cascading Dropdown Level 1 + Flyout Level 2 + Dialog Popup asli Office.
+3. **Auto-Zoom + Auto-SFX Visual (`office-core.js`):** Kamera zoom halus ke sel/menu yang aktif, Banner Instruksi Langkah diam di zona aman bawah, dan seluruh aksi visual (klik, ketukan ketik, Enter, drag, buka menu, sukses) otomatis terekspor ke `<video>.sfx.json` oleh `render.mjs` dan otomatis dimuat oleh `finish.mjs`.
+4. **Urutan Cerita "Result First → Langkah Detail Tanpa Lompat → Live Proof → CTA Save & Komen MAU".**
 
-**DILARANG** memakai template *dark-mode kartu fitur* lama. Gunakan tampilan **Full-Screen Office Light Mode `1080×1920`** yang terasa seperti aplikasi kerja asli versi HD:
+## Alur Produksi (`v0.6.2`) — WAJIB 3 GERBANG ACC USER (HARD STOP)
 
-1. **Full-Screen Edge-to-Edge Office UI:**
-   * **Excel (`#107C41`):** Ribbon Home asli, Formula Bar (`fx`), grid 20–30 baris, Status Bar, serta **3 Tab Sheet di bawah: `Latihan | Jawaban | Langkah`** (pemicu natural penonton minta file latihan!).
-   * **Word (`#185ABD`):** Ribbon Word biru asli, Ruler (penggaris atas untuk Tab Stop), lembar kertas putih A4 tajam.
-   * **PowerPoint (`#C43E1C`):** Ribbon PPT oranye-merah asli, thumbnail slide, kanvas presentasi bersih.
-   * **PDF (`#DC2626`):** Toolbar viewer PDF / dialog Print-to-PDF bersih.
-2. **Kursor Asli + Lingkaran Klik Kuning + Zoom-In Dinamis:**
-   * Tampilkan kursor cross Excel (`╋`) atau pointer klik dengan **lingkaran highlight kuning** saat mengklik sel/menu, serta **zoom-in halus** ke sel/rumus yang sedang diketik, lalu zoom-out saat seluruh tabel berubah!
-3. **Urutan Visual "Result First → Langkah Cepat → Live Proof":**
-   * **Detik `0.0–4.0s` (Hook + Hasil Jadi Dulu):** Langsung perlihatkan hasil akhirnya bekerja otomatis (mis. ganti 1 tanggal → seluruh jadwal warna-warni berubah) + kalimat hook/masalah admin.
-   * **Detik `4.0–22.0s` (Langkah Demi Langkah Cepat):** Tunjukkan aksi klik/ketik rumus/menu yang jelas + **Banner Instruksi Langkah** (kotak navy/hijau tua + border kuning + teks sel/tombol warna kuning) agar mudah dibaca & di-pause.
-   * **Detik `22.0–28.0s` (Bukti Live + Ajakan Gratis File Latihan):** Tes ubah 1 data → semua otomatis berubah + ajakan *"Save buat kerjaan besok, komen 'MAU' kalau butuh file latihannya!"*
+> **ATURAN KERAS KONTROL PENUH DI TANGAN USER:** Agent **DILARANG** menjalankan produksi E2E secara sepihak dari awal sampai akhir tanpa berhenti. Meskipun user berkata *"gas"* atau *"coba e2e"*, agent **WAJIB BERHENTI** di 3 gerbang ACC berikut:
+> - **GATE 1 (STOP sebelum VO & sebelum bangun scene):** Tampilkan Topik + **Tabel Jalur Klik Asli (*Exact Office Click Path*)** + **Script VO lengkap** (dengan tanda baca jeda) + **Peta Banner Instruksi** + Rencana File Latihan. **DILARANG** menjalankan `gen-short-vo.mjs --run` (memakai kredit ElevenLabs) sebelum user membalas ACC!
+> - **GATE 2 (STOP sebelum Render MP4 penuh):** Setelah VO selesai & scene HTML dibuat, render dan tampilkan **preview keyframe PNG** yang **WAJIB menyertakan screenshot setiap Dropdown Level 1, Flyout Level 2, Dialog Popup, Zoom-In rumus, dan posisi klik kursor**. **DILARANG** render Clean MP4 / Final MP4 sebelum user menyetujui visualnya (kecuali user eksplisit meminta skip preview).
+> - **GATE 3 (STOP sebelum Final Publish Pack & Push Notion HP):** Tunggu user cek video final + kirim link share GDrive & link Lynk.id, baru finalisasi `publish-pack.md` dan push kartu 1-tap Copy ke Notion HP.
 
-## Alur Produksi (`v0.6.1`)
-
-### Langkah 1 — Ide & Cek Anti-Duplikat ✅
-1. Baca `references/episode-log.md` (daftar episode tayang + Bank Ide Excel/Word/PPT/PDF) & live-scan folder `scenes/` dan `channels/solo-builder/`.
-2. Pilih 1 topik dari 4 Pilar (rotasi aplikasi agar variatif) dan catat baris baru `video-<NN>-<slug>` di `episode-log.md`.
+### Langkah 1 — Ide, Anti-Duplikat & Gerbang ACC #1 (GATE 1 🛑)
+1. Baca `references/episode-log.md` & live-scan `scenes/` dan `channels/solo-builder/`.
+2. Susun dan kirim ke user untuk ACC:
+   * Topik & Pilar (Excel/Word/PPT/PDF)
+   * **Rekomendasi B-Roll Personal Branding Dhana (WAJIB ditawarkan di setiap GATE 1):** sampaikan secara eksplisit apakah episode ini lebih cocok pakai B-Roll di **Awal (`0–3s` POV Hook)**, di **Akhir (`CTA` ajakan Save & komen `"MAU"` — paling ringan & kuat untuk branding tutorial)**, atau **Tanpa B-Roll**, beserta alasannya agar audiens selalu mengenal wajah/sosok Dhana.
+   * **Tabel Jalur Klik Asli (*Exact Office Click Path*)** — pastikan 0% sub-menu terlewati
+   * **Script VO 1 paragraf** (cek tanda baca jeda & bebas kata *"laptop"*)
+   * **Peta Banner Instruksi Langkah** & rencana file latihan `_shared-files/`
+3. **STOP — tunggu ACC user** sebelum mencatat `episode-log.md` dan masuk Langkah 2–3.
 
 ### Langkah 2 — Buat File Latihan Asli (`_shared-files/` → Auto-Sync GDrive) + Cover Produk Lynk.id ✅
-* Sebelum atau bersamaan dengan pembuatan scene HTML, generate:
-  1. **File latihan/template asli** (`.xlsx` 3-tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) ke:
-     * Lokal: **`channels/solo-builder/_shared-files/video-<NN>_<Nama_File>.<ext>`**
-     * Auto-Sync Google Drive: otomatis disalin ke **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`).
-  2. **Cover Produk Lynk.id (`1280×720`, 16:9)** ke `channels/solo-builder/_brand/video-<NN>-product-cover.png` agar siap upload 1 klik ke Lynk.id.
-* Pastikan 100% memakai data dummy (`PT. ONE PIECE INDONESIA`) dan sudah diuji kebenaran rumusnya.
-* **Alur Link GDrive → Direct Download → Lynk.id:** Karena folder Drive tetap `Restricted` (share per-file), user cukup klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share with Google Drive* → `Anyone with the link = Viewer` → Copy link & kirim ke agent → agent otomatis mengonversi ke link **Direct Download (`https://drive.google.com/uc?export=download&id=<ID>`)** dan menyimpannya di `publish-pack.md`. Setelah user publish blok produk di `lynk.id/dhana_mulya` dan kirim link Lynk.id-nya, agent langsung menyimpannya permanen ke `publish-pack.md` (termasuk masuk otomatis ke `## Pinned Comment (FB Reels)`).
+1. Generate file latihan asli (`.xlsx` 3-tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) ke:
+   * Lokal: **`channels/solo-builder/_shared-files/video-<NN>_<Nama_File>.<ext>`**
+   * Auto-Sync Google Drive: otomatis disalin ke **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap `Restricted`).
+2. Generate **Cover Produk Lynk.id (`1280×720`)** ke `channels/solo-builder/_brand/video-<NN>-product-cover.png`.
 
-### Langkah 3 — Script VO (50–68 Kata) + Peta Banner Instruksi
-1. Tulis script **1 paragraf padat** (50–68 kata → `21–30 detik`) yang membimbing langkah demi langkah secara natural (0 kata *"laptop"*, 0 jargon developer).
-2. Siapkan tabel **Banner Instruksi Langkah** (1 banner singkat per aksi, dengan kata kunci sel/tombol kuning) yang akan tampil di dalam scene HTML.
-3. Kirim ke user untuk ACC sebelum generate VO.
+### Langkah 3 — Generate VO ElevenLabs & Forced Alignment (`tools/gen-short-vo.mjs`) ✅
+*(Hanya dijalankan setelah GATE 1 di-ACC user!)*
+* Jalankan `node tools/gen-short-vo.mjs --ep channels/solo-builder/video-<NN>-<slug> --speed 1.04 --run` → otomatis generate VO `Mahaputra`, potong hening, jalankan `engine/align.py` → `words.json`.
 
-### Langkah 4 — Generate VO ElevenLabs & Forced Alignment (`tools/gen-short-vo.mjs`) ✅
-* Jalankan `node tools/gen-short-vo.mjs --ep channels/solo-builder/video-<NN>-<slug> --speed 1.03 --run` → otomatis generate VO `Mahaputra`, potong hening awal/akhir, jalankan `engine/align.py` → `words.json`, dan tautkan ke `project.json`.
+### Langkah 4 — Scene HTML Full-Screen Office + Preview Menu Asli (GATE 2 🛑)
+1. Bangun `scenes/<slug>.html` memakai `scenes/_lib/office/` (termasuk `office-menus.js` untuk menu bertingkat asli + pergantian kursor Cross `╋` ↔ Panah `↖`), sinkronkan seluruh aksi & Auto-SFX ke `words.json`.
+2. Render `--preview --guides` di titik-titik kunci (WAJIB termasuk **Dropdown Level 1, Flyout Level 2, Dialog Popup, Zoom-In rumus, dan posisi klik tombol OK**), pastikan `0 QA warnings`, lalu **tampilkan preview PNG ke user dan STOP untuk ACC GATE 2** sebelum render MP4 penuh!
 
-### Langkah 5 — Scene HTML Full-Screen Office, QA, Render & Finishing ✅
-1. Bangun scene deterministik `scenes/<slug>.html` (`window.renderFrame(t)`) menggunakan tampilan **Full-Screen Office `9:16`**, sinkronkan timing animasi & Banner Instruksi ke `words.json`.
-2. **Gerbang QA Visual Wajib:** Render preview `--guides`, cek 0 overlap safe-zone/right-UI, baru render Clean MP4 (`render.mjs`).
-3. Jalankan `engine/finish.mjs` (VO + SFX ketik/klik/sukses presisi + BGM auto-ducking `-14 LUFS`).
-   * *Catatan Caption:* Jika scene HTML sudah menampilkan **Banner Instruksi Langkah** besar di zona bawah, matikan subtitle redundant (`--words` opsional / kosong) agar tidak menumpuk teks di layar — atau gunakan Caption Pill `single` hanya pada episode tanpa Banner Instruksi.
+### Langkah 5 — Render Clean MP4 + Finishing Final MP4 (`render.mjs` & `finish.mjs`) ✅
+*(Hanya dijalankan setelah GATE 2 di-ACC user!)*
+1. Render Clean MP4 (`render.mjs`) → otomatis mengekspor `<video>.sfx.json`.
+2. Jalankan `engine/finish.mjs` (otomatis memuat `.sfx.json`, `-14 LUFS`) menghasilkan `Final_NoBGM_9x16.mp4` (siap Audio Trending FB `6–10%`) dan/atau `Final_WithBGM_9x16.mp4`.
 
-### Langkah 6 — Paket Publikasi FB Reels, Lynk.id & Auto-Push Notion HP (`publish-pack.md`) ✅
-Simpan ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` dengan heading standar Studio:
-1. `## Jadwal Publish` & `## Ringkasan Output` (termasuk path file latihan & cover Lynk.id).
-2. `## Paket Lynk.id (Siap Copy-Paste)`: berisi **Cover PNG**, **Judul Produk**, **Deskripsi Produk**, **Link Direct Download GDrive** (`uc?export=download&id=...`), dan **Link Produk Lynk.id Final** (`https://lynk.id/dhana_mulya/...`) yang tersimpan permanen setelah user upload.
-3. `## Facebook Reels` → `### Caption Facebook Reels`: hook 1 baris masalah kantor + rangkuman langkah singkat + pemicu Save & Share + hashtag admin/Excel/Word/PPT/PDF.
-4. `## Pinned Comment (FB Reels)`: **teks murni siap 1-klik copy** yang sudah memuat link produk Lynk.id spesifik episode tersebut untuk memicu komen `"MAU"` & menampung request tutorial berikutnya.
-5. **Auto-Push ke Notion HP (`Publish Pack & Link Lynk.id — Dhana`):** Setelah link Lynk.id final diterima dari user, agent **otomatis menambahkan 1 toggle kartu terbaru di paling atas** halaman Notion `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`) berisi **Link Lynk.id**, **Pinned Comment**, dan **Balasan Cepat "MAU"** dalam *code block* agar bisa **1-tap Copy dari aplikasi Notion HP** jam 19:01 WIB!
+### Langkah 6 — Link GDrive → Lynk.id → Publish Pack & Auto-Push Notion HP (GATE 3 🛑)
+1. User klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share (`Anyone with the link = Viewer`)* → kirim link ke agent → agent konversi ke link **Direct Download** (`https://drive.google.com/uc?export=download&id=<ID>`).
+2. User buat blok produk gratis di `lynk.id/dhana_mulya` (pakai Cover + Deskripsi dari `publish-pack.md`) → kirim link produk Lynk.id ke agent.
+3. **Standar Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN membocorkan semua langkah rumus di caption agar penonton replay video & komen):**
+   * Baris 1: Pancingan langsung komen `"MAU"` (*"Ketik 'MAU' di kolom komentar, aku kirimin file latihan lengkap beserta contoh jawaban & langkah yang bisa langsung kamu pakai di PC kantor 🙌🏻"*).
+   * Baris 2: 1 kalimat manfaat kerja praktis.
+   * Baris 3: CTA Follow singkat + maksimal 5 hashtag inti.
+4. Agent simpan link permanen ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` **dan otomatis menambahkan 1 kartu toggle 1-tap Copy paling atas** di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
 
 ## Status Implementasi
 
 | Item | Status |
 | :--- | :--- |
 | Log episode anti-duplikat & Bank Ide Excel/Word/PPT/PDF (`references/episode-log.md`) | ✅ |
-| Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/`) | ✅ |
+| Folder File Latihan Gratis + Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) | ✅ |
 | Generator VO + Trim Silence + Alignment otomatis (`tools/gen-short-vo.mjs`) | ✅ |
-| Render clean MP4 CapCut-safe (`render.mjs`), preview `--guides`, Finishing (`engine/finish.mjs`) | ✅ |
-| Shared Template Full-Screen Office 9:16 + Auto-SFX Visual (`scenes/_lib/office/`, `render.mjs`, `finish.mjs`) | ✅ *(Excel, Word, & PowerPoint siap; PDF menyusul saat episode perdana)* |
-| Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) + Auto-Push Publish Pack ke Notion HP (`4295466f-b5d4-8177-9416-e96f710fc994`) | ✅ |
+| Render clean MP4 CapCut-safe (`render.mjs`), Auto-SFX `.sfx.json`, Finishing (`finish.mjs`) | ✅ |
+| Library Full-Screen Office 9:16 (`office-base.css`, `office-core.js`, `office-excel/word/ppt.js`) | ✅ |
+| Modul Menu Bertingkat Asli Office + Kursor Cross↔Panah (`scenes/_lib/office/office-menus.js`) | ✅ |
+| Auto-Push Publish Pack 1-Tap Copy ke Notion HP (`4295466f-b5d4-8177-9416-e96f710fc994`) | ✅ |
 
 ## Evolution Log
 
-* **v0.1–v0.3 (2026-11-19 – 2026-11-20):** Workflow awal motion-graphics HTML deterministik, tempo VO ElevenLabs, data dummy `PT. ONE PIECE INDONESIA`, anti-duplikat `episode-log.md`, `align.py`, `finish.mjs`, dan Web App Studio lokal.
-* **v0.4–v0.5 (2026-11-23 – 2026-11-30):** Eksperimen Mode B (3s B-roll) + pamer sistem 1 klik + penomoran `video-<NN>-<slug>` + aturan 1×/hari.
-* **v0.6 (2026-12-01):** Pivot ke Tutorial Admin Praktis (100% Motion Graphic HTML Light-Mode, 0% kamera/OBS) — pilot perdana `video-41-excel-pisah-data-ctrl-e`.
-* **v0.6.1 (2026-12-01):** **Perluasan ke 4 Aplikasi Kantor Tradisional (Excel, Word, PPT, PDF) + Adopsi Formula Viral Referensi:** tambahkan folder terpusat `channels/solo-builder/_shared-files/` untuk file latihan asli gratis (pemicu komen `"MAU"` tanpa hard-sell); upgrade standar visual mulai `video-42` ke **Full-Screen Office `9:16`** (Ribbon asli, Kursor Cross + Zoom-In, tab `Latihan | Jawaban | Langkah`, Result-First, Banner Instruksi Langkah) dengan **tetap mempertahankan keunggulan VO pemandu (`Mahaputra`)**.
+* **v0.1–v0.5 (2026-11-19 – 2026-11-30):** Workflow awal HTML deterministik dark-mode, Mode B B-roll, anti-duplikat, alignment & finishing lokal.
+* **v0.6–v0.6.1 (2026-12-01):** Pivot ke Tutorial Admin Kantor Tradisional (Excel, Word, PPT, PDF) di Facebook Reels, Full-Screen Office `9:16`, Auto-SFX Visual, Auto-Sync GDrive → Lynk.id → Notion HP.
+* **v0.6.2 (2026-12-01):** **Standar Zero-Skip Beginner-Proof & 3 Gerbang ACC Hard Stop:** melarang keras melompati sub-menu Office atau mengeksekusi VO/render tanpa ACC user; mewajibkan **Tabel Jalur Klik Asli** di GATE 1, **screenshot preview setiap dropdown/flyout/dialog** di GATE 2, pergantian kursor Cross `╋` ↔ Panah `↖` akurat, modul menu bertingkat asli `office-menus.js`, serta opsi `NoBGM` untuk Audio Trending FB `6–10%`.

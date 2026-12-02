@@ -309,15 +309,52 @@ export default function InspectorPanel({
         </section>
 
         {/* 2. Auto-Caption */}
+        {(() => {
+          const capEnabled =
+            project.capEnabled !== false &&
+            project.capMode !== 'off' &&
+            project.capMode !== 'none';
+          const toggleCap = () => {
+            if (capEnabled) {
+              onChangeProject({ ...project, capEnabled: false });
+            } else {
+              const nextMode =
+                project.capMode === 'off' || project.capMode === 'none'
+                  ? 'single'
+                  : (project.capMode || 'single');
+              onChangeProject({ ...project, capEnabled: true, capMode: nextMode });
+            }
+          };
+          return (
         <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-            <Subtitles className="w-4 h-4 text-yellow-400" />
-            <span>Auto-Caption (words.json)</span>
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-200">
+            <div className="flex items-center gap-2">
+              <Subtitles className={`w-4 h-4 ${capEnabled ? 'text-yellow-400' : 'text-slate-500'}`} />
+              <span>Auto-Caption (words.json)</span>
+            </div>
+            <button
+              type="button"
+              onClick={toggleCap}
+              title={capEnabled ? 'Matikan Auto-Caption (mis. saat video sudah punya Banner Instruksi)' : 'Nyalakan Auto-Caption'}
+              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide border transition ${
+                capEnabled
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30'
+                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+              }`}
+            >
+              {capEnabled ? 'ON' : 'OFF'}
+            </button>
           </div>
 
+          {!capEnabled ? (
+            <div className="rounded-lg bg-[#0a0f1a] border border-slate-800/90 px-2.5 py-2 text-[11px] text-slate-400 leading-relaxed">
+              Auto-Caption dimatikan — tidak ada subtitle yang dibakar ke video (cocok untuk tutorial Full-Screen Office yang sudah memakai <span className="text-yellow-300 font-semibold">Banner Instruksi</span>).
+            </div>
+          ) : (
+            <>
           <div className="grid grid-cols-2 gap-1.5">
             <button
-              onClick={() => onChangeProject({ ...project, capMode: 'single', capSize: project.capSize === 62 ? 78 : (project.capSize ?? 78) })}
+              onClick={() => onChangeProject({ ...project, capEnabled: true, capMode: 'single', capSize: project.capSize === 62 ? 78 : (project.capSize ?? 78) })}
               className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
                 (project.capMode || 'single') === 'single'
                   ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
@@ -327,7 +364,7 @@ export default function InspectorPanel({
               1 Kata Kuning
             </button>
             <button
-              onClick={() => onChangeProject({ ...project, capMode: 'group', capSize: project.capSize === 78 ? 62 : (project.capSize ?? 62) })}
+              onClick={() => onChangeProject({ ...project, capEnabled: true, capMode: 'group', capSize: project.capSize === 78 ? 62 : (project.capSize ?? 62) })}
               className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ${
                 project.capMode === 'group'
                   ? 'bg-yellow-400/20 text-yellow-300 border-yellow-400/50'
@@ -421,7 +458,11 @@ export default function InspectorPanel({
               className="w-full accent-yellow-400"
             />
           </label>
+            </>
+          )}
         </section>
+          );
+        })()}
 
         {/* 3. BGM & Audio Mix */}
         <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 42 — Monitoring Stok Otomatis Merah (Full-Screen Excel v0.6.2 Zero-Skip)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Excel Equal To dialog internals */
+    .cf-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .cf-input {
+      flex: 1;
+      height: 50px;
+      border: 2.5px solid #107C41;
+      border-radius: 6px;
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #0F172A;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+    }
+    .cf-select {
+      flex: 1.5;
+      height: 50px;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 0 14px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #B91C1C;
+      background: #FEF2F2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cf-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .cf-btn {
+      padding: 10px 30px;
+      border-radius: 7px;
+      font-size: 20px;
+      font-weight: 800;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+    }
+    .cf-btn.primary {
+      background: #107C41;
+      border-color: #0B5C30;
+      color: #FFFFFF;
+    }
+    .cf-btn.primary.pressed {
+      background: #16A34A;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55);
+    }
+    .xl-sheet-bar.pulse-tabs {
+      background: #FEF9C3;
+      border-top: 3px solid #FACC15;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-menus.js"></script>
+  <script src="_lib/office/office-excel.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const E = window.StudioEngine;
+
+      // Mount authentic Full-Screen 9:16 Microsoft Excel + Cascading Menu System
+      const xl = window.OfficeExcel.mountExcel('#office-stage', {
+        filename: 'Monitoring_Stok_Gudang.xlsx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        colWidths: [350, 130, 130, 215, 205], // 50 + 1030 = 1080px exact
+        rowCount: 24,
+        sheetTabs: ['Latihan', 'Jawaban', 'Langkah'],
+        activeTab: 0,
+      });
+
+      xl.mergeRowBanner(1, 'MONITORING STOK GUDANG — PT. ONE PIECE INDONESIA', {
+        bg: '#12355B',
+        color: '#FFFFFF',
+        size: '22px',
+        align: 'center',
+      });
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: 39.3,
+        defaultCursorMode: 'cross',
+        autoArrowAboveY: 272,
+      });
+
+      // 100% Dummy Data — PT. ONE PIECE INDONESIA (matches Excel latihan file!)
+      const ITEMS = [
+        { name: 'Gomu Agro Plus 1L',      sku: 'GM-01', stok: 24 },
+        { name: 'Mera Nutrisi 500ml',     sku: 'MR-02', stok: 6  },
+        { name: 'Haki Booster 25kg',      sku: 'HK-03', stok: 18 },
+        { name: 'Sunny Grow Konsentrat',  sku: 'SN-04', stok: 4  },
+        { name: 'Log Pose Module',        sku: 'LP-05', stok: 32 },
+        { name: 'Thousand Sunny Kit',     sku: 'TS-06', stok: 8  },
+        { name: 'Grand Line Sealant',     sku: 'OP-07', stok: 15 },
+        { name: 'Alabasta Pupuk Cair 1L', sku: 'AL-08', stok: 9  },
+        { name: 'Wano Seed Premium 5kg',  sku: 'WN-09', stok: 27 },
+      ];
+
+      // Exact VO-synced Timestamps (from regenerated words.json, VO dur = 38.84s)
+      const T = {
+        teaserClickC6: 1.05,
+        teaserTurnRed: 1.65,   // "menyala merah" (1.52-2.20s)
+        resetBlank: 4.95,      // "Caranya gampang" (5.06s)
+        step1ClickD4: 7.28,    // "klik sel D empat" (7.28s)
+        typeStart: 8.72,       // "Ketik rumus: IF..." (8.72s)
+        typeEnd: 14.90,        // "...AMAN" (14.78s)
+        step1Enter: 16.02,     // "Enter" (16.02s)
+        step2Start: 17.00,     // "Kedua," (17.00s)
+        dragStart: 17.82,      // "tarik sudut kanan bawahnya..." (17.82s)
+        dragEnd: 19.85,        // "...baris" (20.02s)
+        step3Start: 20.62,     // "Ketiga," (20.62s)
+        cfClick: 21.52,        // "klik Conditional Formatting" (21.52s) -> Level 1 Dropdown opens!
+        l1HoverStart: 22.85,   // "arahkan ke Highlight Cells Rules" (22.66-24.94s) -> Flyout Level 2 opens!
+        l2FlyoutOpen: 23.60,
+        l2EqualClick: 25.90,   // "lalu pilih Equal To" (25.90s) -> Equal To Dialog opens!
+        dialogOpen: 26.25,
+        cfTypeStart: 27.06,    // "Ketik RESTOCK" (27.06-27.94s)
+        cfTypeEnd: 28.00,
+        cfOkClick: 28.58,      // "lalu klik OK" (28.38-28.90s)
+        proofStart: 29.05,     // "Sekarang tes ubah stok..." (28.90s)
+        proofClickC6: 29.90,
+        proofType5: 31.22,     // "lima" (31.22s)
+        proofEnter: 32.22,     // "Enter" (32.22s)
+        ctaStart: 34.80,       // "Save dulu buat kerjaan besok, dan komen MAU..." (34.88s) — B-Roll CTA slot!
+      };
+
+      const cD4 = xl.getCellRect(3, 4);
+      const cD12 = xl.getCellRect(3, 12);
+      const cC6 = xl.getCellRect(2, 6);
+      const cfBtn = xl.getRibbonCfCenter();
+
+      // Exact Menu Item Coordinates (Zero-Skip Level 1 + Flyout Level 2!)
+      const menuAnchorX = 440;
+      const menuAnchorY = 216;
+      const l1HighlightPt = xl.menus.getItemCenter({
+        level: 1, itemId: 'highlight', anchorX: menuAnchorX, anchorY: menuAnchorY, flyoutSide: 'right',
+      });
+      const l2EqualToPt = xl.menus.getItemCenter({
+        level: 2, itemId: 'equalTo', anchorX: menuAnchorX, anchorY: menuAnchorY, parentItemId: 'highlight', flyoutSide: 'right',
+      });
+      // Exact green OK button center inside Equal To dialog
+      const okPt = { cx: 742, cy: 952 };
+
+      // 1. Virtual Camera Motion Zoom
+      dir.addCameraReset(0.0);
+      dir.addCameraReset(6.4);
+      dir.addCameraFocus(7.2, cD4.cx + 30, cD4.cy, 1.48, 500, 720);
+      dir.addCameraFocus(16.4, cD4.cx + 30, cD4.cy, 1.48, 500, 720);
+      dir.addCameraReset(17.1);
+      dir.addCameraReset(29.0);
+      dir.addCameraFocus(29.8, cC6.cx + 80, cC6.cy, 1.44, 520, 730);
+      dir.addCameraFocus(34.3, cC6.cx + 80, cC6.cy, 1.44, 520, 730);
+      dir.addCameraReset(34.9);
+      dir.addCameraReset(39.3);
+
+      // 2. Authentic Cursor Switching: Arrow on Ribbon/Dropdown/Flyout/Dialog, Cross in Grid!
+      dir.addCursorMode(20.7, 29.05, 'arrow');
+
+      // 3. Cursor Choreography + Auto-Synced Visual SFX!
+      // Beat 1: Result First
+      dir.addCursorMove(0.25, 0.95, 820, 920, cC6.cx, cC6.cy);
+      dir.addClick(T.teaserClickC6, cC6.cx, cC6.cy, { sfx: 'mechanical/select', vol: 0.42 });
+      dir.addKeyPress(T.teaserTurnRed, { sfx: 'mechanical/press', vol: 0.48 });
+      dir.addSuccessSfx(T.teaserTurnRed + 0.14, { sfx: 'cinematic/notification', vol: 0.40 });
+
+      // Beat 2: Step 1 — Click D4 -> Type formula -> Enter
+      dir.addCursorMove(6.45, 7.2, cC6.cx, cC6.cy, cD4.cx, cD4.cy);
+      dir.addClick(T.step1ClickD4, cD4.cx, cD4.cy, { sfx: 'mechanical/select', vol: 0.46 });
+      dir.addCursorMove(7.5, 8.0, cD4.cx, cD4.cy, cD4.cx + 125, cD4.cy + 62);
+      dir.addTypingSfx(T.typeStart, T.typeEnd, { step: 0.28, vol: 0.22 });
+      dir.addKeyPress(T.step1Enter, { sfx: 'mechanical/press', vol: 0.52 });
+
+      // Beat 3: Step 2 — Drag Fill Handle D4 -> D12
+      dir.addCursorMove(17.0, 17.7, cD4.cx + 125, cD4.cy + 62, cD4.handleX, cD4.handleY);
+      dir.addDragSfx(T.dragStart, { sfx: 'mechanical/swipe', vol: 0.36 });
+      dir.addCursorMove(T.dragStart, T.dragEnd, cD4.handleX, cD4.handleY, cD12.handleX, cD12.handleY);
+      dir.addSfx(T.dragEnd, 'mechanical/check', 0.42);
+
+      // Beat 4: Step 3 — ZERO-SKIP Conditional Formatting -> Highlight Cells Rules -> Equal To -> RESTOCK! -> OK
+      dir.addCursorMove(20.65, 21.45, cD12.handleX, cD12.handleY, cfBtn.cx, cfBtn.cy);
+      dir.addClick(T.cfClick, cfBtn.cx, cfBtn.cy, { sfx: 'mechanical/select', vol: 0.46 });
+      dir.addCursorMove(22.2, 23.45, cfBtn.cx, cfBtn.cy, l1HighlightPt.cx, l1HighlightPt.cy);
+      dir.addSfx(T.l2FlyoutOpen, 'mechanical/swipe', 0.26);
+      dir.addCursorMove(24.6, 25.75, l1HighlightPt.cx, l1HighlightPt.cy, l2EqualToPt.cx, l2EqualToPt.cy);
+      dir.addClick(T.l2EqualClick, l2EqualToPt.cx, l2EqualToPt.cy, { sfx: 'mechanical/select', vol: 0.48 });
+      dir.addSfx(T.dialogOpen, 'cinematic/open', 0.36);
+      dir.addTypingSfx(T.cfTypeStart, T.cfTypeEnd, { step: 0.19, vol: 0.24 });
+      dir.addCursorMove(27.8, 28.48, l2EqualToPt.cx, l2EqualToPt.cy, okPt.cx, okPt.cy);
+      dir.addClick(T.cfOkClick, okPt.cx, okPt.cy, { sfx: 'mechanical/press', vol: 0.50 });
+      dir.addSuccessSfx(T.cfOkClick + 0.16, { vol: 0.48 });
+
+      // Beat 5: Live Proof — Click C6 -> Type 5 -> Enter -> Flash Red!
+      dir.addCursorMove(29.1, 29.8, okPt.cx, okPt.cy, cC6.cx, cC6.cy);
+      dir.addClick(T.proofClickC6, cC6.cx, cC6.cy, { sfx: 'mechanical/select', vol: 0.46 });
+      dir.addCursorMove(30.05, 30.45, cC6.cx, cC6.cy, cC6.cx + 75, cC6.cy + 46);
+      dir.addSfx(T.proofType5, 'mechanical/typing', 0.34);
+      dir.addKeyPress(T.proofEnter, { sfx: 'mechanical/press', vol: 0.54 });
+      dir.addSuccessSfx(T.proofEnter + 0.20, { vol: 0.52 });
+
+      // 4. Instruction Step Banners (Zero-Skip! Outside Camera Zoom)
+      dir.addBanner(0.05, 4.95, 'Stok menipis langsung <span class="hl">menyala merah otomatis</span> tanpa cek manual!');
+      dir.addBanner(5.00, 16.90, 'Klik <span class="hl">D4</span> → ketik <span class="hl">=IF(C4&lt;10,"RESTOCK!","AMAN")</span> → <span class="hl">Enter</span>');
+      dir.addBanner(16.95, 20.55, 'Tarik <span class="hl">sudut kanan bawah D4</span> ke semua baris');
+      dir.addBanner(20.60, 26.20, '<span class="hl">Conditional Formatting</span> → <span class="hl">Highlight Cells Rules</span> → <span class="hl">Equal To...</span>');
+      dir.addBanner(26.25, 29.00, 'Ketik <span class="hl">RESTOCK!</span> → pilih <span class="hl">Light Red Fill</span> → klik <span class="hl">OK</span>');
+      dir.addBanner(29.05, 34.75, 'Tes ubah stok jadi <span class="hl">5</span> → <span class="hl">Enter</span> → langsung <span class="hl">menyala merah!</span>');
+      dir.addBanner(34.80, 39.30, '🔖 <span class="hl">SAVE</span> buat besok · komen <span class="hl">"MAU"</span> buat file latihannya!');
+
+      dir.commitSfx();
+
+      const FORMULA = '=IF(C4<10,"RESTOCK!","AMAN")';
+      const elSheetBar = document.querySelector('.xl-sheet-bar');
+
+      function paintHeaders() {
+        const hdrs = ['Nama Barang', 'Kode SKU', 'Sisa Stok', 'Status Otomatis', 'Keterangan'];
+        hdrs.forEach((h, c) => {
+          xl.setCell(c, 3, h, { bg: '#107C41', color: '#FFFFFF', bold: true, align: c >= 1 ? 'center' : 'left' });
+        });
+      }
+
+      function renderFrame(t) {
+        paintHeaders();
+
+        const isTeaser = t < T.resetBlank;
+        const cfApplied = isTeaser || t >= T.cfOkClick + 0.10;
+        const teaserC6Low = isTeaser && t >= T.teaserTurnRed;
+        const proofC6Typed = t >= T.proofType5;
+        const proofC6Done = t >= T.proofEnter;
+
+        ITEMS.forEach((item, idx) => {
+          const r = 4 + idx;
+          let stokVal = item.stok;
+          if (idx === 2 && teaserC6Low) stokVal = 4;
+          else if (idx === 2 && proofC6Done) stokVal = 5;
+
+          const isLow = stokVal < 10;
+
+          xl.setCell(0, r, item.name, { bg: '#FFFFFF' });
+          xl.setCell(1, r, item.sku, { align: 'center', mono: true, color: '#475569' });
+
+          const cIsRed = cfApplied && isLow;
+          if (idx === 2 && t >= T.proofClickC6 && t < T.proofEnter) {
+            const blink = Math.floor(t * 2.8) % 2 === 0;
+            const valStr = proofC6Typed ? '5' : '18';
+            xl.setCell(2, r, `${valStr}${blink ? '<span class="xl-caret"></span>' : ''}`, {
+              align: 'center', mono: true, bold: true, bg: '#ECFDF5', color: '#0F172A',
+            });
+          } else {
+            xl.setCell(2, r, String(stokVal), {
+              align: 'center', mono: true, bold: true,
+              bg: cIsRed ? '#FEE2E2' : '#FFFFFF',
+              color: cIsRed ? '#B91C1C' : '#0F172A',
+            });
+          }
+
+          let hasFormula = isTeaser;
+          if (!isTeaser && idx === 0 && t >= T.step1Enter) hasFormula = true;
+          if (!isTeaser && idx > 0 && t >= T.dragStart + (idx / ITEMS.length) * (T.dragEnd - T.dragStart)) {
+            hasFormula = true;
+          }
+
+          if (hasFormula) {
+            const statusText = isLow ? (cfApplied ? '⚠ RESTOCK!' : 'RESTOCK!') : (cfApplied ? '✓ AMAN' : 'AMAN');
+            const statusBg = cfApplied ? (isLow ? '#FEE2E2' : '#DCFCE7') : '#FFFFFF';
+            const statusColor = cfApplied ? (isLow ? '#B91C1C' : '#15803D') : '#1B1A19';
+            xl.setCell(3, r, statusText, { align: 'center', bold: true, bg: statusBg, color: statusColor });
+            xl.setCell(4, r, isLow ? 'Segera PO' : 'Stok cukup', {
+              align: 'center',
+              color: cfApplied && isLow ? '#B91C1C' : '#64748B',
+            });
+          } else {
+            xl.setCell(3, r, '');
+            xl.setCell(4, r, '');
+          }
+        });
+
+        xl.setRibbonCfLit(t >= T.cfClick && t < T.dialogOpen);
+
+        // Active cell & selection box
+        if (t >= T.step1ClickD4 && t < T.step1Enter) {
+          const typed = t >= T.typeStart ? E.typewriter(FORMULA, t, T.typeStart, T.typeEnd) : '';
+          const blink = Math.floor(t * 2.6) % 2 === 0;
+          xl.setCell(3, 4, `${typed}${blink ? '<span class="xl-caret"></span>' : ''}`, {
+            mono: true, size: '18px', bg: '#ECFDF5', overflow: true,
+          });
+          xl.setActiveCell(3, 4, typed, true);
+          xl.setSelectionRange(0, 0, 0, 0, false);
+        } else if (t >= T.step1Enter && t < T.dragStart) {
+          xl.setActiveCell(3, 4, FORMULA, true);
+          xl.setSelectionRange(0, 0, 0, 0, false);
+        } else if (t >= T.dragStart && t < T.dragEnd + 0.35) {
+          const dragRow = Math.min(12, 4 + Math.floor(E.prog(t, T.dragStart, T.dragEnd) * 9));
+          xl.setActiveCell(3, 4, FORMULA, false);
+          xl.setSelectionRange(3, 4, 3, dragRow, true);
+        } else if (t >= T.dragEnd + 0.35 && t < T.cfOkClick + 0.15) {
+          xl.setActiveCell(3, 4, FORMULA, false);
+          xl.setSelectionRange(3, 4, 3, 12, true);
+        } else if (t >= T.proofClickC6 && t < T.ctaStart) {
+          xl.setSelectionRange(0, 0, 0, 0, false);
+          xl.setActiveCell(2, 6, proofC6Typed ? '5' : '18', true);
+        } else {
+          xl.setSelectionRange(0, 0, 0, 0, false);
+          xl.setActiveCell(0, 1, '', false);
+        }
+
+        // ZERO-SKIP Cascading Dropdown Level 1 + Flyout Level 2 (21.52s -> 26.25s)
+        if (t >= T.cfClick && t < T.dialogOpen) {
+          const opL1 = E.easeOutCubic(E.prog(t, T.cfClick, T.cfClick + 0.16));
+          const opL2 = E.easeOutCubic(E.prog(t, T.l2FlyoutOpen, T.l2FlyoutOpen + 0.16));
+          xl.menus.showCascade({
+            visible: true,
+            anchorX: menuAnchorX,
+            anchorY: menuAnchorY,
+            menu1: xl.menus.EXCEL_MENUS.conditionalFormatting,
+            activeL1: t >= T.l1HoverStart ? 'highlight' : '',
+            showL2: t >= T.l2FlyoutOpen,
+            menu2: xl.menus.EXCEL_MENUS.highlightCellsRules,
+            activeL2: t >= 25.1 ? 'equalTo' : '',
+            flyoutSide: 'right',
+            opacityL1: opL1.toFixed(3),
+            opacityL2: opL2.toFixed(3),
+          });
+        } else {
+          xl.menus.showCascade({ visible: false });
+        }
+
+        // Native Excel "Equal To" Conditional Formatting Dialog (26.25s -> 28.80s)
+        if (t >= T.dialogOpen && t < T.cfOkClick + 0.22) {
+          const cfText = E.typewriter('RESTOCK!', t, T.cfTypeStart, T.cfTypeEnd);
+          const blink = t >= T.cfTypeStart && t < T.cfOkClick && Math.floor(t * 2.8) % 2 === 0;
+          const okPressed = t >= T.cfOkClick;
+          const op = Math.min(
+            E.easeOutCubic(E.prog(t, T.dialogOpen, T.dialogOpen + 0.18)),
+            1 - E.prog(t, T.cfOkClick + 0.08, T.cfOkClick + 0.22)
+          );
+          xl.showDialog({
+            visible: true,
+            opacity: op.toFixed(3),
+            title: 'Equal To — Conditional Formatting',
+            bodyHtml: `
+              <div style="font-weight:700; color:#334155;">Format cells that are EQUAL TO:</div>
+              <div class="cf-row">
+                <div class="cf-input">${cfText}${blink ? '<span class="xl-caret"></span>' : ''}</div>
+                <span style="font-weight:700; color:#64748B;">with</span>
+                <div class="cf-select"><span>Light Red Fill with Dark Red Text</span><span>▾</span></div>
+              </div>
+              <div class="cf-actions">
+                <div class="cf-btn primary${okPressed ? ' pressed' : ''}">OK</div>
+                <div class="cf-btn">Cancel</div>
+              </div>
+            `,
+          });
+        } else {
+          xl.showDialog({ visible: false });
+        }
+
+        if (elSheetBar) {
+          elSheetBar.classList.toggle('pulse-tabs', t >= T.ctaStart + 0.5);
+        }
+
+        dir.update(t);
+      }
+
+      window.renderFrame = renderFrame;
+      window.SCENE_DURATION = 39.3;
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>
