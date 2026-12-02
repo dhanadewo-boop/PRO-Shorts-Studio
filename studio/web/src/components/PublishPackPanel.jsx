@@ -283,19 +283,19 @@ function parsePublishPack(md) {
   const titlesRaw = cleanPublishBlock(extractSection(md, /opsi judul/i));
   const titles = titlesRaw
     ? titlesRaw
-        .split(/\r?\n/)
-        .map(cleanTitleLine)
-        .filter((ln) => ln && !ln.startsWith('(') && !ln.startsWith('*'))
+      .split(/\r?\n/)
+      .map(cleanTitleLine)
+      .filter((ln) => ln && !ln.startsWith('(') && !ln.startsWith('*'))
     : [];
 
   const ytDesc = cleanPublishBlock(extractSection(md, /deskripsi youtube/i));
   const fbCaption = cleanPublishBlock(
     extractSection(md, /caption.*facebook|deskripsi facebook/i) ||
-      extractNestedSection(md, /^facebook reels/i, /caption|deskripsi/i)
+    extractNestedSection(md, /^facebook reels/i, /caption|deskripsi/i)
   );
   const tiktokCaption = cleanPublishBlock(
     extractSection(md, /caption.*tiktok/i) ||
-      extractNestedSection(md, /^tiktok/i, /caption/i)
+    extractNestedSection(md, /^tiktok/i, /caption/i)
   );
   const pinned = cleanPublishBlock(extractSection(md, /pinned comment/i));
   const tags = cleanPublishBlock(extractSection(md, /tags?\s*(youtube)?/i));
@@ -566,7 +566,7 @@ export default function PublishPackPanel({
               api
                 .getYouTubeUploadReady(channel, slug)
                 .then((fresh) => setYtReady(fresh))
-                .catch(() => {});
+                .catch(() => { });
             } else {
               onNotify?.(st.error || 'Upload YouTube gagal', 'err');
             }
@@ -661,21 +661,19 @@ export default function PublishPackPanel({
               <div className="flex items-center bg-[#111827] rounded-lg p-0.5 border border-slate-800">
                 <button
                   onClick={() => setMode('cards')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${
-                    effectiveMode === 'cards'
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${effectiveMode === 'cards'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                    }`}
                 >
                   <LayoutGrid className="w-3.5 h-3.5" /> Siap Copy
                 </button>
                 <button
                   onClick={() => setMode('raw')}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${
-                    effectiveMode === 'raw'
-                      ? 'bg-sky-500/20 text-sky-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition ${effectiveMode === 'raw'
+                    ? 'bg-sky-500/20 text-sky-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                    }`}
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Markdown
                 </button>
@@ -772,11 +770,10 @@ export default function PublishPackPanel({
                     <button
                       type="button"
                       onClick={() => setEditingSched((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer border transition ${
-                        editingSched
-                          ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
-                          : 'bg-slate-900/70 hover:bg-slate-800 text-slate-300 border-slate-700'
-                      }`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer border transition ${editingSched
+                        ? 'bg-sky-500/25 text-sky-200 border-sky-400/50'
+                        : 'bg-slate-900/70 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        }`}
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
                       {editingSched ? 'Batal' : 'Atur Jadwal'}
@@ -871,7 +868,7 @@ export default function PublishPackPanel({
                       className="rounded-lg bg-[#111827] border border-slate-700 px-2.5 py-1.5 text-xs font-mono-num text-white focus:outline-none focus:border-sky-400"
                     />
                   </label>
-                  <div className="text-xs text-slate-400 pb-1.5 flex-1 min-w-[140px]">
+                  <div className="text-xs text-slate-400 pb-1.5 flex-1 min-w-35">
                     {previewEditDay ? (
                       <span>
                         Hari otomatis: <b className="text-amber-300">{previewEditDay.day}</b>, {previewEditDay.dateLabel}
@@ -1134,19 +1131,17 @@ export default function PublishPackPanel({
                                   key={i}
                                   type="button"
                                   onClick={() => setYtTitle(t.slice(0, 100))}
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${
-                                    ytTitle === t.slice(0, 100)
-                                      ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
-                                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
-                                  }`}
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition ${ytTitle === t.slice(0, 100)
+                                    ? 'bg-rose-500/20 text-rose-200 border-rose-500/40'
+                                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                                    }`}
                                 >
                                   Opsi {i + 1}
                                 </button>
                               ))}
                               <span
-                                className={`font-mono-num text-[10px] ${
-                                  ytTitle.length > 95 ? 'text-amber-300' : 'text-slate-500'
-                                }`}
+                                className={`font-mono-num text-[10px] ${ytTitle.length > 95 ? 'text-amber-300' : 'text-slate-500'
+                                  }`}
                               >
                                 {ytTitle.length}/100
                               </span>
@@ -1297,13 +1292,12 @@ export default function PublishPackPanel({
                         {/* Live Upload Progress Bar & Result */}
                         {ytUploadJob && (
                           <div
-                            className={`rounded-lg border p-3 space-y-2 text-xs ${
-                              ytUploadJob.status === 'done'
-                                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100'
-                                : ytUploadJob.status === 'error'
-                                  ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
-                                  : 'bg-[#080d19] border-sky-500/40 text-sky-100'
-                            }`}
+                            className={`rounded-lg border p-3 space-y-2 text-xs ${ytUploadJob.status === 'done'
+                              ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100'
+                              : ytUploadJob.status === 'error'
+                                ? 'bg-rose-500/10 border-rose-500/40 text-rose-200'
+                                : 'bg-[#080d19] border-sky-500/40 text-sky-100'
+                              }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold">{ytUploadJob.message}</span>

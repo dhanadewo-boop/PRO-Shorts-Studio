@@ -136,10 +136,10 @@ export default function PreviewStage({
   const activeVideoSrc = overrideVideo?.path
     ? mediaUrl(overrideVideo.path, outputBust)
     : previewSource === 'final' && latestOutput
-    ? mediaUrl(latestOutput.path, outputBust)
-    : project?.videoPath
-    ? mediaUrl(project.videoPath, outputBust)
-    : '';
+      ? mediaUrl(latestOutput.path, outputBust)
+      : project?.videoPath
+        ? mediaUrl(project.videoPath, outputBust)
+        : '';
 
   const sceneName = project?.scenePath ? project.scenePath.split(/[\\/]/).pop() : '';
 
@@ -177,7 +177,7 @@ export default function PreviewStage({
       const trimStart = Math.max(0, Number(b.trimStart || 0));
       if (idx === activeBeatIdx) {
         const localT = trimStart + Math.max(0, currentTime - Number(b.start || 0));
-        if (isPlaying && el.paused) el.play().catch(() => {});
+        if (isPlaying && el.paused) el.play().catch(() => { });
         if (!isPlaying && !el.paused) el.pause();
         if (!el.seeking && el.readyState >= 1) {
           const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
@@ -223,7 +223,7 @@ export default function PreviewStage({
     const v = videoRef.current;
     if (!v || !activeVideoSrc) return;
     if (previewSource === 'final' || overrideVideo?.path) {
-      if (isPlaying && v.paused) v.play().catch(() => {});
+      if (isPlaying && v.paused) v.play().catch(() => { });
       if (!isPlaying && !v.paused) v.pause();
       const threshold = isPlaying ? 0.45 : 0.06;
       if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > threshold) {
@@ -237,7 +237,7 @@ export default function PreviewStage({
     }
 
     if (hasAudioMaster) {
-      if (isPlaying && v.paused) v.play().catch(() => {});
+      if (isPlaying && v.paused) v.play().catch(() => { });
       if (!isPlaying && !v.paused) v.pause();
       if (!v.seeking && v.readyState >= 1 && v.duration && Number.isFinite(v.duration)) {
         const targetT = currentTime % v.duration;
@@ -252,7 +252,7 @@ export default function PreviewStage({
         }
       }
     } else {
-      if (isPlaying && v.paused) v.play().catch(() => {});
+      if (isPlaying && v.paused) v.play().catch(() => { });
       if (!isPlaying && !v.paused) v.pause();
       if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - currentTime) > 0.45) {
         try {
@@ -269,7 +269,7 @@ export default function PreviewStage({
     const rv = repVideoRef.current;
     if (!rv || !activeReplace) return;
     const localT = Math.max(0, currentTime - Number(activeReplace.start));
-    if (isPlaying && rv.paused) rv.play().catch(() => {});
+    if (isPlaying && rv.paused) rv.play().catch(() => { });
     if (!isPlaying && !rv.paused) rv.pause();
     if (rv.duration && Number.isFinite(rv.duration)) {
       const target = localT % rv.duration;
@@ -429,22 +429,20 @@ export default function PreviewStage({
         <div className="flex items-center gap-0.5 bg-[#161b22] p-0.5 rounded-lg border border-slate-800">
           <button
             onClick={() => onChangePreviewSource('edit')}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
-              previewSource === 'edit'
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${previewSource === 'edit'
                 ? 'bg-blue-600 text-white shadow'
                 : 'text-slate-400 hover:text-slate-200'
-            }`}
+              }`}
           >
             <Layers className="w-3 h-3" /> Live
           </button>
           {project?.channel === 'solo-builder' && sceneName && (
             <button
               onClick={() => onChangePreviewSource('scene')}
-              className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
-                previewSource === 'scene'
+              className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${previewSource === 'scene'
                   ? 'bg-cyan-600 text-white shadow'
                   : 'text-slate-400 hover:text-slate-200'
-              }`}
+                }`}
             >
               <Code2 className="w-3 h-3" /> Scene
             </button>
@@ -452,13 +450,12 @@ export default function PreviewStage({
           <button
             onClick={() => onChangePreviewSource('final')}
             disabled={!latestOutput}
-            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
-              previewSource === 'final'
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${previewSource === 'final'
                 ? 'bg-emerald-600 text-white shadow'
                 : latestOutput
-                ? 'text-slate-400 hover:text-slate-200'
-                : 'text-slate-600 cursor-not-allowed'
-            }`}
+                  ? 'text-slate-400 hover:text-slate-200'
+                  : 'text-slate-600 cursor-not-allowed'
+              }`}
             title={latestOutput ? latestOutput.name : 'Belum ada MP4 Final'}
           >
             <CheckCircle2 className="w-3 h-3" /> Final
@@ -491,11 +488,10 @@ export default function PreviewStage({
           )}
           <button
             onClick={() => setShowGuides((g) => !g)}
-            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
-              showGuides
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${showGuides
                 ? 'bg-sky-500/15 text-sky-300 border-sky-500/40'
                 : 'bg-[#161b22] text-slate-400 border-slate-800 hover:text-slate-200'
-            }`}
+              }`}
             title="Toggle Safe-Zone Guides"
           >
             <Grid className="w-3 h-3" /> Guides
@@ -570,11 +566,10 @@ export default function PreviewStage({
                             // ignore
                           }
                         }
-                        if (isAct && isPlaying) e.currentTarget.play().catch(() => {});
+                        if (isAct && isPlaying) e.currentTarget.play().catch(() => { });
                       }}
-                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${
-                        isAct ? 'opacity-100 z-2' : 'opacity-0 z-1 pointer-events-none'
-                      }`}
+                      className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-75 ${isAct ? 'opacity-100 z-2' : 'opacity-0 z-1 pointer-events-none'
+                        }`}
                     />
                   );
                 })}
@@ -595,7 +590,7 @@ export default function PreviewStage({
                     // ignore
                   }
                   if (isPlaying && e.currentTarget.paused) {
-                    e.currentTarget.play().catch(() => {});
+                    e.currentTarget.play().catch(() => { });
                   }
                 }}
                 onLoadedMetadata={(e) => {
@@ -653,7 +648,7 @@ export default function PreviewStage({
                 className="absolute left-1/2 z-20 w-235 flex justify-center items-center text-center pointer-events-none"
               >
                 {hookStyle === 'brush' ? (
-                  <div className="flex flex-col items-center gap-[10px]">
+                  <div className="flex flex-col items-center gap-2.5">
                     {hookLines.map((ln, i) => {
                       if (i === 0) {
                         return (
@@ -711,7 +706,7 @@ export default function PreviewStage({
                     })}
                   </div>
                 ) : hookStyle === 'split-pop' ? (
-                  <div className="flex flex-col items-center gap-[6px]">
+                  <div className="flex flex-col items-center gap-1.5">
                     {hookLines.map((ln, i) => {
                       const isAccent = hookLines.length === 1 || i === hookLines.length - 1;
                       const popCol = isSolo ? '#38BDF8' : '#FDE047';
@@ -749,7 +744,7 @@ export default function PreviewStage({
                     })}
                   </div>
                 ) : hookStyle === 'alert-pill' ? (
-                  <div className="flex flex-col items-center gap-[10px]">
+                  <div className="flex flex-col items-center gap-2.5">
                     <div
                       style={{
                         background: isSolo
@@ -786,7 +781,7 @@ export default function PreviewStage({
                     </div>
                   </div>
                 ) : hookStyle === 'highlighter' ? (
-                  <div className="flex flex-col items-center gap-[10px]" style={{ transform: 'rotate(-1.4deg)' }}>
+                  <div className="flex flex-col items-center gap-2.5" style={{ transform: 'rotate(-1.4deg)' }}>
                     {hookLines.map((ln, i) => (
                       <span
                         key={i}
@@ -827,12 +822,12 @@ export default function PreviewStage({
                           color: isSolo ? '#38BDF8' : '#FDE047',
                           fontSize: `${Math.max(22, Math.round(hookSize * 0.38))}px`,
                         }}
-                        className="font-extrabold uppercase tracking-[0.14em] mb-[8px]"
+                        className="font-extrabold uppercase tracking-[0.14em] mb-2"
                       >
                         {project.hookBadge.trim()}
                       </div>
                     )}
-                    <div className="flex flex-col gap-[4px]">
+                    <div className="flex flex-col gap-1">
                       {hookLines.map((ln, i) => (
                         <div
                           key={i}
@@ -884,19 +879,19 @@ export default function PreviewStage({
                       color: '#FDE047',
                       ...(project.capBox
                         ? {
-                            background: 'rgba(7,11,20,0.74)',
-                            padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
-                            borderRadius: `${Math.round(capSize * 0.24)}px`,
-                            border: '2px solid rgba(255,255,255,0.14)',
-                            boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
-                          }
+                          background: 'rgba(7,11,20,0.74)',
+                          padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
+                          borderRadius: `${Math.round(capSize * 0.24)}px`,
+                          border: '2px solid rgba(255,255,255,0.14)',
+                          boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
+                        }
                         : {
-                            WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
-                            paintOrder: 'stroke fill',
-                            textShadow: capGlow
-                              ? '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45)'
-                              : '0 4px 10px rgba(0,0,0,0.85)',
-                          }),
+                          WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
+                          paintOrder: 'stroke fill',
+                          textShadow: capGlow
+                            ? '0 0 26px rgba(250,204,21,0.82), 0 0 48px rgba(250,204,21,0.45)'
+                            : '0 4px 10px rgba(0,0,0,0.85)',
+                        }),
                     }}
                   >
                     {activeCap.text}
@@ -909,17 +904,17 @@ export default function PreviewStage({
                       fontSize: `${capSize}px`,
                       ...(project.capBox
                         ? {
-                            background: 'rgba(7,11,20,0.74)',
-                            padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
-                            borderRadius: `${Math.round(capSize * 0.24)}px`,
-                            border: '2px solid rgba(255,255,255,0.14)',
-                            boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
-                          }
+                          background: 'rgba(7,11,20,0.74)',
+                          padding: `${Math.round(capSize * 0.14)}px ${Math.round(capSize * 0.34)}px`,
+                          borderRadius: `${Math.round(capSize * 0.24)}px`,
+                          border: '2px solid rgba(255,255,255,0.14)',
+                          boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
+                        }
                         : {
-                            WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
-                            paintOrder: 'stroke fill',
-                            textShadow: '0 4px 12px rgba(0,0,0,0.88)',
-                          }),
+                          WebkitTextStroke: `${Math.max(2.5, capSize * 0.056).toFixed(1)}px #000000`,
+                          paintOrder: 'stroke fill',
+                          textShadow: '0 4px 12px rgba(0,0,0,0.88)',
+                        }),
                     }}
                   >
                     {activeCap.chunk.map((cw, idx) => (
@@ -1124,19 +1119,17 @@ export default function PreviewStage({
             {/* Progress Fill */}
             <div
               style={{ width: `${progressPct}%` }}
-              className={`h-full rounded-full transition-[width] duration-75 ${
-                previewSource === 'final'
+              className={`h-full rounded-full transition-[width] duration-75 ${previewSource === 'final'
                   ? 'bg-linear-to-r from-emerald-500 to-teal-300'
                   : 'bg-linear-to-r from-blue-600 to-sky-400'
-              }`}
+                }`}
             />
 
             {/* Draggable Playhead Thumb */}
             <div
               style={{ left: `${progressPct}%` }}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 shadow-md transition-transform z-20 ${
-                previewSource === 'final' ? 'bg-emerald-300' : 'bg-sky-300'
-              } ${isScrubbing ? 'w-4 h-4 scale-110' : 'w-3.5 h-3.5 group-hover:scale-115'}`}
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 shadow-md transition-transform z-20 ${previewSource === 'final' ? 'bg-emerald-300' : 'bg-sky-300'
+                } ${isScrubbing ? 'w-4 h-4 scale-110' : 'w-3.5 h-3.5 group-hover:scale-115'}`}
             />
           </div>
         </div>
@@ -1176,9 +1169,8 @@ export default function PreviewStage({
           <button
             type="button"
             onClick={() => onToggleMute?.()}
-            className={`transition cursor-pointer ${
-              muted || volume === 0 ? 'text-rose-400 hover:text-rose-300' : 'text-slate-300 hover:text-sky-300'
-            }`}
+            className={`transition cursor-pointer ${muted || volume === 0 ? 'text-rose-400 hover:text-rose-300' : 'text-slate-300 hover:text-sky-300'
+              }`}
             title={muted || volume === 0 ? 'Unmute Preview' : 'Mute Preview'}
           >
             {muted || volume === 0 ? (
