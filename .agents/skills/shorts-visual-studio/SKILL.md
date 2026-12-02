@@ -130,7 +130,18 @@ description: >-
      * Baris 3: CTA Follow singkat + maksimal 5 hashtag inti.
    * **Pinned Comment FB Reels (TANPA LINK):** Hanya berisi ajakan komen kata kunci pemicu (`"MAU"` / `"LATIHAN"` / `"TEMPLATE"`) supaya file dikirim lewat DM + pancingan request topik.
    * **Balasan Publik Komentar (TANPA LINK):** Saat penonton mulai komen, balas publik secara singkat & natural — misal `"Silakan kak, file sudah saya kirim lewat DM ya! 🙌"` atau `"Paket filenya sudah dikirim ke DM ya kak! 🙌"` (menjaga engagement & aman dari filter spam FB).
-   * **Pesan DM (BERISI LINK `lynk.id/dhana_mulya/...`):** Blok khusus 1-tap Copy untuk dikirim via DM ke penonton agar mereka membuka file dari sana.
+   * **Pesan DM (BERISI LINK `lynk.id/dhana_mulya/...` — Template Seragam Semua Episode, hanya link yang berbeda):**
+     ```text
+     Halo kak! 👋 Ini ya link file latihan & template-nya:
+
+     <LINK_LYNK_ID>
+
+     File ini 100% gratis kak, cukup isi angka 0 di kolom harga untuk langsung download.
+
+     Kalau dirasa bermanfaat dan berkenan, boleh juga isi seikhlasnya untuk traktir kopi biar makin semangat bikin tutorial gratis lainnya ☕🙏
+
+     Semoga makin bantu kerjaan di PC kantor ya kak! 🙌
+     ```
 4. Agent simpan link permanen & 4 blok siap salin (Caption, Pinned Comment tanpa link, Balasan Publik tanpa link, Pesan DM berisi link `lynk.id`) ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` **dan otomatis menambahkan 1 kartu toggle 1-tap Copy paling atas** di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
 
 ## Status Implementasi
