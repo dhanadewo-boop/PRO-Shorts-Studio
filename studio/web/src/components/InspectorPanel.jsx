@@ -13,6 +13,8 @@ import {
   FolderOpen,
   History,
   SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import FontPicker from './FontPicker.jsx';
 import SfxPickerModal from './SfxPickerModal.jsx';
@@ -53,9 +55,12 @@ export default function InspectorPanel({
 }) {
   const previewAudioRef = useRef(null);
   const [pickingSfxIdx, setPickingSfxIdx] = useState(null);
+  const [hookExpandedSolo, setHookExpandedSolo] = useState(false);
   if (!project) return null;
 
   const isDailyPsych = project.channel === 'daily-psychology';
+  const isSolo = project.channel === 'solo-builder';
+  const showHookBody = !isSolo || hookExpandedSolo || Boolean(project.hook?.trim());
   const fontList = fonts?.length
     ? fonts
     : [{ id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)' }];
@@ -146,12 +151,28 @@ export default function InspectorPanel({
 
       {/* Scrollable Settings */}
       <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
-        {/* 1. Teks Hook Besar */}
+        {/* 1. Teks Hook Besar (default terlipat 1 baris di Solo Builder jika kosong) */}
         <section className="rounded-xl bg-[#111827]/90 border border-slate-800 p-3 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-            <Type className="w-4 h-4 text-sky-400" />
-            <span>Teks Hook Besar (Awal Video)</span>
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-200">
+            <div className="flex items-center gap-2 min-w-0">
+              <Type className={`w-4 h-4 shrink-0 ${showHookBody ? 'text-sky-400' : 'text-slate-500'}`} />
+              <span className="truncate">
+                {isSolo && !showHookBody ? 'Teks Hook Besar (Opsional — B-Roll Awal)' : 'Teks Hook Besar (Awal Video)'}
+              </span>
+            </div>
+            {isSolo && (
+              <button
+                type="button"
+                onClick={() => setHookExpandedSolo((v) => !v)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-700 cursor-pointer shrink-0"
+              >
+                {showHookBody ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                {showHookBody ? 'Lipat' : 'Buka'}
+              </button>
+            )}
           </div>
+          {showHookBody && (
+            <>
           <textarea
             rows={2}
             value={project.hook || ''}
@@ -306,6 +327,8 @@ export default function InspectorPanel({
               />
             </label>
           </div>
+            </>
+          )}
         </section>
 
         {/* 2. Auto-Caption */}

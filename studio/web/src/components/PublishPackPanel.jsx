@@ -933,12 +933,12 @@ export default function PublishPackPanel({
                     )}
                   </div>
                   <a
-                    href="https://lynk.id/dhana_mulya"
+                    href="https://lynk.id/admin/my-lynks/home"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 text-[11px] font-bold border border-sky-500/35"
                   >
-                    Buka Lynk.id <ExternalLink className="w-3 h-3" />
+                    Buka Lynk.id Admin <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
 
