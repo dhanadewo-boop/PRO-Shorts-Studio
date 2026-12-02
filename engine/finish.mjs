@@ -99,6 +99,7 @@ function parseArgs() {
     capOpacity: 100,        // 0-100
     capGlow: true,          // yellow halo glow behind caption
     capBox: false,          // semi-transparent dark pill/box behind caption for high contrast on bright B-Roll
+    capBrollOnly: false,    // only show Auto-Caption during B-Roll (--replace) windows, keeping HTML Box Guide clean
     bgm: '',
     bgmVol: 0.14,
     bgmStart: 0,
@@ -137,6 +138,7 @@ function parseArgs() {
     else if (a === '--cap-glow') opts.capGlow = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--no-cap-glow') opts.capGlow = false;
     else if (a === '--cap-box') opts.capBox = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
+    else if (a === '--cap-broll-only') opts.capBrollOnly = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--bgm') opts.bgm = args[++i] ? path.resolve(args[i]) : '';
     else if (a === '--bgm-vol') opts.bgmVol = Number(args[++i]);
     else if (a === '--bgm-start') opts.bgmStart = Math.max(0, Number(args[++i]) || 0);
@@ -365,14 +367,28 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   }
 
   // 2) Auto-Caption from words.json — strictly non-overlapping in integer centiseconds!
-  if (words && words.length > 0 && opts.capMode !== 'off' && opts.capMode !== 'none') {
+  // When --cap-broll-only is enabled, only keep words inside B-Roll (--replace) windows so HTML Guide Boxes stay 100% clean.
+  const activeWords = (() => {
+    if (!words || words.length === 0) return [];
+    if (!opts.capBrollOnly) return words;
+    const windows = Array.isArray(opts.replaces) ? opts.replaces.filter((r) => r.end > r.start) : [];
+    if (windows.length === 0) return [];
+    return words.filter((w) => {
+      const ws = Number(w.start || 0);
+      const we = Number(w.end || ws);
+      const mid = (ws + we) / 2;
+      return windows.some((r) => mid >= r.start - 0.04 && mid <= r.end + 0.04);
+    });
+  })();
+
+  if (activeWords.length > 0 && opts.capMode !== 'off' && opts.capMode !== 'none') {
     // Normalize monotonic centisecond boundaries so NO two events can ever overlap on the same frame
     const slots = [];
-    for (let i = 0; i < words.length; i++) {
+    for (let i = 0; i < activeWords.length; i++) {
       const prevEnd = i > 0 ? slots[i - 1].endCs : 0;
-      const startCs = Math.max(prevEnd, toCs(words[i].start));
-      const rawEndCs = Math.max(startCs + 4, toCs(words[i].end));
-      slots.push({ word: words[i].word, startCs, endCs: rawEndCs });
+      const startCs = Math.max(prevEnd, toCs(activeWords[i].start));
+      const rawEndCs = Math.max(startCs + 4, toCs(activeWords[i].end));
+      slots.push({ word: activeWords[i].word, startCs, endCs: rawEndCs });
     }
     // Second pass: clamp each slot's end strictly <= next slot's start
     for (let i = 0; i < slots.length - 1; i++) {

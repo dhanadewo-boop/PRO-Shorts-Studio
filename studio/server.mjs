@@ -179,6 +179,7 @@ function buildFinishSignature(project, wordsData) {
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
     capBox: Boolean(project.capBox),
+    capBrollOnly: Boolean(project.capBrollOnly),
     bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
     bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
     bgmDuck: project.bgmDuck !== false,
@@ -212,7 +213,7 @@ const CHANNEL_PREF_KEYS = [
   // 1. Teks Hook Besar (Awal Video)
   'hookStyle', 'hookAnim', 'hookBadge', 'hookDur', 'hookY', 'hookFont', 'hookSize',
   // 2. Auto-Caption
-  'capEnabled', 'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox',
+  'capEnabled', 'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox', 'capBrollOnly',
   // 3. BGM & Audio Mixing (termasuk file BGM & detik mulai)
   'bgmPath', 'bgmVol', 'bgmStart', 'bgmDuck', 'loudnorm', 'autoSfx', 'replaceFade', 'fadeOut', 'padEnd',
 ];
@@ -1567,6 +1568,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--cap-opacity', String(project.capOpacity ?? 100),
         '--cap-glow', project.capGlow === false ? 'off' : 'on',
         '--cap-box', project.capBox ? 'on' : 'off',
+        '--cap-broll-only', project.capBrollOnly ? 'on' : 'off',
         '--bgm-vol', String(project.bgmVol ?? 0.2),
         '--bgm-start', String(project.bgmStart ?? 0),
         '--bgm-duck', project.bgmDuck === false ? 'off' : 'on',

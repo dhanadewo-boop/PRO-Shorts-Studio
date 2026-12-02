@@ -332,18 +332,25 @@ export default function InspectorPanel({
               <Subtitles className={`w-4 h-4 ${capEnabled ? 'text-yellow-400' : 'text-slate-500'}`} />
               <span>Auto-Caption (words.json)</span>
             </div>
-            <button
-              type="button"
-              onClick={toggleCap}
-              title={capEnabled ? 'Matikan Auto-Caption (mis. saat video sudah punya Banner Instruksi)' : 'Nyalakan Auto-Caption'}
-              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide border transition ${
-                capEnabled
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30'
-                  : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
-              }`}
-            >
-              {capEnabled ? 'ON' : 'OFF'}
-            </button>
+            <div className="flex items-center gap-1.5">
+              {capEnabled && project.capBrollOnly && (
+                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                  B-ROLL ONLY
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={toggleCap}
+                title={capEnabled ? 'Matikan Auto-Caption (mis. saat video sudah punya Banner Instruksi)' : 'Nyalakan Auto-Caption'}
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide border transition ${
+                  capEnabled
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30'
+                    : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-slate-200'
+                }`}
+              >
+                {capEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
           </div>
 
           {!capEnabled ? (
@@ -420,6 +427,23 @@ export default function InspectorPanel({
               checked={Boolean(project.capBox)}
               onChange={(e) => updateField('capBox', e.target.checked)}
               className="accent-sky-400 ml-2"
+            />
+          </label>
+
+          <label
+            className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border cursor-pointer transition ${
+              project.capBrollOnly
+                ? 'bg-amber-500/10 border-amber-500/45'
+                : 'bg-[#0a0f1a] border-slate-800'
+            }`}
+            title="Auto-Caption hanya tampil pada slot B-Roll (CTA / Hook) agar bagian HTML yang sudah punya Box Guide tetap bersih."
+          >
+            <span className="text-[11px] font-semibold text-amber-200">Hanya saat B-Roll (Box Guide HTML tetap bersih)</span>
+            <input
+              type="checkbox"
+              checked={Boolean(project.capBrollOnly)}
+              onChange={(e) => updateField('capBrollOnly', e.target.checked)}
+              className="accent-amber-400 ml-2"
             />
           </label>
 

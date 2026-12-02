@@ -297,9 +297,29 @@ export default function PreviewStage({
     project?.capMode !== 'off' &&
     project?.capMode !== 'none';
 
+  const capWords = useMemo(() => {
+    if (!words || words.length === 0) return [];
+    if (!project?.capBrollOnly) return words;
+    const windows = Array.isArray(project?.replaces)
+      ? project.replaces.filter((r) => r.clip && Number(r.end) > Number(r.start))
+      : [];
+    if (windows.length === 0) return [];
+    return words.filter((w) => {
+      const ws = Number(w.start || 0);
+      const we = Number(w.end || ws);
+      const mid = (ws + we) / 2;
+      return windows.some((r) => mid >= Number(r.start) - 0.04 && mid <= Number(r.end) + 0.04);
+    });
+  }, [words, project?.capBrollOnly, project?.replaces]);
+
+  const allowCapAtTime = !project?.capBrollOnly || Boolean(activeReplace);
+
   const activeCap = useMemo(
-    () => (showOverlayText && capEnabled ? getActiveCaption(words, currentTime, project?.capMode || 'single') : null),
-    [showOverlayText, capEnabled, words, currentTime, project?.capMode]
+    () =>
+      showOverlayText && capEnabled && allowCapAtTime
+        ? getActiveCaption(capWords, currentTime, project?.capMode || 'single')
+        : null,
+    [showOverlayText, capEnabled, allowCapAtTime, capWords, currentTime, project?.capMode]
   );
 
   const capY = CAP_Y_MAP[project?.capPos || 'lower-mid'] ?? 1330;
