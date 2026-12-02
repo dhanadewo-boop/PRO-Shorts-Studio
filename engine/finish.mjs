@@ -99,7 +99,10 @@ function parseArgs() {
     capOpacity: 100,        // 0-100
     capGlow: true,          // yellow halo glow behind caption
     capBox: false,          // semi-transparent dark pill/box behind caption for high contrast on bright B-Roll
-    capBrollOnly: false,    // only show Auto-Caption during B-Roll (--replace) windows, keeping HTML Box Guide clean
+    capScope: 'all',        // 'all' | 'broll' | 'hook' | 'cta' | 'hook-cta'
+    capHookSec: 3.0,        // hook caption window fallback (s)
+    capCtaSec: 4.0,         // cta caption window fallback from end (s)
+    capBrollOnly: false,    // legacy alias for --cap-scope broll
     bgm: '',
     bgmVol: 0.14,
     bgmStart: 0,
@@ -138,7 +141,13 @@ function parseArgs() {
     else if (a === '--cap-glow') opts.capGlow = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
     else if (a === '--no-cap-glow') opts.capGlow = false;
     else if (a === '--cap-box') opts.capBox = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
-    else if (a === '--cap-broll-only') opts.capBrollOnly = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
+    else if (a === '--cap-scope') opts.capScope = String(args[++i] || 'all').trim().toLowerCase();
+    else if (a === '--cap-hook-sec') opts.capHookSec = Math.max(0.5, Number(args[++i]) || 3.0);
+    else if (a === '--cap-cta-sec') opts.capCtaSec = Math.max(0.5, Number(args[++i]) || 4.0);
+    else if (a === '--cap-broll-only') {
+      opts.capBrollOnly = args[++i] !== 'off' && args[i] !== 'false' && args[i] !== '0';
+      if (opts.capBrollOnly && opts.capScope === 'all') opts.capScope = 'broll';
+    }
     else if (a === '--bgm') opts.bgm = args[++i] ? path.resolve(args[i]) : '';
     else if (a === '--bgm-vol') opts.bgmVol = Number(args[++i]);
     else if (a === '--bgm-start') opts.bgmStart = Math.max(0, Number(args[++i]) || 0);
@@ -367,17 +376,45 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   }
 
   // 2) Auto-Caption from words.json — strictly non-overlapping in integer centiseconds!
-  // When --cap-broll-only is enabled, only keep words inside B-Roll (--replace) windows so HTML Guide Boxes stay 100% clean.
+  // Respects --cap-scope: 'all' | 'broll' | 'hook' | 'cta' | 'hook-cta'
   const activeWords = (() => {
     if (!words || words.length === 0) return [];
-    if (!opts.capBrollOnly) return words;
-    const windows = Array.isArray(opts.replaces) ? opts.replaces.filter((r) => r.end > r.start) : [];
-    if (windows.length === 0) return [];
+    const scope = ['all', 'broll', 'hook', 'cta', 'hook-cta'].includes(opts.capScope)
+      ? opts.capScope
+      : (opts.capBrollOnly ? 'broll' : 'all');
+    if (scope === 'all') return words;
+
+    const windows = Array.isArray(opts.replaces)
+      ? opts.replaces.filter((r) => Number(r.end) > Number(r.start)).sort((a, b) => a.start - b.start)
+      : [];
+    const totalEnd = words.reduce((mx, w) => Math.max(mx, Number(w.end || w.start || 0)), 0);
+
+    const openingRep = windows.find((r) => Number(r.start) <= 0.5);
+    const hookEnd = openingRep ? Number(openingRep.end) : Number(opts.capHookSec ?? opts.hookDur ?? 3.0);
+
+    const closingRep = [...windows].reverse().find((r) => Number(r.start) > 3.0 && Number(r.end) >= totalEnd - 2.0);
+    const ctaStart = closingRep
+      ? Number(closingRep.start)
+      : Math.max(0, totalEnd - Number(opts.capCtaSec ?? 4.0));
+
     return words.filter((w) => {
       const ws = Number(w.start || 0);
       const we = Number(w.end || ws);
       const mid = (ws + we) / 2;
-      return windows.some((r) => mid >= r.start - 0.04 && mid <= r.end + 0.04);
+      if (scope === 'broll') {
+        if (windows.length === 0) return false;
+        return windows.some((r) => mid >= r.start - 0.04 && mid <= r.end + 0.04);
+      }
+      if (scope === 'hook') {
+        return mid <= hookEnd + 0.04;
+      }
+      if (scope === 'cta') {
+        return mid >= ctaStart - 0.04;
+      }
+      if (scope === 'hook-cta') {
+        return mid <= hookEnd + 0.04 || mid >= ctaStart - 0.04;
+      }
+      return true;
     });
   })();
 

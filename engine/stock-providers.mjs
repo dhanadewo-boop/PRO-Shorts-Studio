@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig, STUDIO_ROOT } from './config.mjs';
+import { loadStudioSettings } from './studio-settings.mjs';
 
 const USER_AGENT = 'PRO-Shorts-Studio/1.0 (https://localhost; local-video-studio)';
 
@@ -44,7 +45,15 @@ export function loadStockApiKeys(config = loadConfig()) {
   if (getEnv('PIXABAY_API_KEY')) keys.pixabay.push(getEnv('PIXABAY_API_KEY'));
   if (getEnv('COVERR_API_KEY')) keys.coverr.push(getEnv('COVERR_API_KEY'));
 
-  const tomlPath = findMptConfigToml(config);
+  const useMptFallback = (() => {
+    try {
+      return loadStudioSettings()?.stockProviders?.useMptFallback !== false;
+    } catch {
+      return true;
+    }
+  })();
+
+  const tomlPath = useMptFallback ? findMptConfigToml(config) : null;
   if (tomlPath) {
     try {
       const raw = fs.readFileSync(tomlPath, 'utf-8');

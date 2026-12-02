@@ -21,9 +21,12 @@ import {
   ArrowLeft,
   ListChecks,
   BarChart3,
+  Settings,
 } from 'lucide-react';
 import { api } from './api.js';
+import { decorateChannel, getBlueprintFlags, resolveCapScope } from './channelUtils.js';
 import AnalyticsPanel from './components/AnalyticsPanel.jsx';
+import SettingsPage from './components/SettingsPage.jsx';
 import PreviewStage from './components/PreviewStage.jsx';
 import WaveformTimeline from './components/WaveformTimeline.jsx';
 import WordEditor from './components/WordEditor.jsx';
@@ -60,6 +63,7 @@ const CHANNEL_META = {
 
 function buildFinishSignature(project, wordsData) {
   if (!project) return '';
+  const capScope = resolveCapScope(project);
   const payload = {
     videoPath: project.videoPath || '',
     useVideoAudio: Boolean(project.useVideoAudio),
@@ -75,13 +79,16 @@ function buildFinishSignature(project, wordsData) {
     hookSize: Number(project.hookSize ?? 66),
     capEnabled: project.capEnabled !== false && project.capMode !== 'off' && project.capMode !== 'none',
     capMode: project.capMode || 'single',
+    capScope,
+    capHookSec: Number(project.capHookSec ?? 3.0),
+    capCtaSec: Number(project.capCtaSec ?? 4.0),
     capPos: project.capPos || 'lower-mid',
     capFont: project.capFont || 'Be Vietnam Pro Bold',
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
     capBox: Boolean(project.capBox),
-    capBrollOnly: Boolean(project.capBrollOnly),
+    capBrollOnly: capScope === 'broll',
     bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
     bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
     bgmDuck: project.bgmDuck !== false,
@@ -145,6 +152,8 @@ export default function App() {
   // Always start on the Welcome Channel Launcher screen whenever Pro Video opens
   const [channel, setChannel] = useState('');
   const [workspaceView, setWorkspaceView] = useState('studio'); // 'studio' | 'analytics'
+  const [showSettings, setShowSettings] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState('keys');
   const [analyticsSummary, setAnalyticsSummary] = useState({});
   const [activeSlug, setActiveSlug] = useState('');
   const [episodeState, setEpisodeState] = useState(null);
@@ -312,11 +321,13 @@ export default function App() {
     setWorkspaceView(initialView);
     setShowWorkflow(initialView === 'studio');
     setShowNewForm(false);
-    if (ch === 'reel-economy') {
+    const chObj = (config?.channels || []).find((c) => c && typeof c === 'object' && c.id === ch);
+    const bp = getBlueprintFlags(chObj, ch);
+    if (bp.isLongform) {
       setBottomTab('longform');
-    } else if (ch !== 'daily-psychology' && bottomTab === 'assemble') {
+    } else if (!bp.isShortsStock && bottomTab === 'assemble') {
       setBottomTab('words');
-    } else if (ch !== 'reel-economy' && bottomTab === 'longform') {
+    } else if (!bp.isLongform && bottomTab === 'longform') {
       setBottomTab('words');
     }
     const listForCh = projects.filter((p) => p.channel === ch);
@@ -679,22 +690,84 @@ export default function App() {
     }
   };
 
-  const isDailyPsych = channel === 'daily-psychology';
-  const isSoloBuilder = channel === 'solo-builder';
-  const isReelEconomy = channel === 'reel-economy';
-  const activeChannelProfile = CHANNEL_PROFILES[channel] || null;
-  const activeWfSteps = CHANNEL_WORKFLOWS[channel]?.steps || [];
+  const activeChannelObj = (config?.channels || []).find((c) => c && typeof c === 'object' && c.id === channel) || null;
+  const bpFlags = getBlueprintFlags(activeChannelObj, channel);
+  const isDailyPsych = bpFlags.isShortsStock;
+  const isSoloBuilder = bpFlags.isShortsHtml;
+  const isReelEconomy = bpFlags.isLongform;
+  const activeChannelProfile = activeChannelObj
+    ? decorateChannel(activeChannelObj)
+    : CHANNEL_PROFILES[channel] || null;
+  const activeWfSteps =
+    activeChannelObj?.workflow?.steps?.length
+      ? activeChannelObj.workflow.steps
+      : CHANNEL_WORKFLOWS[channel]?.steps || [];
   const wfDoneCount = activeWfSteps.filter((s) => Boolean(workflowChecks[s.id])).length;
+
+  const handleOpenSettings = (tab = 'keys') => {
+    setIsPlaying(false);
+    setSettingsInitialTab(tab);
+    setShowSettings(true);
+  };
+
+  if (showSettings) {
+    return (
+      <>
+        <SettingsPage
+          initialTab={settingsInitialTab}
+          initialChannel={channel}
+          config={config}
+          onBack={() => setShowSettings(false)}
+          onSettingsChanged={async () => {
+            await refreshList();
+            if (channel && activeSlug) {
+              await loadEpisode(channel, activeSlug).catch(() => {});
+            }
+          }}
+          notify={notify}
+        />
+        {toast && (
+          <div
+            className={`fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xl border ${
+              toast.type === 'err'
+                ? 'bg-rose-950/95 text-rose-200 border-rose-500/50'
+                : 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50'
+            }`}
+          >
+            {toast.type === 'err' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+            <span>{toast.text}</span>
+          </div>
+        )}
+      </>
+    );
+  }
 
   // Show Welcome Channel Launcher first every time Pro Video opens
   if (!channel) {
     return (
-      <ChannelLauncher
-        projects={projects}
-        analyticsSummary={analyticsSummary}
-        onSelectChannel={(ch) => handleSwitchChannel(ch, 'studio')}
-        onOpenAnalytics={(ch) => handleSwitchChannel(ch, 'analytics')}
-      />
+      <>
+        <ChannelLauncher
+          channels={config?.channels || []}
+          workspaceName={config?.workspaceName || 'PRO VIDEO STUDIO'}
+          projects={projects}
+          analyticsSummary={analyticsSummary}
+          onSelectChannel={(ch) => handleSwitchChannel(ch, 'studio')}
+          onOpenAnalytics={(ch) => handleSwitchChannel(ch, 'analytics')}
+          onOpenSettings={handleOpenSettings}
+        />
+        {toast && (
+          <div
+            className={`fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold shadow-2xl border ${
+              toast.type === 'err'
+                ? 'bg-rose-950/95 text-rose-200 border-rose-500/50'
+                : 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50'
+            }`}
+          >
+            {toast.type === 'err' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+            <span>{toast.text}</span>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -837,6 +910,15 @@ export default function App() {
               <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Running: {busyJob}
             </span>
           )}
+          <button
+            type="button"
+            onClick={() => handleOpenSettings('prefs')}
+            title="Buka Pengaturan Studio (API Keys, Preferensi Hook/Caption/CTA, Niche & Path)"
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border border-slate-700 bg-[#111827] hover:bg-slate-800 text-slate-300 hover:text-sky-300 transition cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5 text-sky-400" />
+            <span className="hidden lg:inline">Settings</span>
+          </button>
         </div>
       </header>
 
@@ -844,6 +926,7 @@ export default function App() {
       {showWorkflow && workspaceView === 'studio' && (
         <ChannelWorkflowGuide
           channel={channel}
+          channelConfig={activeChannelObj}
           slug={activeSlug}
           checkedMap={workflowChecks}
           onToggleStep={handleToggleWorkflowStep}
@@ -1503,6 +1586,7 @@ export default function App() {
         <aside className="w-72 xl:w-76 shrink-0 min-h-0">
           <InspectorPanel
             project={project}
+            channelConfig={activeChannelObj}
             assets={episodeState?.assets || []}
             clips={episodeState?.clips || []}
             brollClips={config?.brollClips || []}
@@ -1541,6 +1625,7 @@ export default function App() {
         >
           <PreviewStage
             project={project}
+            channelConfig={activeChannelObj}
             words={words}
             outputs={episodeState?.outputs || []}
             safeZone={config?.safeZone}
@@ -1611,6 +1696,7 @@ export default function App() {
         <PublishPackPanel
           open={showPublishModal}
           channel={project.channel}
+          channelConfig={activeChannelObj}
           slug={project.slug}
           episodeTitle={project.title}
           publishPack={episodeState?.publishPack}

@@ -14,6 +14,38 @@ async function reqJson(url, opts = {}) {
 
 export const api = {
   getConfig: () => reqJson('/api/config'),
+  getSettings: () => reqJson('/api/settings'),
+  saveApiKeysSettings: (payload) =>
+    reqJson('/api/settings/api-keys', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  testApiKey: (provider, accountName = '') =>
+    reqJson('/api/settings/test-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider, accountName }),
+    }),
+  saveEngineSettings: (payload) =>
+    reqJson('/api/settings/engine', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  saveChannelsSettings: (channels, syncDefaults = true) =>
+    reqJson('/api/settings/channels', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channels, syncDefaults }),
+    }),
+  exportSettingsTemplate: () => reqJson('/api/settings/template/export'),
+  importSettingsTemplate: (template, mode = 'merge') =>
+    reqJson('/api/settings/template/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ template, mode }),
+    }),
   getProjects: () => reqJson('/api/projects'),
   createProject: (channel, title, slug = '') =>
     reqJson('/api/projects', {

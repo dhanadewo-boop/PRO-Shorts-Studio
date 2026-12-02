@@ -26,6 +26,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { api, mediaUrl } from '../api.js';
+import { decorateChannel } from '../channelUtils.js';
 
 const CHANNEL_SCHEDULE_DEFAULTS = {
   'daily-psychology': {
@@ -140,8 +141,19 @@ function cleanTitleLine(raw) {
     .trim();
 }
 
-function parseScheduleMetadata({ scheduleText, md, preProdText, channel, savedSchedule }) {
-  const chMeta = CHANNEL_SCHEDULE_DEFAULTS[channel] || CHANNEL_SCHEDULE_DEFAULTS['daily-psychology'];
+function parseScheduleMetadata({ scheduleText, md, preProdText, channel, channelConfig = null, savedSchedule }) {
+  const dec = channelConfig ? decorateChannel(channelConfig) : null;
+  const fallbackMeta = CHANNEL_SCHEDULE_DEFAULTS[channel] || CHANNEL_SCHEDULE_DEFAULTS['daily-psychology'];
+  const chMeta = dec
+    ? {
+        label: dec.label || fallbackMeta.label,
+        badgeClass: dec.badgeClass || fallbackMeta.badgeClass,
+        cardAccent: dec.scheduleCardAccent || fallbackMeta.cardAccent,
+        defaultTime: dec.schedule?.defaultTime || fallbackMeta.defaultTime,
+        platforms: dec.schedule?.platforms || dec.platforms || fallbackMeta.platforms,
+        slotHint: dec.schedule?.slotHint || fallbackMeta.slotHint,
+      }
+    : fallbackMeta;
   const combinedSource = [scheduleText || '', preProdText || '', (md || '').split(/\r?\n/).slice(0, 15).join('\n')]
     .filter(Boolean)
     .join('\n');
@@ -370,6 +382,7 @@ function patchSoloLinksInMarkdown(md, { gdriveDirect, lynkUrl }) {
 export default function PublishPackPanel({
   open,
   channel = 'daily-psychology',
+  channelConfig = null,
   slug = '',
   episodeTitle,
   publishPack,
@@ -394,8 +407,12 @@ export default function PublishPackPanel({
   const [savingSched, setSavingSched] = useState(false);
 
   // Phase 2: YouTube Auto-Upload (Private Draft) state
-  const isYouTubeChannel = channel === 'daily-psychology' || channel === 'reel-economy';
-  const isSoloChannel = channel === 'solo-builder';
+  const isYouTubeChannel = channelConfig
+    ? channelConfig.analyticsMode !== 'csv'
+    : (channel === 'daily-psychology' || channel === 'reel-economy');
+  const isSoloChannel = channelConfig
+    ? channelConfig.blueprint === 'shorts-html'
+    : channel === 'solo-builder';
   const [gdriveInput, setGdriveInput] = useState('');
   const [lynkInput, setLynkInput] = useState('');
   const [savingLinks, setSavingLinks] = useState(false);
@@ -467,9 +484,10 @@ export default function PublishPackPanel({
         md: publishPack?.content || '',
         preProdText: preProdHeader,
         channel,
+        channelConfig,
         savedSchedule,
       }),
-    [parsed?.schedule, publishPack?.content, preProdHeader, channel, savedSchedule]
+    [parsed?.schedule, publishPack?.content, preProdHeader, channel, channelConfig, savedSchedule]
   );
 
   useEffect(() => {

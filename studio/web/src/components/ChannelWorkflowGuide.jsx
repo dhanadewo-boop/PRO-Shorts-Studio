@@ -1,5 +1,6 @@
 import { CheckCircle2, Circle, ListChecks, X, RotateCcw, Sparkles } from 'lucide-react';
 import { CHANNEL_PROFILES } from './ChannelLauncher.jsx';
+import { decorateChannel } from '../channelUtils.js';
 
 export const CHANNEL_WORKFLOWS = {
   'daily-psychology': {
@@ -111,15 +112,16 @@ export const CHANNEL_WORKFLOWS = {
 
 export default function ChannelWorkflowGuide({
   channel,
+  channelConfig = null,
   slug,
   checkedMap = {},
   onToggleStep,
   onResetSteps,
   onClose,
 }) {
-  const wf = CHANNEL_WORKFLOWS[channel];
-  const profile = CHANNEL_PROFILES[channel];
-  if (!wf || !profile) return null;
+  const wf = channelConfig?.workflow?.steps?.length ? channelConfig.workflow : CHANNEL_WORKFLOWS[channel];
+  const profile = channelConfig ? decorateChannel(channelConfig) : CHANNEL_PROFILES[channel];
+  if (!wf || !profile || !wf.steps?.length) return null;
 
   const total = wf.steps.length;
   const doneCount = wf.steps.filter((s) => Boolean(checkedMap[s.id])).length;

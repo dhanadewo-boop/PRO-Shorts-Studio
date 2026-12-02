@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { mediaUrl } from '../api.js';
 import { splitHookLines, defaultHookBadge } from '../hookStyles.js';
+import { resolveCapScope } from '../channelUtils.js';
 
 const CAP_Y_MAP = {
   top: 340,
@@ -69,6 +70,7 @@ function getActiveCaption(words, t, mode) {
 
 export default function PreviewStage({
   project,
+  channelConfig = null,
   words,
   outputs,
   safeZone,
@@ -113,7 +115,9 @@ export default function PreviewStage({
     rightUiSafeX: 930,
   };
 
-  const isLandscape = project?.channel === 'reel-economy';
+  const isLandscape = channelConfig
+    ? channelConfig.blueprint === 'longform-doc'
+    : project?.channel === 'reel-economy';
   const stageW = isLandscape ? 1920 : 1080;
   const stageH = isLandscape ? 1080 : 1920;
 
@@ -320,22 +324,53 @@ export default function PreviewStage({
     project?.capMode !== 'off' &&
     project?.capMode !== 'none';
 
+  const capScope = resolveCapScope(project);
+
+  const capWindowMeta = useMemo(() => {
+    const windows = Array.isArray(project?.replaces)
+      ? project.replaces
+          .filter((r) => r.clip && Number(r.end) > Number(r.start))
+          .sort((a, b) => Number(a.start) - Number(b.start))
+      : [];
+    const totalEnd = (words || []).reduce((mx, w) => Math.max(mx, Number(w.end || w.start || 0)), 0) || Number(duration || 0);
+    const openingRep = windows.find((r) => Number(r.start) <= 0.5);
+    const hookEnd = openingRep ? Number(openingRep.end) : Number(project?.capHookSec ?? project?.hookDur ?? 3.0);
+    const closingRep = [...windows].reverse().find((r) => Number(r.start) > 3.0 && Number(r.end) >= totalEnd - 2.0);
+    const ctaStart = closingRep
+      ? Number(closingRep.start)
+      : Math.max(0, totalEnd - Number(project?.capCtaSec ?? 4.0));
+    return { windows, hookEnd, ctaStart };
+  }, [words, duration, project?.replaces, project?.capHookSec, project?.capCtaSec, project?.hookDur]);
+
   const capWords = useMemo(() => {
     if (!words || words.length === 0) return [];
-    if (!project?.capBrollOnly) return words;
-    const windows = Array.isArray(project?.replaces)
-      ? project.replaces.filter((r) => r.clip && Number(r.end) > Number(r.start))
-      : [];
-    if (windows.length === 0) return [];
+    if (capScope === 'all') return words;
+    const { windows, hookEnd, ctaStart } = capWindowMeta;
     return words.filter((w) => {
       const ws = Number(w.start || 0);
       const we = Number(w.end || ws);
       const mid = (ws + we) / 2;
-      return windows.some((r) => mid >= Number(r.start) - 0.04 && mid <= Number(r.end) + 0.04);
+      if (capScope === 'broll') {
+        if (windows.length === 0) return false;
+        return windows.some((r) => mid >= Number(r.start) - 0.04 && mid <= Number(r.end) + 0.04);
+      }
+      if (capScope === 'hook') return mid <= hookEnd + 0.04;
+      if (capScope === 'cta') return mid >= ctaStart - 0.04;
+      if (capScope === 'hook-cta') return mid <= hookEnd + 0.04 || mid >= ctaStart - 0.04;
+      return true;
     });
-  }, [words, project?.capBrollOnly, project?.replaces]);
+  }, [words, capScope, capWindowMeta]);
 
-  const allowCapAtTime = !project?.capBrollOnly || Boolean(activeReplace);
+  const allowCapAtTime = (() => {
+    if (capScope === 'all') return true;
+    if (capScope === 'broll') return Boolean(activeReplace);
+    if (capScope === 'hook') return currentTime <= capWindowMeta.hookEnd + 0.05;
+    if (capScope === 'cta') return currentTime >= capWindowMeta.ctaStart - 0.05;
+    if (capScope === 'hook-cta') {
+      return currentTime <= capWindowMeta.hookEnd + 0.05 || currentTime >= capWindowMeta.ctaStart - 0.05;
+    }
+    return true;
+  })();
 
   const activeCap = useMemo(
     () =>
@@ -361,8 +396,11 @@ export default function PreviewStage({
   const hookWrapChars = Math.max(14, Math.round(20 * (66 / Math.max(32, hookSize))));
   const hookLines = splitHookLines(project?.hook || '', hookWrapChars);
   const hookStyle = project?.hookStyle || 'brush';
-  const isSolo = project?.channel === 'solo-builder';
-  const hookBadgeText = (project?.hookBadge || '').trim() || defaultHookBadge(project?.channel);
+  const isSolo = channelConfig ? channelConfig.blueprint === 'shorts-html' : project?.channel === 'solo-builder';
+  const hookBadgeText =
+    (project?.hookBadge || '').trim() ||
+    channelConfig?.preferences?.hookBadge ||
+    defaultHookBadge(project?.channel);
   const hookStrokePx = Math.max(3, Number((hookSize * 0.068).toFixed(1)));
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s % 1) * 10)}`;
 

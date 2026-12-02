@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadStudioSettings } from './studio-settings.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STUDIO_ROOT = path.resolve(__dirname, '..');
@@ -11,9 +12,10 @@ const DEFAULTS = {
     ffmpeg: 'tools/ffmpeg.exe',
     fontsDir: 'fonts',
     sfxDir: 'sfx',
-    python: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\.venv\\Scripts\\python.exe',
+    python: '.venv/Scripts/python.exe',
     whisperModelsDir: 'models',
-    mptTasksDir: 'D:\\PROYEK\\MoneyPrinterTurbo-Test\\MoneyPrinterTurbo\\storage\\tasks',
+    mptTasksDir: '',
+    soloBuilderSharedDriveDir: '',
   },
   whisper: {
     defaultModel: 'base',
@@ -55,22 +57,47 @@ export function loadConfig() {
     raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
   }
 
-  const paths = { ...DEFAULTS.paths, ...(raw.paths || {}) };
+  let overrides = { paths: {}, whisper: {}, video: {}, safeZone: {} };
+  try {
+    const studioSettings = loadStudioSettings();
+    if (studioSettings?.engineOverrides) {
+      overrides = studioSettings.engineOverrides;
+    }
+  } catch {
+    // ignore if studio-settings unavailable
+  }
+
+  const cleanOverrides = (obj) => {
+    const out = {};
+    for (const [k, v] of Object.entries(obj || {})) {
+      if (v !== undefined && v !== null) out[k] = v;
+    }
+    return out;
+  };
+
+  const rawPaths = {
+    ...DEFAULTS.paths,
+    ...(raw.paths || {}),
+    ...cleanOverrides(overrides.paths),
+  };
+
   return {
     studioRoot: STUDIO_ROOT,
     configPath: cfgPath,
+    rawPaths,
     paths: {
-      chrome: resolveStudioPath(paths.chrome),
-      ffmpeg: resolveStudioPath(paths.ffmpeg),
-      fontsDir: resolveStudioPath(paths.fontsDir),
-      sfxDir: resolveStudioPath(paths.sfxDir || 'sfx'),
-      python: resolveStudioPath(paths.python),
-      whisperModelsDir: resolveStudioPath(paths.whisperModelsDir),
-      mptTasksDir: resolveStudioPath(paths.mptTasksDir),
+      chrome: resolveStudioPath(rawPaths.chrome),
+      ffmpeg: resolveStudioPath(rawPaths.ffmpeg),
+      fontsDir: resolveStudioPath(rawPaths.fontsDir),
+      sfxDir: resolveStudioPath(rawPaths.sfxDir || 'sfx'),
+      python: resolveStudioPath(rawPaths.python),
+      whisperModelsDir: resolveStudioPath(rawPaths.whisperModelsDir),
+      mptTasksDir: resolveStudioPath(rawPaths.mptTasksDir),
+      soloBuilderSharedDriveDir: resolveStudioPath(rawPaths.soloBuilderSharedDriveDir),
     },
-    whisper: { ...DEFAULTS.whisper, ...(raw.whisper || {}) },
-    video: { ...DEFAULTS.video, ...(raw.video || {}) },
-    safeZone: { ...DEFAULTS.safeZone, ...(raw.safeZone || {}) },
+    whisper: { ...DEFAULTS.whisper, ...(raw.whisper || {}), ...cleanOverrides(overrides.whisper) },
+    video: { ...DEFAULTS.video, ...(raw.video || {}), ...cleanOverrides(overrides.video) },
+    safeZone: { ...DEFAULTS.safeZone, ...(raw.safeZone || {}), ...cleanOverrides(overrides.safeZone) },
   };
 }
 

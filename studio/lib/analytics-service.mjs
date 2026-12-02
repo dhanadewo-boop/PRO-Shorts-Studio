@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { getChannelsList, getChannelConfig } from '../../engine/studio-settings.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const STUDIO_ROOT = path.resolve(__dirname, '..', '..');
@@ -111,11 +112,13 @@ export function saveAccounts(store) {
 export function getAccountSummary(accountId) {
   const store = loadAccounts();
   const acc = store.accounts?.[accountId];
+  const chCfg = getChannelConfig(accountId);
+  const isCsvChannel = chCfg ? chCfg.analyticsMode === 'csv' : accountId === 'solo-builder';
   if (!acc) {
     return {
       id: accountId,
       connected: false,
-      provider: accountId === 'solo-builder' ? 'csv_meta' : 'youtube_api',
+      provider: isCsvChannel ? 'csv_meta' : 'youtube_api',
       hasRefreshToken: false,
       hasUploadScope: false,
       hasManageScope: false,
@@ -1252,7 +1255,8 @@ export function buildChannelDashboard(channel) {
   }
 
   const account = getAccountSummary(channel);
-  const mode = channel === 'solo-builder' ? 'csv' : 'youtube';
+  const chCfg = getChannelConfig(channel);
+  const mode = (chCfg ? chCfg.analyticsMode === 'csv' : channel === 'solo-builder') ? 'csv' : 'youtube';
 
   if (!raw) {
     return {
@@ -1936,7 +1940,7 @@ function buildCopyableBrief(channel, title, kpis, actionBrief, topWinners) {
 // Summary for Welcome Page (ChannelLauncher cards)
 // ---------------------------------------------------------------------------
 export function getAllChannelsAnalyticsSummary() {
-  const channels = ['daily-psychology', 'solo-builder', 'reel-economy'];
+  const channels = getChannelsList().map((c) => c.id);
   const summary = {};
   for (const ch of channels) {
     const d = buildChannelDashboard(ch);
@@ -1961,7 +1965,7 @@ export function getAllChannelsAnalyticsSummary() {
 export function writeAgentDigest() {
   try {
     ensureDataDirs();
-    const channels = ['daily-psychology', 'reel-economy', 'solo-builder'];
+    const channels = getChannelsList().map((c) => c.id);
     const sections = [
       `# PRO Shorts Studio — Agent Analytics Digest`,
       `> Auto-generated: ${new Date().toISOString()}`,

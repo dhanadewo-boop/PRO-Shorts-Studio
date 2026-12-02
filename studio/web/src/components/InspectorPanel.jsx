@@ -19,6 +19,7 @@ import {
 import FontPicker from './FontPicker.jsx';
 import SfxPickerModal from './SfxPickerModal.jsx';
 import { HOOK_STYLES, HOOK_ANIMS, defaultHookBadge } from '../hookStyles.js';
+import { CAP_SCOPE_OPTIONS, resolveCapScope } from '../channelUtils.js';
 import { mediaUrl } from '../api.js';
 
 const CAP_POSITIONS = [
@@ -30,6 +31,7 @@ const CAP_POSITIONS = [
 
 export default function InspectorPanel({
   project,
+  channelConfig = null,
   assets,
   clips,
   brollClips,
@@ -58,9 +60,29 @@ export default function InspectorPanel({
   const [hookExpandedSolo, setHookExpandedSolo] = useState(false);
   if (!project) return null;
 
-  const isDailyPsych = project.channel === 'daily-psychology';
-  const isSolo = project.channel === 'solo-builder';
-  const showHookBody = !isSolo || hookExpandedSolo || Boolean(project.hook?.trim());
+  const isDailyPsych = channelConfig
+    ? channelConfig.blueprint === 'shorts-stock'
+    : project.channel === 'daily-psychology';
+  const isSolo = channelConfig
+    ? channelConfig.blueprint === 'shorts-html'
+    : project.channel === 'solo-builder';
+  const hookCollapsedByDefault = channelConfig
+    ? channelConfig.preferences?.hookEnabled === false
+    : isSolo;
+  const showHookBody = !hookCollapsedByDefault || hookExpandedSolo || Boolean(project.hook?.trim());
+  const hookBadgePresets =
+    Array.isArray(channelConfig?.preferences?.hookBadgePresets) && channelConfig.preferences.hookBadgePresets.length > 0
+      ? channelConfig.preferences.hookBadgePresets
+      : isDailyPsych
+        ? ['FAKTA OTAK', 'PSIKOLOGI', 'TAHUKAH KAMU']
+        : ['SOLO BUILDER', 'TANPA RIBET', 'OTOMASI UMKM'];
+  const defaultBadgeForChannel =
+    channelConfig?.preferences?.hookBadge || defaultHookBadge(project.channel);
+  const hookPlaceholder =
+    channelConfig?.preferences?.hookPlaceholder ||
+    (isDailyPsych
+      ? 'mis. OTAKMU MENOLAK SUARAMU (pakai Enter untuk atur baris)'
+      : 'mis. STOP REKAP MANUAL DI WA (pakai Enter untuk atur baris)');
   const fontList = fonts?.length
     ? fonts
     : [{ id: 'Be Vietnam Pro Bold', label: 'Be Vietnam Pro Bold (Signature)' }];
@@ -157,10 +179,10 @@ export default function InspectorPanel({
             <div className="flex items-center gap-2 min-w-0">
               <Type className={`w-4 h-4 shrink-0 ${showHookBody ? 'text-sky-400' : 'text-slate-500'}`} />
               <span className="truncate">
-                {isSolo && !showHookBody ? 'Teks Hook Besar (Opsional — B-Roll Awal)' : 'Teks Hook Besar (Awal Video)'}
+                {hookCollapsedByDefault && !showHookBody ? 'Teks Hook Besar (Opsional — B-Roll Awal)' : 'Teks Hook Besar (Awal Video)'}
               </span>
             </div>
-            {isSolo && (
+            {hookCollapsedByDefault && (
               <button
                 type="button"
                 onClick={() => setHookExpandedSolo((v) => !v)}
@@ -177,11 +199,7 @@ export default function InspectorPanel({
             rows={2}
             value={project.hook || ''}
             onChange={(e) => updateField('hook', e.target.value)}
-            placeholder={
-              isDailyPsych
-                ? 'mis. OTAKMU MENOLAK SUARAMU (pakai Enter untuk atur baris)'
-                : 'mis. STOP REKAP MANUAL DI WA (pakai Enter untuk atur baris)'
-            }
+            placeholder={hookPlaceholder}
             className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-sky-400 resize-none"
           />
 
@@ -244,14 +262,11 @@ export default function InspectorPanel({
                     type="text"
                     value={project.hookBadge || ''}
                     onChange={(e) => updateField('hookBadge', e.target.value)}
-                    placeholder={`Label Badge (default: ${defaultHookBadge(project.channel)})`}
+                    placeholder={`Label Badge (default: ${defaultBadgeForChannel})`}
                     className="w-full rounded-lg bg-[#0a0f1a] border border-slate-700/80 px-2.5 py-1 text-[11px] text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                   />
                   <div className="flex flex-wrap gap-1">
-                    {(isDailyPsych
-                      ? ['FAKTA OTAK', 'PSIKOLOGI', 'TAHUKAH KAMU']
-                      : ['SOLO BUILDER', 'TANPA RIBET', 'OTOMASI UMKM']
-                    ).map((preset) => (
+                    {hookBadgePresets.map((preset) => (
                       <button
                         key={preset}
                         type="button"
@@ -356,9 +371,9 @@ export default function InspectorPanel({
               <span>Auto-Caption (words.json)</span>
             </div>
             <div className="flex items-center gap-1.5">
-              {capEnabled && project.capBrollOnly && (
+              {capEnabled && resolveCapScope(project) !== 'all' && (
                 <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  B-ROLL ONLY
+                  {CAP_SCOPE_OPTIONS.find((o) => o.id === resolveCapScope(project))?.shortLabel || 'CUSTOM'}
                 </span>
               )}
               <button
@@ -453,22 +468,84 @@ export default function InspectorPanel({
             />
           </label>
 
-          <label
-            className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border cursor-pointer transition ${
-              project.capBrollOnly
-                ? 'bg-amber-500/10 border-amber-500/45'
-                : 'bg-[#0a0f1a] border-slate-800'
-            }`}
-            title="Auto-Caption hanya tampil pada slot B-Roll (CTA / Hook) agar bagian HTML yang sudah punya Box Guide tetap bersih."
-          >
-            <span className="text-[11px] font-semibold text-amber-200">Hanya saat B-Roll (Box Guide HTML tetap bersih)</span>
-            <input
-              type="checkbox"
-              checked={Boolean(project.capBrollOnly)}
-              onChange={(e) => updateField('capBrollOnly', e.target.checked)}
-              className="accent-amber-400 ml-2"
-            />
-          </label>
+          {/* 5 Opsi Cakupan Auto-Caption (Full / B-Roll / Hook / CTA / Hook+CTA) */}
+          {(() => {
+            const curScope = resolveCapScope(project);
+            return (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Cakupan Caption</span>
+                  <span className="text-[10px] text-amber-300 font-semibold">
+                    {CAP_SCOPE_OPTIONS.find((o) => o.id === curScope)?.label || 'Semua Video'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {CAP_SCOPE_OPTIONS.map((opt) => {
+                    const active = curScope === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          onChangeProject({
+                            ...project,
+                            capScope: opt.id,
+                            capBrollOnly: opt.id === 'broll',
+                          })
+                        }
+                        title={opt.desc}
+                        className={`px-1.5 py-1.5 rounded-lg text-[10px] font-bold border transition cursor-pointer truncate ${
+                          active
+                            ? 'bg-amber-500/20 text-amber-200 border-amber-400/70'
+                            : 'bg-[#0a0f1a] text-slate-400 border-slate-800 hover:text-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {['hook', 'cta', 'hook-cta'].includes(curScope) && (
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    {['hook', 'hook-cta'].includes(curScope) && (
+                      <label className="space-y-0.5">
+                        <div className="flex justify-between text-[10px] text-slate-400">
+                          <span>Hook awal</span>
+                          <span className="font-mono-num text-amber-300">{Number(project.capHookSec ?? 3.0).toFixed(1)}s</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="1"
+                          max="8"
+                          step="0.5"
+                          value={project.capHookSec ?? 3.0}
+                          onChange={(e) => updateField('capHookSec', Number(e.target.value))}
+                          className="w-full accent-amber-400"
+                        />
+                      </label>
+                    )}
+                    {['cta', 'hook-cta'].includes(curScope) && (
+                      <label className="space-y-0.5">
+                        <div className="flex justify-between text-[10px] text-slate-400">
+                          <span>CTA akhir</span>
+                          <span className="font-mono-num text-amber-300">{Number(project.capCtaSec ?? 4.0).toFixed(1)}s</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="1.5"
+                          max="10"
+                          step="0.5"
+                          value={project.capCtaSec ?? 4.0}
+                          onChange={(e) => updateField('capCtaSec', Number(e.target.value))}
+                          className="w-full accent-amber-400"
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           <div>
             <div className="text-[11px] text-slate-400 mb-1">Posisi Caption</div>

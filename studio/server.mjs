@@ -6,9 +6,29 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, STUDIO_ROOT } from '../engine/config.mjs';
 import {
+  BLUEPRINT_TEMPLATES,
+  loadStudioSettings,
+  saveStudioSettings,
+  getChannelsList,
+  getChannelConfig,
+  readEnvMap,
+  updateEnvKeys,
+  maskSecret,
+  readElevenLabsConfigRaw,
+  getElevenLabsConfigSafe,
+  updateElevenLabsConfig,
+  getYouTubeOAuthSafe,
+  saveYouTubeOAuthJson,
+  exportShareableTemplate,
+  importShareableTemplate,
+} from '../engine/studio-settings.mjs';
+import {
   loadStockApiKeys,
   getProviderKeysStatus,
   searchAllStock,
+  searchPexelsStock,
+  searchPixabayStock,
+  searchCoverrStock,
 } from '../engine/stock-providers.mjs';
 import { auditZeroReuse } from '../tools/stitch-reel.mjs';
 import {
@@ -29,10 +49,21 @@ import {
 } from './lib/youtube-uploader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CONFIG = loadConfig();
+function getLiveConfig() {
+  return loadConfig();
+}
+const CONFIG = getLiveConfig();
 const PORT = Number(process.env.STUDIO_PORT || 4321);
 
-const CHANNELS = ['solo-builder', 'daily-psychology', 'reel-economy'];
+function getActiveChannels() {
+  return getChannelsList();
+}
+function getActiveChannelIds() {
+  return getActiveChannels().map((c) => c.id);
+}
+function isValidChannel(channel) {
+  return getActiveChannelIds().includes(channel);
+}
 const NON_EPISODE_DIRS = new Set(['audio-ref', 'bgm', 'branding', 'vo-test', 'assets', 'output', 'previews']);
 const CHANNELS_ROOT = path.join(STUDIO_ROOT, 'channels');
 const DIST_DIR = path.join(__dirname, 'web', 'dist');
@@ -40,9 +71,12 @@ const DIST_DIR = path.join(__dirname, 'web', 'dist');
 // Ensure base channel directories, shared Solo Builder B-roll bank & SFX dir exist
 const SOLO_BROLL_DIR = path.join(CHANNELS_ROOT, 'solo-builder', '_broll');
 const SFX_DIR = CONFIG.paths.sfxDir || path.join(STUDIO_ROOT, 'sfx');
-for (const ch of CHANNELS) {
-  fs.mkdirSync(path.join(CHANNELS_ROOT, ch), { recursive: true });
+function ensureBaseChannelDirs() {
+  for (const ch of getActiveChannelIds()) {
+    fs.mkdirSync(path.join(CHANNELS_ROOT, ch), { recursive: true });
+  }
 }
+ensureBaseChannelDirs();
 fs.mkdirSync(SOLO_BROLL_DIR, { recursive: true });
 fs.mkdirSync(SFX_DIR, { recursive: true });
 
@@ -135,7 +169,7 @@ function sanitizeSlug(raw) {
 }
 
 function getEpisodeDir(channel, slug) {
-  if (!CHANNELS.includes(channel)) throw new Error(`Unknown channel: ${channel}`);
+  if (!isValidChannel(channel)) throw new Error(`Unknown channel: ${channel}`);
   const safeSlug = sanitizeSlug(slug);
   if (!safeSlug) throw new Error('Invalid episode slug');
   return path.join(CHANNELS_ROOT, channel, safeSlug);
@@ -143,21 +177,30 @@ function getEpisodeDir(channel, slug) {
 
 function isAllowedPath(targetPath) {
   if (!targetPath) return false;
+  const liveCfg = getLiveConfig();
   const resolved = path.resolve(targetPath);
   const allowedRoots = [
     path.resolve(STUDIO_ROOT),
-    CONFIG.paths.mptTasksDir ? path.resolve(CONFIG.paths.mptTasksDir) : '',
-    CONFIG.paths.fontsDir ? path.resolve(CONFIG.paths.fontsDir) : '',
+    liveCfg.paths.mptTasksDir ? path.resolve(liveCfg.paths.mptTasksDir) : '',
+    liveCfg.paths.fontsDir ? path.resolve(liveCfg.paths.fontsDir) : '',
+    liveCfg.paths.sfxDir ? path.resolve(liveCfg.paths.sfxDir) : '',
   ].filter(Boolean);
   // Also allow MPT resource/songs folder for BGM playback
-  if (CONFIG.paths.mptTasksDir) {
-    allowedRoots.push(path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'resource'));
+  if (liveCfg.paths.mptTasksDir) {
+    allowedRoots.push(path.resolve(liveCfg.paths.mptTasksDir, '..', '..', 'resource'));
   }
   return allowedRoots.some((root) => resolved.toLowerCase().startsWith(root.toLowerCase()));
 }
 
+function resolveCapScope(proj) {
+  const s = String(proj?.capScope || '').trim().toLowerCase();
+  if (['all', 'broll', 'hook', 'cta', 'hook-cta'].includes(s)) return s;
+  return proj?.capBrollOnly ? 'broll' : 'all';
+}
+
 function buildFinishSignature(project, wordsData) {
   if (!project) return '';
+  const capScope = resolveCapScope(project);
   const payload = {
     videoPath: project.videoPath || '',
     useVideoAudio: Boolean(project.useVideoAudio),
@@ -173,13 +216,16 @@ function buildFinishSignature(project, wordsData) {
     hookSize: Number(project.hookSize ?? 66),
     capEnabled: project.capEnabled !== false && project.capMode !== 'off' && project.capMode !== 'none',
     capMode: project.capMode || 'single',
+    capScope,
+    capHookSec: Number(project.capHookSec ?? 3.0),
+    capCtaSec: Number(project.capCtaSec ?? 4.0),
     capPos: project.capPos || 'lower-mid',
     capFont: project.capFont || 'Be Vietnam Pro Bold',
     capSize: Number(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
     capOpacity: Number(project.capOpacity ?? 100),
     capGlow: project.capGlow !== false,
     capBox: Boolean(project.capBox),
-    capBrollOnly: Boolean(project.capBrollOnly),
+    capBrollOnly: capScope === 'broll',
     bgmVol: project.useVideoAudio ? 0 : Number(project.bgmVol ?? 0.2),
     bgmStart: project.useVideoAudio ? 0 : Number(Number(project.bgmStart ?? 0).toFixed(2)),
     bgmDuck: project.bgmDuck !== false,
@@ -212,8 +258,8 @@ function buildFinishSignature(project, wordsData) {
 const CHANNEL_PREF_KEYS = [
   // 1. Teks Hook Besar (Awal Video)
   'hookStyle', 'hookAnim', 'hookBadge', 'hookDur', 'hookY', 'hookFont', 'hookSize',
-  // 2. Auto-Caption
-  'capEnabled', 'capMode', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox', 'capBrollOnly',
+  // 2. Auto-Caption (termasuk cakupan Full / B-Roll / Hook / CTA / Hook+CTA)
+  'capEnabled', 'capMode', 'capScope', 'capHookSec', 'capCtaSec', 'capPos', 'capFont', 'capSize', 'capOpacity', 'capGlow', 'capBox', 'capBrollOnly',
   // 3. BGM & Audio Mixing (termasuk file BGM & detik mulai)
   'bgmPath', 'bgmVol', 'bgmStart', 'bgmDuck', 'loudnorm', 'autoSfx', 'replaceFade', 'fadeOut', 'padEnd',
 ];
@@ -225,7 +271,7 @@ function getChannelDefaultsPath(channel) {
 }
 
 function readChannelDefaults(channel) {
-  if (!CHANNELS.includes(channel)) return null;
+  if (!isValidChannel(channel)) return null;
   const fp = getChannelDefaultsPath(channel);
   if (!fs.existsSync(fp)) return null;
   try {
@@ -233,6 +279,9 @@ function readChannelDefaults(channel) {
     const prefs = {};
     for (const k of CHANNEL_PREF_KEYS) {
       if (raw[k] !== undefined) prefs[k] = raw[k];
+    }
+    if (prefs.capScope === undefined && prefs.capBrollOnly !== undefined) {
+      prefs.capScope = prefs.capBrollOnly ? 'broll' : 'all';
     }
     // Only inherit bgmPath if the file still exists on disk
     if (prefs.bgmPath && !fs.existsSync(prefs.bgmPath)) {
@@ -250,8 +299,9 @@ function readChannelDefaults(channel) {
 }
 
 function writeChannelDefaults(channel, proj, sourceSlug = '') {
-  if (!CHANNELS.includes(channel) || !proj) return;
+  if (!isValidChannel(channel) || !proj) return;
   try {
+    fs.mkdirSync(path.join(CHANNELS_ROOT, channel), { recursive: true });
     const existing = readChannelDefaults(channel)?.prefs || {};
     const next = { ...existing };
     for (const k of CHANNEL_PREF_KEYS) {
@@ -260,6 +310,8 @@ function writeChannelDefaults(channel, proj, sourceSlug = '') {
       if (proj.useVideoAudio && BGM_PREF_KEYS.has(k)) continue;
       next[k] = proj[k];
     }
+    next.capScope = resolveCapScope(next);
+    next.capBrollOnly = next.capScope === 'broll';
     const payload = {
       ...next,
       updatedFromSlug: sourceSlug || proj.slug || '',
@@ -272,8 +324,11 @@ function writeChannelDefaults(channel, proj, sourceSlug = '') {
 }
 
 function defaultProject(channel, slug, epDir) {
-  const isPsych = channel === 'daily-psychology';
+  const chCfg = getChannelConfig(channel);
+  const chPrefs = chCfg?.preferences || {};
+  const isPsych = chCfg ? chCfg.blueprint === 'shorts-stock' : channel === 'daily-psychology';
   const savedDefaults = readChannelDefaults(channel)?.prefs || {};
+  const baseCapScope = resolveCapScope({ ...chPrefs, ...savedDefaults });
   const proj = {
     channel,
     slug,
@@ -283,31 +338,38 @@ function defaultProject(channel, slug, epDir) {
     videoPath: '',
     useVideoAudio: false,
     audioPath: '',
-    bgmPath: '',
+    bgmPath: chPrefs.bgmPath && fs.existsSync(chPrefs.bgmPath) ? chPrefs.bgmPath : '',
     hook: '',
-    hookStyle: isPsych ? 'brush' : 'glass-card',
-    hookAnim: 'pop',
-    hookBadge: '',
-    hookDur: 3.0,
-    hookY: 250,
-    hookFont: 'Be Vietnam Pro Bold',
-    hookSize: 66,
-    capMode: 'single',
-    capPos: isPsych ? 'lower-mid' : 'bottom',
-    capFont: 'Be Vietnam Pro Bold',
-    capSize: 78,
-    capOpacity: 100,
-    capGlow: true,
-    capBox: false,
-    bgmVol: 0.2,
-    bgmStart: 0,
-    bgmDuck: true,
-    loudnorm: true,
-    autoSfx: true,
-    replaceFade: 0.15,
-    fadeOut: 2.0,
-    padEnd: 0.4,
+    hookStyle: chPrefs.hookStyle || (isPsych ? 'brush' : 'glass-card'),
+    hookAnim: chPrefs.hookAnim || 'pop',
+    hookBadge: chPrefs.hookBadge || '',
+    hookDur: Number(chPrefs.hookDur ?? 3.0),
+    hookY: Number(chPrefs.hookY ?? 250),
+    hookFont: chPrefs.hookFont || 'Be Vietnam Pro Bold',
+    hookSize: Number(chPrefs.hookSize ?? 66),
+    capEnabled: chPrefs.capEnabled !== false,
+    capMode: chPrefs.capMode || 'single',
+    capScope: baseCapScope,
+    capHookSec: Number(chPrefs.capHookSec ?? 3.0),
+    capCtaSec: Number(chPrefs.capCtaSec ?? 4.0),
+    capPos: chPrefs.capPos || (isPsych ? 'lower-mid' : 'bottom'),
+    capFont: chPrefs.capFont || 'Be Vietnam Pro Bold',
+    capSize: Number(chPrefs.capSize ?? 78),
+    capOpacity: Number(chPrefs.capOpacity ?? 100),
+    capGlow: chPrefs.capGlow !== false,
+    capBox: Boolean(chPrefs.capBox),
+    capBrollOnly: baseCapScope === 'broll',
+    bgmVol: Number(chPrefs.bgmVol ?? 0.2),
+    bgmStart: Number(chPrefs.bgmStart ?? 0),
+    bgmDuck: chPrefs.bgmDuck !== false,
+    loudnorm: chPrefs.loudnorm !== false,
+    autoSfx: chPrefs.autoSfx !== false,
+    replaceFade: Number(chPrefs.replaceFade ?? 0.15),
+    fadeOut: Number(chPrefs.fadeOut ?? 2.0),
+    padEnd: Number(chPrefs.padEnd ?? 0.4),
     ...savedDefaults,
+    capScope: baseCapScope,
+    capBrollOnly: baseCapScope === 'broll',
     replaces: [],
     sfxCues: [],
     beats: [],
@@ -384,8 +446,11 @@ function readProjectState(channel, slug) {
   let project;
   if (fs.existsSync(projPath)) {
     const saved = JSON.parse(fs.readFileSync(projPath, 'utf8'));
-    project = { ...defaultProject(channel, slug, epDir), ...saved };
-    project.thumbnail = { ...defaultProject(channel, slug, epDir).thumbnail, ...(saved.thumbnail || {}) };
+    const base = defaultProject(channel, slug, epDir);
+    project = { ...base, ...saved };
+    project.capScope = resolveCapScope(saved.capScope !== undefined || saved.capBrollOnly !== undefined ? saved : project);
+    project.capBrollOnly = project.capScope === 'broll';
+    project.thumbnail = { ...base.thumbnail, ...(saved.thumbnail || {}) };
   } else {
     project = defaultProject(channel, slug, epDir);
     fs.writeFileSync(projPath, JSON.stringify(project, null, 2), 'utf8');
@@ -889,6 +954,11 @@ app.use('/scene-preview', express.static(path.join(STUDIO_ROOT, 'scenes')));
 
 // === API: CONFIG & LOCAL RESOURCES ===
 app.get('/api/config', (_req, res) => {
+  const liveCfg = getLiveConfig();
+  const studioSettings = loadStudioSettings();
+  const activeChannels = studioSettings.channels;
+  const channelIds = activeChannels.map((c) => c.id);
+
   const scenesDir = path.join(STUDIO_ROOT, 'scenes');
   const scenes = fs.existsSync(scenesDir)
     ? fs.readdirSync(scenesDir)
@@ -910,8 +980,8 @@ app.get('/api/config', (_req, res) => {
   }
 
   let mptSongs = [];
-  if (CONFIG.paths.mptTasksDir) {
-    const songsDir = path.resolve(CONFIG.paths.mptTasksDir, '..', '..', 'resource', 'songs');
+  if (liveCfg.paths.mptTasksDir) {
+    const songsDir = path.resolve(liveCfg.paths.mptTasksDir, '..', '..', 'resource', 'songs');
     if (fs.existsSync(songsDir)) {
       mptSongs = fs.readdirSync(songsDir)
         .filter((f) => f.toLowerCase().endsWith('.mp3') || f.toLowerCase().endsWith('.wav'))
@@ -948,21 +1018,280 @@ app.get('/api/config', (_req, res) => {
     }
   }
 
+  const channelAudios = {};
+  for (const ch of activeChannels) {
+    const list = [];
+    const scanDirs = [
+      path.join(CHANNELS_ROOT, ch.id),
+      path.join(CHANNELS_ROOT, ch.id, 'bgm'),
+    ];
+    for (const d of scanDirs) {
+      if (!fs.existsSync(d)) continue;
+      for (const f of fs.readdirSync(d)) {
+        const full = path.join(d, f);
+        if (!fs.statSync(full).isFile()) continue;
+        if (/\.(mp3|wav|m4a|ogg)$/i.test(f)) {
+          list.push({ name: f, path: full });
+        }
+      }
+    }
+    channelAudios[ch.id] = list;
+  }
+
   res.json({
-    channels: CHANNELS,
-    safeZone: CONFIG.safeZone,
-    video: CONFIG.video,
+    workspaceName: studioSettings.workspaceName,
+    channels: activeChannels,
+    channelIds,
+    blueprints: Object.values(BLUEPRINT_TEMPLATES).map(({ id, label, format, duration, analyticsMode }) => ({
+      id,
+      label,
+      format,
+      duration,
+      analyticsMode,
+    })),
+    safeZone: liveCfg.safeZone,
+    video: liveCfg.video,
+    whisper: liveCfg.whisper,
     fonts,
     scenes,
     sharedVideos,
     sharedAudios,
+    channelAudios,
     brollDir: SOLO_BROLL_DIR,
     brollClips,
-    sfxDir: SFX_DIR,
+    sfxDir: liveCfg.paths.sfxDir || SFX_DIR,
     sfxList: listSfxCatalog(),
     mptSongs,
-    channelDefaults: Object.fromEntries(CHANNELS.map((ch) => [ch, readChannelDefaults(ch)])),
+    channelDefaults: Object.fromEntries(channelIds.map((ch) => [ch, readChannelDefaults(ch)])),
   });
+});
+
+// === API: CENTRALIZED SETTINGS (API KEYS, CHANNELS/NICHES, PREFS, ENGINE) ===
+function buildSettingsResponse() {
+  const liveCfg = getLiveConfig();
+  const studioSettings = loadStudioSettings();
+  const envMap = readEnvMap();
+  const effectiveStockKeys = loadStockApiKeys(liveCfg);
+
+  const stockKeyInfo = (envName, providerId) => {
+    const direct = String(envMap[envName] || '').trim();
+    const effectiveCount = (effectiveStockKeys[providerId] || []).length;
+    return {
+      envName,
+      hasDirectKey: Boolean(direct),
+      masked: maskSecret(direct),
+      effectiveConfigured: effectiveCount > 0,
+      source: direct ? 'env' : effectiveCount > 0 ? 'mpt-fallback' : 'none',
+    };
+  };
+
+  const pathChecks = {};
+  for (const [k, resolved] of Object.entries(liveCfg.paths || {})) {
+    pathChecks[k] = {
+      raw: liveCfg.rawPaths?.[k] ?? '',
+      resolved: resolved || '',
+      exists: Boolean(resolved && fs.existsSync(resolved)),
+    };
+  }
+
+  return {
+    ok: true,
+    workspaceName: studioSettings.workspaceName,
+    updatedAt: studioSettings.updatedAt,
+    stockProviders: {
+      useMptFallback: studioSettings.stockProviders.useMptFallback,
+      pexels: stockKeyInfo('PEXELS_API_KEY', 'pexels'),
+      pixabay: stockKeyInfo('PIXABAY_API_KEY', 'pixabay'),
+      coverr: stockKeyInfo('COVERR_API_KEY', 'coverr'),
+      status: getProviderKeysStatus(effectiveStockKeys),
+    },
+    elevenlabs: getElevenLabsConfigSafe(),
+    youtubeOAuth: getYouTubeOAuthSafe(),
+    engine: {
+      paths: liveCfg.rawPaths,
+      pathChecks,
+      whisper: liveCfg.whisper,
+      video: liveCfg.video,
+      safeZone: liveCfg.safeZone,
+    },
+    channels: studioSettings.channels,
+    blueprints: BLUEPRINT_TEMPLATES,
+  };
+}
+
+app.get('/api/settings', (_req, res) => {
+  try {
+    res.json(buildSettingsResponse());
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/settings/api-keys', (req, res) => {
+  try {
+    const { stock, elevenlabs, youtubeOAuthJson } = req.body || {};
+
+    if (stock && typeof stock === 'object') {
+      const envUpdates = {};
+      if (stock.pexelsApiKey !== undefined) envUpdates.PEXELS_API_KEY = stock.pexelsApiKey;
+      if (stock.pixabayApiKey !== undefined) envUpdates.PIXABAY_API_KEY = stock.pixabayApiKey;
+      if (stock.coverrApiKey !== undefined) envUpdates.COVERR_API_KEY = stock.coverrApiKey;
+      if (Object.keys(envUpdates).length > 0) {
+        updateEnvKeys(envUpdates);
+      }
+      if (stock.useMptFallback !== undefined) {
+        saveStudioSettings({
+          stockProviders: { useMptFallback: Boolean(stock.useMptFallback) },
+        });
+      }
+    }
+
+    if (elevenlabs && typeof elevenlabs === 'object') {
+      updateElevenLabsConfig(elevenlabs);
+    }
+
+    if (youtubeOAuthJson !== undefined && String(youtubeOAuthJson).trim() !== '') {
+      saveYouTubeOAuthJson(youtubeOAuthJson);
+    }
+
+    res.json(buildSettingsResponse());
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/settings/test-key', async (req, res) => {
+  try {
+    const { provider, accountName = '' } = req.body || {};
+    const liveCfg = getLiveConfig();
+
+    if (provider === 'pexels') {
+      const keys = loadStockApiKeys(liveCfg);
+      if (!keys.pexels.length) return res.status(400).json({ ok: false, error: 'Pexels API key belum diatur.' });
+      const items = await searchPexelsStock('city', { perPage: 1, keys });
+      return res.json({ ok: true, message: `Pexels aktif (${items.length > 0 ? 'hasil ditemukan' : 'terhubung'}).` });
+    }
+    if (provider === 'pixabay') {
+      const keys = loadStockApiKeys(liveCfg);
+      if (!keys.pixabay.length) return res.status(400).json({ ok: false, error: 'Pixabay API key belum diatur.' });
+      const items = await searchPixabayStock('nature', { perPage: 3, keys });
+      return res.json({ ok: true, message: `Pixabay aktif (${items.length} sampel video).` });
+    }
+    if (provider === 'coverr') {
+      const keys = loadStockApiKeys(liveCfg);
+      if (!keys.coverr.length) return res.status(400).json({ ok: false, error: 'Coverr API key belum diatur.' });
+      const items = await searchCoverrStock('city', { perPage: 2, keys });
+      return res.json({ ok: true, message: `Coverr aktif (${items.length} sampel video).` });
+    }
+    if (provider === 'elevenlabs') {
+      const elRaw = readElevenLabsConfigRaw();
+      const apiKey = accountName && accountName !== 'default'
+        ? String(elRaw.accounts?.[accountName] || '').trim()
+        : String(elRaw.apiKey || '').trim();
+      if (!apiKey) {
+        return res.status(400).json({ ok: false, error: `API key ElevenLabs (${accountName || 'default'}) belum diisi.` });
+      }
+      const r = await fetch('https://api.elevenlabs.io/v1/user/subscription', {
+        headers: { 'xi-api-key': apiKey },
+      });
+      if (!r.ok) {
+        const txt = await r.text().catch(() => '');
+        return res.status(400).json({ ok: false, error: `ElevenLabs HTTP ${r.status}: ${txt.slice(0, 140)}` });
+      }
+      const data = await r.json();
+      const used = Number(data.character_count || 0);
+      const limit = Number(data.character_limit || 0);
+      const remaining = Math.max(0, limit - used);
+      return res.json({
+        ok: true,
+        tier: data.tier || 'unknown',
+        used,
+        limit,
+        remaining,
+        message: `Aktif (${data.tier || 'tier'}) — Sisa ${remaining.toLocaleString('id-ID')} / ${limit.toLocaleString('id-ID')} karakter`,
+      });
+    }
+
+    return res.status(400).json({ ok: false, error: `Provider test tidak dikenal: ${provider}` });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+app.put('/api/settings/engine', (req, res) => {
+  try {
+    const { workspaceName, paths, whisper, video, safeZone } = req.body || {};
+    const patch = {};
+    if (workspaceName !== undefined) patch.workspaceName = String(workspaceName).trim() || 'PRO VIDEO STUDIO';
+    patch.engineOverrides = {};
+    if (paths && typeof paths === 'object') patch.engineOverrides.paths = paths;
+    if (whisper && typeof whisper === 'object') patch.engineOverrides.whisper = whisper;
+    if (video && typeof video === 'object') patch.engineOverrides.video = video;
+    if (safeZone && typeof safeZone === 'object') patch.engineOverrides.safeZone = safeZone;
+
+    saveStudioSettings(patch);
+    res.json(buildSettingsResponse());
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/settings/channels', (req, res) => {
+  try {
+    const { channels, syncDefaults = true } = req.body || {};
+    if (!Array.isArray(channels) || channels.length === 0) {
+      return res.status(400).json({ error: 'Minimal harus ada 1 channel aktif.' });
+    }
+    const saved = saveStudioSettings({ channels });
+    ensureBaseChannelDirs();
+
+    // Sync channelAccounts routing in elevenlabs-key.local.json if file exists or any elAccount set
+    const routing = {};
+    for (const ch of saved.channels) {
+      if (ch.preferences?.elAccount) {
+        routing[ch.id] = ch.preferences.elAccount;
+      }
+    }
+    if (Object.keys(routing).length > 0) {
+      try {
+        updateElevenLabsConfig({ channelAccounts: routing });
+      } catch {
+        // non-fatal
+      }
+    }
+
+    // Also mirror preferences to _channel-defaults.json so new episodes & "Preset Terakhir" match Settings immediately
+    if (syncDefaults) {
+      for (const ch of saved.channels) {
+        if (ch.preferences) {
+          writeChannelDefaults(ch.id, ch.preferences, 'settings');
+        }
+      }
+    }
+
+    res.json(buildSettingsResponse());
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/settings/template/export', (_req, res) => {
+  try {
+    res.json(exportShareableTemplate());
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/settings/template/import', (req, res) => {
+  try {
+    const { template, mode = 'merge' } = req.body || {};
+    importShareableTemplate(template || req.body, { mode });
+    ensureBaseChannelDirs();
+    res.json(buildSettingsResponse());
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // === API: UPLOAD TO SHARED SOLO BUILDER B-ROLL BANK ===
@@ -1020,8 +1349,9 @@ function getNextEpisodeNumber(channel) {
 
 // === API: LIST PROJECTS ===
 app.get('/api/projects', (_req, res) => {
+  const channelIds = getActiveChannelIds();
   const list = [];
-  for (const channel of CHANNELS) {
+  for (const channel of channelIds) {
     const chDir = path.join(CHANNELS_ROOT, channel);
     if (!fs.existsSync(chDir)) continue;
     for (const slug of fs.readdirSync(chDir)) {
@@ -1055,7 +1385,7 @@ app.get('/api/projects', (_req, res) => {
   });
   res.json({
     projects: list,
-    nextNumbers: Object.fromEntries(CHANNELS.map((ch) => [ch, getNextEpisodeNumber(ch)])),
+    nextNumbers: Object.fromEntries(channelIds.map((ch) => [ch, getNextEpisodeNumber(ch)])),
   });
 });
 
@@ -1063,9 +1393,11 @@ app.get('/api/projects', (_req, res) => {
 app.post('/api/projects', (req, res) => {
   try {
     const { channel, title, slug: rawSlug } = req.body || {};
-    if (!CHANNELS.includes(channel)) {
-      return res.status(400).json({ error: `Channel harus salah satu dari: ${CHANNELS.join(', ')}` });
+    const channelIds = getActiveChannelIds();
+    if (!channelIds.includes(channel)) {
+      return res.status(400).json({ error: `Channel harus salah satu dari: ${channelIds.join(', ')}` });
     }
+    const chCfg = getChannelConfig(channel);
     const baseSlug = sanitizeSlug(rawSlug || title);
     if (!baseSlug) return res.status(400).json({ error: 'Judul atau slug tidak valid' });
 
@@ -1075,7 +1407,7 @@ app.post('/api/projects', (req, res) => {
     if (existingNum === null) {
       const nextNum = getNextEpisodeNumber(channel);
       const padNum = String(nextNum).padStart(2, '0');
-      if (channel === 'daily-psychology') {
+      if (channel === 'daily-psychology' || chCfg?.blueprint === 'shorts-stock') {
         slug = `video-${padNum}-${baseSlug}`;
         if (!/^video\s+\d+/i.test(displayTitle)) {
           displayTitle = `Video ${nextNum} — ${displayTitle}`;
@@ -1420,14 +1752,16 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
             : 'Pilih atau upload file Audio VO (.mp3/.wav) terlebih dahulu.',
         });
       }
+      const liveCfg = getLiveConfig();
+      const chCfg = getChannelConfig(channel);
       const scriptPath = path.join(epDir, 'script.txt');
       const wordsOut = path.join(epDir, 'words.json');
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'align.py'),
         '--audio', alignAudioSrc,
         '--out', wordsOut,
-        '--model', CONFIG.whisper.defaultModel || 'base',
-        '--lang', CONFIG.whisper.defaultLang || 'id',
+        '--model', liveCfg.whisper.defaultModel || 'base',
+        '--lang', chCfg?.language || liveCfg.whisper.defaultLang || 'id',
       ];
       if (fs.existsSync(scriptPath) && fs.readFileSync(scriptPath, 'utf8').trim()) {
         args.push('--script', scriptPath);
@@ -1435,7 +1769,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (!project.useVideoAudio) {
         args.push('--trim-silence');
       }
-      const job = createJob('align', channel, slug, CONFIG.paths.python, args, (code) => {
+      const job = createJob('align', channel, slug, liveCfg.paths.python, args, (code) => {
         if (code === 0 && fs.existsSync(wordsOut)) {
           const wData = JSON.parse(fs.readFileSync(wordsOut, 'utf8'));
           return { wordsData: wData };
@@ -1549,6 +1883,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       const outName = hasBgm ? `${slug}_Final_WithBGM_9x16.mp4` : `${slug}_Final_9x16.mp4`;
       const outFile = path.join(outDir, outName);
 
+      const capScope = resolveCapScope(project);
       const capOn =
         project.capEnabled !== false &&
         project.capMode !== 'off' &&
@@ -1562,13 +1897,16 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--hook-font', project.hookFont || 'Be Vietnam Pro Bold',
         '--hook-size', String(project.hookSize ?? 66),
         '--cap-mode', capOn ? (project.capMode || 'single') : 'off',
+        '--cap-scope', capScope,
+        '--cap-hook-sec', String(project.capHookSec ?? 3.0),
+        '--cap-cta-sec', String(project.capCtaSec ?? 4.0),
         '--cap-pos', project.capPos || 'lower-mid',
         '--cap-font', project.capFont || 'Be Vietnam Pro Bold',
         '--cap-size', String(project.capSize ?? (project.capMode === 'group' ? 62 : 78)),
         '--cap-opacity', String(project.capOpacity ?? 100),
         '--cap-glow', project.capGlow === false ? 'off' : 'on',
         '--cap-box', project.capBox ? 'on' : 'off',
-        '--cap-broll-only', project.capBrollOnly ? 'on' : 'off',
+        '--cap-broll-only', capScope === 'broll' ? 'on' : 'off',
         '--bgm-vol', String(project.bgmVol ?? 0.2),
         '--bgm-start', String(project.bgmStart ?? 0),
         '--bgm-duck', project.bgmDuck === false ? 'off' : 'on',
@@ -1846,7 +2184,9 @@ app.get('/api/jobs/:jobId/stream', (req, res) => {
 });
 
 // === API: STOCK PICKER (5 PROVIDERS + AGENT-CURATED PER BEAT) ===
-const STOCK_API_KEYS = loadStockApiKeys(CONFIG);
+function getLiveStockApiKeys() {
+  return loadStockApiKeys(getLiveConfig());
+}
 
 function listEpisodeStockClips(epDir) {
   const clipsDir = path.join(epDir, 'clips');
@@ -1870,14 +2210,15 @@ app.get('/api/stock/search', async (req, res) => {
     const page = Math.max(1, Number(req.query.page || 1));
     if (!q) return res.status(400).json({ error: 'Kata kunci pencarian kosong' });
 
+    const liveKeys = getLiveStockApiKeys();
     const items = await searchAllStock(q, {
       source,
       orientation,
       page,
       perPage: 8,
-      keys: STOCK_API_KEYS,
+      keys: liveKeys,
     });
-    res.json({ items, keys: getProviderKeysStatus(STOCK_API_KEYS) });
+    res.json({ items, keys: getProviderKeysStatus(liveKeys) });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -1911,7 +2252,7 @@ app.get('/api/projects/:channel/:slug/stock', (req, res) => {
       clips: listEpisodeStockClips(epDir),
       presets,
       curated,
-      keys: getProviderKeysStatus(STOCK_API_KEYS),
+      keys: getProviderKeysStatus(getLiveStockApiKeys()),
     });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -2059,7 +2400,7 @@ app.get('/api/analytics/summary', (_req, res) => {
 app.get('/api/analytics/:channel', (req, res) => {
   try {
     const ch = String(req.params.channel || '');
-    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!isValidChannel(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
     res.json(buildChannelDashboard(ch));
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -2069,9 +2410,10 @@ app.get('/api/analytics/:channel', (req, res) => {
 app.post('/api/analytics/:channel/sync', async (req, res) => {
   try {
     const ch = String(req.params.channel || '');
-    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
-    if (ch === 'solo-builder') {
-      return res.status(400).json({ error: 'Solo Builder memakai mode import CSV Meta Insights.' });
+    if (!isValidChannel(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    const chCfg = getChannelConfig(ch);
+    if (chCfg?.analyticsMode === 'csv') {
+      return res.status(400).json({ error: `${chCfg.label || ch} memakai mode import CSV Meta/TikTok.` });
     }
     const days = Number(req.body?.days || 28);
     await syncYouTubeChannel(ch, days);
@@ -2085,7 +2427,7 @@ app.get('/api/analytics/:channel/videos/:videoId/retention', async (req, res) =>
   try {
     const ch = String(req.params.channel || '');
     const videoId = String(req.params.videoId || '').trim();
-    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!isValidChannel(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
     if (!videoId) return res.status(400).json({ error: 'videoId kosong' });
     const force = req.query.force === '1' || req.query.force === 'true';
     const retention = await getVideoRetention(ch, videoId, { force });
@@ -2098,7 +2440,7 @@ app.get('/api/analytics/:channel/videos/:videoId/retention', async (req, res) =>
 app.post('/api/analytics/:channel/import-csv', analyticsReportUpload.single('file'), (req, res) => {
   try {
     const ch = String(req.params.channel || '');
-    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!isValidChannel(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
     if (!req.file?.buffer) return res.status(400).json({ error: 'Tidak ada file CSV/ZIP yang diupload.' });
     const imported = importReportBuffer(ch, req.file.buffer, req.file.originalname || 'report.csv');
     res.json({ ok: true, imported, dashboard: buildChannelDashboard(ch) });
@@ -2110,7 +2452,7 @@ app.post('/api/analytics/:channel/import-csv', analyticsReportUpload.single('fil
 app.post('/api/analytics/:channel/import-from-reports', (req, res) => {
   try {
     const ch = String(req.params.channel || '');
-    if (!CHANNELS.includes(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
+    if (!isValidChannel(ch)) return res.status(400).json({ error: `Unknown channel: ${ch}` });
     const relPath = String(req.body?.relPath || '');
     const imported = importReportFromDisk(ch, relPath);
     res.json({ ok: true, imported, dashboard: buildChannelDashboard(ch) });
@@ -2122,8 +2464,9 @@ app.post('/api/analytics/:channel/import-from-reports', (req, res) => {
 app.get('/api/youtube/oauth/start', (req, res) => {
   try {
     const account = String(req.query.account || '');
-    if (!CHANNELS.includes(account) || account === 'solo-builder') {
-      return res.status(400).json({ error: 'Pilih channel YouTube yang valid (daily-psychology / reel-economy).' });
+    const chCfg = getChannelConfig(account);
+    if (!chCfg || chCfg.analyticsMode === 'csv') {
+      return res.status(400).json({ error: 'Pilih channel YouTube yang valid untuk OAuth.' });
     }
     const session = createOAuthSession(account);
     if (req.query.json === '1') {
@@ -2218,8 +2561,9 @@ app.post('/api/projects/:channel/:slug/youtube-upload', (req, res) => {
   try {
     const ch = String(req.params.channel || '');
     const slug = String(req.params.slug || '');
-    if (ch === 'solo-builder') {
-      return res.status(400).json({ error: 'Channel Solo Builder tidak memakai YouTube Upload API.' });
+    const chCfg = getChannelConfig(ch);
+    if (!chCfg || chCfg.analyticsMode === 'csv') {
+      return res.status(400).json({ error: `Channel ${chCfg?.label || ch} tidak memakai YouTube Upload API.` });
     }
     const epDir = getEpisodeDir(ch, slug);
     const {

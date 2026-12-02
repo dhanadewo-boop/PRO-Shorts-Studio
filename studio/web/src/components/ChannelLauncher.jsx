@@ -1,4 +1,5 @@
-import { Brain, Terminal, Landmark, ArrowRight, Film, Clock, Sparkles, BarChart3, ShieldCheck } from 'lucide-react';
+import { Brain, Terminal, Landmark, ArrowRight, Film, Clock, Sparkles, BarChart3, ShieldCheck, Settings, Plus } from 'lucide-react';
+import { decorateChannel } from '../channelUtils.js';
 
 export const CHANNEL_PROFILES = {
   'daily-psychology': {
@@ -52,10 +53,13 @@ export const CHANNEL_PROFILES = {
 };
 
 export default function ChannelLauncher({
+  channels = [],
+  workspaceName = 'PRO VIDEO STUDIO',
   projects = [],
   analyticsSummary = {},
   onSelectChannel,
   onOpenAnalytics,
+  onOpenSettings,
 }) {
   const countsByChannel = projects.reduce((acc, p) => {
     acc[p.channel] = (acc[p.channel] || 0) + 1;
@@ -67,6 +71,22 @@ export default function ChannelLauncher({
     if (!latestByChannel[p.channel]) latestByChannel[p.channel] = p;
   }
 
+  const displayChannels = (Array.isArray(channels) && channels.length > 0)
+    ? channels.map((c) => {
+        if (typeof c === 'string') {
+          return CHANNEL_PROFILES[c] || {
+            ...decorateChannel({ id: c, label: c, format: 'SHORTS 9:16', duration: '18–24 dtk' }),
+            icon: decorateChannel({ id: c }).iconComponent,
+          };
+        }
+        const dec = decorateChannel(c);
+        return {
+          ...dec,
+          icon: dec.iconComponent,
+        };
+      })
+    : Object.values(CHANNEL_PROFILES);
+
   return (
     <div className="min-h-screen w-screen overflow-y-auto bg-[#060a12] text-slate-100 flex flex-col items-center justify-center px-6 py-10 relative">
       {/* Subtle ambient background glow */}
@@ -75,12 +95,36 @@ export default function ChannelLauncher({
         <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-emerald-600/10 blur-3xl" />
       </div>
 
+      {/* Top-right Settings Shortcut */}
+      {onOpenSettings && (
+        <div className="fixed top-4 right-5 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenSettings('channels')}
+            title="Tambah atau edit Channel & Niche"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0c1220]/95 hover:bg-slate-800 border border-slate-700/80 text-xs font-bold text-slate-300 hover:text-white shadow-lg transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5 text-emerald-400" />
+            Kelola Niche
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenSettings('keys')}
+            title="Buka Pengaturan API Keys, Preferensi Hook/Caption/CTA, Niche & Engine"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-xs font-extrabold text-sky-200 shadow-lg transition cursor-pointer"
+          >
+            <Settings className="w-3.5 h-3.5 text-sky-400" />
+            Settings
+          </button>
+        </div>
+      )}
+
       <div className="relative z-10 w-full max-w-5xl space-y-8">
         {/* Welcome Header */}
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-300 tracking-wide">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            PRO VIDEO STUDIO • LOCAL PRODUCTION WORKSPACE
+            {workspaceName || 'PRO VIDEO STUDIO'} • LOCAL PRODUCTION WORKSPACE
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
             Selamat Datang! Mau Produksi Channel Apa Hari Ini?
@@ -91,8 +135,8 @@ export default function ChannelLauncher({
         </div>
 
         {/* Channel Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {Object.values(CHANNEL_PROFILES).map((ch) => {
+        <div className={`grid grid-cols-1 ${displayChannels.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-5`}>
+          {displayChannels.map((ch) => {
             const Icon = ch.icon;
             const epCount = countsByChannel[ch.id] || 0;
             const latest = latestByChannel[ch.id];

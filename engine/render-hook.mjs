@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.mjs';
+import { getChannelConfig } from './studio-settings.mjs';
 import { splitHookLines, defaultHookBadge } from './hook-styles.mjs';
 
 const CONFIG = loadConfig();
@@ -96,11 +97,12 @@ function resolveFontFile(fontName) {
 }
 
 function buildHookHtml(opts, fontUrl) {
-  const isSolo = opts.channel === 'solo-builder';
+  const chCfg = getChannelConfig(opts.channel);
+  const isSolo = chCfg ? chCfg.blueprint === 'shorts-html' : opts.channel === 'solo-builder';
   const size = Math.max(36, Math.min(96, Number(opts.size || 66)));
   const maxChars = Math.max(14, Math.round(20 * (66 / size)));
   const lines = splitHookLines(opts.text, maxChars);
-  const badgeText = (opts.badge || '').trim() || defaultHookBadge(opts.channel);
+  const badgeText = (opts.badge || '').trim() || chCfg?.preferences?.hookBadge || defaultHookBadge(opts.channel);
   const style = opts.style || 'brush';
   const strokePx = Math.max(3, Number((size * 0.068).toFixed(1)));
 

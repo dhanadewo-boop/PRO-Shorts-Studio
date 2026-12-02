@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { getChannelConfig } from '../../engine/studio-settings.mjs';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import {
@@ -274,7 +275,8 @@ export async function uploadYouTubeDraft({
 
   const cleanDesc = String(description || '').trim().slice(0, 4950);
   const cleanTags = normalizeTags(tags);
-  const lang = defaultLanguage || (channel === 'reel-economy' ? 'en' : 'id');
+  const chCfg = getChannelConfig(channel);
+  const lang = defaultLanguage || chCfg?.language || (channel === 'reel-economy' ? 'en' : 'id');
   const validPublishAt = buildValidPublishAt(publishAt);
 
   const stat = fs.statSync(videoPath);
