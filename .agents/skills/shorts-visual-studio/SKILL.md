@@ -30,7 +30,9 @@ description: >-
 
 ## Posisi, Audiens & Prinsip Inti (`v0.6.2`)
 
-* **Identitas Channel:** **Tutorial Kerja Admin Kantor Praktis (Excel, Word, PowerPoint, PDF)** — berbagi pengalaman nyata 14 tahun admin kantoran agar rekan admin lain (termasuk pemula) bisa langsung mempraktikkannya besok di PC kantor tanpa bingung.
+* **Identitas & Positioning Channel (Pola Tangga 80/20):** **Dhana · Admin 14 Tahun & Solo Builder** — *"Bantu kerjaan admin kantor makin satset: mulai dari trik praktis Excel, Word, PDF & PPT sampai bangun sistem otomasi sendiri."*
+  * **80% (4–5×/minggu) — Tutorial Admin Lintas Aplikasi (Excel, Word, PDF, PPT):** Mesin *reach, Save, Share, & Trust* lewat solusi masalah meja kerja nyata + file latihan gratis di `lynk.id/dhana_mulya`.
+  * **20% (1×/minggu, disisipkan natural) — `Solo Builder` (*Versi Naik Kelas / Behind the Scenes*):** Pembeda utama (*unfair advantage*) & pintu authority/jasa UMKM — menunjukkan bahwa Dhana bukan sekadar guru rumus, tapi admin 14 tahun yang beneran membangun sistem otomasi sendiri (`PRO-System` / Bot WA) untuk skala kerja yang sudah tak cukup ditangani manual.
 * **Tujuan Utama Fase Ini (Pertumbuhan Organik & Trust):**
   * **Fokus berbagi ilmu, bukan hard-sell.** Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"MAU"`**.
   * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`** → dikonversi ke link Direct Download → dipasang di `lynk.id/dhana_mulya`).
@@ -60,14 +62,15 @@ description: >-
    * **Bentuk Kursor Akurat:** Gunakan kursor **Cross (`╋`)** saat berada di dalam sel/grid Excel, dan ubah otomatis menjadi kursor **Panah (`↖`)** saat mengarah ke Ribbon, Dropdown Menu, Flyout, atau Dialog Popup.
    * **Akurasi Target Klik:** Koordinat klik kursor + lingkaran kuning wajib tepat di tengah tombol/menu target (terverifikasi visual di preview GATE 2 — dilarang meleset ke tombol sebelah seperti `Cancel`).
 
-## 4 Pilar Aplikasi Kantor (`v0.6.2`)
+## 4+1 Pilar Konten (`v0.6.2` — Pola 80/20 Lintas Aplikasi + Solo Builder)
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |
-| **1. Microsoft Excel (Trik Cepat & Mini-Template)** | 50% | Pisah data (`Ctrl+E`), Monitoring Stok/Jatuh Tempo otomatis merah (`=IF` + Conditional Formatting), Jadwal Shift Otomatis (`INDEX+MOD`), Cek data ganda, Kas harian saldo otomatis, Dropdown anti-typo, `XLOOKUP`/`SUMIFS`. Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Mesin Utama Save, Replay & Komen `"MAU"`** |
+| **1. Microsoft Excel (Trik Cepat & Mini-Template)** | 40% | Pisah data (`Ctrl+E`), Monitoring Stok/Jatuh Tempo otomatis merah (`=IF` + Conditional Formatting), Jadwal Shift Otomatis (`INDEX+MOD`), Cek data ganda, Kas harian saldo otomatis, Dropdown anti-typo, `XLOOKUP`/`SUMIFS`. Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Mesin Utama Save, Replay & Komen `"MAU"`** |
 | **2. Microsoft Word (Surat, Laporan & Dokumen Kantor)** | 20% | Titik dua (`:`) lurus rapi pakai Ruler Tab Stop, Mail Merge 100 surat dari Excel, Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka), Repeat Header Rows tabel. Output: **`.docx`**. | **High Share ke sesama admin & mahasiswa** |
-| **3. PDF (Kerjaan Arsip & Dokumen Resmi)** | 15% | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From File → From PDF`), Print Excel lebar biar tidak terpotong ke PDF, Bersihkan tanda tangan di Word/PDF. Output: **`.pdf` / `.xlsx`**. | **Masalah harian semua karyawan kantor** |
-| **4. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | 15% | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
+| **3. PDF (Kerjaan Arsip & Dokumen Resmi)** | 10% | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From File → From PDF`), Print Excel lebar biar tidak terpotong ke PDF, Bersihkan tanda tangan di Word/PDF. Output: **`.pdf` / `.xlsx`**. | **Masalah harian lintas aplikasi semua karyawan** |
+| **4. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | 10% | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
+| **5. `Solo Builder` — Versi Naik Kelas / *Behind the Scenes*** | **20%** *(1×/mgg)* | Disisipkan sebagai kelanjutan natural dari tutorial (*"Kalau data sudah ribuan & bos minta cek via WA, ini versi sistem otomatis yang aku bangun sendiri..."*) + storytelling jujur admin non-IT bangun alat kerja. | **Pembeda Utama (*Unfair Advantage*), Trust & Pintu Jasa UMKM** |
 
 ## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`)
 
