@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 45 — Ratakan Kotak Slide PowerPoint 2 Klik (Full-Screen PPT v0.6.3 Zero-Skip)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    .slide-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #E2E8F0;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    .slide-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #0F172A;
+      letter-spacing: -0.4px;
+    }
+    .slide-sub {
+      font-size: 16px;
+      font-weight: 800;
+      color: #C43E1C;
+      background: #FFF1EE;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #FDBA74;
+    }
+    .kpi-card {
+      position: absolute;
+      width: 204px;
+      height: 186px;
+      border-radius: 16px;
+      padding: 20px 16px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+      z-index: 10;
+    }
+    .kpi-card.selected {
+      outline: 3.5px solid #C43E1C;
+      outline-offset: 3px;
+    }
+    .kpi-lbl {
+      font-size: 15px;
+      font-weight: 800;
+      opacity: 0.9;
+      letter-spacing: 0.6px;
+    }
+    .kpi-val {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      line-height: 1.05;
+    }
+    .kpi-foot {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.88;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
+    .marquee-box {
+      position: absolute;
+      border: 2.5px dashed #C43E1C;
+      background: rgba(196, 62, 28, 0.10);
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0;
+    }
+    .gap-pill {
+      position: absolute;
+      top: 408px;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #DCFCE7;
+      border: 2px solid #16A34A;
+      color: #15803D;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      opacity: 0;
+    }
+    .rapi-pill {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 24px;
+      background: #107C41;
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 10px 26px;
+      border-radius: 12px;
+      border: 2.5px solid #86EFAC;
+      box-shadow: 0 10px 24px rgba(16, 124, 65, 0.30);
+      z-index: 24;
+      opacity: 0;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-menus.js"></script>
+  <script src="_lib/office/office-ppt.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const E = window.StudioEngine;
+
+      // 4 KPI Cards inside 980x552 16:9 Slide Canvas
+      const CARDS = [
+        { id: 'c0', lbl: 'OMSET BULAN INI', val: '485 Jt', foot: '▲ +14%', bg: 'linear-gradient(135deg,#12355B,#1E4E8C)' },
+        { id: 'c1', lbl: 'TOTAL ORDER',     val: '1.240',  foot: 'PO Masuk', bg: 'linear-gradient(135deg,#C43E1C,#E05A34)' },
+        { id: 'c2', lbl: 'STOK AMAN',       val: '96,4%',  foot: 'Gudang OK', bg: 'linear-gradient(135deg,#107C41,#16A34A)' },
+        { id: 'c3', lbl: 'TARGET CABANG',   val: '108%',   foot: 'Tercapai', bg: 'linear-gradient(135deg,#1D4ED8,#3B82F6)' },
+      ];
+
+      // Coordinates inside 980x552 slide canvas (padding 36x42)
+      // Messy (uneven Y & uneven X gaps)
+      const MESSY = [
+        { x: 42,  y: 128 },
+        { x: 266, y: 242 },
+        { x: 526, y: 118 },
+        { x: 740, y: 234 },
+      ];
+      // After Align Middle (same Y = 186, X still uneven!)
+      const MID_ONLY = [
+        { x: 42,  y: 186 },
+        { x: 266, y: 186 },
+        { x: 526, y: 186 },
+        { x: 740, y: 186 },
+      ];
+      // After Distribute Horizontally (same Y = 186, exact symmetric 28px gap: 42, 274, 506, 738!)
+      const CLEAN = [
+        { x: 42,  y: 186 },
+        { x: 274, y: 186 },
+        { x: 506, y: 186 },
+        { x: 738, y: 186 },
+      ];
+
+      const cardsHtml = CARDS.map((c) => `
+        <div class="kpi-card" id="ppt-${c.id}" style="background:${c.bg};">
+          <span class="ppt-handle tl"></span><span class="ppt-handle tr"></span>
+          <span class="ppt-handle bl"></span><span class="ppt-handle br"></span>
+          <div class="kpi-lbl">${c.lbl}</div>
+          <div class="kpi-val">${c.val}</div>
+          <div class="kpi-foot">${c.foot}</div>
+        </div>
+      `).join('');
+
+      const slideHtml = `
+        <div class="slide-hdr">
+          <div class="slide-title">RINGKASAN KPI — PT. ONE PIECE INDONESIA</div>
+          <div class="slide-sub">Q4 · 2026</div>
+        </div>
+        ${cardsHtml}
+        <div class="marquee-box" id="ppt-marquee"></div>
+        <div class="gap-pill" id="gap-0" style="left:246px;">↔</div>
+        <div class="gap-pill" id="gap-1" style="left:478px;">↔</div>
+        <div class="gap-pill" id="gap-2" style="left:710px;">↔</div>
+        <div class="rapi-pill" id="ppt-rapi-pill">✓ Lurus Sejajar &amp; Jarak Simetris!</div>
+      `;
+
+      const ppt = window.OfficePpt.mountPpt('#office-stage', {
+        filename: 'Laporan_Bulanan_OnePiece.pptx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        activeSlide: 2,
+        slideHtml,
+      });
+
+      const SCENE_DUR = 24.15;
+
+      // Exact VO-synced Timestamps (from words.json, VO dur = 23.72s)
+      const T = {
+        teaserSnap: 2.20,      // "langsung rapi sejajar kayak gini" (2.20-3.86s)
+        resetMessy: 5.55,      // "Caranya gampang." (5.56s)
+        dragStart: 7.75,       // "blok semua kotaknya" (7.78-8.74s)
+        dragEnd: 8.75,
+        arr1Click: 9.95,       // "klik Arrange" (9.86-10.42s) -> Dropdown L1 opens!
+        arr1HoverAlign: 10.95, // "arahkan ke Align" (10.90-11.96s) -> Flyout L2 opens!
+        l2Open1: 11.35,
+        midClick: 13.15,       // "lalu pilih Align Middle" (12.48-13.44s)
+        midSnapped: 13.30,     // "biar tingginya rata" (13.44-14.56s)
+        arr2Click: 15.25,      // "Ketiga," (15.04s) -> re-open Arrange -> Align
+        l2Open2: 15.65,
+        distClick: 16.95,      // "pilih Distribute Horizontally" (15.80-17.16s)
+        distSnapped: 17.12,    // "biar jaraknya sama... langsung rapi!" (17.16-19.80s)
+        ctaStart: 20.25,       // "Save buat besok, dan komen TEMPLATE..." (20.34-23.42s) — B-Roll Akhir!
+      };
+
+      // Exact Ribbon & Cascading Menu coordinates measured from live DOM
+      const arrangeBtn = ppt.getArrangeCenter();
+      const canvasRect = ppt.canvasEl.getBoundingClientRect();
+      const dragPtStart = { x: Math.round(canvasRect.left + 26), y: Math.round(canvasRect.top + 104) };
+      const dragPtEnd = { x: Math.round(canvasRect.left + 952), y: Math.round(canvasRect.top + 438) };
+
+      // Place Arrange L1 under Arrange button, Flyout Align L2 to the LEFT so both stay 100% inside 1080px!
+      const menuAnchorX = Math.min(1062 - 256, Math.max(320, Math.round(arrangeBtn.cx - 80)));
+      const menuAnchorY = 216;
+      const l1AlignPt = ppt.menus.getItemCenter({
+        level: 1, itemId: 'align', anchorX: menuAnchorX, anchorY: menuAnchorY,
+        menu1: ppt.menus.PPT_MENUS.arrange, menu2: ppt.menus.PPT_MENUS.align, parentItemId: 'align', flyoutSide: 'left',
+      });
+      const l2MiddlePt = ppt.menus.getItemCenter({
+        level: 2, itemId: 'alignMiddle', anchorX: menuAnchorX, anchorY: menuAnchorY,
+        menu1: ppt.menus.PPT_MENUS.arrange, menu2: ppt.menus.PPT_MENUS.align, parentItemId: 'align', flyoutSide: 'left',
+      });
+      const l2DistPt = ppt.menus.getItemCenter({
+        level: 2, itemId: 'distHoriz', anchorX: menuAnchorX, anchorY: menuAnchorY,
+        menu1: ppt.menus.PPT_MENUS.arrange, menu2: ppt.menus.PPT_MENUS.align, parentItemId: 'align', flyoutSide: 'left',
+      });
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: SCENE_DUR,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+      });
+
+      // Smooth virtual camera (clean framing, zero clipping of menus or slide)
+      dir.addCameraReset(0.0);
+      dir.addCameraReset(SCENE_DUR);
+
+      // Cursor choreography + 100% REAL Studio/Foley SFX (sfx/real/*)
+      // Beat 0: Instant Before -> After snap
+      dir.addCursorMove(0.1, 1.8, 840, 880, 540, 680);
+      dir.addKeyPress(T.teaserSnap, { sfx: 'real/page-swipe', vol: 0.60 });
+      dir.addSuccessSfx(T.teaserSnap + 0.14, { sfx: 'real/soft-confirm', vol: 0.52 });
+
+      // Beat 1: Drag marquee over all 4 KPI cards
+      dir.addCursorMove(6.7, 7.68, 540, 680, dragPtStart.x, dragPtStart.y);
+      dir.addDragSfx(T.dragStart, { sfx: 'real/page-swipe', vol: 0.50 });
+      dir.addCursorMove(T.dragStart, T.dragEnd, dragPtStart.x, dragPtStart.y, dragPtEnd.x, dragPtEnd.y);
+      dir.addSfx(T.dragEnd, 'real/mouse-click', 0.85);
+
+      // Beat 2: Arrange -> Align -> Align Middle
+      dir.addCursorMove(8.95, 9.85, dragPtEnd.x, dragPtEnd.y, arrangeBtn.cx, arrangeBtn.cy);
+      dir.addClick(T.arr1Click, arrangeBtn.cx, arrangeBtn.cy, { sfx: 'real/mouse-click', vol: 0.90 });
+      dir.addCursorMove(10.35, 11.25, arrangeBtn.cx, arrangeBtn.cy, l1AlignPt.cx, l1AlignPt.cy);
+      dir.addSfx(T.l2Open1, 'real/newspaper-flip', 0.55);
+      dir.addCursorMove(11.95, 13.05, l1AlignPt.cx, l1AlignPt.cy, l2MiddlePt.cx, l2MiddlePt.cy);
+      dir.addClick(T.midClick, l2MiddlePt.cx, l2MiddlePt.cy, { sfx: 'real/key-press', vol: 0.92 });
+      dir.addSuccessSfx(T.midSnapped + 0.08, { sfx: 'real/soft-confirm', vol: 0.48 });
+
+      // Beat 3: Arrange -> Align -> Distribute Horizontally
+      dir.addCursorMove(14.55, 15.18, l2MiddlePt.cx, l2MiddlePt.cy, arrangeBtn.cx, arrangeBtn.cy);
+      dir.addClick(T.arr2Click, arrangeBtn.cx, arrangeBtn.cy, { sfx: 'real/mouse-click', vol: 0.90 });
+      dir.addCursorMove(15.32, 15.62, arrangeBtn.cx, arrangeBtn.cy, l1AlignPt.cx, l1AlignPt.cy);
+      dir.addSfx(T.l2Open2, 'real/newspaper-flip', 0.50);
+      dir.addCursorMove(15.85, 16.85, l1AlignPt.cx, l1AlignPt.cy, l2DistPt.cx, l2DistPt.cy);
+      dir.addClick(T.distClick, l2DistPt.cx, l2DistPt.cy, { sfx: 'real/key-press', vol: 0.92 });
+      dir.addSuccessSfx(T.distSnapped + 0.12, { sfx: 'real/soft-confirm', vol: 0.58 });
+
+      // Instruction Step Banners (Zero-Skip! Outside Camera Zoom)
+      dir.addBanner(0.05, 5.50, 'Kotak slide PPT berantakan langsung <span class="hl">lurus rapi dalam 2 klik!</span>');
+      dir.addBanner(5.55, 9.10, '1. <span class="hl">Blok semua kotak</span> di slide (drag / Ctrl + A)');
+      dir.addBanner(9.15, 14.95, '2. <span class="hl">Arrange</span> → <span class="hl">Align</span> → <span class="hl">Align Middle</span> (tinggi rata)');
+      dir.addBanner(15.00, 20.20, '3. <span class="hl">Arrange</span> → <span class="hl">Align</span> → <span class="hl">Distribute Horizontally</span> (jarak sama!)');
+      dir.addBanner(20.25, SCENE_DUR, '🔖 <span class="hl">SAVE</span> buat besok · komen <span class="hl">"TEMPLATE"</span> buat file PPT-nya!');
+
+      dir.commitSfx();
+
+      const cardEls = CARDS.map((c) => document.getElementById(`ppt-${c.id}`));
+      const marqueeEl = document.getElementById('ppt-marquee');
+      const gapEls = [0, 1, 2].map((i) => document.getElementById(`gap-${i}`));
+      const rapiPill = document.getElementById('ppt-rapi-pill');
+
+      function lerpPos(a, b, p) {
+        const ep = E.easeOutCubic(Math.max(0, Math.min(1, p)));
+        return { x: a.x + (b.x - a.x) * ep, y: a.y + (b.y - a.y) * ep };
+      }
+
+      function renderFrame(t) {
+        const isTeaser = t < T.resetMessy;
+        const selected = t >= T.dragEnd && t < T.ctaStart;
+
+        // Compute card positions smoothly
+        for (let i = 0; i < 4; i++) {
+          let pos = MESSY[i];
+          if (isTeaser) {
+            if (t >= T.teaserSnap) {
+              pos = lerpPos(MESSY[i], CLEAN[i], E.prog(t, T.teaserSnap, T.teaserSnap + 0.42));
+            }
+          } else if (t >= T.midSnapped && t < T.distSnapped) {
+            pos = lerpPos(MESSY[i], MID_ONLY[i], E.prog(t, T.midSnapped, T.midSnapped + 0.36));
+          } else if (t >= T.distSnapped) {
+            pos = lerpPos(MID_ONLY[i], CLEAN[i], E.prog(t, T.distSnapped, T.distSnapped + 0.36));
+          }
+          cardEls[i].style.left = `${pos.x.toFixed(1)}px`;
+          cardEls[i].style.top = `${pos.y.toFixed(1)}px`;
+          cardEls[i].classList.toggle('selected', selected);
+        }
+
+        // Marquee drag box during Step 1
+        if (t >= T.dragStart && t < T.dragEnd) {
+          const p = E.easeOutCubic(E.prog(t, T.dragStart, T.dragEnd));
+          marqueeEl.style.opacity = '1';
+          marqueeEl.style.left = '26px';
+          marqueeEl.style.top = '104px';
+          marqueeEl.style.width = `${Math.round(926 * p)}px`;
+          marqueeEl.style.height = `${Math.round(334 * p)}px`;
+        } else {
+          marqueeEl.style.opacity = '0';
+        }
+
+        // Red Smart Guide line on Align Middle & Clean states
+        const showGuide = (isTeaser && t >= T.teaserSnap + 0.1) || (t >= T.midSnapped + 0.08 && t < T.ctaStart);
+        ppt.setSmartGuideH(showGuide, 279);
+
+        // Equal-gap green indicators on Clean states
+        const showGaps = (isTeaser && t >= T.teaserSnap + 0.28) || (t >= T.distSnapped + 0.25 && t < T.ctaStart);
+        const gapOp = showGaps ? '1' : '0';
+        gapEls.forEach((el) => { el.style.opacity = gapOp; });
+
+        // Proof pill at bottom of slide canvas
+        const pillOp = isTeaser
+          ? Math.min(E.easeOutCubic(E.prog(t, T.teaserSnap + 0.25, T.teaserSnap + 0.5)), 1 - E.prog(t, T.resetMessy - 0.25, T.resetMessy))
+          : (t >= T.distSnapped + 0.25 && t < T.ctaStart
+              ? E.easeOutCubic(E.prog(t, T.distSnapped + 0.25, T.distSnapped + 0.55))
+              : 0);
+        rapiPill.style.opacity = pillOp.toFixed(3);
+
+        // Ribbon Arrange highlight + Zero-Skip Dropdown L1 + Flyout L2
+        const menu1Open = t >= T.arr1Click && t < T.midSnapped;
+        const menu2Open = t >= T.arr2Click && t < T.distSnapped;
+        ppt.setArrangeLit(menu1Open || menu2Open);
+
+        if (menu1Open) {
+          const opL1 = E.easeOutCubic(E.prog(t, T.arr1Click, T.arr1Click + 0.14));
+          const opL2 = E.easeOutCubic(E.prog(t, T.l2Open1, T.l2Open1 + 0.14));
+          ppt.menus.showCascade({
+            visible: true,
+            anchorX: menuAnchorX,
+            anchorY: menuAnchorY,
+            menu1: ppt.menus.PPT_MENUS.arrange,
+            activeL1: t >= T.arr1HoverAlign ? 'align' : '',
+            showL2: t >= T.l2Open1,
+            menu2: ppt.menus.PPT_MENUS.align,
+            activeL2: t >= 12.55 ? 'alignMiddle' : '',
+            flyoutSide: 'left',
+            opacityL1: opL1.toFixed(3),
+            opacityL2: opL2.toFixed(3),
+          });
+        } else if (menu2Open) {
+          const opL1 = E.easeOutCubic(E.prog(t, T.arr2Click, T.arr2Click + 0.12));
+          const opL2 = E.easeOutCubic(E.prog(t, T.l2Open2, T.l2Open2 + 0.12));
+          ppt.menus.showCascade({
+            visible: true,
+            anchorX: menuAnchorX,
+            anchorY: menuAnchorY,
+            menu1: ppt.menus.PPT_MENUS.arrange,
+            activeL1: 'align',
+            showL2: t >= T.l2Open2,
+            menu2: ppt.menus.PPT_MENUS.align,
+            activeL2: t >= 16.25 ? 'distHoriz' : '',
+            flyoutSide: 'left',
+            opacityL1: opL1.toFixed(3),
+            opacityL2: opL2.toFixed(3),
+          });
+        } else {
+          ppt.menus.showCascade({ visible: false });
+        }
+
+        dir.update(t);
+      }
+
+      window.renderFrame = renderFrame;
+      window.SCENE_DURATION = SCENE_DUR;
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>

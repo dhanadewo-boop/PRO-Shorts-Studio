@@ -145,6 +145,8 @@
 
     const elGuideH = document.getElementById('ppt-guide-h');
     const elBtnArrange = document.getElementById('ppt-btn-arrange');
+    const pptAppEl = root.querySelector('.ppt-app');
+    const menus = global.OfficeMenus ? global.OfficeMenus.mountMenuSystem(pptAppEl) : null;
 
     function setSmartGuideH(visible, topPx = 170) {
       elGuideH.style.opacity = visible ? '0.9' : '0';
@@ -164,6 +166,7 @@
       setSmartGuideH,
       setArrangeLit,
       getArrangeCenter,
+      menus,
       canvasEl: document.getElementById('ppt-slide-canvas'),
     };
   }

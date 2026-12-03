@@ -82,6 +82,36 @@
     },
   };
 
+  // Verified Official Microsoft PowerPoint Arrange -> Align Menu Trees (Zero-Skip!)
+  const PPT_MENUS = {
+    arrange: {
+      width: 256,
+      items: [
+        { id: 'bringFront', label: 'Bring to Front', icon: 'plain' },
+        { id: 'sendBack',   label: 'Send to Back',   icon: 'plain' },
+        { divider: true },
+        { id: 'group',      label: 'Group',          icon: 'dup' },
+        { id: 'align',      label: 'Align',          icon: 'between', hasSub: true },
+        { id: 'rotate',     label: 'Rotate',         icon: 'plain',   hasSub: true },
+      ],
+    },
+    align: {
+      width: 298,
+      items: [
+        { id: 'alignLeft',    label: 'Align Left',             icon: 'plain' },
+        { id: 'alignCenter',  label: 'Align Center',           icon: 'plain' },
+        { id: 'alignRight',   label: 'Align Right',            icon: 'plain' },
+        { divider: true },
+        { id: 'alignTop',     label: 'Align Top',              icon: 'plain' },
+        { id: 'alignMiddle',  label: 'Align Middle',           icon: 'eq' },
+        { id: 'alignBottom',  label: 'Align Bottom',           icon: 'plain' },
+        { divider: true },
+        { id: 'distHoriz',    label: 'Distribute Horizontally', icon: 'between' },
+        { id: 'distVert',     label: 'Distribute Vertically',   icon: 'plain' },
+      ],
+    },
+  };
+
   function buildItemsHtml(items, activeId) {
     return items
       .map((it) => {
@@ -215,6 +245,7 @@
 
     return {
       EXCEL_MENUS,
+      PPT_MENUS,
       showCascade,
       getItemCenter,
     };
@@ -222,6 +253,7 @@
 
   global.OfficeMenus = {
     EXCEL_MENUS,
+    PPT_MENUS,
     mountMenuSystem,
   };
 })(window);
