@@ -27,6 +27,7 @@
     rowCount = 26,
     sheetTabs = ['Latihan', 'Jawaban', 'Langkah'],
     activeTab = 0,
+    ribbonPreset = 'styles',
   } = {}) {
     const root = typeof stageEl === 'string' ? document.querySelector(stageEl) : stageEl;
     if (!root) throw new Error('mountExcel: stage container not found');
@@ -44,6 +45,54 @@
     const tabsHtml = sheetTabs
       .map((name, i) => `<div class="xl-sheet-tab${i === activeTab ? ' active' : ''}">${name}</div>`)
       .join('');
+
+    const rightRibbonGroups = ribbonPreset === 'editing'
+      ? `
+            <div class="xl-rib-group">
+              <div class="xl-rib-controls">
+                <div class="xl-btn-big" id="xl-btn-insert">
+                  <span style="font-size:24px">➕</span>
+                  <span>Insert ▾</span>
+                </div>
+                <div class="xl-btn-big" id="xl-btn-delete">
+                  <span style="font-size:24px; color:#DC2626;">🗑️</span>
+                  <span>Delete ▾</span>
+                </div>
+              </div>
+              <div class="xl-rib-label">Cells</div>
+            </div>
+            <div class="xl-rib-group">
+              <div class="xl-rib-controls">
+                <div class="xl-btn-big" id="xl-btn-sort">
+                  <span style="font-size:24px">⇅</span>
+                  <span>Sort &amp;<br/>Filter ▾</span>
+                </div>
+                <div class="xl-btn-big" id="xl-btn-find">
+                  <span style="font-size:24px">🔍</span>
+                  <span>Find &amp;<br/>Select ▾</span>
+                </div>
+              </div>
+              <div class="xl-rib-label">Editing</div>
+            </div>
+      `
+      : `
+            <div class="xl-rib-group">
+              <div class="xl-rib-controls">
+                <div class="xl-btn-big" id="xl-btn-cf">
+                  <div class="xl-cf-badge">
+                    <i style="background:#FCA5A5"></i><i style="background:#86EFAC"></i>
+                    <i style="background:#FDE047"></i><i style="background:#93C5FD"></i>
+                  </div>
+                  <span>Conditional<br/>Formatting</span>
+                </div>
+                <div class="xl-btn-big">
+                  <span style="font-size:24px">📊</span>
+                  <span>Format as<br/>Table</span>
+                </div>
+              </div>
+              <div class="xl-rib-label">Styles</div>
+            </div>
+      `;
 
     root.innerHTML = `
       <div id="office-camera">
@@ -111,22 +160,7 @@
               </div>
               <div class="xl-rib-label">Alignment</div>
             </div>
-            <div class="xl-rib-group">
-              <div class="xl-rib-controls">
-                <div class="xl-btn-big" id="xl-btn-cf">
-                  <div class="xl-cf-badge">
-                    <i style="background:#FCA5A5"></i><i style="background:#86EFAC"></i>
-                    <i style="background:#FDE047"></i><i style="background:#93C5FD"></i>
-                  </div>
-                  <span>Conditional<br/>Formatting</span>
-                </div>
-                <div class="xl-btn-big">
-                  <span style="font-size:24px">📊</span>
-                  <span>Format as<br/>Table</span>
-                </div>
-              </div>
-              <div class="xl-rib-label">Styles</div>
-            </div>
+            ${rightRibbonGroups}
           </div>
 
           <!-- Formula Bar -->
@@ -207,6 +241,8 @@
     const elDialogTitle = document.getElementById('xl-dialog-title');
     const elDialogBody = document.getElementById('xl-dialog-body');
     const elBtnCf = document.getElementById('xl-btn-cf');
+    const elBtnDelete = document.getElementById('xl-btn-delete');
+    const elBtnFind = document.getElementById('xl-btn-find');
     const xlAppEl = root.querySelector('.xl-app');
     const menus = global.OfficeMenus ? global.OfficeMenus.mountMenuSystem(xlAppEl) : null;
 
@@ -312,7 +348,20 @@
       if (elBtnCf) elBtnCf.classList.toggle('lit', Boolean(lit));
     }
 
+    function setRibbonBtnLit(btnId, lit) {
+      const el = document.getElementById(btnId);
+      if (el) el.classList.toggle('lit', Boolean(lit));
+    }
+
+    function getRibbonBtnCenter(btnId) {
+      const el = document.getElementById(btnId);
+      if (!el) return { cx: 540, cy: 162 };
+      const r = el.getBoundingClientRect();
+      return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+    }
+
     function getRibbonCfCenter() {
+      if (!elBtnCf) return { cx: 540, cy: 162 };
       const r = elBtnCf.getBoundingClientRect();
       return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
     }
@@ -326,6 +375,8 @@
       setSelectionRange,
       showDialog,
       setRibbonCfLit,
+      setRibbonBtnLit,
+      getRibbonBtnCenter,
       getRibbonCfCenter,
       menus,
     };

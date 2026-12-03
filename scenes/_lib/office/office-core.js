@@ -109,17 +109,17 @@
     }
 
     /**
-     * Registers a visual click ripple AND an exact visual-synced click SFX!
+     * Registers a visual click ripple AND an exact visual-synced REAL studio click SFX!
      */
-    function addClick(at, x, y, { sfx = 'mechanical/select', vol = 0.46, color = '#FACC15' } = {}) {
+    function addClick(at, x, y, { sfx = 'real/mouse-click', vol = 0.55, color = '#FACC15' } = {}) {
       clickPulses.push({ at: Number(at), x: Number(x), y: Number(y), color });
       if (sfx) addSfx(at, sfx, vol);
     }
 
     /**
-     * Registers rhythmic keyboard typing SFX synced directly to a visual typing window [start..end].
+     * Registers rhythmic REAL mechanical keyboard typing SFX synced directly to a visual typing window [start..end].
      */
-    function addTypingSfx(start, end, { step = 0.22, sfx = 'mechanical/typing', vol = 0.26 } = {}) {
+    function addTypingSfx(start, end, { step = 0.22, sfx = 'real/key-press', vol = 0.42 } = {}) {
       const s = Number(start);
       const e = Number(end);
       if (e <= s) return;
@@ -128,15 +128,15 @@
       }
     }
 
-    function addKeyPress(at, { sfx = 'mechanical/press', vol = 0.50 } = {}) {
+    function addKeyPress(at, { sfx = 'real/key-press', vol = 0.55 } = {}) {
       addSfx(at, sfx, vol);
     }
 
-    function addDragSfx(at, { sfx = 'mechanical/swipe', vol = 0.36 } = {}) {
+    function addDragSfx(at, { sfx = 'real/page-swipe', vol = 0.36 } = {}) {
       addSfx(at, sfx, vol);
     }
 
-    function addSuccessSfx(at, { sfx = 'cinematic/success', vol = 0.48 } = {}) {
+    function addSuccessSfx(at, { sfx = 'real/soft-confirm', vol = 0.45 } = {}) {
       addSfx(at, sfx, vol);
     }
 

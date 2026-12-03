@@ -583,16 +583,28 @@ function main() {
     inputs.push('-loop', '1', '-t', (opts.hookDur + 0.3).toFixed(3), '-i', hookPngPath);
   }
 
-  // Collect SFX events (+ optional auto soft-whoosh at B-Roll -> HTML exit boundary)
+  // Collect SFX events (+ optional auto real whoosh at B-Roll entry & exit boundaries)
   const sfxList = [...opts.sfx];
   if (opts.autoSfx && opts.replaces.length > 0) {
-    const whooshFile = resolveSfxPath('whoosh-soft');
+    const whooshFile = resolveSfxPath('real/whoosh-fast') || resolveSfxPath('whoosh-soft');
+    const whooshName = whooshFile.includes('real') ? 'real/whoosh-fast' : 'whoosh-soft';
     if (whooshFile) {
       for (const rep of opts.replaces) {
-        const tWhoosh = Math.max(0, Number((rep.end - 0.16).toFixed(3)));
-        const alreadyNear = sfxList.some((s) => Math.abs(s.time - tWhoosh) < 0.35);
-        if (!alreadyNear && tWhoosh < targetDur - 0.3) {
-          sfxList.push({ time: tWhoosh, name: 'whoosh-soft', vol: 0.42, file: whooshFile });
+        // 1. Entry boundary (HTML -> B-Roll, e.g. B-Roll Akhir at 23.75s)
+        if (rep.start > 0.35) {
+          const tIn = Math.max(0, Number((rep.start - 0.14).toFixed(3)));
+          const nearIn = sfxList.some((s) => Math.abs(s.time - tIn) < 0.35);
+          if (!nearIn) {
+            sfxList.push({ time: tIn, name: whooshName, vol: 0.45, file: whooshFile });
+          }
+        }
+        // 2. Exit boundary (B-Roll -> HTML, e.g. B-Roll Awal at 3.8s)
+        if (rep.end < targetDur - 0.35) {
+          const tOut = Math.max(0, Number((rep.end - 0.16).toFixed(3)));
+          const nearOut = sfxList.some((s) => Math.abs(s.time - tOut) < 0.35);
+          if (!nearOut) {
+            sfxList.push({ time: tOut, name: whooshName, vol: 0.45, file: whooshFile });
+          }
         }
       }
     }

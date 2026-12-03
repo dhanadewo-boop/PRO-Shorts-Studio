@@ -70,6 +70,16 @@
         { id: 'blanks',    label: 'Blanks',           icon: 'dup' },
       ],
     },
+    deleteMenu: {
+      width: 268,
+      items: [
+        { id: 'deleteCells', label: 'Delete Cells...',      icon: 'clear' },
+        { id: 'deleteRows',  label: 'Delete Sheet Rows',    icon: 'clear' },
+        { id: 'deleteCols',  label: 'Delete Sheet Columns', icon: 'clear' },
+        { divider: true },
+        { id: 'deleteSheet', label: 'Delete Sheet',         icon: 'clear' },
+      ],
+    },
   };
 
   function buildItemsHtml(items, activeId) {

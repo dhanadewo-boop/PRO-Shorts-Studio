@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 44 — Hapus Baris Kosong Serentak di Excel (Full-Screen Excel v0.6.3 Zero-Skip)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Microsoft Excel "Go To Special" Dialog */
+    .gts-sub {
+      font-size: 19px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+    .gts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 24px;
+    }
+    .gts-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 21px;
+      font-weight: 600;
+      color: #334155;
+      border: 2px solid transparent;
+    }
+    .gts-opt.selected {
+      background: #ECFDF5;
+      border-color: #107C41;
+      color: #065F46;
+      font-weight: 800;
+      box-shadow: 0 0 0 4px rgba(16, 124, 65, 0.16);
+    }
+    .gts-radio {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid #94A3B8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .gts-opt.selected .gts-radio {
+      border-color: #107C41;
+    }
+    .gts-opt.selected .gts-radio::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #107C41;
+    }
+    .gts-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .gts-btn {
+      padding: 11px 34px;
+      border-radius: 7px;
+      font-size: 21px;
+      font-weight: 800;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+    }
+    .gts-btn.primary {
+      background: #107C41;
+      border-color: #0B5C30;
+      color: #FFFFFF;
+    }
+    .gts-btn.primary.pressed {
+      background: #16A34A;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.55);
+    }
+    .xl-sheet-bar.pulse-tabs {
+      background: #FEF9C3;
+      border-top: 3px solid #FACC15;
+    }
+    .blank-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 5px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .rapi-badge {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 642px;
+      white-space: nowrap;
+      background: #107C41;
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 13px 30px;
+      border-radius: 14px;
+      border: 3px solid #86EFAC;
+      box-shadow: 0 14px 32px rgba(16, 124, 65, 0.34);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-menus.js"></script>
+  <script src="_lib/office/office-excel.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const E = window.StudioEngine;
+
+      // Mount authentic Full-Screen 9:16 Microsoft Excel with Home -> Cells (Delete) + Editing (Find & Select)
+      const xl = window.OfficeExcel.mountExcel('#office-stage', {
+        filename: 'Data_Order_Cabang.xlsx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        colWidths: [175, 345, 225, 110, 175], // 50 + 1030 = 1080px exact
+        rowCount: 24,
+        sheetTabs: ['Latihan', 'Jawaban', 'Langkah'],
+        activeTab: 0,
+        ribbonPreset: 'editing',
+      });
+
+      xl.mergeRowBanner(1, 'DATA ORDER CABANG — PT. ONE PIECE INDONESIA', {
+        bg: '#12355B',
+        color: '#FFFFFF',
+        size: '22px',
+        align: 'center',
+      });
+
+      // Floating "Rapi!" proof pill inside grid wrap
+      const gridWrap = document.getElementById('xl-grid-wrap');
+      const rapiBadge = document.createElement('div');
+      rapiBadge.className = 'rapi-badge';
+      rapiBadge.setAttribute('data-qa-ignore', '1');
+      rapiBadge.textContent = '✓ Baris Kosong Terhapus Serentak!';
+      gridWrap.appendChild(rapiBadge);
+
+      // 100% Dummy Data — PT. ONE PIECE INDONESIA (matches Latihan .xlsx!)
+      const CLEAN_ROWS = [
+        { code: 'ORD-101', name: 'Gomu Agro Plus 1L',     branch: 'East Blue', qty: 24, status: 'Terkirim' },
+        { code: 'ORD-102', name: 'Mera Nutrisi 500ml',    branch: 'Alabasta',  qty: 15, status: 'Terkirim' },
+        { code: 'ORD-103', name: 'Haki Booster 25kg',     branch: 'Water 7',   qty: 18, status: 'Diproses' },
+        { code: 'ORD-104', name: 'Sunny Grow Konsentrat', branch: 'Wano',      qty: 12, status: 'Terkirim' },
+        { code: 'ORD-105', name: 'Log Pose Module',       branch: 'Dressrosa', qty: 30, status: 'Terkirim' },
+        { code: 'ORD-106', name: 'Thousand Sunny Kit',    branch: 'East Blue', qty:  8, status: 'Diproses' },
+        { code: 'ORD-107', name: 'Grand Line Sealant',    branch: 'Alabasta',  qty: 20, status: 'Terkirim' },
+        { code: 'ORD-108', name: 'Wano Seed Premium 5kg', branch: 'Wano',      qty: 27, status: 'Terkirim' },
+      ];
+
+      // 14 rows total (rows 4..17): 8 data rows + 6 scattered blank rows
+      const MESSY_ROWS = [
+        CLEAN_ROWS[0], // r4
+        null,          // r5 (blank)
+        CLEAN_ROWS[1], // r6
+        null,          // r7 (blank)
+        CLEAN_ROWS[2], // r8
+        CLEAN_ROWS[3], // r9
+        null,          // r10 (blank)
+        CLEAN_ROWS[4], // r11
+        null,          // r12 (blank)
+        CLEAN_ROWS[5], // r13
+        null,          // r14 (blank)
+        CLEAN_ROWS[6], // r15
+        null,          // r16 (blank)
+        CLEAN_ROWS[7], // r17
+      ];
+
+      // Exact VO-synced Timestamps (from words.json, VO dur = 27.53s -> SCENE_DURATION = 27.95s)
+      const T = {
+        teaserClean: 1.95,      // "langsung terhapus serentak" (1.54-3.32s)
+        resetMessy: 5.75,       // "Caranya gampang." (5.73s)
+        step1Start: 7.30,       // "Pertama," (7.30s)
+        dragStart: 8.10,        // "blok kolom datanya" (8.14-9.04s)
+        dragEnd: 9.05,
+        findClick: 9.80,        // "klik Find and Select" (9.56-10.64s) -> Dropdown L1 opens!
+        findHoverSpec: 11.20,   // "lalu pilih Go To Special" (11.16-12.50s)
+        goToSpecClick: 12.15,
+        dialogOpen: 12.40,      // Dialog "Go To Special" opens!
+        step2Start: 13.08,      // "Kedua," (13.08s)
+        blanksClick: 14.04,     // "pilih Blanks" (13.76-14.54s)
+        okClick: 15.26,         // "lalu klik OK" (14.94-15.56s)
+        blanksSelected: 15.48,  // "semua baris kosong langsung terpilih" (16.06-18.06s)
+        step3Start: 18.38,      // "Ketiga," (18.38s)
+        deleteClick: 19.34,     // "klik Delete di atas" (19.12-20.32s) -> Dropdown L1 opens!
+        deleteHoverRows: 20.75, // "pilih Delete Sheet Rows..." (20.62-21.86s)
+        deleteRowsClick: 21.55,
+        cleanedFinal: 21.78,    // "...langsung rapi!" (22.34-23.22s)
+        ctaStart: 23.75,        // "Save buat kerjaan besok, dan komen MAU..." (23.80-27.26s) — B-Roll Akhir slot!
+      };
+
+      const SCENE_DUR = 27.95;
+
+      // Helper to build Go To Special Dialog HTML
+      function buildGoToSpecialHtml(blanksSelected, okPressed) {
+        return `
+          <div class="gts-sub">Select</div>
+          <div class="gts-grid">
+            <div class="gts-opt"><span class="gts-radio"></span><span>Comments</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Row differences</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Constants</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Column differences</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Formulas</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Current region</span></div>
+            <div class="gts-opt${blanksSelected ? ' selected' : ''}" id="gts-opt-blanks"><span class="gts-radio"></span><span>Blanks</span></div>
+            <div class="gts-opt"><span class="gts-radio"></span><span>Last cell</span></div>
+          </div>
+          <div class="gts-actions">
+            <div class="gts-btn primary${okPressed ? ' pressed' : ''}" id="gts-btn-ok">OK</div>
+            <div class="gts-btn">Cancel</div>
+          </div>
+        `;
+      }
+
+      // Measure EXACT button & dialog centers from live DOM before building choreography
+      const cA4 = xl.getCellRect(0, 4);
+      const cA17 = xl.getCellRect(0, 17);
+      const findBtn = xl.getRibbonBtnCenter('xl-btn-find');
+      const deleteBtn = xl.getRibbonBtnCenter('xl-btn-delete');
+
+      const findMenuAnchorX = Math.min(1062 - 265, Math.max(20, findBtn.cx - 180));
+      const findMenuAnchorY = 216;
+      const goToSpecPt = xl.menus.getItemCenter({
+        level: 1, itemId: 'goToSpec', anchorX: findMenuAnchorX, anchorY: findMenuAnchorY, menu1: xl.menus.EXCEL_MENUS.findAndSelect,
+      });
+
+      const delMenuAnchorX = Math.min(1062 - 268, Math.max(20, deleteBtn.cx - 90));
+      const delMenuAnchorY = 216;
+      const delRowsPt = xl.menus.getItemCenter({
+        level: 1, itemId: 'deleteRows', anchorX: delMenuAnchorX, anchorY: delMenuAnchorY, menu1: xl.menus.EXCEL_MENUS.deleteMenu,
+      });
+
+      // Measure exact Blanks radio & OK button centers inside Go To Special dialog
+      xl.showDialog({ visible: true, opacity: '0', title: 'Go To Special', bodyHtml: buildGoToSpecialHtml(false, false) });
+      const blanksEl = document.getElementById('gts-opt-blanks');
+      const okEl = document.getElementById('gts-btn-ok');
+      const blanksRect = blanksEl.getBoundingClientRect();
+      const okRect = okEl.getBoundingClientRect();
+      const blanksPt = { cx: Math.round(blanksRect.left + 88), cy: Math.round(blanksRect.top + blanksRect.height / 2) };
+      const okPt = { cx: Math.round(okRect.left + okRect.width / 2), cy: Math.round(okRect.top + okRect.height / 2) };
+      xl.showDialog({ visible: false });
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: SCENE_DUR,
+        defaultCursorMode: 'cross',
+        autoArrowAboveY: 272,
+      });
+
+      // 1. Virtual Camera Motion Zoom (smooth focus on key actions without clipping dialogs/menus)
+      dir.addCameraReset(0.0);
+      dir.addCameraReset(15.3);
+      dir.addCameraFocus(16.0, 260, 740, 1.18, 420, 760);
+      dir.addCameraFocus(18.1, 260, 740, 1.18, 420, 760);
+      dir.addCameraReset(18.6);
+      dir.addCameraReset(SCENE_DUR);
+
+      // 2. Authentic Cursor Mode Switching: Cross in grid, Arrow on Ribbon/Dropdown/Dialog!
+      dir.addCursorMode(9.2, 15.5, 'arrow');
+      dir.addCursorMode(18.4, 22.0, 'arrow');
+
+      // 3. Cursor Choreography + Auto-Synced REAL Studio/Foley SFX (sfx/real/)
+      // Beat 0: Instant Before -> After visual shock (0-3s!)
+      dir.addCursorMove(0.1, 1.6, 860, 1020, 540, 620);
+      dir.addKeyPress(T.teaserClean, { sfx: 'real/page-swipe', vol: 0.42 });
+      dir.addSuccessSfx(T.teaserClean + 0.14, { sfx: 'real/soft-confirm', vol: 0.44 });
+
+      // Beat 1: Drag select A4:A17 -> Click Find & Select -> Click Go To Special...
+      dir.addCursorMove(7.1, 8.05, 540, 620, cA4.cx, cA4.cy);
+      dir.addDragSfx(T.dragStart, { sfx: 'real/page-swipe', vol: 0.34 });
+      dir.addCursorMove(T.dragStart, T.dragEnd, cA4.cx, cA4.cy, cA17.cx, cA17.cy);
+      dir.addSfx(T.dragEnd, 'real/mouse-click', 0.46);
+
+      dir.addCursorMove(9.1, 9.75, cA17.cx, cA17.cy, findBtn.cx, findBtn.cy);
+      dir.addClick(T.findClick, findBtn.cx, findBtn.cy, { sfx: 'real/mouse-click', vol: 0.55 });
+      dir.addCursorMove(10.6, 12.05, findBtn.cx, findBtn.cy, goToSpecPt.cx, goToSpecPt.cy);
+      dir.addClick(T.goToSpecClick, goToSpecPt.cx, goToSpecPt.cy, { sfx: 'real/mouse-click', vol: 0.55 });
+      dir.addSfx(T.dialogOpen, 'real/newspaper-flip', 0.34);
+
+      // Beat 2: Dialog Go To Special -> Click Blanks -> Click OK -> All blanks highlighted!
+      dir.addCursorMove(12.8, 13.95, goToSpecPt.cx, goToSpecPt.cy, blanksPt.cx, blanksPt.cy);
+      dir.addClick(T.blanksClick, blanksPt.cx, blanksPt.cy, { sfx: 'real/mouse-click', vol: 0.55 });
+      dir.addCursorMove(14.55, 15.18, blanksPt.cx, blanksPt.cy, okPt.cx, okPt.cy);
+      dir.addClick(T.okClick, okPt.cx, okPt.cy, { sfx: 'real/key-press', vol: 0.56 });
+      dir.addSuccessSfx(T.blanksSelected + 0.08, { sfx: 'real/soft-confirm', vol: 0.38 });
+
+      // Beat 3: Click Delete -> Click Delete Sheet Rows -> Instant clean collapse!
+      dir.addCursorMove(18.4, 19.25, okPt.cx, okPt.cy, deleteBtn.cx, deleteBtn.cy);
+      dir.addClick(T.deleteClick, deleteBtn.cx, deleteBtn.cy, { sfx: 'real/mouse-click', vol: 0.55 });
+      dir.addCursorMove(20.1, 21.45, deleteBtn.cx, deleteBtn.cy, delRowsPt.cx, delRowsPt.cy);
+      dir.addClick(T.deleteRowsClick, delRowsPt.cx, delRowsPt.cy, { sfx: 'real/key-press', vol: 0.58 });
+      dir.addSuccessSfx(T.cleanedFinal + 0.12, { sfx: 'real/soft-confirm', vol: 0.50 });
+
+      // 4. Instruction Step Banners (Zero-Skip! Outside Camera Zoom)
+      dir.addBanner(0.05, 5.70, 'Hapus <span class="hl">ratusan baris kosong serentak</span> tanpa klik satu-satu!');
+      dir.addBanner(5.75, 12.35, '1. Blok data → <span class="hl">Find &amp; Select</span> → <span class="hl">Go To Special...</span>');
+      dir.addBanner(12.40, 18.30, '2. Pilih <span class="hl">Blanks</span> → klik <span class="hl">OK</span> (semua baris kosong tersorot)');
+      dir.addBanner(18.35, 23.70, '3. Klik <span class="hl">Delete</span> → <span class="hl">Delete Sheet Rows</span> → Langsung Rapi!');
+      dir.addBanner(23.75, SCENE_DUR, '🔖 <span class="hl">SAVE</span> buat besok · komen <span class="hl">"MAU"</span> buat file latihannya!');
+
+      dir.commitSfx();
+
+      const elSheetBar = document.querySelector('.xl-sheet-bar');
+
+      function paintHeaders() {
+        const hdrs = ['Kode Order', 'Nama Barang', 'Cabang', 'Qty', 'Status'];
+        hdrs.forEach((h, c) => {
+          xl.setCell(c, 3, h, { bg: '#107C41', color: '#FFFFFF', bold: true, align: c === 1 ? 'left' : 'center' });
+        });
+      }
+
+      function clearGridRows() {
+        for (let r = 4; r <= 20; r++) {
+          for (let c = 0; c < 5; c++) {
+            xl.setCell(c, r, '', { bg: '#FFFFFF' });
+          }
+        }
+      }
+
+      function renderFrame(t) {
+        paintHeaders();
+        clearGridRows();
+
+        const isTeaserClean = t >= T.teaserClean && t < T.resetMessy;
+        const isFinalClean = t >= T.cleanedFinal;
+        const showClean = isTeaserClean || isFinalClean;
+        const blanksActive = t >= T.blanksSelected && t < T.cleanedFinal;
+
+        if (showClean) {
+          const flashProg = isTeaserClean
+            ? 1 - E.prog(t, T.teaserClean, T.teaserClean + 0.75)
+            : 1 - E.prog(t, T.cleanedFinal, T.cleanedFinal + 0.85);
+          const rowBg = flashProg > 0.05 ? '#ECFDF5' : '#FFFFFF';
+          CLEAN_ROWS.forEach((item, idx) => {
+            const r = 4 + idx;
+            xl.setCell(0, r, item.code, { align: 'center', mono: true, bold: true, bg: rowBg, color: '#0F172A' });
+            xl.setCell(1, r, item.name, { bg: rowBg, color: '#0F172A' });
+            xl.setCell(2, r, item.branch, { align: 'center', bg: rowBg, color: '#334155' });
+            xl.setCell(3, r, String(item.qty), { align: 'center', mono: true, bold: true, bg: rowBg });
+            const isSent = item.status === 'Terkirim';
+            xl.setCell(4, r, item.status, {
+              align: 'center', bold: true,
+              bg: isSent ? '#DCFCE7' : '#FEF9C3',
+              color: isSent ? '#15803D' : '#A16207',
+            });
+          });
+        } else {
+          MESSY_ROWS.forEach((item, idx) => {
+            const r = 4 + idx;
+            if (!item) {
+              // Blank row styling: subtle red tint before selection, vivid blue-green selection highlight after OK!
+              const bgA = blanksActive ? '#BBF7D0' : '#FEF2F2';
+              const bgRest = blanksActive ? '#DCFCE7' : '#FEF2F2';
+              const label = blanksActive
+                ? '<span class="blank-pill" style="background:#107C41;color:#FFF">✓ TERPILIH</span>'
+                : '<span class="blank-pill" style="color:#EF4444">(kosong)</span>';
+              xl.setCell(0, r, label, { align: 'center', bg: bgA });
+              for (let c = 1; c < 5; c++) {
+                xl.setCell(c, r, '', { bg: bgRest });
+              }
+            } else {
+              xl.setCell(0, r, item.code, { align: 'center', mono: true, bold: true, bg: '#FFFFFF', color: '#0F172A' });
+              xl.setCell(1, r, item.name, { bg: '#FFFFFF', color: '#0F172A' });
+              xl.setCell(2, r, item.branch, { align: 'center', bg: '#FFFFFF', color: '#334155' });
+              xl.setCell(3, r, String(item.qty), { align: 'center', mono: true, bold: true, bg: '#FFFFFF' });
+              const isSent = item.status === 'Terkirim';
+              xl.setCell(4, r, item.status, {
+                align: 'center', bold: true,
+                bg: isSent ? '#DCFCE7' : '#FEF9C3',
+                color: isSent ? '#15803D' : '#A16207',
+              });
+            }
+          });
+        }
+
+        // Proof badge on clean states
+        const badgeOp = isTeaserClean
+          ? Math.min(E.easeOutCubic(E.prog(t, T.teaserClean + 0.08, T.teaserClean + 0.35)), 1 - E.prog(t, T.resetMessy - 0.25, T.resetMessy))
+          : (isFinalClean && t < T.ctaStart
+              ? E.easeOutCubic(E.prog(t, T.cleanedFinal + 0.08, T.cleanedFinal + 0.35))
+              : 0);
+        rapiBadge.style.opacity = badgeOp.toFixed(3);
+
+        // Ribbon button highlights
+        xl.setRibbonBtnLit('xl-btn-find', t >= T.findClick && t < T.dialogOpen);
+        xl.setRibbonBtnLit('xl-btn-delete', t >= T.deleteClick && t < T.cleanedFinal);
+
+        // Column A selection box (during drag & until Blanks splits selection)
+        if (t >= T.dragStart && t < T.dragEnd) {
+          const dragRow = Math.min(17, 4 + Math.floor(E.prog(t, T.dragStart, T.dragEnd) * 14));
+          xl.setActiveCell(0, 4, 'ORD-101', false);
+          xl.setSelectionRange(0, 4, 0, dragRow, true);
+        } else if (t >= T.dragEnd && t < T.blanksSelected) {
+          xl.setActiveCell(0, 4, 'ORD-101', false);
+          xl.setSelectionRange(0, 4, 0, 17, true);
+        } else {
+          xl.setSelectionRange(0, 0, 0, 0, false);
+          xl.setActiveCell(0, 1, '', false);
+        }
+
+        // ZERO-SKIP Authentic Excel Dropdowns (Find & Select L1, then Delete L1)
+        if (t >= T.findClick && t < T.dialogOpen) {
+          const op = E.easeOutCubic(E.prog(t, T.findClick, T.findClick + 0.14));
+          xl.menus.showCascade({
+            visible: true,
+            anchorX: findMenuAnchorX,
+            anchorY: findMenuAnchorY,
+            menu1: xl.menus.EXCEL_MENUS.findAndSelect,
+            activeL1: t >= T.findHoverSpec ? 'goToSpec' : '',
+            showL2: false,
+            opacityL1: op.toFixed(3),
+          });
+        } else if (t >= T.deleteClick && t < T.cleanedFinal) {
+          const op = E.easeOutCubic(E.prog(t, T.deleteClick, T.deleteClick + 0.14));
+          xl.menus.showCascade({
+            visible: true,
+            anchorX: delMenuAnchorX,
+            anchorY: delMenuAnchorY,
+            menu1: xl.menus.EXCEL_MENUS.deleteMenu,
+            activeL1: t >= T.deleteHoverRows ? 'deleteRows' : '',
+            showL2: false,
+            opacityL1: op.toFixed(3),
+          });
+        } else {
+          xl.menus.showCascade({ visible: false });
+        }
+
+        // Native Excel "Go To Special" Dialog (12.40s -> 15.48s)
+        if (t >= T.dialogOpen && t < T.blanksSelected) {
+          const op = Math.min(
+            E.easeOutCubic(E.prog(t, T.dialogOpen, T.dialogOpen + 0.16)),
+            1 - E.prog(t, T.okClick + 0.06, T.blanksSelected)
+          );
+          xl.showDialog({
+            visible: true,
+            opacity: op.toFixed(3),
+            title: 'Go To Special',
+            bodyHtml: buildGoToSpecialHtml(t >= T.blanksClick, t >= T.okClick),
+          });
+        } else {
+          xl.showDialog({ visible: false });
+        }
+
+        if (elSheetBar) {
+          elSheetBar.classList.toggle('pulse-tabs', t >= T.ctaStart + 0.3);
+        }
+
+        dir.update(t);
+      }
+
+      window.renderFrame = renderFrame;
+      window.SCENE_DURATION = SCENE_DUR;
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>
