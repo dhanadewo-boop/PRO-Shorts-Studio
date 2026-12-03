@@ -33,6 +33,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, STUDIO_ROOT } from '../engine/config.mjs';
+import { generateEdgeTtsMp3, resolveEdgeProfile } from '../engine/edge-tts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -43,6 +44,7 @@ const KEY_FILE = path.join(STUDIO_ROOT, 'elevenlabs-key.local.json');
 function parseArgs(argv) {
   const opts = {
     ep: '',
+    engine: 'elevenlabs',
     run: false,
     force: false,
     only: '',
@@ -51,18 +53,23 @@ function parseArgs(argv) {
     voice: '',
     voiceId: '',
     modelId: '',
+    rate: '',
+    studioEq: true,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--ep') opts.ep = path.resolve(argv[++i] || '');
+    else if (a === '--engine') opts.engine = String(argv[++i] || 'elevenlabs').trim().toLowerCase();
     else if (a === '--run') opts.run = true;
     else if (a === '--force') opts.force = true;
     else if (a === '--only') opts.only = String(argv[++i] || '').trim();
     else if (a === '--skip-align') opts.skipAlign = true;
     else if (a === '--trim-only') opts.trimOnly = true;
-    else if (a === '--voice') opts.voice = String(argv[++i] || '').trim().toLowerCase();
+    else if (a === '--voice') opts.voice = String(argv[++i] || '').trim();
     else if (a === '--voice-id') opts.voiceId = String(argv[++i] || '').trim();
     else if (a === '--model-id') opts.modelId = String(argv[++i] || '').trim();
+    else if (a === '--rate') opts.rate = String(argv[++i] || '').trim();
+    else if (a === '--no-studio-eq') opts.studioEq = false;
   }
   return opts;
 }
@@ -234,7 +241,7 @@ function collectChapterScripts(epDir) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.ep) {
-    console.error('Usage: node tools/gen-reel-vo.mjs --ep <episode-dir> [--run] [--only <id>] [--force] [--trim-only]');
+    console.error('Usage: node tools/gen-reel-vo.mjs --ep <episode-dir> [--engine edge|elevenlabs] [--voice ryan-uk|alistair] [--rate +12%] [--run] [--only <id>] [--force] [--trim-only]');
     process.exit(1);
   }
 
@@ -267,7 +274,10 @@ async function main() {
     return;
   }
 
-  // Mode 2: ElevenLabs API generation from vo-scripts/*.txt
+  // Mode 2: TTS generation from vo-scripts/*.txt (ElevenLabs OR standalone Edge TTS)
+  const useEdge = opts.engine === 'edge' || opts.engine === 'edge-tts' || opts.engine === 'msedge';
+  const edgeProfile = useEdge ? resolveEdgeProfile(opts.voice || 'ryan-uk', { rate: opts.rate, studioEq: opts.studioEq }) : null;
+
   let chapters = collectChapterScripts(opts.ep);
   if (opts.only) {
     chapters = chapters.filter((c) => c.id.includes(opts.only));
@@ -280,7 +290,10 @@ async function main() {
   let totalRaw = 0;
   let totalClean = 0;
   let billableClean = 0;
-  console.log(`\n=== ELEVENLABS CREDIT & SANITIZER REPORT (${opts.run ? 'LIVE RUN' : 'DRY-RUN — 0 CREDITS SPENT'}) ===`);
+  const engineBanner = useEdge
+    ? `STANDALONE EDGE TTS (${edgeProfile.voice} · rate=${edgeProfile.rate}${edgeProfile.atempo !== 1 ? ` · atempo=${edgeProfile.atempo}x` : ''} · StudioEQ=${edgeProfile.studioEq ? 'ON' : 'OFF'} · Rp 0)`
+    : 'ELEVENLABS CREDIT & SANITIZER REPORT';
+  console.log(`\n=== ${engineBanner} (${opts.run ? 'LIVE RUN' : 'DRY-RUN'}) ===`);
   for (const ch of chapters) {
     const mp3Path = path.join(voDir, `${ch.id}.mp3`);
     const exists = fs.existsSync(mp3Path) && fs.statSync(mp3Path).size > 4000;
@@ -295,21 +308,28 @@ async function main() {
   }
   console.log(`--------------------------------------------------------------------------`);
   console.log(`  Total raw: ${totalRaw} | Cleaned: ${totalClean} | Saved by sanitizer: ${totalRaw - totalClean} chars`);
-  console.log(`  Estimated ElevenLabs credits to spend NOW: ${billableClean} chars\n`);
+  console.log(
+    useEdge
+      ? `  Characters to synthesize via Standalone Edge TTS NOW: ${billableClean} chars (0 ElevenLabs credits)\n`
+      : `  Estimated ElevenLabs credits to spend NOW: ${billableClean} chars\n`
+  );
 
   if (!opts.run) {
     console.log(`[GenVO] Dry-run complete. Review the count above, then re-run with --run to generate.`);
     return;
   }
 
-  const cfg = loadElevenLabsConfig(opts.voice);
-  if (opts.voiceId) cfg.voiceId = opts.voiceId;
-  if (opts.modelId) cfg.modelId = opts.modelId;
-  if (!cfg.apiKey) {
-    throw new Error(`Missing ElevenLabs API key. Create ${KEY_FILE} with {"apiKey":"sk_...","voices":{"alistair":{"voiceId":"..."},"mahaputra":{"voiceId":"..."}}} or set ELEVENLABS_API_KEY.`);
-  }
-  if (!cfg.voiceId) {
-    throw new Error(`Missing ElevenLabs voiceId for profile "${cfg.voiceProfile}" in ${KEY_FILE} (or pass --voice-id).`);
+  let cfg = null;
+  if (!useEdge) {
+    cfg = loadElevenLabsConfig(opts.voice.toLowerCase());
+    if (opts.voiceId) cfg.voiceId = opts.voiceId;
+    if (opts.modelId) cfg.modelId = opts.modelId;
+    if (!cfg.apiKey) {
+      throw new Error(`Missing ElevenLabs API key. Create ${KEY_FILE} with {"apiKey":"sk_...","voices":{"alistair":{"voiceId":"..."},"mahaputra":{"voiceId":"..."}}} or set ELEVENLABS_API_KEY.`);
+    }
+    if (!cfg.voiceId) {
+      throw new Error(`Missing ElevenLabs voiceId for profile "${cfg.voiceProfile}" in ${KEY_FILE} (or pass --voice-id).`);
+    }
   }
 
   for (const ch of chapters) {
@@ -318,8 +338,13 @@ async function main() {
     if (exists && !opts.force) {
       console.log(`[GenVO] Skip existing ${ch.id}.mp3`);
     } else {
-      console.log(`[GenVO] Generating ${ch.id}.mp3 (${ch.clean.length} chars)...`);
-      await generateElevenLabsMp3(ch.clean, mp3Path, cfg);
+      console.log(`[GenVO] Generating ${ch.id}.mp3 (${ch.clean.length} chars) via ${useEdge ? `Edge TTS (${edgeProfile.voice})` : 'ElevenLabs'}...`);
+      if (useEdge) {
+        const res = await generateEdgeTtsMp3(ch.clean, mp3Path, edgeProfile);
+        console.log(`  [EDGE] ${ch.id}.mp3 synthesized (${res.chunks} chunk${res.chunks > 1 ? 's' : ''}, StudioEQ=${res.studioEq ? 'ON' : 'OFF'})`);
+      } else {
+        await generateElevenLabsMp3(ch.clean, mp3Path, cfg);
+      }
       const tr = trimAudioSilence(mp3Path);
       console.log(
         tr.changed

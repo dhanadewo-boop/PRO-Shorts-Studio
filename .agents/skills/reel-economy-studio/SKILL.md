@@ -40,30 +40,31 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
 9. **3 Structural Upgrades Mandatory for Ep 02+ (From Ep 01 Ask Studio Audit, 2 Dec 2026 — AVD 7:53 / 49.6%, Browse CTR 4.04% vs Suggested CTR 1.54%):**
    - **Tighten Post-Hook Bridge (`1:00–2:00` anti-drop):** Ep 01 dropped `100% → 60%` when pivoting straight from the `$1 trade` cold open into broad 1920s historical context. **Rule:** Immediately after the 60–75s Cold Open, spend **45–60s directly on the core mystery / stakes / mechanism** before zooming out into broader historical background.
    - **Hard Act-Reset at the ~5:30–6:00 Turning Point (`6:00` anti-drop):** Ep 01 stepped down `60% → 44%` (`5:54–7:01`) at the shift from bubble buildup into the crash. **Rule:** Insert an unmistakable **pattern interrupt** when shifting from setup to crisis—brief audio/BGM drop + impact hit + dramatic full-screen Date/Title card + faster pacing / fresh animation style.
-   - **Suggested-First Thumbnail Clarity (`168×94px` mobile sidebar):** Because Suggested delivers ~75–80% of early impressions, every thumbnail MUST use **1 clear human/object focal point + extreme contrast + max 2–3 words or 1 bold numeric contrast** (like `$48 ↓ $1`), never abstract/text-only designs.
-   - **Locked Next Episode (Teased in Ep 01 Outro):** **Ep 02 = March 1933 — The National Bank Holiday** (*"the week every bank in America shut its doors, and the bold plan that opened them again"*), target publish **Sunday 13 Dec 2026, 21:00 WIB** (after observing Ep 01 clean organic data through day 5–7).
+   - **Suggested-First Thumbnail Clarity (`168×94px` mobile sidebar) & New-Channel Single-Thumbnail Rule (Update 3 Des 2026):** Because Suggested delivers ~75–80% of early impressions, every thumbnail MUST use **1 clear human/object focal point + extreme contrast + max 2–3 words or 1 bold numeric contrast** (like `$48 ↓ $1`), never abstract/text-only designs. **New-Channel Rule (<1,000 subs / <2,000 impressions):** **NEVER run 3-way A/B Test & Compare** on low impressions (splits seed traffic and wastes ~67% of impressions on weaker variants). Lock **1 strongest Squint-Test-passing thumbnail** at launch; if 72h CTR stays `<4%`, perform a clean **1-to-1 hard swap** instead.
+   - **Blue-Ocean Topic & Competition Gate (Update 3 Des 2026 — Ep 02 Unlocked):** Ep 02 (`March 1933 — National Bank Holiday`) was **unlocked/paused** after YouTube competition research showed 5+ near-identical documentaries (*"The Week Every Bank in America Closed"*). **Mandatory Rule for Ep 02+:** Before writing a single word of script, run a **YouTube Competition Check** to avoid Red-Ocean textbook topics already saturated by identical titles. Prioritize **high-intrigue, lower-saturation financial history / heists / panics** with a clear human protagonist, bold visual/numeric contrast for thumbnail, and strong modern relevance. Target Ep 02 publish: **Sunday 13 Dec 2026, 21:00 WIB** (ahead of the **25 Dec 2026** Kill/Scale Gate).
 
 ---
 
 ## End-to-End 7-Stage Pipeline
 
-### Stage 1: Brainstorm, Script & Fact-Check (Shared Workspace)
-- Pick an evergreen, high-intrigue Tier-1 economic/financial history topic (anti-duplicate).
-- Structure: **Cold Open (60–75s)** + **8–10 Chapters** (~14,000–16,000 chars, 15–17 min) + **5 Musical Acts**.
+### Stage 1: Brainstorm, Blue-Ocean Competition Check, Packaging-First & Fact-Check (Shared Workspace)
+- **Blue-Ocean Competition Gate (MANDATORY before scripting):** Search YouTube first for every candidate topic; reject Red-Ocean topics that already have 5+ documentary videos with near-identical titles unless we have a genuinely distinct, high-curiosity angle.
+- **Packaging-First:** Validate **Title + 1 Thumbnail concept** (passing `168×94px` Squint Test with strong human/numeric contrast) BEFORE finalizing the full script.
+- Structure: **Cold Open (60–75s)** + **45–60s Post-Hook Bridge** + **8–10 Chapters** (~14,000–16,000 chars, 15–17 min) + **Hard Act-Reset at ~5:30–6:00** + **5 Musical Acts**.
 - **Fact-Check EVERY statistic, date, name, and direct quote BEFORE generating VO**, logging real authoritative source URLs (`Federal Reserve History`, `Library of Congress`, `SEC Historical Society`, academic papers, books) for the final Publish Pack.
 - Save cleaned per-chapter scripts into `channels/reel-economy/<slug>/vo-scripts/00_cold_open.txt` .. `10_*.txt`.
 
-### Stage 2: ElevenLabs API VO + Credit Guard + Silence Trim + Per-Chapter Align
-- Local API config (gitignored): `elevenlabs-key.local.json` (`{ "apiKey": "sk_...", "voiceId": "...", "modelId": "eleven_multilingual_v2", "voiceSettings": { "stability": 0.50, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": true } }`).
-- **ALWAYS dry-run first (0 credits spent)** to inspect sanitized character count & savings:
-  ```powershell
-  node tools/gen-reel-vo.mjs --ep channels/reel-economy/<slug>
-  ```
-- After user confirms credit count, execute:
-  ```powershell
-  node tools/gen-reel-vo.mjs --ep channels/reel-economy/<slug> --run
-  ```
-  - Automatically strips markdown/stage cues (`[PAUSE]`, `# Headers`, etc.), skips existing MP3s (`--skip-existing`), trims ElevenLabs leading/trailing dead silence (`silencedetect` keeping `0.02s` lead / `0.06s` trail), and runs `engine/align.py` per chapter into `vo-align/<chapter>.json`.
+### Stage 2: VO Generation (Standalone Edge TTS Rp 0 OR ElevenLabs API) + Silence Trim + Per-Chapter Align
+- **Engine 1 — Standalone Edge TTS (`--engine edge`, Rp 0, mandiri via `engine/edge-tts.mjs` + `msedge-tts`, 0% ketergantungan MPT):**
+  - Default profil pemenang sampling: **`ryan-uk` (`en-GB-RyanNeural`, `rate=+12%`, auto-chunk ~850 char, retry 3×, Broadcast Studio EQ `-15 LUFS`)**.
+  - Dry-run & eksekusi:
+    ```powershell
+    node tools/gen-reel-vo.mjs --ep channels/reel-economy/<slug> --engine edge --voice ryan-uk
+    node tools/gen-reel-vo.mjs --ep channels/reel-economy/<slug> --engine edge --voice ryan-uk --run
+    ```
+- **Engine 2 — ElevenLabs API (`--engine elevenlabs`, default lama):**
+  - Local API config (gitignored): `elevenlabs-key.local.json`. **ALWAYS dry-run first (0 credits spent)**, lalu `--run` setelah ACC user.
+  - Both engines automatically strip markdown/stage cues, skip existing MP3s, trim leading/trailing silence, and run `engine/align.py` per chapter into `vo-align/<chapter>.json`.
 - If user uploaded MP3s manually into `vo/`, run:
   ```powershell
   node tools/gen-reel-vo.mjs --ep channels/reel-economy/<slug> --trim-only

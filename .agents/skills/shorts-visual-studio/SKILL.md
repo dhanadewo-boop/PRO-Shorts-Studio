@@ -2,7 +2,7 @@
 name: shorts-visual-studio
 description: >-
   Workflow produksi video pendek vertikal (Facebook Reels, 9:16) khusus channel
-  Solo Builder (Dhana) v0.6.2: Tutorial Admin Kantor Praktis (Excel, Word,
+  Solo Builder (Dhana) v0.6.3: Tutorial Admin Kantor Praktis (Excel, Word,
   PowerPoint/PPT, & PDF) 100% Motion Graphic HTML Full-Screen Office 9:16
   deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip Beginner-Proof
   (tampilan menu dropdown & flyout asli Office, 3 Gerbang ACC Hard Stop), VO
@@ -12,9 +12,9 @@ description: >-
   video pendek di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.2` — Zero-Skip Beginner-Proof, Akurasi Menu Office Asli & 3 Gerbang ACC)
+# Shorts Visual Studio — Living Workflow (`v0.6.3` — Zero-Skip Beginner-Proof, Ketat ≤26 Detik & Hook-First Caption)
 
-> **Status:** Aktif `v0.6.2` (1 Des 2026). **Fokus 100% berbagi ilmu admin kantoran tradisional (Excel, Word, PPT, PDF) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
+> **Status:** Aktif `v0.6.3` (3 Des 2026). **Fokus 100% berbagi ilmu admin kantoran tradisional (Excel, Word, PPT, PDF) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -47,7 +47,7 @@ description: >-
 * **Platform Aktif:** **Facebook Reels (`FB Pribadi Dhana`)** — fokus 100% di 1 platform dulu (TikTok ditunda sampai user siap).
 * **Standar Penomoran Folder Episode:** **`channels/solo-builder/video-<NN>-<slug>/`** (melanjutkan `episode-log.md`).
 * **Aturan Frekuensi Keras (Anti-Kanibalisasi):** Maksimal **1 video per hari** (rekomendasi sehat: **4–5×/minggu** atau 1×/hari bila kualitas tetap terjaga). **DILARANG KERAS upload 2× dalam 1 hari.**
-* **Durasi Target (Utamakan Kejelasan Pemula):** **21–26 detik** untuk trik 1 shortcut sederhana (`Ctrl + E`); **28–45 detik** untuk tutorial bertahap / mini-template yang melibatkan rumus & sub-menu bertingkat. **JANGAN korbankan detail langkah demi memaksa durasi pendek!**
+* **Durasi Target & Aturan 1 Reel = 1 Trik (Audit V42 — 3 Des 2026):** **WAJIB 20–26 detik** (batas keras **≤ 30 detik**). **1 Reel = 1 Trik / 1 Fitur Inti** — dilarang menggabungkan 2 fitur sekaligus (mis. `=IF` + `Conditional Formatting`) dalam 1 video; pecah jadi 2 episode terpisah agar tetap *Zero-Skip Beginner-Proof* tanpa membunuh retensi. *(Data V42: AVD 5,94s rekor tertinggi channel, tapi durasi 40s menjatuhkan retensi ke 14,9%.)*
 * **0% Beban Footage (100% Motion Graphic HTML):** Tidak perlu kamera HP dan tidak perlu OBS (B-Roll `0–3s` bersifat opsional sesuai keinginan user per episode).
 * **Data Privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`production-spec.md` §3.5) atau nama/angka fiktif umum.
 
@@ -77,7 +77,7 @@ description: >-
 1. **Full-Screen Edge-to-Edge Office UI:** Excel (`#107C41`, tab `Latihan | Jawaban | Langkah`), Word (`#185ABD`, Ruler Tab Stop & kertas A4), PowerPoint (`#C43E1C`, Slide Strip & Smart Guides), PDF (`#DC2626`).
 2. **Menu Bertingkat Asli (`office-menus.js`):** Cascading Dropdown Level 1 + Flyout Level 2 + Dialog Popup asli Office.
 3. **Auto-Zoom + Auto-SFX Visual (`office-core.js`):** Kamera zoom halus ke sel/menu yang aktif, Banner Instruksi Langkah diam di zona aman bawah, dan seluruh aksi visual (klik, ketukan ketik, Enter, drag, buka menu, sukses) otomatis terekspor ke `<video>.sfx.json` oleh `render.mjs` dan otomatis dimuat oleh `finish.mjs`.
-4. **Urutan Cerita "Result First → Langkah Detail Tanpa Lompat → Live Proof → CTA Save & Komen MAU".**
+4. **Urutan Cerita "Result / Before→After Instan (0–3s) → Langkah Detail Tanpa Lompat → Live Proof → CTA Save & Komen MAU":** Hook Overlay teks besar di `project.json` **WAJIB terisi** (dilarang `"hook": ""`) dan perubahan visual *Before → After* wajib sudah terlihat sebelum detik `3.0`.
 
 ## Alur Produksi (`v0.6.2`) — WAJIB 3 GERBANG ACC USER (HARD STOP)
 
@@ -125,9 +125,9 @@ description: >-
    * User paste link produk final `lynk.id/dhana_mulya/...` ke kotak **3.** lalu klik **Simpan ke Publish Pack** (otomatis memperbarui `publish-pack.md` termasuk blok Pesan DM), lalu cukup bilang **`"push notion"`** ke agent! *(User juga tetap boleh mengirim link langsung lewat chat bila mau.)*
 3. **Standar Funnel Komentar → DM FB Reels (WAJIB — DILARANG menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik Komentar!):**
    * **Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN bocorkan langkah rumus di caption):**
-     * Baris 1: Pancingan langsung komen kata kunci pemicu — variasikan antar episode antara **`"MAU"`**, **`"LATIHAN"`**, atau **`"TEMPLATE"`** (harus selaras dengan CTA video & Pinned Comment).
-     * Baris 2: 1 kalimat manfaat kerja praktis di PC kantor.
-     * Baris 3: CTA Follow singkat + maksimal 5 hashtag inti.
+     * **Baris 1 (WAJIB Hook Pain-Point / Hasil Nyata):** 1 kalimat singkat masalah meja kerja + hasil instan yang langsung terbaca di feed FB (dilarang membuka baris ke-1 dengan *"Ketik MAU/TEMPLATE..."* agar tidak terasa seperti iklan/bot).
+     * **Baris 2 (CTA File Latihan):** Ajakan komen kata kunci pemicu — variasikan antar episode antara **`"MAU"`**, **`"LATIHAN"`**, atau **`"TEMPLATE"`** (harus selaras dengan CTA video & Pinned Comment).
+     * **Baris 3:** CTA Follow singkat + maksimal 5 hashtag inti.
    * **Pinned Comment FB Reels (TANPA LINK):** Hanya berisi ajakan komen kata kunci pemicu (`"MAU"` / `"LATIHAN"` / `"TEMPLATE"`) supaya file dikirim lewat DM + pancingan request topik.
    * **Balasan Publik Komentar (TANPA LINK):** Saat penonton mulai komen, balas publik secara singkat & natural — misal `"Silakan kak, file sudah saya kirim lewat DM ya! 🙌"` atau `"Paket filenya sudah dikirim ke DM ya kak! 🙌"` (menjaga engagement & aman dari filter spam FB).
    * **Pesan DM (BERISI LINK `lynk.id/dhana_mulya/...` — Template Seragam Semua Episode, hanya link yang berbeda):**
@@ -161,3 +161,4 @@ description: >-
 * **v0.1–v0.5 (2026-11-19 – 2026-11-30):** Workflow awal HTML deterministik dark-mode, Mode B B-roll, anti-duplikat, alignment & finishing lokal.
 * **v0.6–v0.6.1 (2026-12-01):** Pivot ke Tutorial Admin Kantor Tradisional (Excel, Word, PPT, PDF) di Facebook Reels, Full-Screen Office `9:16`, Auto-SFX Visual, Auto-Sync GDrive → Lynk.id → Notion HP.
 * **v0.6.2 (2026-12-01):** **Standar Zero-Skip Beginner-Proof & 3 Gerbang ACC Hard Stop:** melarang keras melompati sub-menu Office atau mengeksekusi VO/render tanpa ACC user; mewajibkan **Tabel Jalur Klik Asli** di GATE 1, **screenshot preview setiap dropdown/flyout/dialog** di GATE 2, pergantian kursor Cross `╋` ↔ Panah `↖` akurat, modul menu bertingkat asli `office-menus.js`, serta opsi `NoBGM` untuk Audio Trending FB `6–10%`.
+* **v0.6.3 (2026-12-03):** **Audit Retensi V42 (40s → 14,9% retensi meski AVD 5,94s rekor tertinggi):** kunci keras **1 Reel = 1 Trik / 1 Fitur Inti** di durasi **20–26 detik** (maks keras **≤ 30 detik**, pecah topik 2 fitur jadi 2 episode), wajibkan **Hook Overlay teks besar + Before→After di 0–3s** (larang `"hook": ""`), serta balik urutan Caption FB agar **Baris 1 = Hook Pain-Point/Hasil** dan **Baris 2 = CTA komen `"MAU"`/`"TEMPLATE"`**.
