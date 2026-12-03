@@ -112,18 +112,18 @@
 
           <!-- Ribbon Tabs -->
           <div class="xl-ribbon-tabs">
-            <div class="xl-tab-item">File</div>
-            <div class="xl-tab-item active">Home</div>
-            <div class="xl-tab-item">Insert</div>
-            <div class="xl-tab-item">Page Layout</div>
-            <div class="xl-tab-item">Formulas</div>
-            <div class="xl-tab-item">Data</div>
-            <div class="xl-tab-item">Review</div>
-            <div class="xl-tab-item">View</div>
+            <div class="xl-tab-item" id="xl-tab-file">File</div>
+            <div class="xl-tab-item active" id="xl-tab-home">Home</div>
+            <div class="xl-tab-item" id="xl-tab-insert">Insert</div>
+            <div class="xl-tab-item" id="xl-tab-pagelayout">Page Layout</div>
+            <div class="xl-tab-item" id="xl-tab-formulas">Formulas</div>
+            <div class="xl-tab-item" id="xl-tab-data">Data</div>
+            <div class="xl-tab-item" id="xl-tab-review">Review</div>
+            <div class="xl-tab-item" id="xl-tab-view">View</div>
           </div>
 
-          <!-- Ribbon Home Toolbar -->
-          <div class="xl-ribbon-bar">
+          <!-- Ribbon Toolbar (supports Home & Data tab switching) -->
+          <div class="xl-ribbon-bar" id="xl-ribbon-bar">
             <div class="xl-rib-group">
               <div class="xl-rib-controls">
                 <div class="xl-btn-big"><span style="font-size:26px">📋</span><span>Paste</span></div>
@@ -243,6 +243,58 @@
     const elBtnCf = document.getElementById('xl-btn-cf');
     const elBtnDelete = document.getElementById('xl-btn-delete');
     const elBtnFind = document.getElementById('xl-btn-find');
+    const elRibbonBar = document.getElementById('xl-ribbon-bar');
+    const homeRibbonHtml = elRibbonBar ? elRibbonBar.innerHTML : '';
+    const dataRibbonHtml = `
+      <div class="xl-rib-group">
+        <div class="xl-rib-controls">
+          <div class="xl-btn-big" id="xl-btn-getdata"><span style="font-size:24px">🗄️</span><span>Get<br/>Data ▾</span></div>
+          <div class="xl-btn-big" id="xl-btn-refresh"><span style="font-size:24px">🔄</span><span>Refresh<br/>All</span></div>
+        </div>
+        <div class="xl-rib-label">Get &amp; Transform</div>
+      </div>
+      <div class="xl-rib-group">
+        <div class="xl-rib-controls">
+          <div class="xl-btn-big" id="xl-btn-dsort"><span style="font-size:24px">⇅</span><span>Sort</span></div>
+          <div class="xl-btn-big" id="xl-btn-dfilter"><span style="font-size:24px">🔽</span><span>Filter</span></div>
+        </div>
+        <div class="xl-rib-label">Sort &amp; Filter</div>
+      </div>
+      <div class="xl-rib-group">
+        <div class="xl-rib-controls">
+          <div class="xl-btn-big" id="xl-btn-t2c"><span style="font-size:24px">📑</span><span>Text to<br/>Columns</span></div>
+          <div class="xl-btn-big" id="xl-btn-flash"><span style="font-size:24px">⚡</span><span>Flash<br/>Fill</span></div>
+          <div class="xl-btn-big" id="xl-btn-dedup"><span style="font-size:24px">🧹</span><span>Remove<br/>Duplicates</span></div>
+          <div class="xl-btn-big" id="xl-btn-dv">
+            <span style="font-size:23px; display:inline-flex; align-items:center; gap:2px;"><b style="color:#107C41;">✓</b><b style="color:#DC2626;">⊘</b></span>
+            <span>Data<br/>Validation ▾</span>
+          </div>
+        </div>
+        <div class="xl-rib-label">Data Tools</div>
+      </div>
+    `;
+    let currentRibbonTab = 'Home';
+
+    function setRibbonTab(tabName) {
+      const target = String(tabName || 'Home');
+      if (target === currentRibbonTab) return;
+      currentRibbonTab = target;
+      root.querySelectorAll('.xl-tab-item').forEach((el) => {
+        el.classList.toggle('active', el.textContent.trim().toLowerCase() === target.toLowerCase());
+      });
+      if (elRibbonBar) {
+        elRibbonBar.innerHTML = target.toLowerCase() === 'data' ? dataRibbonHtml : homeRibbonHtml;
+      }
+    }
+
+    function getTabCenter(tabName) {
+      const id = `xl-tab-${String(tabName || 'home').toLowerCase().replace(/\s+/g, '')}`;
+      const el = document.getElementById(id);
+      if (!el) return { cx: 430, cy: 84 };
+      const r = el.getBoundingClientRect();
+      return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+    }
+
     const xlAppEl = root.querySelector('.xl-app');
     const menus = global.OfficeMenus ? global.OfficeMenus.mountMenuSystem(xlAppEl) : null;
 
@@ -378,6 +430,8 @@
       setRibbonBtnLit,
       getRibbonBtnCenter,
       getRibbonCfCenter,
+      setRibbonTab,
+      getTabCenter,
       menus,
     };
   }

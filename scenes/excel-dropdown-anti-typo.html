@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 46 — Bikin Dropdown Pilihan di Excel 3 Klik (Data Validation Zero-Skip v0.6.3)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Microsoft Excel "Data Validation" Modal Dialog — positioned cleanly ABOVE banner & LEFT of Right-UI */
+    #xl-dialog {
+      top: 195px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 760px !important;
+      overflow: visible !important;
+    }
+    #xl-dialog .xl-dialog-hdr {
+      border-radius: 12px 12px 0 0;
+    }
+    .dv-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #CBD5E1;
+      margin: -6px 0 18px 0;
+    }
+    .dv-tab {
+      padding: 8px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #64748B;
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .dv-tab.active {
+      background: #FFFFFF;
+      color: #107C41;
+      border-color: #107C41;
+      margin-bottom: -2px;
+      padding-bottom: 10px;
+      font-weight: 800;
+    }
+    .dv-sec-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .dv-field {
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .dv-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .dv-select {
+      width: 100%;
+      height: 50px;
+      padding: 0 16px;
+      border: 2px solid #94A3B8;
+      border-radius: 7px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 21px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .dv-select.focused {
+      border-color: #107C41;
+      box-shadow: 0 0 0 4px rgba(16, 124, 65, 0.18);
+    }
+    .dv-select-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 84px;
+      background: #FFFFFF;
+      border: 2px solid #107C41;
+      border-radius: 8px;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.24);
+      z-index: 40;
+      overflow: hidden;
+    }
+    .dv-select-opt {
+      padding: 9px 16px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1E293B;
+    }
+    .dv-select-opt.hovered {
+      background: #107C41;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .dv-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 16px;
+      border: 2px solid #94A3B8;
+      border-radius: 7px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .dv-input.focused {
+      border-color: #107C41;
+      background: #F0FDF4;
+      box-shadow: 0 0 0 4px rgba(16, 124, 65, 0.18);
+    }
+    .dv-caret {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #107C41;
+      margin-left: 2px;
+    }
+    .dv-checks {
+      display: flex;
+      gap: 24px;
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .dv-actions {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .dv-btn {
+      padding: 11px 34px;
+      border-radius: 7px;
+      font-size: 21px;
+      font-weight: 800;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+    }
+    .dv-btn.primary {
+      background: #107C41;
+      border-color: #0B5C30;
+      color: #FFFFFF;
+    }
+    .dv-btn.primary.pressed {
+      background: #16A34A;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.58);
+    }
+
+    /* Native Excel Cell Dropdown Button + Floating List */
+    .xl-cell-dd-btn {
+      position: absolute;
+      width: 38px;
+      height: 46px;
+      background: #F1F5F9;
+      border: 2px solid #107C41;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0F172A;
+      box-shadow: 0 4px 12px rgba(16, 124, 65, 0.25);
+      z-index: 26;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .xl-cell-dd-btn.pulse {
+      background: #FEF08A;
+      border-color: #CA8A04;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.45);
+    }
+    .xl-cell-dd-menu {
+      position: absolute;
+      width: 215px;
+      background: #FFFFFF;
+      border: 2.5px solid #107C41;
+      border-radius: 8px;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.26);
+      z-index: 28;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .xl-cell-dd-item {
+      padding: 11px 16px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .xl-cell-dd-item.hovered {
+      background: #107C41;
+      color: #FFFFFF;
+      font-weight: 900;
+    }
+
+    /* Floating Proof Badge */
+    .proof-badge {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 845px;
+      white-space: nowrap;
+      background: #107C41;
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 13px 30px;
+      border-radius: 14px;
+      border: 3px solid #86EFAC;
+      box-shadow: 0 14px 32px rgba(16, 124, 65, 0.34);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .st-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .st-typo {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1.5px solid #FCA5A5;
+    }
+    .st-lunas {
+      background: #DCFCE7;
+      color: #065F46;
+      border: 1.5px solid #86EFAC;
+    }
+    .st-proses {
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1.5px solid #93C5FD;
+    }
+    .st-pending {
+      background: #FEF9C3;
+      color: #92400E;
+      border: 1.5px solid #FDE047;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-menus.js"></script>
+  <script src="_lib/office/office-excel.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const E = window.StudioEngine;
+
+      // Mount Full-Screen 9:16 Microsoft Excel (`50 + 1030 = 1080px` exact)
+      const xl = window.OfficeExcel.mountExcel('#office-stage', {
+        filename: 'Data_Tagihan_Pelanggan.xlsx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        colWidths: [145, 315, 165, 190, 215],
+        rowCount: 24,
+        sheetTabs: ['Latihan', 'Jawaban', 'Langkah'],
+        activeTab: 0,
+        ribbonPreset: 'styles',
+      });
+
+      xl.mergeRowBanner(1, 'DATA TAGIHAN PELANGGAN — PT. ONE PIECE INDONESIA', {
+        bg: '#12355B',
+        color: '#FFFFFF',
+        size: '21px',
+        align: 'center',
+      });
+
+      // 100% Dummy Data — PT. ONE PIECE INDONESIA (matches .xlsx file!)
+      const ROWS = [
+        { inv: 'INV-401', cust: 'Toko Gomu Jaya',       branch: 'East Blue', amt: '4.850.000', typo: 'lunas ',  clean: 'Lunas'   },
+        { inv: 'INV-402', cust: 'CV. Grand Line',       branch: 'Alabasta',  amt: '7.200.000', typo: 'Prosess', clean: 'Proses'  },
+        { inv: 'INV-403', cust: 'UD. East Blue',        branch: 'Water 7',   amt: '3.150.000', typo: 'Lunas.',  clean: 'Lunas'   },
+        { inv: 'INV-404', cust: 'PT. Sunny Abadi',      branch: 'Wano',      amt: '9.400.000', typo: 'pendng',  clean: 'Pending' },
+        { inv: 'INV-405', cust: 'Toko Thousand Mart',   branch: 'Dressrosa', amt: '2.600.000', typo: 'LUNAS',   clean: 'Lunas'   },
+        { inv: 'INV-406', cust: 'CV. Merry Logistik',   branch: 'East Blue', amt: '5.500.000', typo: 'proses ', clean: 'Proses'  },
+        { inv: 'INV-407', cust: 'UD. Baratie Makmur',   branch: 'Alabasta',  amt: '6.100.000', typo: 'Pending', clean: 'Pending' },
+        { inv: 'INV-408', cust: 'Toko Skypiea Jaya',    branch: 'Water 7',   amt: '3.800.000', typo: 'Lunas',   clean: 'Lunas'   },
+        { inv: 'INV-409', cust: 'CV. Egghead Niaga',    branch: 'Wano',      amt: '8.350.000', typo: 'Prose',   clean: 'Proses'  },
+        { inv: 'INV-410', cust: 'UD. Loguetown Sukses', branch: 'Dressrosa', amt: '4.200.000', typo: 'lunas.',  clean: 'Lunas'   },
+      ];
+
+      // Row 2: Column Headers
+      const HEADERS = ['No. Inv', 'Nama Pelanggan', 'Cabang', 'Tagihan (Rp)', 'Status'];
+      HEADERS.forEach((h, c) => {
+        xl.setCell(c, 2, h, {
+          bg: '#E2E8F0',
+          color: '#0F172A',
+          bold: true,
+          align: c === 1 ? 'left' : (c === 3 ? 'right' : 'center'),
+          size: '19px',
+        });
+      });
+
+      // Populate static columns A-D for rows 3..12
+      ROWS.forEach((row, idx) => {
+        const r = idx + 3;
+        const bg = idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+        xl.setCell(0, r, row.inv, { bg, color: '#334155', bold: true, mono: true, align: 'center', size: '18px' });
+        xl.setCell(1, r, row.cust, { bg, color: '#0F172A', bold: false, align: 'left', size: '19px' });
+        xl.setCell(2, r, row.branch, { bg, color: '#334155', bold: false, align: 'center', size: '18px' });
+        xl.setCell(3, r, row.amt, { bg, color: '#0F172A', bold: true, mono: true, align: 'right', size: '18px' });
+      });
+
+      // Row 13: COUNTIF proof bar (safely above y=1000 Right UI zone!)
+      xl.setCell(0, 13, 'REKAP', { bg: '#EFF6FF', color: '#1E3A8A', bold: true, align: 'center', size: '17px' });
+      xl.setCell(1, 13, '=COUNTIF(E3:E12,"Lunas")', { bg: '#EFF6FF', color: '#1E40AF', bold: true, mono: true, align: 'left', size: '17px' });
+      xl.setCell(2, 13, 'Total Lunas:', { bg: '#EFF6FF', color: '#334155', bold: true, align: 'right', size: '18px' });
+
+      // Attach native cell dropdown button + popup menu + proof badge inside gridWrap
+      const gridWrap = document.getElementById('xl-grid-wrap');
+
+      const ddBtn = document.createElement('div');
+      ddBtn.id = 'xl-cell-dd-btn';
+      ddBtn.className = 'xl-cell-dd-btn';
+      ddBtn.setAttribute('data-qa-ignore', '1');
+      ddBtn.textContent = '▾';
+      gridWrap.appendChild(ddBtn);
+
+      const ddMenu = document.createElement('div');
+      ddMenu.id = 'xl-cell-dd-menu';
+      ddMenu.className = 'xl-cell-dd-menu';
+      ddMenu.setAttribute('data-qa-ignore', '1');
+      ddMenu.innerHTML = `
+        <div class="xl-cell-dd-item" id="dd-item-lunas"><span>Lunas</span><span style="font-size:16px;">✓</span></div>
+        <div class="xl-cell-dd-item" id="dd-item-proses"><span>Proses</span></div>
+        <div class="xl-cell-dd-item" id="dd-item-pending"><span>Pending</span></div>
+      `;
+      gridWrap.appendChild(ddMenu);
+
+      const proofBadge = document.createElement('div');
+      proofBadge.className = 'proof-badge';
+      proofBadge.setAttribute('data-qa-ignore', '1');
+      proofBadge.style.top = '790px';
+      proofBadge.textContent = '✓ 0 Typo · Menu Dropdown Aktif!';
+      gridWrap.appendChild(proofBadge);
+
+      // Position cell dropdown button next to E3 (row 3, col 4)
+      const e3Rect = xl.getCellRect(4, 3);
+      const e12Rect = xl.getCellRect(4, 12);
+      const e3LocalTop = 38 + (3 - 1) * 52;
+      ddBtn.style.left = `${e3Rect.x + e3Rect.w - 41}px`;
+      ddBtn.style.top = `${e3LocalTop + 3}px`;
+      ddMenu.style.left = `${e3Rect.x}px`;
+      ddMenu.style.top = `${e3LocalTop + 52}px`;
+
+      function statusBadgeHtml(text, isTypo) {
+        if (isTypo) {
+          return `<span class="st-pill st-typo">${text} ⚠</span>`;
+        }
+        const cls = text === 'Lunas' ? 'st-lunas' : (text === 'Proses' ? 'st-proses' : 'st-pending');
+        return `<span class="st-pill ${cls}">${text}</span>`;
+      }
+
+      function renderStatusColumn(mode, cleanCount = 0) {
+        ROWS.forEach((row, idx) => {
+          const r = idx + 3;
+          const bg = idx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+          const isClean = mode === 'clean' || (mode === 'cascade' && idx < cleanCount);
+          const isTypoRow = !isClean && (row.typo !== 'Lunas' && row.typo !== 'Proses' && row.typo !== 'Pending');
+          const txt = isClean ? row.clean : row.typo;
+          xl.setCell(4, r, statusBadgeHtml(txt, isTypoRow), {
+            bg: isTypoRow ? '#FFF5F5' : bg,
+            align: 'center',
+            size: '18px',
+          });
+        });
+
+        const accurate = mode === 'clean' || (mode === 'cascade' && cleanCount >= ROWS.length);
+        if (accurate) {
+          xl.setCell(3, 13, '5 Invoice ✓', { bg: '#DCFCE7', color: '#065F46', bold: true, align: 'center', size: '18px' });
+          xl.setCell(4, 13, '100% Akurat!', { bg: '#107C41', color: '#FFFFFF', bold: true, align: 'center', size: '18px' });
+        } else {
+          xl.setCell(3, 13, '1 Invoice ❌', { bg: '#FEE2E2', color: '#B91C1C', bold: true, align: 'center', size: '18px' });
+          xl.setCell(4, 13, 'Meleset!', { bg: '#FEE2E2', color: '#991B1B', bold: true, align: 'center', size: '18px' });
+        }
+      }
+
+      function measureRectCenter(el) {
+        if (!el) return { cx: 540, cy: 600 };
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Authentic Data Validation Dialog HTML builder
+      function buildDvDialogHtml({ allowValue = 'Any value', allowOpen = false, hoverList = false, showSource = false, sourceText = '', sourceFocused = false, okPressed = false } = {}) {
+        const listPopup = allowOpen
+          ? `
+            <div class="dv-select-list">
+              <div class="dv-select-opt">Any value</div>
+              <div class="dv-select-opt">Whole number</div>
+              <div class="dv-select-opt">Decimal</div>
+              <div class="dv-select-opt${hoverList ? ' hovered' : ''}" id="dv-opt-list">List</div>
+              <div class="dv-select-opt">Date</div>
+              <div class="dv-select-opt">Text length</div>
+            </div>
+          `
+          : '';
+
+        const sourceBlock = showSource
+          ? `
+            <div class="dv-field">
+              <span class="dv-label">Source:</span>
+              <div class="dv-input${sourceFocused ? ' focused' : ''}" id="dv-source-input">
+                <span>${sourceText}</span>${sourceFocused ? '<span class="dv-caret"></span>' : ''}
+              </div>
+            </div>
+            <div class="dv-checks">
+              <span>☑ Ignore blank</span>
+              <span style="color:#107C41;">☑ In-cell dropdown</span>
+            </div>
+          `
+          : `
+            <div style="padding:14px 16px; background:#F8FAFC; border:1.5px dashed #CBD5E1; border-radius:8px; color:#64748B; font-size:17px; font-weight:600;">
+              Pilih <b>List</b> di kolom Allow untuk mengaktifkan kotak daftar pilihan dropdown.
+            </div>
+          `;
+
+        return `
+          <div class="dv-tabs">
+            <div class="dv-tab active">Settings</div>
+            <div class="dv-tab">Input Message</div>
+            <div class="dv-tab">Error Alert</div>
+          </div>
+          <div class="dv-sec-title">Validation criteria</div>
+          <div class="dv-field">
+            <span class="dv-label">Allow:</span>
+            <div class="dv-select${allowOpen ? ' focused' : ''}" id="dv-allow-select">
+              <span>${allowValue}</span>
+              <span style="color:#64748B;">▾</span>
+            </div>
+            ${listPopup}
+          </div>
+          ${sourceBlock}
+          <div class="dv-actions">
+            <div class="dv-btn primary${okPressed ? ' pressed' : ''}" id="dv-btn-ok">OK</div>
+            <div class="dv-btn">Cancel</div>
+          </div>
+        `;
+      }
+
+      // ============================================================
+      // PRE-MEASURE ALL PIXEL-PERFECT TARGETS AT SCALE 1.0
+      // ============================================================
+      xl.setRibbonTab('Data');
+      const ptDataTab = xl.getTabCenter('Data');
+      const ptDvBtn = xl.getRibbonBtnCenter('xl-btn-dv');
+
+      // Measure Allow dropdown + List option
+      xl.showDialog({ visible: true, title: 'Data Validation', bodyHtml: buildDvDialogHtml({ allowValue: 'Any value', allowOpen: true, showSource: false }), opacity: 0 });
+      const ptAllowBox = measureRectCenter(document.getElementById('dv-allow-select'));
+      const ptOptList = measureRectCenter(document.getElementById('dv-opt-list'));
+
+      // Measure Source input + OK button when List is active
+      xl.showDialog({ visible: true, title: 'Data Validation', bodyHtml: buildDvDialogHtml({ allowValue: 'List', allowOpen: false, showSource: true }), opacity: 0 });
+      const ptSourceInput = measureRectCenter(document.getElementById('dv-source-input'));
+      const ptBtnOk = measureRectCenter(document.getElementById('dv-btn-ok'));
+      xl.showDialog({ visible: false });
+
+      // Measure Cell E3 dropdown button + Lunas item
+      const ptDdBtn = measureRectCenter(ddBtn);
+      const ptDdLunas = measureRectCenter(document.getElementById('dd-item-lunas'));
+      xl.setRibbonTab('Home');
+
+      // ============================================================
+      // DIRECTOR TIMELINE (Synced to words.json — VO dur = 28.13s)
+      // ============================================================
+      const SOURCE_FULL = 'Lunas, Proses, Pending';
+      const SCENE_DURATION = 28.55;
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: SCENE_DURATION,
+        defaultCursorMode: 'cross',
+        autoArrowAboveY: 272,
+      });
+
+      // Arrow cursor over Dialog modal & dropdown button/menu
+      dir.addCursorMode(10.85, 23.80, 'arrow');
+
+      // Camera Choreography (smooth, readable, never clips edges!)
+      dir.addCameraReset(0.0);
+      dir.addCameraFocus(3.60, 790, 560, 1.12, 540, 620);   // Hook After preview zoom
+      dir.addCameraReset(6.35);
+      dir.addCameraFocus(6.85, 860, 640, 1.08, 560, 680);   // Select E3:E12
+      dir.addCameraFocus(8.50, 620, 165, 1.24, 540, 290);   // Zoom Ribbon Tab Data -> Data Validation
+      dir.addCameraFocus(11.15, 540, 670, 1.08, 540, 660);  // Center Data Validation Dialog cleanly above banner
+      dir.addCameraFocus(18.70, 540, 670, 1.08, 540, 660);  // Hold until OK closes
+      dir.addCameraFocus(19.35, 810, 540, 1.16, 560, 590);  // Live Proof on Column E dropdown arrow!
+      dir.addCameraReset(23.75);
+
+      // Step Banners (Safe-Zone outside camera!)
+      dir.addBanner(3.60, 6.25, 'SOLUSI · Menu Dropdown Otomatis — <b>0 Salah Ketik!</b>');
+      dir.addBanner(6.45, 8.20, 'LANGKAH 1 · Blok semua sel di kolom <b>Status (E3:E12)</b>');
+      dir.addBanner(8.25, 10.10, 'LANGKAH 2 · Klik tab <b>Data</b> di Ribbon atas');
+      dir.addBanner(10.15, 12.05, 'LANGKAH 2 · Klik tombol <b>Data Validation</b>');
+      dir.addBanner(12.10, 14.30, 'LANGKAH 3 · Di kotak <b>Allow</b>, pilih <b>List</b>');
+      dir.addBanner(14.35, 17.95, 'LANGKAH 3 · Ketik di Source: <b>Lunas, Proses, Pending</b>');
+      dir.addBanner(18.00, 19.05, 'SELESAI · Klik <b>OK</b> untuk mengaktifkan Dropdown!');
+      dir.addBanner(19.15, 22.40, 'HASIL · Klik tombol panah <b>▾</b> di sel untuk memilih!');
+      dir.addBanner(22.45, 23.75, 'BERES! <b>0 Salah Ketik</b> · COUNTIF 100% Akurat!');
+
+      // Cursor Choreography + Visual-Synced REAL Studio SFX (sfx/real/*)
+      dir.addSfx(3.60, 'real/page-swipe', 0.62);
+      dir.addSfx(3.85, 'real/soft-confirm', 0.50);
+
+      // Step 1: Select E3:E12
+      dir.addCursorMove(6.40, 6.82, 540, 420, e3Rect.cx, e3Rect.cy);
+      dir.addClick(6.85, e3Rect.cx, e3Rect.cy, { sfx: 'real/mouse-click', vol: 0.88 });
+      dir.addCursorMove(6.90, 7.82, e3Rect.cx, e3Rect.cy, e12Rect.cx, e12Rect.cy);
+      dir.addSfx(7.15, 'real/page-swipe', 0.52);
+
+      // Step 2a: Click Tab Data
+      dir.addCursorMove(8.20, 8.82, e12Rect.cx, e12Rect.cy, ptDataTab.cx, ptDataTab.cy);
+      dir.addClick(8.85, ptDataTab.cx, ptDataTab.cy, { sfx: 'real/mouse-click', vol: 0.90 });
+
+      // Step 2b: Click Data Validation button -> modal pops open
+      dir.addCursorMove(10.10, 10.76, ptDataTab.cx, ptDataTab.cy, ptDvBtn.cx, ptDvBtn.cy);
+      dir.addClick(10.80, ptDvBtn.cx, ptDvBtn.cy, { sfx: 'real/mouse-click', vol: 0.92 });
+      dir.addSfx(10.95, 'real/newspaper-flip', 0.52);
+
+      // Step 3a: Allow -> List
+      dir.addCursorMove(12.15, 12.82, ptDvBtn.cx, ptDvBtn.cy, ptAllowBox.cx + 100, ptAllowBox.cy);
+      dir.addClick(12.85, ptAllowBox.cx + 100, ptAllowBox.cy, { sfx: 'real/mouse-click', vol: 0.88 });
+      dir.addCursorMove(13.10, 13.76, ptAllowBox.cx + 100, ptAllowBox.cy, ptOptList.cx, ptOptList.cy);
+      dir.addClick(13.80, ptOptList.cx, ptOptList.cy, { sfx: 'real/mouse-click', vol: 0.92 });
+
+      // Step 3b: Focus Source & type "Lunas, Proses, Pending"
+      dir.addCursorMove(14.35, 14.86, ptOptList.cx, ptOptList.cy, ptSourceInput.cx - 80, ptSourceInput.cy);
+      dir.addClick(14.90, ptSourceInput.cx - 80, ptSourceInput.cy, { sfx: 'real/mouse-click', vol: 0.85 });
+      dir.addSfx(15.45, 'real/typing-burst', 0.62);
+      dir.addSfx(16.50, 'real/typing-burst', 0.62);
+
+      // Step 3c: Click OK
+      dir.addCursorMove(17.88, 18.34, ptSourceInput.cx - 80, ptSourceInput.cy, ptBtnOk.cx, ptBtnOk.cy);
+      dir.addClick(18.38, ptBtnOk.cx, ptBtnOk.cy, { sfx: 'real/key-press', vol: 0.92 });
+      dir.addSfx(18.65, 'real/soft-confirm', 0.52);
+
+      // Live Proof: Click Cell E3 Dropdown Arrow -> Pick Lunas
+      dir.addCursorMove(20.15, 21.60, ptBtnOk.cx, ptBtnOk.cy, ptDdBtn.cx, ptDdBtn.cy);
+      dir.addClick(21.65, ptDdBtn.cx, ptDdBtn.cy, { sfx: 'real/mouse-click', vol: 0.90 });
+      dir.addCursorMove(21.75, 22.36, ptDdBtn.cx, ptDdBtn.cy, ptDdLunas.cx, ptDdLunas.cy);
+      dir.addClick(22.40, ptDdLunas.cx, ptDdLunas.cy, { sfx: 'real/key-press', vol: 0.92 });
+      dir.addSfx(22.65, 'real/soft-confirm', 0.58);
+
+      dir.commitSfx();
+
+      // ============================================================
+      // DETERMINISTIC FRAME RENDERER
+      // ============================================================
+      let lastDlgKey = '';
+
+      function renderFrame(t) {
+        let showCellDdBtn = false;
+        let pulseCellDdBtn = false;
+        let showCellDdMenu = false;
+        let hoverLunasItem = false;
+        let proofOp = 0;
+
+        // 1. Ribbon Tab & Button highlight
+        xl.setRibbonTab(t >= 8.88 ? 'Data' : 'Home');
+        xl.setRibbonBtnLit('xl-btn-dv', t >= 10.50 && t < 11.20);
+
+        // 2. Status Column + Active Cell + Selection Range
+        if (t < 3.55) {
+          renderStatusColumn('typo');
+          xl.setActiveCell(4, 3, 'lunas ', true);
+          xl.setSelectionRange(4, 3, 4, 12, false);
+        } else if (t < 6.40) {
+          renderStatusColumn('clean');
+          xl.setActiveCell(4, 3, 'Lunas', true);
+          xl.setSelectionRange(4, 3, 4, 12, false);
+          showCellDdBtn = true;
+          pulseCellDdBtn = t < 4.50;
+          showCellDdMenu = t >= 4.05 && t < 6.20;
+          hoverLunasItem = t >= 4.35;
+        } else if (t < 8.20) {
+          renderStatusColumn('typo');
+          xl.setActiveCell(4, 3, 'lunas ', true);
+          const dragP = E.easeInOutCubic(E.prog(t, 6.88, 7.82));
+          const selLastRow = Math.round(3 + dragP * 9);
+          xl.setSelectionRange(4, 3, 4, selLastRow, t >= 6.85);
+        } else if (t < 18.85) {
+          renderStatusColumn('typo');
+          xl.setActiveCell(4, 3, 'lunas ', true);
+          xl.setSelectionRange(4, 3, 4, 12, true);
+        } else {
+          xl.setSelectionRange(4, 3, 4, 12, false);
+          xl.setActiveCell(4, 3, t >= 22.42 ? 'Lunas' : 'lunas ', true);
+          if (t < 22.42) {
+            renderStatusColumn('typo');
+          } else {
+            const cascadeN = Math.min(ROWS.length, 1 + Math.floor((t - 22.42) / 0.08));
+            renderStatusColumn('cascade', cascadeN);
+          }
+          showCellDdBtn = t >= 19.35;
+          pulseCellDdBtn = t >= 19.50 && t < 21.55;
+          showCellDdMenu = t >= 21.68 && t < 22.45;
+          hoverLunasItem = t >= 22.05 && t < 22.45;
+          if (t >= 22.65) {
+            proofOp = E.easeOutCubic(E.prog(t, 22.65, 22.95));
+          }
+        }
+
+        // 3. Authentic Excel "Data Validation" Modal Dialog (10.95s -> 18.65s)
+        if (t >= 10.95 && t < 18.68) {
+          const pickedList = t >= 13.82;
+          const allowOpen = t >= 12.88 && !pickedList;
+          const hoverList = allowOpen && t >= 13.45;
+
+          let typedLen = 0;
+          if (t >= 15.40) {
+            if (t < 16.40) {
+              typedLen = Math.round(E.prog(t, 15.40, 16.25) * 7);
+            } else if (t < 17.20) {
+              typedLen = 7 + Math.round(E.prog(t, 16.45, 17.10) * 8);
+            } else {
+              typedLen = 15 + Math.round(E.prog(t, 17.22, 17.78) * 7);
+            }
+          }
+          const typedText = SOURCE_FULL.slice(0, Math.min(SOURCE_FULL.length, typedLen));
+          const sourceFocused = t >= 14.90 && t < 18.00;
+          const okPressed = t >= 18.36 && t < 18.65;
+          const op = Math.min(
+            E.easeOutCubic(E.prog(t, 10.95, 11.12)),
+            1 - E.prog(t, 18.54, 18.68)
+          );
+
+          const key = `${pickedList}|${allowOpen}|${hoverList}|${typedText}|${sourceFocused}|${okPressed}`;
+          if (key !== lastDlgKey) {
+            lastDlgKey = key;
+            xl.showDialog({
+              visible: true,
+              title: 'Data Validation',
+              bodyHtml: buildDvDialogHtml({
+                allowValue: pickedList ? 'List' : 'Any value',
+                allowOpen,
+                hoverList,
+                showSource: pickedList,
+                sourceText: typedText,
+                sourceFocused,
+                okPressed,
+              }),
+              opacity: op.toFixed(3),
+            });
+          } else {
+            document.getElementById('xl-dialog').style.opacity = op.toFixed(3);
+          }
+        } else {
+          if (lastDlgKey !== '') {
+            lastDlgKey = '';
+            xl.showDialog({ visible: false });
+          }
+        }
+
+        // 4. Native Cell Dropdown Button + Menu + Proof Badge
+        ddBtn.style.opacity = showCellDdBtn ? '1' : '0';
+        ddBtn.classList.toggle('pulse', pulseCellDdBtn);
+        ddMenu.style.opacity = showCellDdMenu ? '1' : '0';
+        const lunasItemEl = document.getElementById('dd-item-lunas');
+        if (lunasItemEl) lunasItemEl.classList.toggle('hovered', hoverLunasItem);
+
+        proofBadge.style.opacity = String(proofOp);
+        proofBadge.style.transform = `translateX(-50%) scale(${E.lerp(0.86, 1.0, proofOp)})`;
+
+        // 5. Hide cursor cleanly during Hook (0-6.38s) and B-Roll Akhir (23.78s+)
+        const curEl = document.getElementById('office-cursor');
+        if (curEl) curEl.style.opacity = (t >= 6.38 && t < 23.78) ? '1' : '0';
+
+        dir.update(t);
+      }
+
+      window.renderFrame = renderFrame;
+      window.SCENE_DURATION = SCENE_DURATION;
+      renderFrame(0);
+    })();
+  </script>
+</body>
+</html>
