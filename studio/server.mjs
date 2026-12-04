@@ -1023,6 +1023,7 @@ app.get('/api/config', (_req, res) => {
     const list = [];
     const scanDirs = [
       path.join(CHANNELS_ROOT, ch.id),
+      path.join(CHANNELS_ROOT, ch.id, '_bgm'),
       path.join(CHANNELS_ROOT, ch.id, 'bgm'),
     ];
     for (const d of scanDirs) {

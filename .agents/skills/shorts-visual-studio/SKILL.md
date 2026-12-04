@@ -12,9 +12,9 @@ description: >-
   video pendek di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.3` — Zero-Skip Beginner-Proof, Ketat ≤26 Detik & Hook-First Caption)
+# Shorts Visual Studio — Living Workflow (`v0.6.4` — Word-First Rebalance, Zero-Skip Beginner-Proof & Ketat ≤26 Detik)
 
-> **Status:** Aktif `v0.6.3` (3 Des 2026). **Fokus 100% berbagi ilmu admin kantoran tradisional (Excel, Word, PPT, PDF) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
+> **Status:** Aktif `v0.6.4` (4 Des 2026 — Rebalance Pilar **Microsoft Word 40%** setelah `V43` Word tembus **8.569 views** vs Excel `~200 views`). **Fokus 100% berbagi ilmu admin kantoran tradisional (Word, PDF, PPT, Excel) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -30,9 +30,9 @@ description: >-
 
 ## Posisi, Audiens & Prinsip Inti (`v0.6.2`)
 
-* **Identitas & Positioning Channel (Pola Tangga 80/20):** **Dhana · Admin 14 Tahun & Solo Builder** — *"Bantu kerjaan admin kantor makin satset: mulai dari trik praktis Excel, Word, PDF & PPT sampai bangun sistem otomasi sendiri."*
-  * **80% (4–5×/minggu) — Tutorial Admin Lintas Aplikasi (Excel, Word, PDF, PPT):** Mesin *reach, Save, Share, & Trust* lewat solusi masalah meja kerja nyata + file latihan gratis di `lynk.id/dhana_mulya`.
-  * **20% (1×/minggu, disisipkan natural) — `Solo Builder` (*Versi Naik Kelas / Behind the Scenes*):** Pembeda utama (*unfair advantage*) & pintu authority/jasa UMKM — menunjukkan bahwa Dhana bukan sekadar guru rumus, tapi admin 14 tahun yang beneran membangun sistem otomasi sendiri (`PRO-System` / Bot WA) untuk skala kerja yang sudah tak cukup ditangani manual.
+* **Identitas & Positioning Channel (Pola Tangga 90/10 — Word-First):** **Dhana · Admin 14 Tahun & Solo Builder** — *"Bantu kerjaan admin kantor makin satset: mulai dari trik praktis Word, PDF, PPT & Excel sampai bangun sistem otomasi sendiri."*
+  * **90% — Tutorial Admin Lintas Aplikasi Prioritas Word (`Word 40% · PDF & Word-PDF 20% · PPT 15% · Excel 15%`):** Mesin *reach, Save, Share, & Trust* lewat solusi masalah meja kerja nyata + file latihan gratis di `lynk.id/dhana_mulya`.
+  * **10% (disisipkan natural) — `Solo Builder` (*Versi Naik Kelas / Behind the Scenes*):** Pembeda utama (*unfair advantage*) & pintu authority/jasa UMKM — menunjukkan bahwa Dhana bukan sekadar guru rumus, tapi admin 14 tahun yang beneran membangun sistem otomasi sendiri (`PRO-System` / Bot WA) untuk skala kerja yang sudah tak cukup ditangani manual.
 * **Tujuan Utama Fase Ini (Pertumbuhan Organik & Trust):**
   * **Fokus berbagi ilmu, bukan hard-sell.** Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"MAU"`**.
   * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`** → dikonversi ke link Direct Download → dipasang di `lynk.id/dhana_mulya`).
@@ -62,15 +62,15 @@ description: >-
    * **Bentuk Kursor Akurat:** Gunakan kursor **Cross (`╋`)** saat berada di dalam sel/grid Excel, dan ubah otomatis menjadi kursor **Panah (`↖`)** saat mengarah ke Ribbon, Dropdown Menu, Flyout, atau Dialog Popup.
    * **Akurasi Target Klik:** Koordinat klik kursor + lingkaran kuning wajib tepat di tengah tombol/menu target (terverifikasi visual di preview GATE 2 — dilarang meleset ke tombol sebelah seperti `Cancel`).
 
-## 4+1 Pilar Konten (`v0.6.2` — Pola 80/20 Lintas Aplikasi + Solo Builder)
+## 4+1 Pilar Konten (`v0.6.4` — Rebalance Word-First Pasca Bukti V43 `8.569 views`)
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |
-| **1. Microsoft Excel (Trik Cepat & Mini-Template)** | 40% | Pisah data (`Ctrl+E`), Monitoring Stok/Jatuh Tempo otomatis merah (`=IF` + Conditional Formatting), Jadwal Shift Otomatis (`INDEX+MOD`), Cek data ganda, Kas harian saldo otomatis, Dropdown anti-typo, `XLOOKUP`/`SUMIFS`. Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Mesin Utama Save, Replay & Komen `"MAU"`** |
-| **2. Microsoft Word (Surat, Laporan & Dokumen Kantor)** | 20% | Titik dua (`:`) lurus rapi pakai Ruler Tab Stop, Mail Merge 100 surat dari Excel, Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka), Repeat Header Rows tabel. Output: **`.docx`**. | **High Share ke sesama admin & mahasiswa** |
-| **3. PDF (Kerjaan Arsip & Dokumen Resmi)** | 10% | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From File → From PDF`), Print Excel lebar biar tidak terpotong ke PDF, Bersihkan tanda tangan di Word/PDF. Output: **`.pdf` / `.xlsx`**. | **Masalah harian lintas aplikasi semua karyawan** |
-| **4. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | 10% | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
-| **5. `Solo Builder` — Versi Naik Kelas / *Behind the Scenes*** | **20%** *(1×/mgg)* | Disisipkan sebagai kelanjutan natural dari tutorial (*"Kalau data sudah ribuan & bos minta cek via WA, ini versi sistem otomatis yang aku bangun sendiri..."*) + storytelling jujur admin non-IT bangun alat kerja. | **Pembeda Utama (*Unfair Advantage*), Trust & Pintu Jasa UMKM** |
+| **1. Microsoft Word (Surat, Laporan & Dokumen Kantor) ⭐ PILAR UTAMA** | **40%** *(2–3×/mgg)* | Titik dua (`:`) lurus pakai Ruler Tab Stop, Bersihkan kotak abu-abu tanda tangan foto (`Set Transparent Color`), Titik-titik formulir lurus (`Tab Leader`), Header tabel otomatis halaman 2 (`Repeat Header Rows`), Garis ganda kop surat, Mail Merge 100 surat dari Excel, Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka). Output: **`.docx`**. | **Mesin Utama Reach, Save & Share (Blue Ocean di FB Reels — audiens luas: admin, HRD, guru, PNS, mahasiswa)** |
+| **2. PDF & Word-to-PDF (Kerjaan Arsip & Dokumen Resmi)** | **20%** | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From PDF`), Save Word/Excel ke PDF rapi tanpa format geser + proteksi password, Print Excel lebar biar tidak terpotong ke PDF, Gabung/rapikan lampiran PDF kantor. Output: **`.pdf` / `.docx` / `.xlsx`**. | **Masalah harian lintas aplikasi semua karyawan (persaingan tipis)** |
+| **3. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | **15%** | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional, Rapikan foto/ikon slide instan. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
+| **4. Microsoft Excel (Khusus Trik Unik / Jarang Dibahas)** | **15%** | *Selektif (hindari topik Excel dasar yang sudah Red Ocean):* fokus hanya trik spesifik yang jarang dibahas & punya visual *Before→After* instan (Dropdown anti-typo, Hapus baris kosong, Print pas 1 halaman, Cek data ganda 2 laporan, Jadwal shift otomatis). Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Pelengkap & pemicu komen `"MAU"` / `"LATIHAN"`** |
+| **5. `Solo Builder` — Versi Naik Kelas / *Behind the Scenes*** | **10%** | Disisipkan natural sebagai kelanjutan tutorial (*"Kalau data sudah ribuan & bos minta cek via WA, ini versi sistem otomatis yang aku bangun sendiri..."*) + storytelling jujur admin non-IT bangun alat kerja. | **Pembeda Utama (*Unfair Advantage*), Trust & Pintu Jasa UMKM** |
 
 ## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`)
 
@@ -162,3 +162,4 @@ description: >-
 * **v0.6–v0.6.1 (2026-12-01):** Pivot ke Tutorial Admin Kantor Tradisional (Excel, Word, PPT, PDF) di Facebook Reels, Full-Screen Office `9:16`, Auto-SFX Visual, Auto-Sync GDrive → Lynk.id → Notion HP.
 * **v0.6.2 (2026-12-01):** **Standar Zero-Skip Beginner-Proof & 3 Gerbang ACC Hard Stop:** melarang keras melompati sub-menu Office atau mengeksekusi VO/render tanpa ACC user; mewajibkan **Tabel Jalur Klik Asli** di GATE 1, **screenshot preview setiap dropdown/flyout/dialog** di GATE 2, pergantian kursor Cross `╋` ↔ Panah `↖` akurat, modul menu bertingkat asli `office-menus.js`, serta opsi `NoBGM` untuk Audio Trending FB `6–10%`.
 * **v0.6.3 (2026-12-03):** **Audit Retensi V42 (40s → 14,9% retensi meski AVD 5,94s rekor tertinggi):** kunci keras **1 Reel = 1 Trik / 1 Fitur Inti** di durasi **20–26 detik** (maks keras **≤ 30 detik**, pecah topik 2 fitur jadi 2 episode), wajibkan **Hook Overlay teks besar + Before→After di 0–3s** (larang `"hook": ""`), serta balik urutan Caption FB agar **Baris 1 = Hook Pain-Point/Hasil** dan **Baris 2 = CTA komen `"MAU"`/`"TEMPLATE"`**.
+* **v0.6.4 (2026-12-04):** **Rebalance Pilar Word-First:** Data tayang `V43` Microsoft Word (`Titik Dua Rapi`) meledak hingga **8.569 views** dibanding Excel `V41` (215) & `V42` (202) karena Excel sudah Red Ocean di FB Reels. Porsi pilar resmi diubah menjadi **Word 40% (2–3×/minggu) · PDF & Word-PDF 20% · PPT 15% · Excel 15% (khusus trik jarang dibahas) · Solo Builder 10%**.

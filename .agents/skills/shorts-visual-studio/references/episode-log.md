@@ -90,43 +90,40 @@
 | 40 | 30 Nov 2026 | `video-40-sistem-multi-cabang` | Pilar B/Enterprise | `short` (~22s) | **Produksi (`v0.5` #1 — Senin 19:00 WIB)** | Kloning Sistem Mandiri per Cabang Baru Tanpa Lisensi Puluhan Juta: 1 klik aktifkan cabang baru (`Cabang Water 7`) → langsung punya email faktur, arsip Google Drive, & Bot WA mandiri terpisah aman, namun semua cabang tetap terpantau dari 1 layar PC kantor (**Mode B** POV PC kantor + Demo HTML `_lib v2` + `earshot` SFX) |
 | 41 | 01 Des 2026 | `video-41-excel-pisah-data-ctrl-e` | Pilar 1 (Excel) | `short` (20.7s) | **Selesai & Dijadwalkan (`v0.6` Pilot #1 — Selasa 19:00 WIB)** | Pisah Nama & Nomor HP 500 Baris di Excel dalam 2 Detik Tanpa Rumus (`Ctrl + E` / Flash Fill) — Link Lynk.id: `https://lynk.id/dhana_mulya/ko9d4jnd24g2` |
 | 42 | 02 Des 2026 | `video-42-excel-stok-otomatis-merah` | Pilar 1 (Excel) | `short` (39.3s) | **Siap Tayang (`v0.6.2` Full-Screen Excel #1 — Rabu 19:00 WIB)** | Monitoring Stok Menipis Otomatis Menyala Merah (`=IF` + Conditional Formatting Zero-Skip Dropdown L1 + Flyout L2 + Dialog `Equal To`, 44 Auto-SFX, Slot B-Roll CTA `34.8–39.3s`) — Link Lynk.id: `https://lynk.id/dhana_mulya/wzqm4nv0zn4v` |
-| 43 | 03 Des 2026 | `video-43-word-titik-dua-rapi` | Pilar 2 (Word) | `short` (31.8s) | **Siap Tayang (`v0.6.2` Full-Screen Word #1 — Kamis 19:00 WIB)** | Meluruskan Titik Dua (`:`) Surat Resmi Word Pakai Ruler Tab Stop (`View → Show → ☑ Ruler` → Blok → Klik angka `5` → `Tab` → Live Proof geser `∟`, 20 Auto-SFX, Slot B-Roll CTA `26.66–31.80s` + `capBrollOnly`, kata kunci `"TEMPLATE"`) — Link Lynk.id: `https://lynk.id/dhana_mulya/118jopyjdy3j` |
+| 43 | 03 Des 2026 | `video-43-word-titik-dua-rapi` | Pilar 1 (Word ⭐) | `short` (31.8s) | **Tayang — 8.569 views (REKOR Word, 4 Des!)** | Meluruskan Titik Dua (`:`) Surat Resmi Word Pakai Ruler Tab Stop (`View → Show → ☑ Ruler` → Blok → Klik angka `5` → `Tab` → Live Proof geser `∟`, 20 Auto-SFX, Slot B-Roll CTA `26.66–31.80s` + `capBrollOnly`, kata kunci `"TEMPLATE"`) — Link Lynk.id: `https://lynk.id/dhana_mulya/118jopyjdy3j` |
 | 44 | 04 Des 2026 | `video-44-excel-hapus-baris-kosong` | Pilar 1 (Excel) | `short` (27.95s) | **Siap Tayang (`v0.6.3` Ketat ≤28s + Real SFX — Jumat 19:00 WIB)** | Hapus Ratusan Baris Kosong di Excel Sekaligus dalam 3 Detik (`Home → Find & Select → Go To Special... → Blanks → OK → Home → Delete → Delete Sheet Rows`, Zero-Skip Dropdown + Dialog asli Excel, 13 Real Mixkit SFX + Auto-Whoosh B-Roll Akhir `23.75–27.95s`, kata kunci `"MAU"`) — Link Lynk.id: `https://lynk.id/dhana_mulya/r0lv38vrkp3o` |
 | 45 | 05 Des 2026 | `video-45-ppt-ratakan-kotak-align` | Pilar 4 (PowerPoint) | `short` (24.15s) | **Siap Tayang (`v0.6.3` Slot Emas Sabtu + Real SFX — Sabtu 19:00 WIB)** | Ratakan Kotak Slide PowerPoint Berantakan Jadi Rapi Sejajar dalam 2 Klik (`Home → Arrange → Align → Align Middle` + `Distribute Horizontally`, Zero-Skip Dropdown L1 + Flyout L2 asli PPT + Smart Guide merah + 12 Real Mixkit SFX + Auto-Whoosh B-Roll Akhir `20.25–24.15s`, kata kunci `"TEMPLATE"`) — Link Lynk.id: `https://lynk.id/dhana_mulya/kjx76nznvn5m` |
 | 46 | 06 Des 2026 | `video-46-excel-dropdown-anti-typo` | Pilar 1 (Excel) | `short` (28.55s) | **Siap Tayang (`v0.6.3` Slot Emas Minggu + Real SFX — Minggu 19:00 WIB)** | Bikin Menu Dropdown Pilihan di Excel dalam 3 Klik (`Data → Data Validation → Allow: List → Source: Lunas, Proses, Pending → OK`, Zero-Skip Dialog asli Excel + tombol `▾` live proof + bukti COUNTIF akurat + 17 Real Mixkit SFX + Auto-Whoosh B-Roll Akhir `23.80–28.55s`, kata kunci `"LATIHAN"`) — Link Lynk.id: `https://lynk.id/dhana_mulya/ozmdpk7wlyye` |
 
 ---
 
-## 4. Bank Ide Tutorial Admin Kantor Segar (`v0.6.1` — Excel, Word, PPT, PDF + File Latihan Gratis)
+## 4. Bank Ide Tutorial Admin Kantor Segar (`v0.6.4` — Rebalance Word-First: Word 40% · PDF 20% · PPT 15% · Excel 15% · Solo Builder 10%)
 
-Mulai `video-41` (`1 Des 2026`), seluruh ide baru diprioritaskan dari **4 Pilar Aplikasi Kantor Tradisional** (berbagi ilmu nyata admin kantoran, gratis file latihan di `_shared-files/` untuk memicu **Save, Share, & Komen `"MAU"`**):
+Mulai `video-47` (`4 Des 2026`), setelah `V43` Word tembus **8.569 views** (vs Excel `~200 views`), **Microsoft Word resmi menjadi Pilar Utama (40%, 2–3×/minggu)** diikuti **PDF & Word-PDF (20%)**, **PPT (15%)**, **Excel khusus trik jarang dibahas (15%)**, dan **Solo Builder (10%)**:
 
-### Pilar 1 — Microsoft Excel: Trik Cepat & Mini-Template (50% — Output `.xlsx` 3-Tab `Latihan | Jawaban | Langkah`)
-* **Jadwal Shift Kerja Bergilir Otomatis & Warna-Warni (`INDEX + MOD` + Conditional Formatting):** `[Full-Screen Excel]` — ganti 1 tanggal mulai → seluruh jadwal Pagi/Siang/Malam/Libur bergeser & berubah warna otomatis! *(Kandidat Slot Emas Weekend)*
-* **Monitoring Stok Menipis & Tagihan Jatuh Tempo Otomatis Merah (Conditional Formatting + `IF`):** `[Full-Screen Excel]` — angka stok turun `< 10` atau lewat tanggal jatuh tempo → 1 baris penuh langsung menyala merah & status berubah `"RESTOCK!"` / `"TELAT"`.
-* **Hapus Ratusan Baris Kosong Sekaligus Tanpa Klik Satu-Satu (`Ctrl + G` → Blanks):** `[Full-Screen Excel]` — blok tabel → `Ctrl + G` → Special → Blanks → `Ctrl + -` → semua baris bolong hilang dalam 3 detik.
-* **Cek Data Ganda / Dobel Input dari 2 Laporan dalam 3 Klik:** `[Full-Screen Excel]` — Highlight Duplicate Values → nomor invoice/SKU dobel langsung menyala merah.
-* **Buku Kas Harian Saldo Berjalan Otomatis + Warna Masuk/Keluar:** `[Full-Screen Excel]` — isi kolom Masuk/Keluar → saldo otomatis terhitung rapi dan baris kosong tidak menampilkan angka berulang (`IF`).
-* **Bikin Dropdown Pilihan Nama Barang / Status Biar Tim Nggak Salah Ketik (Data Validation):** `[Full-Screen Excel]` — cegah laporan kacau karena typo (`PT ABC` vs `PT. ABC`).
-* **Rapikan Tulisan Besar-Kecil & Spasi Berantakan Massal (`=PROPER(TRIM(...))`):** `[Full-Screen Excel]` — ubah `"  budi   SANTOSO  "` jadi `"Budi Santoso"` otomatis.
-* **Print Tabel Excel Lebar Biar Nggak Kepotong Jadi 2 Halaman (Fit All Columns on One Page + Repeat Header Rows):** `[Full-Screen Excel]` — masalah klasik admin tiap mau print laporan buat bos!
+### Pilar 1 — Microsoft Word: Surat, Laporan & Dokumen Kantor ⭐ PILAR UTAMA (40% — Output `.docx`)
+* **Bersihkan Kotak Abu-Abu Tanda Tangan Foto di Word (`Picture Format → Behind Text → Corrections / Set Transparent Color`):** `[Full-Screen Word]` — tanda tangan foto kertas langsung menyatu bening di atas garis surat resmi! *(Kandidat #1 V47)*
+* **Titik-Titik Formulir / Surat Lurus Otomatis Tanpa Tahan Tombol Titik (`Ruler → Tabs → Leader ..... → Set → OK`):** `[Full-Screen Word]` — **sekuel langsung V43 (`8.569 views`)**, bikin titik-titik formulir lurus sempurna di ujung kanan! *(Kandidat #2 V48)*
+* **Header Tabel Word Muncul Otomatis di Halaman Berikutnya (`Layout → Repeat Header Rows`):** `[Full-Screen Word]` — tabel panjang pindah halaman nggak perlu copy-paste judul kolom manual lagi (super padat ~22–24 detik).
+* **Garis Ganda Kop Surat Resmi Lurus 1 Klik Tanpa Gambar Shapes (`Home → Borders ▾ → Borders and Shading`):** `[Full-Screen Word]` — garis ganda tebal-tipis rapi penuh selebar A4 tanpa geser saat teks diedit.
+* **Bikin 100 Surat Undangan / Slip / Sertifikat Sekaligus dari Excel (`Mail Merge`):** `[Full-Screen Word + Excel]` — hubungkan 1 template surat Word ke daftar nama Excel → 100 surat langsung jadi otomatis!
+* **Daftar Isi Otomatis Tanpa Ketik Titik-Titik Manual (`Heading + Table of Contents`):** `[Full-Screen Word]` — nomor halaman berubah tinggal 1 klik *Update Table*.
+* **Nomor Halaman Beda Format (`Romawi i, ii` di Awal → `Angka 1, 2` di Isi — `Section Break`):** `[Full-Screen Word]` — trik wajib laporan resmi, proposal & skripsi.
 
-### Pilar 2 — Microsoft Word: Surat, Laporan & Dokumen Kantor (20% — Output `.docx` + `.xlsx`)
-* **Titik Dua (`:`) Surat Resmi Lurus Rapi Tanpa Spasi Berantakan (Tab Stop):** `[Full-Screen Word]` — klik penggaris atas (Ruler) → tekan `Tab` → semua titik dua sejajar sempurna dalam 5 detik.
-* **Bikin 100 Surat Undangan / Slip / Sertifikat Sekaligus dari Excel (Mail Merge):** `[Full-Screen Word + Excel]` — hubungkan 1 template surat Word ke daftar nama Excel → 100 surat langsung jadi otomatis!
-* **Header Tabel Word Muncul Otomatis di Halaman Berikutnya (Repeat Header Rows):** `[Full-Screen Word]` — tabel panjang pindah halaman nggak perlu copy-paste judul kolom manual lagi.
-* **Daftar Isi Otomatis Tanpa Ketik Titik-Titik Manual (Heading + Table of Contents):** `[Full-Screen Word]` — nomor halaman berubah tinggal 1 klik *Update Table*.
-* **Nomor Halaman Beda Format (Romawi `i, ii` di Awal → Angka `1, 2` di Isi — Section Break):** `[Full-Screen Word]` — trik wajib laporan resmi & proposal.
-
-### Pilar 3 — PDF: Arsip & Dokumen Resmi Kantor (15% — Output `.pdf` / `.xlsx`)
-* **Ubah Tabel di File PDF Jadi Tabel Excel Rapi Tanpa Ketik Ulang (Excel Data → Get Data → From PDF):** `[Full-Screen Excel + PDF]` — fitur bawaan Excel yang banyak admin belum tahu!
+### Pilar 2 — PDF & Word-to-PDF: Arsip & Dokumen Resmi Kantor (20% — Output `.pdf` / `.docx` / `.xlsx`)
+* **Ubah Tabel di File PDF Jadi Tabel Excel Rapi Tanpa Ketik Ulang (`Excel Data → Get Data → From PDF`):** `[Full-Screen Excel + PDF]` — fitur bawaan Excel yang banyak admin belum tahu!
 * **Ubah File Word/Excel Jadi PDF Rapi Tanpa Format Geser + Password Proteksi:** `[Full-Screen Word/PDF]` — simpan PDF resmi siap kirim ke bos/klien.
-* **Bersihkan & Tempel Tanda Tangan di Word/PDF Biar Nggak Ada Kotak Abu-Abu (Remove Background / Set Transparent Color):** `[Full-Screen Word/PDF]` — tanda tangan foto kertas langsung menyatu bersih di surat resmi!
+* **Print Tabel Excel Lebar Biar Nggak Kepotong Jadi 2 Halaman ke PDF (`Fit All Columns on One Page`):** `[Full-Screen Excel/PDF]` — masalah klasik admin tiap mau export/print laporan buat bos!
 
-### Pilar 4 — Microsoft PowerPoint / PPT: Laporan & Presentasi ke Bos (15% — Output `.pptx` + `.xlsx`)
-* **Grafik Excel Nyambung Otomatis ke Slide PPT (Paste Link):** `[Full-Screen Excel + PPT]` — tiap bulan cukup update angka di Excel, grafik di slide presentasi bos ikut berubah otomatis!
-* **Ratakan Kotak & Ikon Slide Berantakan dalam 2 Klik (Align & Distribute):** `[Full-Screen PPT]` — ubah slide berantakan jadi rapi selevel desainer dalam 5 detik.
+### Pilar 3 — Microsoft PowerPoint / PPT: Laporan & Presentasi ke Bos (15% — Output `.pptx` + `.xlsx`)
+* **Grafik Excel Nyambung Otomatis ke Slide PPT (`Paste Link`):** `[Full-Screen Excel + PPT]` — tiap bulan cukup update angka di Excel, grafik di slide presentasi bos ikut berubah otomatis!
 * **Bikin Slide Laporan Bulanan Profesional Pakai Transisi Morph (Zoom Fokus Angka Penting):** `[Full-Screen PPT]` — cara simpel bikin presentasi laporan bulanan kelihatan mahal di depan bos.
+
+### Pilar 4 — Microsoft Excel: Khusus Trik Unik / Jarang Dibahas (15% — Output `.xlsx` 3-Tab `Latihan | Jawaban | Langkah`)
+* **Jadwal Shift Kerja Bergilir Otomatis (`INDEX + MOD`):** `[Full-Screen Excel]` — ganti 1 tanggal mulai → seluruh jadwal bergeser otomatis!
+* **Cek Data Ganda / Dobel Input dari 2 Laporan dalam 3 Klik (`Highlight Duplicate Values`):** `[Full-Screen Excel]` — nomor invoice/SKU dobel langsung menyala merah.
+* **Buku Kas Harian Saldo Berjalan Otomatis (`IF` tanpa angka berulang di baris kosong):** `[Full-Screen Excel]`.
+* **Rapikan Tulisan Besar-Kecil & Spasi Berantakan Massal (`=PROPER(TRIM(...))`):** `[Full-Screen Excel]` — ubah `"  budi   SANTOSO  "` jadi `"Budi Santoso"` otomatis.
 
 ---
 
