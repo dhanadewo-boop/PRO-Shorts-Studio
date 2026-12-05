@@ -162,7 +162,7 @@ description: >-
 
      Semoga makin bantu kerjaan di PC kantor ya kak! 🙌
      ```
-4. Agent simpan link permanen & 4 blok siap salin (Caption, Pinned Comment tanpa link, Balasan Publik tanpa link, Pesan DM berisi link `lynk.id`) ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md` **dan otomatis menambahkan 1 kartu toggle 1-tap Copy paling atas** di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
+4. Agent simpan link permanen & 4 blok siap salin (Caption, Pinned Comment tanpa link, Balasan Publik tanpa link, Pesan DM berisi link `lynk.id`) ke `channels/solo-builder/video-<NN>-<slug>/publish-pack.md`, **auto-upload & sematkan gambar Cover `1080×1080` (`1:1`) dari `channels/solo-builder/_brand/video-<NN>-product-cover.png` via `notion-create-file-upload`**, lalu tambahkan 1 kartu toggle 1-tap Copy paling atas di halaman Notion HP `4295466f-b5d4-8177-9416-e96f710fc994` (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`) agar cover `1:1` bisa langsung disimpan ke HP untuk **Post Foto Publik FB** maupun **Lynk.id**!
 
 ## Status Implementasi
 
