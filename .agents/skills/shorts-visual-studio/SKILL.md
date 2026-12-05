@@ -114,8 +114,15 @@ description: >-
 1. Generate file latihan asli (`.xlsx` 3-tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) ke:
    * Lokal: **`channels/solo-builder/_shared-files/video-<NN>_<Nama_File>.<ext>`**
    * Auto-Sync Google Drive: otomatis disalin ke **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap `Restricted`).
-2. Generate **Cover Produk Lynk.id (`1280×720`)** ke `channels/solo-builder/_brand/video-<NN>-product-cover.png`.
-3. **Langsung buat draf `channels/solo-builder/video-<NN>-<slug>/publish-pack.md`** berisi **Judul Produk, Deskripsi Produk, Path Cover, Caption FB, Pinned Comment (tanpa link), Balasan Publik, & template Pesan DM** (dengan placeholder `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]`) sehingga **sejak Langkah 2** kartu **Paket GDrive & Lynk.id (0× Bolak-Balik)** di tab `Publish Pack` Studio sudah langsung terisi dan bisa dikerjakan user sambil menunggu VO/render!
+2. Generate **Cover Produk Lynk.id (`1080×1080`, rasio `1:1` Square — wajib agar pas 100% di cropper Lynk.id tanpa terpotong!)** ke `channels/solo-builder/_brand/video-<NN>-product-cover.png`.
+3. **Langsung buat draf `channels/solo-builder/video-<NN>-<slug>/publish-pack.md`** dengan **heading baku yang dibaca parser Web App Studio (`PublishPackPanel.jsx`)**:
+   * `## Jadwal Publish` → `Target Tayang: ...`
+   * `## Paket Lynk.id (Siap Copy-Paste)` → `- **Link Produk Lynk.id Final:**`, `- **Link Direct Download GDrive:**`, `- **Cover Produk (\`1080×1080\`):**`, `- **Judul Produk:**`, `- **Deskripsi Produk:**`
+   * `## Facebook Reels` → `### Caption Facebook Reels` *(teks langsung tanpa blok ` ```txt `)*
+   * `## Pinned Comment (FB Reels — Tanpa Link)`
+   * `## Balasan Publik Komentar (FB Reels — Tanpa Link)`
+   * `## Pesan DM (Berisi Link Lynk.id — Kirim ke DM Penonton)`
+   *(Dengan placeholder `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]` sehingga sejak Langkah 2 seluruh kartu di tab `Publish Pack` Studio langsung terisi lengkap 0% miss!)*
 
 ### Langkah 3 — Generate VO ElevenLabs & Forced Alignment (`tools/gen-short-vo.mjs`) ✅
 *(Hanya dijalankan setelah GATE 1 di-ACC user!)*
@@ -134,7 +141,7 @@ description: >-
 ### Langkah 6 — Link GDrive → Lynk.id (0× Bolak-Balik di Studio) → Publish Pack & Auto-Push Notion HP (GATE 3 🛑)
 1. **Di tab `Publish Pack` Web App Studio (`PSS-start.bat`) — 0× Bolak-Balik:**
    * User klik kanan file di `G:\My Drive\File Latihan Admin - Dhana\` → *Share (`Anyone with the link = Viewer`)* → paste link ke kotak **1. GDrive → Auto Direct Download** di tab `Publish Pack` Studio → klik **Copy Direct Link**.
-   * User klik 1-tap Copy **Judul Produk**, **Deskripsi Produk**, & **Cover** di kotak **2. Bahan Add Block Lynk.id** → buat produk gratis di `lynk.id/dhana_mulya`.
+   * User klik 1-tap Copy **Judul Produk**, **Deskripsi Produk**, & upload **Cover `1080×1080`** di kotak **2. Bahan Add Block Lynk.id** → gunakan **Duplicate** dari blok produk sebelumnya di `lynk.id/dhana_mulya` (agar setting *Pay what they want = ON* & *Purchase Button* otomatis terbawa).
    * User paste link produk final `lynk.id/dhana_mulya/...` ke kotak **3.** lalu klik **Simpan ke Publish Pack** (otomatis memperbarui `publish-pack.md` termasuk blok Pesan DM), lalu cukup bilang **`"push notion"`** ke agent! *(User juga tetap boleh mengirim link langsung lewat chat bila mau.)*
 3. **Standar Funnel Komentar → DM FB Reels (WAJIB — DILARANG menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik Komentar!):**
    * **Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN bocorkan langkah rumus di caption):**
