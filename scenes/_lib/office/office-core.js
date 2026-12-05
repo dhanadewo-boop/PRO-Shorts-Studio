@@ -19,11 +19,20 @@
     return global.StudioEngine;
   }
 
+  const SAFE_ZONE = {
+    xMin: 70,
+    xMax: 930, // Strictly clear of FB Reels right-side action buttons (x > 930)
+    yMin: 250,
+    yMax: 1520,
+    targetX: 490, // Safe camera focus center slightly left of 540
+    targetY: 760,
+  };
+
   /**
    * Computes camera translation (x, y) so canvas point (focusX, focusY)
-   * appears cleanly at viewport center (targetX, targetY) at a given `scale`.
+   * appears cleanly at safe viewport center (targetX, targetY) at a given `scale`.
    */
-  function computeFocusCamera(focusX, focusY, scale = 1.45, targetX = 540, targetY = 760) {
+  function computeFocusCamera(focusX, focusY, scale = 1.85, targetX = SAFE_ZONE.targetX, targetY = SAFE_ZONE.targetY) {
     const rawX = targetX - focusX * scale;
     const rawY = targetY - focusY * scale;
     // Clamp so Full-Screen canvas never exposes blank borders outside 1080x1920
@@ -32,6 +41,131 @@
     const x = Math.max(minX, Math.min(0, rawX));
     const y = Math.max(minY, Math.min(0, rawY));
     return { x, y, scale };
+  }
+
+  /**
+   * Deterministic seeded PRNG (Mulberry32) — zero Math.random()!
+   */
+  function createPrng(seed = 1337) {
+    let a = seed >>> 0;
+    return function next() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * Deterministic bulk dummy data generator (`PT. ONE PIECE INDONESIA`)
+   * so VO claims ("ratusan baris", "200 data") match actual rendered rows & row numbers.
+   */
+  function generateRows(count = 150, { seed = 2026, factory = null } = {}) {
+    const rand = createPrng(seed);
+    const customers = [
+      'CV. Grand Line Jaya',
+      'UD. Alabasta Makmur',
+      'PT. Wano Sejahtera',
+      'Toko Water Seven',
+      'CV. Dressrosa Sentosa',
+      'PT. Egghead Teknologi',
+      'UD. East Blue Mandiri',
+      'CV. Skypiea Niaga',
+    ];
+    const staffs = [
+      'Monkey D. Luffy',
+      'Nami',
+      'Roronoa Zoro',
+      'Vinsmoke Sanji',
+      'Usopp',
+      'Nico Robin',
+      'Franky',
+      'Tony Chopper',
+    ];
+    const areas = ['EBL', 'GRL', 'ALB', 'WNO', 'W7N'];
+    const statuses = ['Lunas', 'Proses', 'Pending'];
+    const rows = [];
+    for (let i = 0; i < count; i++) {
+      const rowNum = i + 1;
+      if (typeof factory === 'function') {
+        rows.push(factory(rowNum, rand));
+        continue;
+      }
+      const area = areas[Math.floor(rand() * areas.length)];
+      const customer = customers[Math.floor(rand() * customers.length)];
+      const staff = staffs[Math.floor(rand() * staffs.length)];
+      const status = statuses[Math.floor(rand() * statuses.length)];
+      const nominal = (Math.floor(rand() * 48) + 2) * 250000;
+      rows.push({
+        rowNum,
+        id: `INV-${String(rowNum).padStart(3, '0')}/${area}`,
+        customer,
+        staff,
+        area,
+        status,
+        nominal,
+      });
+    }
+    return rows;
+  }
+
+  /**
+   * Deterministic bulk-data scroll curve (v0.6.5):
+   * Fast in the middle, decelerates smoothly at the end, and freezes rock-solid
+   * outside [start, end] or during important instructions [freezeStart, freezeEnd].
+   */
+  function scrollShowcase(t, {
+    start = 0,
+    end = 3.0,
+    startRow = 1,
+    endRow = 150,
+    totalRows = null,
+    rowHeight = 52,
+    freezeStart = null,
+    freezeEnd = null,
+  } = {}) {
+    const total = totalRows != null ? totalRows : Math.max(startRow, endRow);
+    const dur = Math.max(0.001, end - start);
+    let raw = Math.max(0, Math.min(1, (t - start) / dur));
+
+    // Freeze at current position during critical instruction window if specified
+    let isFrozen = t < start || t >= end;
+    if (freezeStart != null && freezeEnd != null && freezeEnd > freezeStart) {
+      if (t >= freezeStart && t <= freezeEnd) {
+        raw = Math.max(0, Math.min(1, (freezeStart - start) / dur));
+        isFrozen = true;
+      } else if (t > freezeEnd && t < end) {
+        const activeDur = Math.max(0.001, dur - (freezeEnd - freezeStart));
+        raw = Math.max(0, Math.min(1, ((t - start) - (freezeEnd - freezeStart)) / activeDur));
+      }
+    }
+
+    // Asymmetric S-curve: clear start -> fast middle -> gentle slow landing at end
+    let eased;
+    if (raw < 0.18) {
+      const k = raw / 0.18;
+      eased = 0.08 * (k * k);
+    } else if (raw < 0.72) {
+      const k = (raw - 0.18) / 0.54;
+      eased = 0.08 + 0.76 * k;
+    } else {
+      const k = (raw - 0.72) / 0.28;
+      eased = 0.84 + 0.16 * (1 - Math.pow(1 - k, 3));
+    }
+
+    const exactRow = startRow + (endRow - startRow) * eased;
+    const currentRow = Math.round(exactRow);
+    const offsetPx = (exactRow - 1) * rowHeight;
+
+    return {
+      progress: eased,
+      currentRow,
+      totalRows: total,
+      offsetPx,
+      isScrolling: !isFrozen && raw > 0 && raw < 1,
+      isFrozen,
+    };
   }
 
   const CURSOR_SVGS = {
@@ -57,15 +191,52 @@
     const elRing = resolveEl(clickRingEl);
     const elBannerBox = resolveEl(bannerBoxEl);
     const elBannerText = resolveEl(bannerTextEl);
+    let elRowCounter = document.getElementById('office-row-counter');
 
     const camKeyframes = [];
     const cursorSegments = []; // { start, end, fromX, fromY, toX, toY }
     const cursorModeRanges = []; // { start, end, mode: 'cross' | 'arrow' }
-    const clickPulses = [];    // { at, x, y, color }
+    const clickPulses = [];    // { at, x, y, color, dur }
     const banners = [];        // { start, end, html }
     const sfxCues = [];        // { time, name, vol }
     let lastBannerHtml = null;
     let lastCursorMode = null;
+    let lastRowCounterText = null;
+
+    function ensureRowCounterEl() {
+      if (elRowCounter) return elRowCounter;
+      const stage = document.getElementById('office-stage') || document.body;
+      const el = document.createElement('div');
+      el.id = 'office-row-counter';
+      el.className = 'office-row-counter';
+      el.setAttribute('data-qa-ignore', '1');
+      el.innerHTML = '<span class="rc-dot"></span><span class="rc-text"></span>';
+      stage.appendChild(el);
+      elRowCounter = el;
+      return elRowCounter;
+    }
+
+    /**
+     * Updates the Safe-Zone Row Counter badge (outside camera zoom).
+     */
+    function setRowCounter({
+      visible = true,
+      current = 1,
+      total = 100,
+      label = 'Baris',
+      done = false,
+      customText = null,
+    } = {}) {
+      const el = ensureRowCounterEl();
+      el.style.opacity = visible ? '1' : '0';
+      el.classList.toggle('done', Boolean(done));
+      const text = customText != null ? String(customText) : `${label} ${current} / ${total}`;
+      if (lastRowCounterText !== text) {
+        const span = el.querySelector('.rc-text');
+        if (span) span.textContent = text;
+        lastRowCounterText = text;
+      }
+    }
 
     function addCursorMode(start, end, mode = 'arrow') {
       cursorModeRanges.push({ start: Number(start), end: Number(end), mode: mode === 'arrow' ? 'arrow' : 'cross' });
@@ -88,7 +259,7 @@
       camKeyframes.push({ t: Number(t), x: 0, y: 0, scale: 1.0 });
     }
 
-    function addCameraFocus(t, focusX, focusY, scale = 1.45, targetX = 540, targetY = 760) {
+    function addCameraFocus(t, focusX, focusY, scale = 1.80, targetX = SAFE_ZONE.targetX, targetY = SAFE_ZONE.targetY) {
       const f = computeFocusCamera(focusX, focusY, scale, targetX, targetY);
       camKeyframes.push({ t: Number(t), x: f.x, y: f.y, scale: f.scale });
     }
@@ -111,9 +282,43 @@
     /**
      * Registers a visual click ripple AND an exact visual-synced REAL studio click SFX!
      */
-    function addClick(at, x, y, { sfx = 'real/mouse-click', vol = 0.55, color = '#FACC15' } = {}) {
-      clickPulses.push({ at: Number(at), x: Number(x), y: Number(y), color });
+    function addClick(at, x, y, { sfx = 'real/mouse-click', vol = 0.55, color = '#FACC15', dur = 0.72 } = {}) {
+      clickPulses.push({ at: Number(at), x: Number(x), y: Number(y), color, dur: Number(dur) });
       if (sfx) addSfx(at, sfx, vol);
+    }
+
+    /**
+     * v0.6.5 Anti-Drop Helper (detik 3–6):
+     * Zooms strongly onto the click target BEFORE click lands, holds the zoomed frame
+     * for `hold` seconds (0.9–1.0s for critical clicks, 0.5–0.6s for secondary),
+     * displays a high-visibility yellow click ring, and fires synced real mouse-click SFX.
+     */
+    function addClickZoomHold(at, x, y, {
+      scale = 1.85,
+      hold = 0.95,
+      targetX = SAFE_ZONE.targetX,
+      targetY = SAFE_ZONE.targetY,
+      sfx = 'real/mouse-click',
+      vol = 0.85,
+      color = '#FACC15',
+      ringDur = 0.78,
+      fromX = null,
+      fromY = null,
+      moveDur = 0.28,
+      resetAfter = false,
+      resetDur = 0.26,
+    } = {}) {
+      const clickAt = Number(at);
+      if (fromX != null && fromY != null) {
+        addCursorMove(Math.max(0, clickAt - moveDur), clickAt, fromX, fromY, x, y);
+      }
+      // Arrive at strong zoom slightly before click lands, then hold rock-solid
+      addCameraFocus(Math.max(0, clickAt - 0.04), x, y, scale, targetX, targetY);
+      addCameraFocus(clickAt + hold, x, y, scale, targetX, targetY);
+      if (resetAfter) {
+        addCameraReset(clickAt + hold + resetDur);
+      }
+      addClick(clickAt, x, y, { sfx, vol, color, dur: ringDur });
     }
 
     /**
@@ -209,19 +414,21 @@
         }
       }
 
-      // 3. Click Highlight Ring (0.42s burst)
+      // 3. Click Highlight Ring (customizable dur, default 0.72s for high-clarity hold)
       if (elRing) {
         let ringActive = null;
         for (const cp of clickPulses) {
-          if (t >= cp.at && t <= cp.at + 0.44) {
+          const d = cp.dur || 0.72;
+          if (t >= cp.at && t <= cp.at + d) {
             ringActive = cp;
             break;
           }
         }
         if (ringActive) {
-          const p = E.prog(t, ringActive.at, ringActive.at + 0.44);
-          const sc = E.lerp(0.65, 1.35, E.easeOutCubic(p));
-          const op = p < 0.25 ? E.prog(p, 0, 0.25) : 1 - E.prog(p, 0.25, 1);
+          const d = ringActive.dur || 0.72;
+          const p = E.prog(t, ringActive.at, ringActive.at + d);
+          const sc = E.lerp(0.68, 1.32, E.easeOutCubic(Math.min(1, p * 1.45)));
+          const op = p < 0.16 ? E.prog(p, 0, 0.16) : (p < 0.72 ? 1.0 : 1 - E.prog(p, 0.72, 1));
           elRing.style.left = `${ringActive.x.toFixed(1)}px`;
           elRing.style.top = `${ringActive.y.toFixed(1)}px`;
           elRing.style.borderColor = ringActive.color;
@@ -264,6 +471,8 @@
       addCamera,
       addCameraReset,
       addCameraFocus,
+      addClickZoomHold,
+      setRowCounter,
       addBanner,
       addCursorMove,
       addCursorMode,
@@ -280,5 +489,9 @@
   global.OfficeDirector = {
     createDirector,
     computeFocusCamera,
+    scrollShowcase,
+    generateRows,
+    createPrng,
+    SAFE_ZONE,
   };
 })(window);

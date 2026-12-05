@@ -17,16 +17,17 @@
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
 * **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`.
 
-## 2. Canvas & Zona (`1080 × 1920`, 9:16) — standar tunggal
+## 2. Canvas & Zona (`1080 × 1920`, 9:16) — Standar 2-Layer (`v0.6.5`)
 
 | Zona | Koordinat | Fungsi |
 | :--- | :--- | :--- |
-| Canvas | `1080 × 1920` | gradient radial `#070b14 → #0e1729`, grid 54px, orb aurora aksen bergerak pelan |
-| **Safe zone** | `y 250 – 1520`, margin kiri-kanan `70px` | semua konten penting (termasuk caption) |
-| **Hero zone** | `y 270 – 1510`, `x 70 – 1010` (lebar 940px) | kartu UI, dashboard, chart, animasi utama |
-| Top bar | `y 0 – 250` | dibiarkan tenang (top bar platform / hook CapCut) |
-| Bottom bar | `y 1520 – 1920` | gelap dan bersih (deskripsi platform / subtitle CapCut) |
-| **Kolom kanan** | di bawah `y ≈ 1000`, batasi teks/angka penting ke `x ≤ ~930` | tombol like/komentar/share platform (*sementara*, cek dengan overlay; beda per platform) |
+| **Layer 1 — Full-Bleed Data** | `0–1080 × 0–1920` | Latar aplikasi Office, kertas Word, grid tabel Excel, dan area scroll data **boleh full-bleed** melewati garis guide Reel |
+| **Layer 2 — Strict Safe Zone** | `y 250 – 1520`, `x 70 – 930` | **WAJIB** untuk Hook, Caption, Banner Instruksi, Dialog Popup, Highlight/Zoom Target, Row Counter (`x 72, y 274`), dan Hasil Akhir |
+| **Camera Focus Center (`targetX`)** | `targetX = 490`, `targetY = 760` | Pusat zoom `OfficeDirector.addClickZoomHold` (digeser 50px ke kiri dari 540 agar tidak tertabrak tombol Like/Komen/Share di kolom kanan `x > 930`) |
+| **Zoom-Hold Anti-Drop (Detik 3–6)** | Klik kritis: `scale 1.85–2.0`, hold `0.9–1.0s`; Sekunder: `1.55`, hold `0.5–0.6s` | Mencegah penonton kabur akibat menu kekecilan/kursor terlalu cepat; ring klik kuning `0.72–0.78s` |
+| Top bar | `y 0 – 250` | dibiarkan tenang (top bar platform / hook overlay) |
+| Bottom bar | `y 1520 – 1920` | area deskripsi/caption platform (hanya untuk full-bleed data/status bar) |
+| **Kolom kanan** | di bawah `y ≈ 1000`, batasi elemen penting ke `x ≤ 930` | tombol like/komentar/share platform FB Reels |
 | Face PiP (Mode E) | `x 680–1010, y 1220–1520` (atau sudut pilihan) | bebas dari teks/angka penting |
 
 ### Pita posisi caption 🛠 *(sementara)*
@@ -140,3 +141,4 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 ## 7. Catatan Perubahan
 * **v0.2 (2026-11-20):** safe zone dan hero zone distandarkan (margin 70px, kolom kanan); ditambah standar data dummy `PT. ONE PIECE INDONESIA` (§3.5), standar encode CapCut-safe (§5), pita caption, daftar flag rencana; penanda ✅/🛠.
 * **v0.3 (2026-12-01):** ditambahkan §3.2 **Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode)** (Excel, AI Chat, WA Terang, Kertas & Stabilo) serta aturan wajib kontras Caption Pill di latar terang.
+* **v0.4 (2026-12-05):** pemisahan resmi **2-Layer Layout** (§2 Full-Bleed Data vs Strict Safe Zone `x 70–930, y 250–1520`), standar `targetX = 490`, Zoom-Hold Anti-Drop (`1.85–2.0×`, hold `0.9–1.0s` / `0.5–0.6s`), dan Row Counter Safe Zone (`x 72, y 274`) di `scenes/_lib/office/office-core.js`.

@@ -2,19 +2,20 @@
 name: shorts-visual-studio
 description: >-
   Workflow produksi video pendek vertikal (Facebook Reels, 9:16) khusus channel
-  Solo Builder (Dhana) v0.6.3: Tutorial Admin Kantor Praktis (Excel, Word,
-  PowerPoint/PPT, & PDF) 100% Motion Graphic HTML Full-Screen Office 9:16
-  deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip Beginner-Proof
-  (tampilan menu dropdown & flyout asli Office, 3 Gerbang ACC Hard Stop), VO
-  pemandu + Banner Instruksi Langkah + Auto-SFX Visual, file latihan asli gratis
-  auto-sync ke GDrive (share per-file -> Lynk.id), dan auto-push Publish Pack
-  ke Notion HP. Gunakan saat user ingin brainstorm, merancang, atau merender
-  video pendek di D:\PROYEK\PRO-Shorts-Studio.
+  Solo Builder (Dhana) v0.6.5: Tutorial Admin Kantor Praktis Word-First (Word,
+  PDF, PPT, Excel) 100% Motion Graphic HTML Full-Screen Office 9:16
+  deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip Beginner-Proof,
+  Anti-Drop Zoom-Hold Detik 3-6, VO-First Timing, 4 Gerbang ACC Hard Stop
+  (GATE 0 Pilih Ide -> GATE 1 Script+Keyword Visual -> GATE 2 Preview -> GATE 3
+  Publish), file latihan/template gratis auto-sync ke GDrive (share per-file ->
+  Lynk.id), dan auto-push Publish Pack ke Notion HP. Gunakan saat user ingin
+  brainstorm, merancang, atau merender video pendek di
+  D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.4` — Word-First Rebalance, Zero-Skip Beginner-Proof & Ketat ≤26 Detik)
+# Shorts Visual Studio — Living Workflow (`v0.6.5` — Word-First, Anti-Drop Zoom-Hold Detik 3–6 & VO-First Timing)
 
-> **Status:** Aktif `v0.6.4` (4 Des 2026 — Rebalance Pilar **Microsoft Word 40%** setelah `V43` Word tembus **8.569 views** vs Excel `~200 views`). **Fokus 100% berbagi ilmu admin kantoran tradisional (Word, PDF, PPT, Excel) di Facebook Reels** dengan standar **Zero-Skip Beginner-Proof**: setiap langkah menu (Ribbon → Dropdown Level 1 → Flyout Level 2 → Dialog → OK) **wajib tampil utuh mirip aplikasi Office asli** agar pemula tidak bingung saat praktik. Seluruh produksi dijaga oleh **3 Gerbang ACC (Hard Stop)** dengan kendali penuh di tangan user, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
+> **Status:** Aktif `v0.6.5` (5 Des 2026 — Upgrade Retensi & Universalitas Topik setelah `V43` Word tembus **9.237 views / 102 shares** vs Excel `V44` 0 share). **Fokus 100% berbagi ilmu admin kantoran tradisional prioritas Word 40%** di Facebook Reels dengan standar **Zero-Skip Beginner-Proof**, **Zoom-Hold Anti-Drop Detik 3–6**, **VO-First Timing**, dan **Tes Universalitas Admin** (masalah yang dialami semua admin agar mudah di-share). Seluruh produksi dijaga **4 Gerbang ACC Hard Stop (GATE 0 Pilih Ide → GATE 1 Script & Keyword Visual → GATE 2 Preview → GATE 3 Publish)**, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP**. Evaluasi **Senin, 14 Des 2026**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -66,35 +67,47 @@ description: >-
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |
-| **1. Microsoft Word (Surat, Laporan & Dokumen Kantor) ⭐ PILAR UTAMA** | **40%** *(2–3×/mgg)* | Titik dua (`:`) lurus pakai Ruler Tab Stop, Bersihkan kotak abu-abu tanda tangan foto (`Set Transparent Color`), Titik-titik formulir lurus (`Tab Leader`), Header tabel otomatis halaman 2 (`Repeat Header Rows`), Garis ganda kop surat, Mail Merge 100 surat dari Excel, Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka). Output: **`.docx`**. | **Mesin Utama Reach, Save & Share (Blue Ocean di FB Reels — audiens luas: admin, HRD, guru, PNS, mahasiswa)** |
+| **1. Microsoft Word (Surat, Laporan & Dokumen Kantor) ⭐ PILAR UTAMA** | **40%** *(2–3×/mgg)* | Tanda tangan 2/3/4 orang + *"Mengetahui"* (tabel tanpa garis), Titik-titik formulir lurus (`Tab Leader`), Kop surat anti-geser (tabel di Header + garis tebal-tipis), Bersihkan kotak abu-abu tanda tangan foto (`Set Transparent Color`), Header tabel otomatis halaman 2 (`Repeat Header Rows`), Daftar Isi otomatis, Nomor halaman beda (Romawi + Angka). *(Mail Merge / Label di-skip dulu.)* Output: **`.docx`**. | **Mesin Utama Reach, Save & Share (Blue Ocean di FB Reels — audiens universal: admin, HRD, guru, PNS, mahasiswa)** |
 | **2. PDF & Word-to-PDF (Kerjaan Arsip & Dokumen Resmi)** | **20%** | Ambil tabel dari PDF masuk Excel (`Data → Get Data → From PDF`), Save Word/Excel ke PDF rapi tanpa format geser + proteksi password, Print Excel lebar biar tidak terpotong ke PDF, Gabung/rapikan lampiran PDF kantor. Output: **`.pdf` / `.docx` / `.xlsx`**. | **Masalah harian lintas aplikasi semua karyawan (persaingan tipis)** |
 | **3. Microsoft PowerPoint / PPT (Laporan ke Bos/Meeting)** | **15%** | Ratakan kotak slide rapi 2 klik (`Arrange → Align`), Grafik Excel nyambung otomatis ke PPT (`Paste Link`), Transisi Morph profesional, Rapikan foto/ikon slide instan. Output: **`.pptx`**. | **Diferensiasi & Efek "Wah, Keren!"** |
 | **4. Microsoft Excel (Khusus Trik Unik / Jarang Dibahas)** | **15%** | *Selektif (hindari topik Excel dasar yang sudah Red Ocean):* fokus hanya trik spesifik yang jarang dibahas & punya visual *Before→After* instan (Dropdown anti-typo, Hapus baris kosong, Print pas 1 halaman, Cek data ganda 2 laporan, Jadwal shift otomatis). Output: **`.xlsx` (3 tab: `Latihan \| Jawaban \| Langkah`)**. | **Pelengkap & pemicu komen `"MAU"` / `"LATIHAN"`** |
 | **5. `Solo Builder` — Versi Naik Kelas / *Behind the Scenes*** | **10%** | Disisipkan natural sebagai kelanjutan tutorial (*"Kalau data sudah ribuan & bos minta cek via WA, ini versi sistem otomatis yang aku bangun sendiri..."*) + storytelling jujur admin non-IT bangun alat kerja. | **Pembeda Utama (*Unfair Advantage*), Trust & Pintu Jasa UMKM** |
 
-## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`)
+## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`) — Aturan Tetap `v0.6.5`
 
-1. **Full-Screen Edge-to-Edge Office UI:** Excel (`#107C41`, tab `Latihan | Jawaban | Langkah`), Word (`#185ABD`, Ruler Tab Stop & kertas A4), PowerPoint (`#C43E1C`, Slide Strip & Smart Guides), PDF (`#DC2626`).
-2. **Menu Bertingkat Asli (`office-menus.js`):** Cascading Dropdown Level 1 + Flyout Level 2 + Dialog Popup asli Office.
-3. **Auto-Zoom + Auto-SFX Visual (`office-core.js`):** Kamera zoom halus ke sel/menu yang aktif, Banner Instruksi Langkah diam di zona aman bawah, dan seluruh aksi visual (klik, ketukan ketik, Enter, drag, buka menu, sukses) otomatis terekspor ke `<video>.sfx.json` oleh `render.mjs` dan otomatis dimuat oleh `finish.mjs`.
-4. **Urutan Cerita "Result / Before→After Instan (0–3s) → Langkah Detail Tanpa Lompat → Live Proof → CTA Save & Komen MAU":** Hook Overlay teks besar di `project.json` **WAJIB terisi** (dilarang `"hook": ""`) dan perubahan visual *Before → After* wajib sudah terlihat sebelum detik `3.0`.
+1. **Sinkronisasi VO-First (Wajib):** Visual dan VO wajib sinkron; seluruh timing klik, buka menu, scroll, dan perpindahan fase **wajib mengikuti timestamp audio VO (`words.json`)**, bukan estimasi manual.
+2. **Kejujuran Jumlah Data & Nomor Baris (`generateRows` + `setRowCounter`):** Jumlah data di visual harus sesuai klaim VO (mis. jika VO menyebut *"ratusan baris"*, visual wajib benar-benar merender ratusan baris data fiktif lengkap dengan nomor baris & badge counter di safe zone).
+3. **2 Layer Layout (Full-Bleed vs Strict Safe Zone):**
+   * **Full-Bleed (`0–1080 × 0–1920`):** Kertas Word, grid tabel Excel, dan data scroll boleh melewati garis *safe zone* Reel.
+   * **Strict Safe Zone (`y 250–1520`, `x 70–930`):** Hook overlay, Banner Instruksi Langkah, Caption, Dialog Popup, Highlight/Zoom Target (`targetX = 490` agar aman dari tombol kanan FB Reels), Row Counter, dan Hasil Akhir **wajib** tetap berada di dalam safe zone.
+4. **Anti-Drop Detik 3–6 (`addClickZoomHold` — Solusi Penonton Kabur):**
+   * **Klik Kritis (khususnya detik 3–6 & tombol menu utama):** zoom besar **`1.8×–2.0×`** + **tahan `0,9–1,0 detik`** + ring klik jelas (`0.78s`).
+   * **Klik Sekunder (`OK` / pilih sel berikutnya):** zoom **`1.55×`** + **tahan `0,5–0,6 detik`** agar total durasi tetap padat (`20–26s`, maks keras `≤ 30s`).
+   * **0 Kursor Muter/Melintang Jauh:** Kursor muncul dari area logis terdekat dengan gerak singkat & lurus (`0,25–0,35s`).
+5. **Kurva Scroll Data Banyak (`OfficeDirector.scrollShowcase`):** Saat memamerkan data banyak, scroll wajib **cepat di tengah, melambat halus di akhir, dan diam total (*freeze*) saat instruksi penting** + tampilkan nomor baris/counter.
+6. **Full-Screen Edge-to-Edge Office UI & Menu Bertingkat Asli (`office-menus.js`):** Excel (`#107C41`), Word (`#185ABD`), PowerPoint (`#C43E1C`), PDF (`#DC2626`) dengan Cascading Dropdown Level 1 + Flyout Level 2 + Dialog Popup asli Office + Auto-SFX visual (`<video>.sfx.json`).
+7. **Urutan Cerita "Result / Before→After Instan (0–3s) → Langkah Detail Zoom-Hold → Live Proof → CTA Save & Komen":** Hook Overlay teks besar di `project.json` **WAJIB terisi** (dilarang `"hook": ""`) dan perubahan visual *Before → After* wajib terlihat sebelum detik `3.0`.
+8. **Tes Universalitas Admin (Filter Shareability):** Pilih hanya masalah yang dialami **semua admin / pegawai kantoran** (mudah di-share seperti `V43` 102 shares), hindari topik terlalu *niche* yang minim potensi share.
 
-## Alur Produksi (`v0.6.2`) — WAJIB 3 GERBANG ACC USER (HARD STOP)
+## Alur Produksi (`v0.6.5`) — WAJIB 4 GERBANG ACC USER (HARD STOP)
 
-> **ATURAN KERAS KONTROL PENUH DI TANGAN USER:** Agent **DILARANG** menjalankan produksi E2E secara sepihak dari awal sampai akhir tanpa berhenti. Meskipun user berkata *"gas"* atau *"coba e2e"*, agent **WAJIB BERHENTI** di 3 gerbang ACC berikut:
-> - **GATE 1 (STOP sebelum VO & sebelum bangun scene):** Tampilkan Topik + **Tabel Jalur Klik Asli (*Exact Office Click Path*)** + **Script VO lengkap** (dengan tanda baca jeda) + **Peta Banner Instruksi** + Rencana File Latihan. **DILARANG** menjalankan `gen-short-vo.mjs --run` (memakai kredit ElevenLabs) sebelum user membalas ACC!
-> - **GATE 2 (STOP sebelum Render MP4 penuh):** Setelah VO selesai & scene HTML dibuat, render dan tampilkan **preview keyframe PNG** yang **WAJIB menyertakan screenshot setiap Dropdown Level 1, Flyout Level 2, Dialog Popup, Zoom-In rumus, dan posisi klik kursor**. **DILARANG** render Clean MP4 / Final MP4 sebelum user menyetujui visualnya (kecuali user eksplisit meminta skip preview).
+> **ATURAN KERAS KONTROL PENUH DI TANGAN USER:** Agent **DILARANG** menjalankan produksi E2E secara sepihak dari awal sampai akhir tanpa berhenti. Meskipun user berkata *"gas"* atau *"coba e2e"*, agent **WAJIB BERHENTI** di 4 gerbang ACC berikut:
+> - **GATE 0 (STOP — Pilih Ide Terlebih Dahulu):** Tampilkan 3 opsi ide universal (lulus Tes Shareability Admin) beserta rencana template gratis data fiktifnya → **tunggu user memilih ide dulu** sebelum menulis script VO! *(Boleh langsung lanjut ke GATE 1 hanya jika user sudah menunjuk 1 ide secara eksplisit.)*
+> - **GATE 1 (STOP sebelum VO & sebelum bangun scene):** Tampilkan **Script VO lengkap** (dengan tanda baca jeda) + **Tabel Keyword Visual per Bagian VO** (termasuk skala data & titik Zoom-Hold) + **Tabel Jalur Klik Asli (*Exact Office Click Path*)** + **Peta Banner Instruksi** + Rencana Template/File Latihan Gratis (data fiktif) + Rekomendasi B-Roll. **DILARANG** menjalankan `gen-short-vo.mjs --run` sebelum user membalas ACC!
+> - **GATE 2 (STOP sebelum Render MP4 penuh):** Setelah VO selesai & scene HTML dibuat mengikuti timestamp `words.json`, render dan tampilkan **preview keyframe PNG (`--guides`)** yang **WAJIB menyertakan screenshot setiap Dropdown Level 1, Flyout Level 2, Dialog Popup, Zoom-Hold `1.8×–2.0×`, safe zone hasil akhir, dan posisi klik kursor**. **DILARANG** render Clean MP4 / Final MP4 sebelum user menyetujui visualnya (kecuali user eksplisit meminta skip preview).
 > - **GATE 3 (STOP sebelum Final Publish Pack & Push Notion HP):** Tunggu user cek video final + kirim link share GDrive & link Lynk.id, baru finalisasi `publish-pack.md` dan push kartu 1-tap Copy ke Notion HP.
 
-### Langkah 1 — Ide, Anti-Duplikat & Gerbang ACC #1 (GATE 1 🛑)
+### Langkah 1 — Pilih Ide (GATE 0 🛑) → Script VO & Keyword Visual (GATE 1 🛑)
 1. Baca `references/episode-log.md` & live-scan `scenes/` dan `channels/solo-builder/`.
-2. Susun dan kirim ke user untuk ACC:
-   * Topik & Pilar (Excel/Word/PPT/PDF)
-   * **Rekomendasi B-Roll Personal Branding Dhana (WAJIB ditawarkan di setiap GATE 1):** sampaikan secara eksplisit apakah episode ini lebih cocok pakai B-Roll di **Awal (`0–3s` POV Hook)**, di **Akhir (`CTA` ajakan Save & komen `"MAU"` — paling ringan & kuat untuk branding tutorial)**, atau **Tanpa B-Roll**, beserta alasannya agar audiens selalu mengenal wajah/sosok Dhana.
+2. **GATE 0 (Pilih Ide):** Ajukan 3 kandidat ide yang lulus **Tes Universalitas Admin** (termasuk ide template gratis fiktifnya) → **STOP dan minta user memilih 1 ide** *(skip ke langkah 3 bila user sudah memilih ide secara eksplisit)*.
+3. **GATE 1 (Susun Paket Pra-Produksi):** Kirim ke user untuk ACC:
+   * Topik & Pilar (prioritas Word 40%)
+   * **Rekomendasi B-Roll Personal Branding Dhana (WAJIB ditawarkan di setiap GATE 1):** sampaikan secara eksplisit apakah episode ini lebih cocok pakai B-Roll di **Awal (`0–3s` POV Hook)**, di **Akhir (`CTA` ajakan Save & komen — paling ringan & kuat untuk branding tutorial)**, atau **Tanpa B-Roll**, beserta alasannya.
+   * **Script VO 1 paragraf** (cek tanda baca jeda, durasi target `20–26s`, & bebas kata *"laptop"*)
+   * **Tabel Keyword Visual per Bagian VO:** pasangan *Segmen VO → Keyword Visual → Klaim Data & Zoom-Hold (`1.8×–2.0×` / `0.9–1.0s`)*
    * **Tabel Jalur Klik Asli (*Exact Office Click Path*)** — pastikan 0% sub-menu terlewati
-   * **Script VO 1 paragraf** (cek tanda baca jeda & bebas kata *"laptop"*)
-   * **Peta Banner Instruksi Langkah** & rencana file latihan `_shared-files/`
-3. **STOP — tunggu ACC user** sebelum mencatat `episode-log.md` dan masuk Langkah 2–3.
+   * **Peta Banner Instruksi Langkah** & rencana template/file latihan gratis data fiktif di `_shared-files/`
+4. **STOP — tunggu ACC user** sebelum mencatat `episode-log.md` dan masuk Langkah 2–3.
 
 ### Langkah 2 — Buat File Latihan Asli (`_shared-files/` → Auto-Sync GDrive) + Cover Produk Lynk.id + Draf `publish-pack.md` ✅
 *(Langsung dikerjakan sekaligus tepat setelah GATE 1 ACC agar user bisa langsung buat blok Lynk.id secara paralel tanpa tunggu render selesai!)*
@@ -163,3 +176,4 @@ description: >-
 * **v0.6.2 (2026-12-01):** **Standar Zero-Skip Beginner-Proof & 3 Gerbang ACC Hard Stop:** melarang keras melompati sub-menu Office atau mengeksekusi VO/render tanpa ACC user; mewajibkan **Tabel Jalur Klik Asli** di GATE 1, **screenshot preview setiap dropdown/flyout/dialog** di GATE 2, pergantian kursor Cross `╋` ↔ Panah `↖` akurat, modul menu bertingkat asli `office-menus.js`, serta opsi `NoBGM` untuk Audio Trending FB `6–10%`.
 * **v0.6.3 (2026-12-03):** **Audit Retensi V42 (40s → 14,9% retensi meski AVD 5,94s rekor tertinggi):** kunci keras **1 Reel = 1 Trik / 1 Fitur Inti** di durasi **20–26 detik** (maks keras **≤ 30 detik**, pecah topik 2 fitur jadi 2 episode), wajibkan **Hook Overlay teks besar + Before→After di 0–3s** (larang `"hook": ""`), serta balik urutan Caption FB agar **Baris 1 = Hook Pain-Point/Hasil** dan **Baris 2 = CTA komen `"MAU"`/`"TEMPLATE"`**.
 * **v0.6.4 (2026-12-04):** **Rebalance Pilar Word-First:** Data tayang `V43` Microsoft Word (`Titik Dua Rapi`) meledak hingga **8.569 views** dibanding Excel `V41` (215) & `V42` (202) karena Excel sudah Red Ocean di FB Reels. Porsi pilar resmi diubah menjadi **Word 40% (2–3×/minggu) · PDF & Word-PDF 20% · PPT 15% · Excel 15% (khusus trik jarang dibahas) · Solo Builder 10%**.
+* **v0.6.5 (2026-12-05):** **Anti-Drop Detik 3–6, VO-First Timing, 2-Layer Layout & GATE 0 Pilih Ide:** Audit V43 (9.237 views, **102 shares**) vs V44 Excel (**0 shares**, drop terbesar detik 3–6 karena menu kekecilan & kursor terlalu cepat) menetapkan standar baru: (1) `addClickZoomHold` zoom `1.8×–2.0×` + tahan `0,9–1,0s` untuk klik kritis (`0,5–0,6s` sekunder) + `targetX = 490` aman dari tombol kanan; (2) 2-Layer Layout (*Full-Bleed* data/grid vs *Strict Safe Zone* hook/caption/dialog/highlight/hasil akhir/Row Counter); (3) Kejujuran jumlah data (`generateRows`) + kurva `scrollShowcase` (cepat tengah → lambat akhir → diam saat instruksi) + nomor baris/counter; (4) **GATE 0 Pilih Ide** + **Tabel Keyword Visual per Bagian VO** + **Tes Universalitas Admin** (skip Mail Merge/Label dulu).

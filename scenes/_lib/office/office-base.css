@@ -568,16 +568,56 @@ html, body {
 
 #office-click-ring {
   position: absolute;
-  width: 74px;
-  height: 74px;
-  margin-left: -37px;
-  margin-top: -37px;
+  width: 78px;
+  height: 78px;
+  margin-left: -39px;
+  margin-top: -39px;
   border-radius: 50%;
-  border: 6px solid #FACC15;
-  background: rgba(250, 204, 21, 0.25);
-  box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+  border: 7px solid #FACC15;
+  background: rgba(250, 204, 21, 0.28);
+  box-shadow:
+    0 0 0 3px rgba(15, 23, 42, 0.22),
+    0 0 28px rgba(250, 204, 21, 0.62);
   opacity: 0;
   pointer-events: none;
+}
+
+/* === ROW COUNTER BADGE (v0.6.5 — ALWAYS SAFE ZONE, OUTSIDE CAMERA ZOOM) === */
+#office-row-counter,
+.office-row-counter {
+  position: absolute;
+  left: 72px;
+  top: 274px;
+  z-index: 62;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.90);
+  border: 2.5px solid #FACC15;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  opacity: 0;
+  pointer-events: none;
+}
+.office-row-counter .rc-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #FACC15;
+  flex-shrink: 0;
+}
+.office-row-counter.done {
+  border-color: #22C55E;
+}
+.office-row-counter.done .rc-dot {
+  background: #22C55E;
 }
 
 #office-cursor {
