@@ -268,16 +268,18 @@ export default function PreviewStage({
     }
   }, [currentTime, isPlaying, hasAudioMaster, activeVideoSrc, previewSource]);
 
-  // Sync Google Flow replacement preview video when inside activeReplace window
+  // Sync Google Flow / B-Roll replacement preview video when inside activeReplace window (respecting clipStart trim!)
   useEffect(() => {
     const rv = repVideoRef.current;
     if (!rv || !activeReplace) return;
+    const clipStart = Math.max(0, Number(activeReplace.clipStart || 0));
     const localT = Math.max(0, currentTime - Number(activeReplace.start));
     if (isPlaying && rv.paused) rv.play().catch(() => { });
     if (!isPlaying && !rv.paused) rv.pause();
     if (rv.duration && Number.isFinite(rv.duration)) {
-      const target = localT % rv.duration;
-      if (Math.abs(rv.currentTime - target) > 0.3) {
+      const target = (clipStart + localT) % rv.duration;
+      const threshold = isPlaying ? 0.35 : 0.08;
+      if (Math.abs(rv.currentTime - target) > threshold) {
         try {
           rv.currentTime = target;
         } catch {

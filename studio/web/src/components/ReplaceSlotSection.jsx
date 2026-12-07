@@ -305,13 +305,44 @@ export default function ReplaceSlotSection({
               </div>
 
               {rep.clip && (
-                <div className="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+                <div className="pt-1.5 border-t border-slate-800/80 space-y-2">
+                  {/* B-Roll Clip In-Point Trim (Mulai dari detik ke-berapa di file klip asli) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                      <span>Potong Klip B-Roll (Mulai)</span>
+                      <span className="font-mono-num text-emerald-300 font-bold">
+                        {Number(rep.clipStart || 0).toFixed(1)}s →{' '}
+                        {(Number(rep.clipStart || 0) + Math.max(0, Number(rep.end || 0) - Number(rep.start || 0))).toFixed(1)}s
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="range"
+                        min="0"
+                        max="30"
+                        step="0.1"
+                        value={Number(rep.clipStart || 0)}
+                        onChange={(e) => updateReplace(idx, { clipStart: Math.max(0, Number(e.target.value)) })}
+                        className="flex-1 accent-emerald-400"
+                      />
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={Number(rep.clipStart || 0)}
+                        onChange={(e) => updateReplace(idx, { clipStart: Math.max(0, Number(e.target.value)) })}
+                        className="w-16 font-mono-num rounded bg-[#161b22] border border-slate-700 px-1.5 py-0.5 text-[10px] text-white text-right"
+                        title="Detik mulai di dalam file video B-Roll asli"
+                      />
+                    </div>
+                  </div>
+
                   <div className="flex items-center justify-between text-[10px] text-slate-400">
                     <span>Framing (agar wajah aman dari Hook)</span>
-                    {(Number(rep.zoom || 1) !== 1 || Number(rep.offsetY || 0) !== 0) && (
+                    {(Number(rep.zoom || 1) !== 1 || Number(rep.offsetY || 0) !== 0 || Number(rep.clipStart || 0) !== 0) && (
                       <button
                         type="button"
-                        onClick={() => updateReplace(idx, { zoom: 1.0, offsetY: 0 })}
+                        onClick={() => updateReplace(idx, { zoom: 1.0, offsetY: 0, clipStart: 0 })}
                         className="text-[9px] text-sky-400 hover:text-sky-300 font-bold cursor-pointer"
                       >
                         Reset

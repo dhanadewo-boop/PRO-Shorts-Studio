@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 48 — Titik-Titik Formulir Word Lurus Rata Kanan Otomatis (v0.6.6)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Microsoft Word A4 Form Styling */
+    .wd-page {
+      font-family: "Times New Roman", Georgia, serif;
+      padding: 36px 52px 36px;
+      min-height: 1280px;
+    }
+    .wd-kop {
+      border-bottom: 4px double #185ABD;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .wd-kop-title {
+      font-size: 29px;
+      color: #185ABD;
+      letter-spacing: 0.7px;
+    }
+    .wd-kop-sub {
+      font-family: var(--font-office);
+      font-size: 15px;
+      color: #475569;
+    }
+    .wd-doc-heading {
+      font-size: 24px;
+      margin-bottom: 4px;
+      color: #0F172A;
+      text-align: center;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+    .wd-doc-num {
+      font-family: var(--font-office);
+      font-size: 15px;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    /* Paragraph Dialog Launcher (↘) in Home Ribbon */
+    .wd-rib-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+      margin-top: 2px;
+    }
+    .wd-dlg-launcher {
+      position: absolute;
+      right: -10px;
+      bottom: -2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1.5px solid #B3B0AD;
+      background: #FAF9F8;
+      color: #323130;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .wd-dlg-launcher.lit {
+      background: #DBEAFE;
+      border: 2px solid #185ABD;
+      color: #185ABD;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.22);
+    }
+
+    /* Right Tab Stop Marker (┘) on Ruler at 15 cm */
+    .wd-right-tab-stop {
+      position: absolute;
+      bottom: 2px;
+      width: 16px;
+      height: 16px;
+      border-right: 4px solid #185ABD;
+      border-bottom: 4px solid #185ABD;
+      transform: translateX(-14px);
+      opacity: 0;
+      filter: drop-shadow(0 0 6px rgba(24, 90, 189, 0.5));
+    }
+
+    /* === FORM STAGE CONTAINER === */
+    .form-stage {
+      position: relative;
+      width: 100%;
+      padding: 14px 10px 18px;
+      border-radius: 10px;
+      min-height: 400px;
+    }
+    .form-stage.messy-bg {
+      background: rgba(254, 226, 226, 0.56);
+      outline: 2.5px dashed #DC2626;
+    }
+
+    /* Form Lines (Strict right edge aligned at 15 cm = right: 24px inside .form-stage -> x ≈ 890px!) */
+    .f-row {
+      position: relative;
+      min-height: 54px;
+      padding: 7px 14px;
+      margin-bottom: 6px;
+      border-radius: 5px;
+      font-size: 25px;
+      line-height: 1.38;
+      color: #0F172A;
+    }
+    .f-row.sel-blue {
+      background: rgba(24, 90, 189, 0.17);
+    }
+    .f-row.flash-clean {
+      background: rgba(22, 163, 74, 0.10);
+    }
+
+    /* Phase A: Broken Manual Dots Row */
+    .f-broken-line {
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .f-broken-dots {
+      letter-spacing: 2px;
+      color: #334155;
+    }
+    .f-broken-dots.del-sel {
+      background: rgba(239, 68, 68, 0.24);
+      color: #B91C1C;
+      text-decoration: line-through;
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .f-broken-dots.erasing {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .f-wrap-overflow {
+      display: block;
+      color: #DC2626;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: rgba(254, 202, 202, 0.72);
+      border-left: 4px solid #DC2626;
+      padding: 2px 10px;
+      margin-top: 4px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+    .f-caret {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #185ABD;
+      vertical-align: middle;
+      margin-left: 1px;
+    }
+    .f-caret.red { background: #DC2626; }
+
+    /* Phase B: Clean Tab-Leader Form Row (flex label + animated leader to exact right edge!) */
+    .f-clean-flex {
+      display: flex;
+      align-items: baseline;
+      width: 778px; /* Right edge aligns precisely at x = 900px (15 cm inside safe zone!) */
+    }
+    .f-label {
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .f-leader-track {
+      flex: 1;
+      height: 22px;
+      margin-left: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .f-leader-fill {
+      width: 0%;
+      height: 100%;
+      border-bottom: 3.5px dotted #1E293B;
+      transform: translateY(-4px);
+    }
+    .f-leader-fill.lit {
+      border-bottom-color: #15803D;
+    }
+
+    /* Jagged Red SVG Zigzag tracing actual crooked manual right edge */
+    #crooked-svg {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      width: 820px;
+      height: 310px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Emerald 15 cm Alignment Proof Laser Line */
+    #align-laser {
+      position: absolute;
+      top: -12px;
+      left: 794px; /* Exact flush right edge of .f-clean-flex (14px pad + 778px + 2px) */
+      height: 345px;
+      border-left: 3.5px dashed #16A34A;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 15;
+    }
+    #align-laser-tag {
+      position: absolute;
+      top: -34px;
+      left: -62px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+
+    /* Big Red X Stamp on Hook Fail */
+    #hook-x-stamp {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%) scale(0.5) rotate(-8deg);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.94);
+      border: 6px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    }
+
+    /* 3D Keycap TAB Overlay (Sits cleanly below Row 5 & well above Banner!) */
+    #tab-keycap {
+      position: absolute;
+      left: 50%;
+      top: 668px;
+      transform: translateX(-50%) scale(0.9);
+      z-index: 24;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(15, 23, 42, 0.94);
+      padding: 14px 26px;
+      border-radius: 20px;
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      font-family: var(--font-office);
+    }
+    .key-3d {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      color: #0F172A;
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 900;
+      padding: 10px 26px;
+      border-radius: 12px;
+      border: 2px solid #94A3B8;
+      box-shadow: 0 7px 0 #64748B, 0 10px 18px rgba(0,0,0,0.28);
+      transform: translateY(0px);
+    }
+    .key-3d.pressed {
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #CA8A04;
+      box-shadow: 0 2px 0 #A16207;
+      transform: translateY(5px);
+    }
+    .key-hint {
+      color: #F8FAFC;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    /* Proof Badge cleanly below Row 5 & well above Banner */
+    #proof-badge {
+      position: absolute;
+      left: 50%;
+      top: 675px;
+      transform: translateX(-50%);
+      background: #DCFCE7;
+      border: 3px solid #16A34A;
+      color: #166534;
+      font-family: var(--font-office);
+      font-size: 24px;
+      font-weight: 900;
+      padding: 11px 28px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.22);
+      opacity: 0;
+      z-index: 22;
+    }
+
+    /* =========================================================================
+       AUTHENTIC MICROSOFT WORD DIALOGS (STRICT SAFE ZONE: x 110..880, y 330..1110)
+       ========================================================================= */
+    .wd-dlg-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.20);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 34;
+    }
+    .wd-dialog {
+      position: absolute;
+      background: #F3F2F1;
+      border: 2px solid #8A8886;
+      border-radius: 10px;
+      box-shadow:
+        0 26px 64px rgba(15, 23, 42, 0.34),
+        0 4px 14px rgba(15, 23, 42, 0.16);
+      font-family: var(--font-office);
+      color: #1B1A19;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 38;
+    }
+    .wd-dlg-titlebar {
+      height: 46px;
+      background: #FFFFFF;
+      border-bottom: 1.5px solid #D2D0CE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1B1A19;
+    }
+    .wd-dlg-close {
+      font-size: 20px;
+      color: #605E5C;
+      font-weight: 600;
+    }
+    .wd-dlg-tabs-strip {
+      display: flex;
+      gap: 4px;
+      padding: 10px 18px 0;
+      border-bottom: 1.5px solid #D2D0CE;
+      background: #F3F2F1;
+    }
+    .wd-dlg-tab {
+      padding: 8px 18px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #605E5C;
+      background: #E1DFDD;
+      border: 1px solid #C8C6C4;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+    }
+    .wd-dlg-tab.active {
+      background: #FFFFFF;
+      color: #185ABD;
+      font-weight: 800;
+      border-top: 3px solid #185ABD;
+      margin-bottom: -1.5px;
+      padding-bottom: 9.5px;
+    }
+    .wd-dlg-body {
+      background: #FFFFFF;
+      padding: 20px 24px;
+    }
+    .wd-dlg-sec {
+      font-size: 16px;
+      font-weight: 800;
+      color: #185ABD;
+      border-bottom: 1.5px solid #E1DFDD;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      margin-top: 12px;
+    }
+    .wd-dlg-sec:first-child { margin-top: 0; }
+    .wd-dlg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 18px;
+      color: #323130;
+    }
+    .wd-dlg-field {
+      width: 210px;
+      height: 36px;
+      background: #FFFFFF;
+      border: 1.5px solid #8A8886;
+      border-radius: 4px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 600;
+      color: #1B1A19;
+    }
+    .wd-dlg-footer {
+      background: #F3F2F1;
+      border-top: 1.5px solid #D2D0CE;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wd-btn {
+      min-width: 112px;
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 6px;
+      border: 1.5px solid #8A8886;
+      background: #FFFFFF;
+      color: #1B1A19;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wd-btn.primary {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      color: #185ABD;
+    }
+    .wd-btn.lit {
+      background: #185ABD !important;
+      border-color: #185ABD !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.28);
+    }
+
+    /* Dialog 1: Paragraph */
+    #wd-dlg-paragraph {
+      left: 115px;
+      top: 355px;
+      width: 760px;
+    }
+
+    /* Dialog 2: Tabs */
+    #wd-dlg-tabs {
+      left: 135px;
+      top: 345px;
+      width: 720px;
+      z-index: 42;
+    }
+    .tabs-top-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      margin-bottom: 18px;
+    }
+    .tabs-label {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1B1A19;
+      margin-bottom: 6px;
+    }
+    .tabs-input {
+      width: 100%;
+      height: 44px;
+      background: #FFFFFF;
+      border: 2px solid #8A8886;
+      border-radius: 5px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .tabs-input.focused {
+      border-color: #185ABD;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.18);
+    }
+    .tabs-listbox {
+      width: 100%;
+      height: 86px;
+      margin-top: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #B3B0AD;
+      border-radius: 5px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: #185ABD;
+    }
+    .tabs-list-item {
+      background: #DBEAFE;
+      padding: 4px 10px;
+      border-radius: 4px;
+      display: inline-block;
+      opacity: 0;
+    }
+    .tabs-fieldset {
+      border: 1.5px solid #D2D0CE;
+      border-radius: 8px;
+      padding: 12px 18px 14px;
+      margin-bottom: 16px;
+      background: #FAF9F8;
+    }
+    .tabs-legend {
+      font-size: 17px;
+      font-weight: 800;
+      color: #185ABD;
+      margin-bottom: 10px;
+    }
+    .radio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+    }
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 19px;
+      font-weight: 600;
+      color: #323130;
+    }
+    .radio-opt.selected {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 800;
+      outline: 2px solid #185ABD;
+    }
+    .radio-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2.5px solid #605E5C;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .radio-opt.selected .radio-dot {
+      border-color: #185ABD;
+    }
+    .radio-opt.selected .radio-dot::after {
+      content: '';
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #185ABD;
+    }
+    .radio-tag {
+      font-size: 14px;
+      font-weight: 700;
+      color: #185ABD;
+      background: #EFF6FF;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+    .tabs-action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    /* === PHASE C: BONUS 3-STYLE TEMPLATE SHOWCASE (STRICT SAFE ZONE) === */
+    #tpl-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.30);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 44;
+    }
+    #tpl-showcase {
+      position: absolute;
+      left: 85px;
+      top: 390px;
+      width: 825px;
+      background: #FFFFFF;
+      border: 4px solid #185ABD;
+      border-radius: 26px;
+      padding: 26px 30px 28px;
+      box-shadow: 0 28px 66px rgba(15, 23, 42, 0.38);
+      font-family: var(--font-office);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 48;
+    }
+    .tpl-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .tpl-badge {
+      background: #185ABD;
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+    .tpl-free {
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 19px;
+      font-weight: 900;
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+    .tpl-title {
+      font-size: 30px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-bottom: 16px;
+    }
+    .tpl-card {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 12px;
+    }
+    .tpl-card:last-child { margin-bottom: 0; }
+    .tpl-card-tag {
+      font-size: 16px;
+      font-weight: 800;
+      color: #185ABD;
+      margin-bottom: 6px;
+    }
+    .tpl-demo-line {
+      display: flex;
+      align-items: baseline;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .tpl-demo-fill {
+      flex: 1;
+      height: 16px;
+      margin-left: 8px;
+      transform: translateY(-4px);
+    }
+    .tpl-demo-fill.dots { border-bottom: 3.5px dotted #1E293B; }
+    .tpl-demo-fill.dash { border-bottom: 3px dashed #0F766E; }
+    .tpl-demo-fill.solid { border-bottom: 3px solid #185ABD; }
+  </style>
+</head>
+<body>
+  <div id="office-stage">
+    <div id="office-camera">
+      <div class="xl-app wd-app" data-qa-ignore="1">
+        <!-- 1. Word Title Bar -->
+        <div class="xl-titlebar">
+          <div class="xl-tb-left">
+            <div class="xl-app-icon">W</div>
+            <div class="xl-autosave">AutoSave <span class="xl-toggle"></span></div>
+            <div class="xl-filename">Formulir_Karyawan_OnePiece.docx<span>• Saved</span></div>
+          </div>
+          <div class="xl-tb-right">
+            <div class="xl-search-pill">🔍 Search</div>
+            <div class="xl-avatar">DH</div>
+          </div>
+        </div>
+
+        <!-- 2. Word Ribbon Tabs -->
+        <div class="xl-ribbon-tabs" id="wd-ribbon-tabs" style="gap: 18px; font-size: 18px;">
+          <div class="xl-tab-item" data-tab="File">File</div>
+          <div class="xl-tab-item active" id="wd-tab-home" data-tab="Home">Home</div>
+          <div class="xl-tab-item" data-tab="Insert">Insert</div>
+          <div class="xl-tab-item" data-tab="Design">Design</div>
+          <div class="xl-tab-item" data-tab="Layout">Layout</div>
+          <div class="xl-tab-item" data-tab="References">References</div>
+          <div class="xl-tab-item" data-tab="Review">Review</div>
+          <div class="xl-tab-item" data-tab="View">View</div>
+        </div>
+
+        <!-- 3. Word Home Ribbon with Authentic Paragraph Dialog Launcher (↘) -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-home">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:26px">📋</span><span>Paste</span></div>
+            </div>
+            <div class="xl-rib-label">Clipboard</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls" style="flex-direction:column; align-items:flex-start; gap:6px;">
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-chip" style="width:168px; justify-content:space-between;">Times New Roman <small>▾</small></span>
+                <span class="xl-btn-chip" style="width:50px;">12</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-icon"><b>B</b></span>
+                <span class="xl-btn-icon"><i>I</i></span>
+                <span class="xl-btn-icon"><u>U</u></span>
+                <span class="xl-btn-icon" style="border-bottom:4px solid #FDE047;">ab</span>
+                <span class="xl-btn-icon" style="border-bottom:4px solid #DC2626;">A</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Font</div>
+          </div>
+          <div class="xl-rib-group" id="wd-group-paragraph" style="min-width: 220px; padding-right: 22px;">
+            <div class="xl-rib-controls" style="flex-direction:column; align-items:flex-start; gap:6px;">
+              <div style="display:flex; gap:8px;">
+                <span class="xl-btn-icon">•≡</span>
+                <span class="xl-btn-icon">1≡</span>
+                <span class="xl-btn-icon">⇥</span>
+                <span class="xl-btn-icon">¶</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <span class="xl-btn-icon" style="background:#EFF6FF; color:#185ABD;">≡</span>
+                <span class="xl-btn-icon">≣</span>
+                <span class="xl-btn-icon">⇕</span>
+                <span class="xl-btn-icon">⊞▾</span>
+              </div>
+            </div>
+            <div class="wd-rib-label-row">
+              <div class="xl-rib-label">Paragraph</div>
+              <div class="wd-dlg-launcher" id="wd-btn-para-launcher" title="Paragraph Settings">↘</div>
+            </div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-style-chip active"><span>AaBbCc</span><small>Normal</small></div>
+              <div class="wd-style-chip"><b>AaBb</b><small>Heading 1</small></div>
+            </div>
+            <div class="xl-rib-label">Styles</div>
+          </div>
+        </div>
+
+        <!-- 4. Authentic Horizontal Ruler (1..15 cm) -->
+        <div class="wd-ruler-wrap" id="wd-ruler-wrap">
+          <div style="position:absolute; left:14px; top:8px; width:28px; height:28px; background:#FFFFFF; border:1px solid #B3B0AD; border-radius:3px; display:flex; align-items:center; justify-content:center;">
+            <span style="width:10px; height:10px; border-right:3px solid #185ABD; border-bottom:3px solid #185ABD; display:block;"></span>
+          </div>
+          <div class="wd-ruler-bar" id="wd-ruler-bar">
+            <div class="wd-ruler-margin-l"></div>
+            <div class="wd-ruler-margin-r"></div>
+            <div class="wd-ruler-ticks" id="wd-ruler-ticks">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span style="color:#185ABD; font-weight:900;">15</span>
+            </div>
+            <div class="wd-right-tab-stop" id="wd-ruler-stop-15" style="left: 900px;"></div>
+          </div>
+        </div>
+
+        <!-- 5. A4 Document Workspace -->
+        <div class="wd-workspace">
+          <div class="wd-page" id="wd-page">
+            <div class="wd-kop">
+              <div class="wd-kop-title">PT. ONE PIECE INDONESIA</div>
+              <div class="wd-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL • JL. GRAND LINE NO. 48, JAKARTA</div>
+            </div>
+            <div class="wd-doc-heading">FORMULIR DATA KARYAWAN</div>
+            <div class="wd-doc-num">No. Form: HRD/048/XII/2026</div>
+
+            <!-- Form Area -->
+            <div class="form-stage" id="form-stage">
+              <!-- PHASE A: Broken Manual Dots -->
+              <div id="phase-broken">
+                <svg id="crooked-svg" viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg">
+                  <polyline id="crooked-line" points="730,26 610,88 765,148 648,208 742,270" fill="none" stroke="#DC2626" stroke-width="4.5" stroke-dasharray="10 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+
+                <div class="f-row" id="b-row-1">
+                  <div class="f-broken-line">
+                    <span id="b-lbl-1" style="font-weight:700;">Nama</span><span id="b-caret-1" class="f-caret red" style="opacity:0;"></span><span style="font-weight:700;"> :</span>
+                    <span class="f-broken-dots" id="b-dots-1"> ........................................................................</span>
+                  </div>
+                  <div class="f-wrap-overflow" id="b-wrap-1" style="display:none;">............. ↵ LONCAT BARIS!</div>
+                </div>
+                <div class="f-row"><div class="f-broken-line"><span style="font-weight:700;">Jabatan :</span><span class="f-broken-dots" id="b-dots-2"> .........................................................</span></div></div>
+                <div class="f-row"><div class="f-broken-line"><span style="font-weight:700;">Divisi Kerja :</span><span class="f-broken-dots" id="b-dots-3"> ....................................................................</span></div></div>
+                <div class="f-row"><div class="f-broken-line"><span style="font-weight:700;">No. HP :</span><span class="f-broken-dots" id="b-dots-4"> .............................................................</span></div></div>
+                <div class="f-row"><div class="f-broken-line"><span style="font-weight:700;">Alamat :</span><span class="f-broken-dots" id="b-dots-5"> ........................................................................</span></div></div>
+
+                <div id="hook-x-stamp">
+                  <div class="x-circle">✕</div>
+                  <div class="x-pill">LONCAT BARIS!</div>
+                </div>
+              </div>
+
+              <!-- PHASE B: Authentic Tab-Leader Form -->
+              <div id="phase-clean" style="display:none;">
+                <div id="align-laser">
+                  <div id="align-laser-tag">LURUS 15 CM ✓</div>
+                </div>
+
+                <div class="f-row" id="c-row-1">
+                  <div class="f-clean-flex">
+                    <span class="f-label"><span id="c-lbl-1">Nama</span><span id="c-caret-1" class="f-caret" style="opacity:0;"></span><span id="c-colon-1"> :</span></span>
+                    <span class="f-leader-track"><div class="f-leader-fill" id="c-fill-1"></div></span>
+                  </div>
+                </div>
+                <div class="f-row" id="c-row-2">
+                  <div class="f-clean-flex">
+                    <span class="f-label">Jabatan :</span>
+                    <span class="f-leader-track"><div class="f-leader-fill" id="c-fill-2"></div></span>
+                  </div>
+                </div>
+                <div class="f-row" id="c-row-3">
+                  <div class="f-clean-flex">
+                    <span class="f-label"><span id="c-lbl-3">Divisi Kerja</span><span id="c-caret-3" class="f-caret" style="opacity:0;"></span><span> :</span></span>
+                    <span class="f-leader-track"><div class="f-leader-fill" id="c-fill-3"></div></span>
+                  </div>
+                </div>
+                <div class="f-row" id="c-row-4">
+                  <div class="f-clean-flex">
+                    <span class="f-label">No. HP :</span>
+                    <span class="f-leader-track"><div class="f-leader-fill" id="c-fill-4"></div></span>
+                  </div>
+                </div>
+                <div class="f-row" id="c-row-5">
+                  <div class="f-clean-flex">
+                    <span class="f-label">Alamat :</span>
+                    <span class="f-leader-track"><div class="f-leader-fill" id="c-fill-5"></div></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Backspace/Delete Keycap Overlay (Erase old manual dots!) -->
+          <div id="del-keycap" style="position:absolute; left:50%; top:668px; transform:translateX(-50%) scale(0.9); z-index:24; display:flex; align-items:center; gap:16px; background:rgba(127,29,29,0.94); padding:14px 26px; border-radius:20px; border:2.5px solid #FCA5A5; box-shadow:0 18px 42px rgba(127,29,29,0.35); opacity:0; pointer-events:none; font-family:var(--font-office);">
+            <div class="key-3d" id="key-del-btn" style="font-size:25px;">⌫ Hapus</div>
+            <div class="key-hint">Bersihkan titik manual dulu!</div>
+          </div>
+
+          <!-- 3D TAB Keycap Overlay -->
+          <div id="tab-keycap">
+            <div class="key-3d" id="key-tab-btn">Tab ↹</div>
+            <div class="key-hint">Tekan 1× tiap baris!</div>
+          </div>
+
+          <!-- Live Proof Badge -->
+          <div id="proof-badge">✅ ANTI LONCAT BARIS • LURUS 15 CM!</div>
+        </div>
+
+        <!-- 6. Word Status Bar -->
+        <div class="xl-status-bar">
+          <span>Page 1 of 1 &nbsp;·&nbsp; 48 words &nbsp;·&nbsp; Indonesian</span>
+          <span>📖 &nbsp; 📄 &nbsp; ───●─── &nbsp; 100%</span>
+        </div>
+
+        <!-- ================================================================
+             DIALOG LAYER (AUTHENTIC WORD PARAGRAPH & TABS DIALOGS)
+             ================================================================ -->
+        <div class="wd-dlg-backdrop" id="wd-dlg-backdrop"></div>
+
+        <!-- DIALOG 1: Paragraph -->
+        <div class="wd-dialog" id="wd-dlg-paragraph">
+          <div class="wd-dlg-titlebar">
+            <span>Paragraph</span>
+            <span class="wd-dlg-close">✕</span>
+          </div>
+          <div class="wd-dlg-tabs-strip">
+            <div class="wd-dlg-tab active">Indents and Spacing</div>
+            <div class="wd-dlg-tab">Line and Page Breaks</div>
+          </div>
+          <div class="wd-dlg-body">
+            <div class="wd-dlg-sec">General</div>
+            <div class="wd-dlg-row"><span>Alignment:</span><span class="wd-dlg-field"><span>Left</span><span>▾</span></span></div>
+            <div class="wd-dlg-row"><span>Outline level:</span><span class="wd-dlg-field"><span>Body Text</span><span>▾</span></span></div>
+
+            <div class="wd-dlg-sec">Indentation</div>
+            <div class="wd-dlg-row"><span>Left:</span><span class="wd-dlg-field"><span>0 cm</span><span>▴▾</span></span></div>
+            <div class="wd-dlg-row"><span>Right:</span><span class="wd-dlg-field"><span>0 cm</span><span>▴▾</span></span></div>
+
+            <div class="wd-dlg-sec">Spacing</div>
+            <div class="wd-dlg-row"><span>Before:</span><span class="wd-dlg-field"><span>0 pt</span><span>▴▾</span></span></div>
+            <div class="wd-dlg-row"><span>After:</span><span class="wd-dlg-field"><span>6 pt</span><span>▴▾</span></span></div>
+            <div class="wd-dlg-row"><span>Line spacing:</span><span class="wd-dlg-field"><span>1.15</span><span>▾</span></span></div>
+          </div>
+          <div class="wd-dlg-footer">
+            <div class="wd-btn primary" id="wd-btn-tabs">Tabs...</div>
+            <div style="display:flex; gap:10px;">
+              <div class="wd-btn" style="color:#605E5C;">Set As Default</div>
+              <div class="wd-btn">OK</div>
+              <div class="wd-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIALOG 2: Tabs -->
+        <div class="wd-dialog" id="wd-dlg-tabs">
+          <div class="wd-dlg-titlebar">
+            <span>Tabs</span>
+            <span class="wd-dlg-close">✕</span>
+          </div>
+          <div class="wd-dlg-body">
+            <div class="tabs-top-grid">
+              <div>
+                <div class="tabs-label">Tab stop position:</div>
+                <div class="tabs-input" id="wd-tabs-input">
+                  <span id="wd-tabs-input-val"></span><span id="wd-tabs-caret" class="f-caret" style="opacity:0; height:24px;"></span>
+                </div>
+                <div class="tabs-listbox" id="wd-tabs-list">
+                  <span class="tabs-list-item" id="wd-tabs-list-val">15 cm</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <div class="tabs-label" style="color:#605E5C;">Default tab stops:</div>
+                  <div class="wd-dlg-field" style="width:100%;"><span>1.27 cm</span><span>▴▾</span></div>
+                </div>
+                <div style="font-size:15px; color:#605E5C; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px; padding:10px 12px; line-height:1.35;">
+                  <b>Tips:</b> Ketik lengkap <code>15 cm</code> agar tetap pas di margin A4 standar kantor.
+                </div>
+              </div>
+            </div>
+
+            <!-- Alignment Fieldset -->
+            <div class="tabs-fieldset">
+              <div class="tabs-legend">Alignment</div>
+              <div class="radio-grid">
+                <div class="radio-opt selected" id="wd-radio-left"><span class="radio-dot"></span><span>Left</span></div>
+                <div class="radio-opt" id="wd-radio-center"><span class="radio-dot"></span><span>Center</span></div>
+                <div class="radio-opt" id="wd-radio-right"><span class="radio-dot"></span><span>Right</span><span class="radio-tag">Rata Kanan</span></div>
+                <div class="radio-opt"><span class="radio-dot"></span><span>Decimal</span></div>
+              </div>
+            </div>
+
+            <!-- Leader Fieldset -->
+            <div class="tabs-fieldset">
+              <div class="tabs-legend">Leader</div>
+              <div class="radio-grid">
+                <div class="radio-opt selected" id="wd-leader-1"><span class="radio-dot"></span><span>1 None</span></div>
+                <div class="radio-opt" id="wd-leader-2"><span class="radio-dot"></span><span>2 ........</span><span class="radio-tag">Titik-titik</span></div>
+                <div class="radio-opt" id="wd-leader-3"><span class="radio-dot"></span><span>3 --------</span></div>
+                <div class="radio-opt" id="wd-leader-4"><span class="radio-dot"></span><span>4 ________</span></div>
+              </div>
+            </div>
+
+            <div class="tabs-action-row">
+              <div class="wd-btn primary" id="wd-tabs-btn-set" style="flex:1;">Set</div>
+              <div class="wd-btn" style="flex:1; color:#605E5C;">Clear</div>
+              <div class="wd-btn" style="flex:1; color:#605E5C;">Clear All</div>
+            </div>
+          </div>
+          <div class="wd-dlg-footer" style="justify-content:flex-end; gap:12px;">
+            <div class="wd-btn primary" id="wd-tabs-btn-ok">OK</div>
+            <div class="wd-btn">Cancel</div>
+          </div>
+        </div>
+
+        <!-- PHASE C: Bonus 3-Style Template Showcase -->
+        <div id="tpl-backdrop"></div>
+        <div id="tpl-showcase">
+          <div class="tpl-hdr">
+            <div class="tpl-badge">📄 4 HALAMAN WORD (.DOCX)</div>
+            <div class="tpl-free">100% GRATIS</div>
+          </div>
+          <div class="tpl-title">3 Gaya Formulir Siap Pakai (15 cm):</div>
+
+          <div class="tpl-card">
+            <div class="tpl-card-tag">GAYA 1 — Leader 2 (Titik-Titik Formulir Biodata &amp; Cuti)</div>
+            <div class="tpl-demo-line"><span>Nama Lengkap :</span><span class="tpl-demo-fill dots"></span></div>
+          </div>
+          <div class="tpl-card">
+            <div class="tpl-card-tag">GAYA 2 — Leader 3 (Garis Putus Serah Terima Dokumen)</div>
+            <div class="tpl-demo-line"><span>No. Dokumen :</span><span class="tpl-demo-fill dash"></span></div>
+          </div>
+          <div class="tpl-card">
+            <div class="tpl-card-tag">GAYA 3 — Leader 4 (Garis Tulis Surat Pernyataan Resmi)</div>
+            <div class="tpl-demo-line"><span>Tanda Tangan :</span><span class="tpl-demo-fill solid"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cursor & Yellow Click Ring Layer -->
+      <div id="office-cursor-layer" data-qa-ignore="1">
+        <div id="office-click-ring"></div>
+        <div id="office-cursor"></div>
+      </div>
+    </div>
+
+    <!-- Safe-Zone Instruction Banner (Outside Camera Zoom!) -->
+    <div id="office-banner-layer" data-qa-ignore="1">
+      <div id="office-banner-box">
+        <div id="office-banner-text"></div>
+      </div>
+      <div class="office-watermark">Tutor by Dhana</div>
+    </div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script>
+    (function bootV48() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.15;
+
+      // DOM Handles
+      const elCam = document.getElementById('office-camera');
+      const formStage = document.getElementById('form-stage');
+      const phaseBroken = document.getElementById('phase-broken');
+      const phaseClean = document.getElementById('phase-clean');
+      const crookedSvg = document.getElementById('crooked-svg');
+      const bLbl1 = document.getElementById('b-lbl-1');
+      const bCaret1 = document.getElementById('b-caret-1');
+      const bDots1 = document.getElementById('b-dots-1');
+      const bDotsAll = [1, 2, 3, 4, 5].map((i) => document.getElementById(`b-dots-${i}`));
+      const bDotsOrig = bDotsAll.map((el) => el.textContent);
+      const bWrap1 = document.getElementById('b-wrap-1');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const delKeycap = document.getElementById('del-keycap');
+      const keyDelBtn = document.getElementById('key-del-btn');
+
+      const btnParaLauncher = document.getElementById('wd-btn-para-launcher');
+      const rulerStop15 = document.getElementById('wd-ruler-stop-15');
+      const alignLaser = document.getElementById('align-laser');
+
+      const cRows = [1, 2, 3, 4, 5].map((i) => document.getElementById(`c-row-${i}`));
+      const cFills = [1, 2, 3, 4, 5].map((i) => document.getElementById(`c-fill-${i}`));
+      const cLbl1 = document.getElementById('c-lbl-1');
+      const cCaret1 = document.getElementById('c-caret-1');
+      const cColon1 = document.getElementById('c-colon-1');
+      const cLbl3 = document.getElementById('c-lbl-3');
+      const cCaret3 = document.getElementById('c-caret-3');
+
+      const tabKeycap = document.getElementById('tab-keycap');
+      const keyTabBtn = document.getElementById('key-tab-btn');
+      const proofBadge = document.getElementById('proof-badge');
+
+      const dlgBackdrop = document.getElementById('wd-dlg-backdrop');
+      const dlgPara = document.getElementById('wd-dlg-paragraph');
+      const btnTabs = document.getElementById('wd-btn-tabs');
+      const dlgTabs = document.getElementById('wd-dlg-tabs');
+      const tabsInput = document.getElementById('wd-tabs-input');
+      const tabsInputVal = document.getElementById('wd-tabs-input-val');
+      const tabsCaret = document.getElementById('wd-tabs-caret');
+      const tabsListVal = document.getElementById('wd-tabs-list-val');
+      const radioLeft = document.getElementById('wd-radio-left');
+      const radioRight = document.getElementById('wd-radio-right');
+      const leader1 = document.getElementById('wd-leader-1');
+      const leader2 = document.getElementById('wd-leader-2');
+      const btnSet = document.getElementById('wd-tabs-btn-set');
+      const btnOk = document.getElementById('wd-tabs-btn-ok');
+
+      const tplBackdrop = document.getElementById('tpl-backdrop');
+      const tplShowcase = document.getElementById('tpl-showcase');
+
+      // Measure exact pixel centers at scale=1 before animation runs
+      function measureCenter(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          cx: Math.round(r.left + r.width / 2),
+          cy: Math.round(r.top + r.height / 2),
+        };
+      }
+
+      // Temporarily show elements to measure accurate rects
+      phaseBroken.style.display = 'none';
+      phaseClean.style.display = 'block';
+      dlgPara.style.opacity = '1';
+      dlgTabs.style.opacity = '1';
+
+      const ptParaLauncher = measureCenter(btnParaLauncher);
+      const ptBtnTabs = measureCenter(btnTabs);
+      const ptTabsInput = measureCenter(tabsInput);
+      const ptRadioRight = measureCenter(radioRight);
+      const ptLeader2 = measureCenter(leader2);
+      const ptBtnSet = measureCenter(btnSet);
+      const ptBtnOk = measureCenter(btnOk);
+
+      const rectRow1 = cRows[0].getBoundingClientRect();
+      const rectRow5 = cRows[4].getBoundingClientRect();
+      const rectColon1 = cColon1.getBoundingClientRect();
+      const ptFormCenter = {
+        cx: Math.round(rectRow1.left + 390),
+        cy: Math.round((rectRow1.top + rectRow5.bottom) / 2),
+      };
+      const ptDragStart = { cx: Math.round(rectRow1.left + 46), cy: Math.round(rectRow1.top + 26) };
+      const ptDragEnd = { cx: Math.round(rectRow5.left + 210), cy: Math.round(rectRow5.top + 28) };
+      const ptAfterColon1 = { cx: Math.round(rectColon1.right + 14), cy: Math.round(rectColon1.top + rectColon1.height / 2) };
+
+      // Restore initial state
+      dlgPara.style.opacity = '0';
+      dlgTabs.style.opacity = '0';
+      phaseClean.style.display = 'none';
+      phaseBroken.style.display = 'block';
+
+      // Create Office Director (v0.6.6)
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 30.33s, render = 30.70s)
+      // =========================================================================
+
+      // 0.00-5.40s: Hook Gerak Gagal ("Titik-titik formulir di Word kacau semua? Tambah satu kata, ujungnya loncat ke baris bawah?")
+      dir.addCameraReset(0.0);
+      dir.addCameraFocus(2.35, 515, ptFormCenter.cy - 20, 1.08, 520, 700);
+      dir.addCameraFocus(3.75, 515, ptFormCenter.cy - 25, 1.12, 520, 695);
+      dir.addCameraFocus(5.25, 515, ptFormCenter.cy - 25, 1.12, 520, 695);
+      dir.addCameraReset(5.60);
+      dir.addCameraReset(7.20);
+
+      // Hook typing SFX, wrap-crash SFX & Delete manual dots SFX
+      dir.addTypingSfx(2.45, 3.45, { step: 0.13, sfx: 'real/key-press', vol: 0.68 });
+      dir.addSfx(3.78, 'real/page-swipe', 0.72);
+      dir.addSfx(4.00, 'real/stamp-thud', 0.75);
+      dir.addKeyPress(6.05, { vol: 0.78 });
+      dir.addSfx(6.22, 'real/page-swipe', 0.56);
+
+      // 7.25-8.65s: STEP 1 — "Blok semua barisnya." (7.34-8.40)
+      dir.addCursorMove(7.28, 8.12, ptDragStart.cx, ptDragStart.cy, ptDragEnd.cx, ptDragEnd.cy);
+      dir.addDragSfx(7.42, { vol: 0.56 });
+      dir.addCameraFocus(7.45, 515, ptFormCenter.cy, 1.08, 520, 720);
+      dir.addCameraFocus(8.55, 515, ptFormCenter.cy, 1.08, 520, 720);
+
+      // 8.70-11.38s: STEP 2 — "Di tab Home, klik panah kecil Paragraph," (8.74-11.04) — ANTI-DROP ZOOM-HOLD 2.0x!
+      dir.addClickZoomHold(10.32, ptParaLauncher.cx, ptParaLauncher.cy, {
+        scale: 2.0, hold: 0.88, targetX: 490, targetY: 540,
+        fromX: ptParaLauncher.cx - 85, fromY: ptParaLauncher.cy + 110, moveDur: 0.34,
+        vol: 0.92, ringDur: 0.78,
+      });
+
+      // 11.40-12.50s: STEP 3 — "klik Tabs." (11.52-12.10) — ZOOM-HOLD ON Tabs... BUTTON!
+      dir.addClickZoomHold(11.78, ptBtnTabs.cx, ptBtnTabs.cy, {
+        scale: 1.85, hold: 0.62, targetX: 490, targetY: 700,
+        fromX: ptBtnTabs.cx + 90, fromY: ptBtnTabs.cy - 95, moveDur: 0.28,
+        vol: 0.92, ringDur: 0.74,
+      });
+
+      // 12.55-14.20s: STEP 4 — "Ketik lima belas senti," (12.62-13.80)
+      dir.addCursorMove(12.55, 12.82, ptBtnTabs.cx, ptBtnTabs.cy, ptTabsInput.cx - 30, ptTabsInput.cy);
+      dir.addCameraFocus(12.62, ptTabsInput.cx + 110, ptTabsInput.cy + 85, 1.48, 490, 620);
+      dir.addCameraFocus(14.08, ptTabsInput.cx + 110, ptTabsInput.cy + 85, 1.48, 490, 620);
+      dir.addTypingSfx(12.85, 13.72, { step: 0.16, sfx: 'real/key-press', vol: 0.65 });
+
+      // 14.25-15.75s: STEP 5 — "pilih Alignment Right," (14.30-15.36)
+      dir.addClickZoomHold(14.92, ptRadioRight.cx - 35, ptRadioRight.cy, {
+        scale: 1.62, hold: 0.68, targetX: 490, targetY: 630,
+        fromX: ptTabsInput.cx - 30, fromY: ptTabsInput.cy, moveDur: 0.32,
+        vol: 0.90, ringDur: 0.72,
+      });
+
+      // 15.80-17.35s: STEP 6 — "pilih Leader nomor dua," (15.84-16.94)
+      dir.addClickZoomHold(16.42, ptLeader2.cx - 25, ptLeader2.cy, {
+        scale: 1.66, hold: 0.76, targetX: 490, targetY: 690,
+        fromX: ptRadioRight.cx - 35, fromY: ptRadioRight.cy, moveDur: 0.30,
+        vol: 0.92, ringDur: 0.76,
+      });
+
+      // 17.40-19.20s: STEP 7 — "klik Set, lalu OK." (17.44-18.84)
+      dir.addClickZoomHold(17.64, ptBtnSet.cx, ptBtnSet.cy, {
+        scale: 1.50, hold: 0.46, targetX: 490, targetY: 740,
+        fromX: ptLeader2.cx - 25, fromY: ptLeader2.cy, moveDur: 0.24,
+        vol: 0.88, ringDur: 0.60,
+      });
+      dir.addSuccessSfx(17.78, { vol: 0.46 });
+      dir.addClickZoomHold(18.54, ptBtnOk.cx, ptBtnOk.cy, {
+        scale: 1.50, hold: 0.42, targetX: 490, targetY: 750,
+        fromX: ptBtnSet.cx, fromY: ptBtnSet.cy, moveDur: 0.28,
+        vol: 0.94, ringDur: 0.62,
+      });
+      dir.addSuccessSfx(18.78, { vol: 0.52 });
+
+      // 19.25-24.20s: STEP 8 — "Klik di sebelah kanan titik dua, tekan Tab... langsung lurus rata kanan!" (19.28-23.90)
+      dir.addCameraFocus(19.32, 520, ptFormCenter.cy - 10, 1.06, 525, 680);
+      dir.addCursorMove(19.38, 19.86, ptAfterColon1.cx + 95, ptAfterColon1.cy + 75, ptAfterColon1.cx, ptAfterColon1.cy);
+      dir.addClick(19.96, ptAfterColon1.cx, ptAfterColon1.cy, { sfx: 'real/mouse-click', vol: 0.85, dur: 0.68 });
+      dir.addCameraFocus(24.15, 520, ptFormCenter.cy - 10, 1.06, 525, 680);
+
+      // Tab key press + cascading row dot-leader snaps! ("tekan Tab" = 21.36-22.08s)
+      dir.addKeyPress(21.70, { vol: 0.80 });
+      dir.addSfx(21.96, 'real/key-press', 0.48);
+      dir.addSfx(22.16, 'real/key-press', 0.48);
+      dir.addSfx(22.36, 'real/key-press', 0.48);
+      dir.addSfx(22.56, 'real/key-press', 0.48);
+      dir.addSuccessSfx(22.78, { vol: 0.62 });
+
+      // 24.25-27.55s: LIVE PROOF ("Tambah atau kurangi kata, ujungnya tetap sejajar." 24.30-27.26)
+      dir.addCameraFocus(24.30, 520, ptFormCenter.cy - 5, 1.07, 525, 680);
+      dir.addCameraFocus(27.50, 520, ptFormCenter.cy - 5, 1.07, 525, 680);
+      dir.addTypingSfx(24.34, 24.98, { step: 0.12, vol: 0.56 });
+      dir.addTypingSfx(25.20, 25.82, { step: 0.12, vol: 0.50 });
+      dir.addSuccessSfx(26.36, { vol: 0.64 });
+
+      // 27.60-31.15s: Bonus 3-Style Template Card + Short B-Roll CTA Slot
+      dir.addCameraReset(27.72);
+      dir.addCameraReset(DURATION);
+      dir.addSfx(27.62, 'real/page-swipe', 0.52);
+
+      // =========================================================================
+      // SAFE-ZONE INSTRUCTION STEP BANNERS (100% CLEAR EVEN WHEN MUTED!)
+      // =========================================================================
+      dir.addBanner(0.05, 3.72, 'Titik-titik pakai <span class="hl">MANUAL</span>? Ujungnya kacau!');
+      dir.addBanner(3.76, 5.45, 'Tambah 1 kata → <span class="hl">LONCAT BARIS!</span> ❌');
+      dir.addBanner(5.50, 7.28, '<span class="hl">Hapus dulu</span> titik manualnya sampai bersih!');
+      dir.addBanner(7.32, 8.68, 'Rapikan pakai <span class="hl">TABS</span> → 1. <span class="hl">Blok</span> semua baris');
+      dir.addBanner(8.72, 11.36, '2. Tab <span class="hl">Home</span> → Panah kecil <span class="hl">Paragraph (↘)</span>');
+      dir.addBanner(11.40, 12.52, '3. Klik tombol <span class="hl">Tabs...</span> di kiri bawah');
+      dir.addBanner(12.56, 14.22, '4. Ketik <span class="hl">15 cm</span> di Tab stop position');
+      dir.addBanner(14.26, 15.76, '5. Pilih <span class="hl">Alignment: Right</span> (Rata Kanan)');
+      dir.addBanner(15.80, 17.36, '6. Pilih <span class="hl">Leader: 2 ........</span> (Titik-titik)');
+      dir.addBanner(17.40, 19.22, '7. Klik <span class="hl">Set</span> → lalu klik <span class="hl">OK</span>');
+      dir.addBanner(19.26, 22.35, '8. Klik di sebelah kanan <span class="hl">":"</span> (Nama : |) → <span class="hl">TAB</span>');
+      dir.addBanner(22.38, 24.22, 'Langsung <span class="hl">LURUS RATA KANAN!</span> ✅');
+      dir.addBanner(24.26, 27.55, 'Edit kata apa pun → <span class="hl">TETAP SEJAJAR!</span> ✅');
+      dir.addBanner(27.60, 31.10, 'Komen <span class="hl">"TEMPLATE"</span> buat 3 gaya formulirnya! 👇');
+
+      dir.commitSfx();
+
+      const ADD_WORD = ' Lengkap';
+      const TABS_STR = '15 cm';
+
+      window.renderFrame = function renderFrame(t) {
+        // 1. Update Director (Camera, Cursor, Click Ring, Banner)
+        dir.update(t);
+
+        // Hide pointer cleanly during Hook, Live Proof & Bonus Showcase
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 7.15 || t >= 20.85)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // 2. Deterministic Micro-Shake on Hook Crash (3.95 - 4.48s)
+        if (t >= 3.95 && t <= 4.48) {
+          const decay = 1 - E.prog(t, 3.95, 4.48);
+          const sx = Math.sin(t * 72) * 14 * decay;
+          const sy = Math.cos(t * 58) * 9 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // 3. Highlight Paragraph Dialog Launcher (↘)
+        btnParaLauncher.classList.toggle('lit', t >= 9.75 && t < 11.45);
+
+        // 4. Right Tab Stop Marker (┘) on Ruler appears after OK clicked (18.90s+)
+        rulerStop15.style.opacity = t >= 18.88 ? '1' : '0';
+
+        // 5. PHASE A: Broken Manual Dots (0.00 - 5.55s) + Step 0 Erase Old Manual Dots (5.55 - 7.12s)
+        const showBroken = t < 7.12;
+        phaseBroken.style.display = showBroken ? 'block' : 'none';
+        phaseClean.style.display = showBroken ? 'none' : 'block';
+
+        if (showBroken) {
+          const isErasingPhase = t >= 5.55;
+          if (!isErasingPhase) {
+            // Typing " Lengkap" into Row 1 (2.45 - 3.50s)
+            const pType = E.prog(t, 2.45, 3.50);
+            const nChars = Math.floor(pType * ADD_WORD.length);
+            bLbl1.textContent = 'Nama' + ADD_WORD.slice(0, nChars);
+            bCaret1.style.opacity = (t >= 2.30 && t <= 3.65) ? (Math.floor(t * 8) % 2 === 0 ? '1' : '0.2') : '0';
+
+            // Right at 3.72s ("ujungnya loncat ke baris bawah"), tail overflows onto a new line!
+            const didWrap = t >= 3.72;
+            bDots1.textContent = didWrap
+              ? ' ......................................................'
+              : bDotsOrig[0];
+            for (let i = 1; i < 5; i++) {
+              bDotsAll[i].textContent = bDotsOrig[i];
+              bDotsAll[i].classList.remove('del-sel');
+            }
+            bDots1.classList.remove('del-sel');
+            bDots1.style.color = didWrap ? '#DC2626' : '#334155';
+            bDots1.style.fontWeight = didWrap ? '700' : '400';
+            bWrap1.style.display = didWrap ? 'block' : 'none';
+            formStage.classList.toggle('messy-bg', didWrap);
+
+            // Crooked red dashed zigzag pulses during 0.4..3.7s
+            crookedSvg.style.opacity = t < 3.72 ? (0.70 + 0.25 * Math.sin(t * 9)).toFixed(3) : '0';
+
+            // Big Red X Stamp slam (3.98 - 5.45s)
+            if (t >= 3.98) {
+              const pX = E.easeOutBack(E.prog(t, 3.98, 4.24));
+              const fadeOut = 1 - E.prog(t, 5.18, 5.50);
+              hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+              const sc = E.lerp(1.55, 1.0, Math.min(1, pX));
+              hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-6deg)`;
+            } else {
+              hookXStamp.style.opacity = '0';
+            }
+          } else {
+            // STEP 0 (5.55 - 7.12s): Highlight & Erase Old Manual Dots cleanly!
+            bLbl1.textContent = 'Nama';
+            bCaret1.style.opacity = '0';
+            bWrap1.style.display = 'none';
+            hookXStamp.style.opacity = '0';
+            crookedSvg.style.opacity = '0';
+            formStage.classList.remove('messy-bg');
+            bDots1.style.color = '';
+            bDots1.style.fontWeight = '';
+
+            // 5.58 - 6.08s: manual dots highlight red strike; 6.08 - 6.85s: rapidly delete down to empty!
+            const pErase = E.easeInOutCubic(E.prog(t, 6.08, 6.82));
+            for (let i = 0; i < 5; i++) {
+              const orig = bDotsOrig[i];
+              const keepLen = Math.max(0, Math.round(orig.length * (1 - pErase)));
+              bDotsAll[i].textContent = keepLen > 0 ? orig.slice(0, keepLen) : '';
+              bDotsAll[i].classList.toggle('del-sel', keepLen > 0 && t >= 5.62);
+            }
+          }
+        } else {
+          formStage.classList.remove('messy-bg');
+        }
+
+        // 5b. 3D Delete Keycap Overlay (5.60 - 7.05s)
+        if (t >= 5.60 && t <= 7.05) {
+          const dIn = E.easeOutBack(E.prog(t, 5.60, 5.84));
+          const dOut = 1 - E.prog(t, 6.82, 7.05);
+          delKeycap.style.opacity = Math.max(0, Math.min(1, dIn * dOut)).toFixed(3);
+          delKeycap.style.transform = `translateX(-50%) scale(${E.lerp(0.88, 1.0, Math.min(1, dIn)).toFixed(3)})`;
+          keyDelBtn.classList.toggle('pressed', t >= 6.02 && t <= 6.45);
+        } else {
+          delKeycap.style.opacity = '0';
+        }
+
+        // 6. PHASE B: Clean Tab-Leader Form (5.55 - 30.70s)
+        if (!showBroken) {
+          // Blue row selection while dragging (7.32 - 19.35s)
+          for (let i = 0; i < 5; i++) {
+            const rowThreshold = 7.35 + i * 0.14;
+            const isSel = t >= rowThreshold && t < 19.35;
+            cRows[i].classList.toggle('sel-blue', isSel);
+          }
+
+          // Cascading Tab-Leader fill starting on Tab press (21.73s!)
+          for (let i = 0; i < 5; i++) {
+            const startFill = 21.73 + i * 0.19;
+            const pFill = E.easeOutCubic(E.prog(t, startFill, startFill + 0.20));
+            cFills[i].style.width = `${(pFill * 100).toFixed(1)}%`;
+            cFills[i].classList.toggle('lit', t >= 22.63 && t <= 27.45);
+            cRows[i].classList.toggle('flash-clean', t >= startFill + 0.14 && t <= startFill + 0.65);
+          }
+
+          // Emerald 15 cm Laser Alignment Guide (22.53 - 27.55s)
+          if (t >= 22.53 && t < 27.58) {
+            const gIn = E.prog(t, 22.53, 22.86);
+            const gOut = 1 - E.prog(t, 27.32, 27.58);
+            alignLaser.style.opacity = Math.max(0, Math.min(1, gIn * gOut)).toFixed(3);
+          } else {
+            alignLaser.style.opacity = '0';
+          }
+
+          // LIVE PROOF PART 1 — "Tambah" (24.32 - 25.00s): Nama -> Nama Lengkap (dot leader auto-shrinks!)
+          if (t >= 24.32) {
+            const pAdd = E.prog(t, 24.32, 24.98);
+            const n = Math.floor(pAdd * ADD_WORD.length);
+            cLbl1.textContent = 'Nama' + ADD_WORD.slice(0, n);
+            cCaret1.style.opacity = (t >= 24.28 && t <= 25.12) ? (Math.floor(t * 9) % 2 === 0 ? '1' : '0.2') : '0';
+          } else {
+            cLbl1.textContent = 'Nama';
+            cCaret1.style.opacity = '0';
+          }
+
+          // LIVE PROOF PART 2 — "atau kurangi kata" (25.18 - 25.86s): Divisi Kerja -> Divisi (dot leader auto-expands!)
+          if (t >= 25.18) {
+            const baseStr = 'Divisi Kerja';
+            const delCount = Math.floor(E.prog(t, 25.18, 25.82) * 6); // removes " Kerja"
+            cLbl3.textContent = baseStr.slice(0, baseStr.length - delCount);
+            cCaret3.style.opacity = (t >= 25.12 && t <= 26.02) ? (Math.floor(t * 9) % 2 === 0 ? '1' : '0.2') : '0';
+          } else {
+            cLbl3.textContent = 'Divisi Kerja';
+            cCaret3.style.opacity = '0';
+          }
+        }
+
+        // 7. 3D TAB Keycap Overlay (21.32 - 22.92s)
+        if (t >= 21.32 && t <= 22.92) {
+          const kIn = E.easeOutBack(E.prog(t, 21.32, 21.58));
+          const kOut = 1 - E.prog(t, 22.70, 22.92);
+          tabKeycap.style.opacity = Math.max(0, Math.min(1, kIn * kOut)).toFixed(3);
+          tabKeycap.style.transform = `translateX(-50%) scale(${E.lerp(0.88, 1.0, Math.min(1, kIn)).toFixed(3)})`;
+          keyTabBtn.classList.toggle('pressed', t >= 21.66 && t <= 22.00);
+        } else {
+          tabKeycap.style.opacity = '0';
+        }
+
+        // 8. Proof Badge (26.08 - 27.56s)
+        if (t >= 26.08 && t < 27.56) {
+          const bIn = E.easeOutBack(E.prog(t, 26.08, 26.36));
+          const bOut = 1 - E.prog(t, 27.32, 27.56);
+          proofBadge.style.opacity = Math.max(0, Math.min(1, bIn * bOut)).toFixed(3);
+        } else {
+          proofBadge.style.opacity = '0';
+        }
+
+        // 9. AUTHENTIC DIALOGS: Paragraph (11.20 - 18.88s) & Tabs (12.42 - 18.88s)
+        const showParaDlg = t >= 11.20 && t < 18.88;
+        const showTabsDlg = t >= 12.42 && t < 18.88;
+        dlgBackdrop.style.opacity = (showParaDlg || showTabsDlg) ? '1' : '0';
+        dlgPara.style.opacity = showParaDlg ? '1' : '0';
+        btnTabs.classList.toggle('lit', t >= 11.68 && t < 12.45);
+
+        dlgTabs.style.opacity = showTabsDlg ? '1' : '0';
+        if (showTabsDlg) {
+          // Typing "15 cm" (12.82 - 13.72s)
+          const pTabType = E.prog(t, 12.82, 13.72);
+          const nTab = Math.floor(pTabType * TABS_STR.length);
+          tabsInputVal.textContent = TABS_STR.slice(0, nTab);
+          tabsInput.classList.toggle('focused', t >= 12.55 && t < 14.35);
+          tabsCaret.style.opacity = (t >= 12.60 && t < 14.15) ? (Math.floor(t * 8) % 2 === 0 ? '1' : '0.2') : '0';
+
+          // Alignment: Right clicked at 14.92s
+          const isRight = t >= 14.92;
+          radioLeft.classList.toggle('selected', !isRight);
+          radioRight.classList.toggle('selected', isRight);
+
+          // Leader: 2 ........ clicked at 16.42s
+          const isLeader2 = t >= 16.42;
+          leader1.classList.toggle('selected', !isLeader2);
+          leader2.classList.toggle('selected', isLeader2);
+
+          // Set clicked at 17.64s -> "15 cm" appears in list!
+          btnSet.classList.toggle('lit', t >= 17.56 && t < 18.18);
+          tabsListVal.style.opacity = t >= 17.68 ? '1' : '0';
+
+          // OK clicked at 18.54s
+          btnOk.classList.toggle('lit', t >= 18.46 && t < 18.88);
+        }
+
+        // 10. PHASE C: Bonus 3-Style Template Showcase (27.60 - 31.15s)
+        if (t >= 27.60) {
+          const sIn = E.easeOutCubic(E.prog(t, 27.60, 27.90));
+          tplBackdrop.style.opacity = sIn.toFixed(3);
+          tplShowcase.style.opacity = sIn.toFixed(3);
+          tplShowcase.style.transform = `translateY(${E.lerp(26, 0, sIn).toFixed(1)}px)`;
+        } else {
+          tplBackdrop.style.opacity = '0';
+          tplShowcase.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

@@ -239,6 +239,7 @@ function buildFinishSignature(project, wordsData) {
       end: Number(Number(r.end || 0).toFixed(2)),
       zoom: Number(Number(r.zoom || 1.0).toFixed(2)),
       offsetY: Math.round(Number(r.offsetY || 0)),
+      clipStart: Number(Math.max(0, Number(r.clipStart || 0)).toFixed(2)),
       clip: r.clip || '',
     })),
     sfxCues: (Array.isArray(project.sfxCues) ? project.sfxCues : []).map((s) => ({
@@ -1942,10 +1943,12 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           if (rep.clip && fs.existsSync(rep.clip) && Number(rep.end) > Number(rep.start)) {
             const z = Number(rep.zoom || 1.0);
             const oy = Math.round(Number(rep.offsetY || 0));
-            const meta =
-              z !== 1.0 || oy !== 0
-                ? `;zoom:${z.toFixed(2)};y:${oy}`
-                : '';
+            const ss = Math.max(0, Number(rep.clipStart || 0));
+            const parts = [];
+            if (z !== 1.0) parts.push(`zoom:${z.toFixed(2)}`);
+            if (oy !== 0) parts.push(`y:${oy}`);
+            if (ss > 0) parts.push(`ss:${ss.toFixed(2)}`);
+            const meta = parts.length ? `;${parts.join(';')}` : '';
             args.push('--replace', `${Number(rep.start).toFixed(2)}-${Number(rep.end).toFixed(2)}${meta}=${rep.clip}`);
           }
         }
@@ -1993,7 +1996,8 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           : null;
         if (hitRep) {
           bgSrc = hitRep.clip;
-          effFrameTime = Math.max(0, Number((reqFrameTime - Number(hitRep.start || 0)).toFixed(3)));
+          const ss = Math.max(0, Number(hitRep.clipStart || 0));
+          effFrameTime = Math.max(0, Number((ss + (reqFrameTime - Number(hitRep.start || 0))).toFixed(3)));
         } else {
           // 2) Else if frameTime falls inside a Rakit Shot beat, extract directly from that shot clip!
           const hitBeat = Array.isArray(project.beats)

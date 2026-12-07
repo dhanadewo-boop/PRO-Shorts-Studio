@@ -40,7 +40,7 @@ function resolveSfxPath(nameOrPath) {
 }
 
 function parseReplaceSpec(spec) {
-  // Format: start-end=clipPath OR start-end;zoom=1.15;y=80=clipPath
+  // Format: start-end=clipPath OR start-end;zoom:1.15;y:80;ss:2.5=clipPath
   const eq = spec.indexOf('=');
   if (eq < 0) return null;
   const metaPart = spec.slice(0, eq);
@@ -49,6 +49,7 @@ function parseReplaceSpec(spec) {
   const [s, e] = tokens[0].split('-').map(Number);
   let zoom = 1.0;
   let offsetY = 0;
+  let clipStart = 0;
   for (let i = 1; i < tokens.length; i++) {
     const kv = tokens[i];
     const colon = kv.indexOf(':');
@@ -59,8 +60,9 @@ function parseReplaceSpec(spec) {
     if (!Number.isFinite(v)) continue;
     if (k === 'zoom') zoom = Math.max(1.0, Math.min(2.0, v));
     if (k === 'y' || k === 'offsety') offsetY = Math.max(-420, Math.min(420, v));
+    if (k === 'ss' || k === 'clipstart') clipStart = Math.max(0, v);
   }
-  return { start: s, end: e, zoom, offsetY, clip };
+  return { start: s, end: e, zoom, offsetY, clipStart, clip };
 }
 
 function parseSfxSpec(spec) {
@@ -645,8 +647,12 @@ function main() {
       const fadeInPart = rep.start > 0.05 ? `,fade=t=in:st=0:d=${fadeD.toFixed(3)}:alpha=1` : '';
       fadeChain = `,format=rgba${fadeInPart},fade=t=out:st=${fadeOutSt.toFixed(3)}:d=${fadeD.toFixed(3)}:alpha=1`;
     }
+    const clipStart = Math.max(0, Number(rep.clipStart || 0));
+    const trimExpr = clipStart > 0
+      ? `trim=start=${clipStart.toFixed(3)}:duration=${dur.toFixed(3)}`
+      : `trim=duration=${dur.toFixed(3)}`;
     filterParts.push(
-      `[${inIdx}:v]fps=30,scale=${scaleW}:${scaleH}:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)/2:${cropYExpr},setsar=1,trim=duration=${dur.toFixed(3)},setpts=PTS-STARTPTS${fadeChain},setpts=PTS+${rep.start.toFixed(3)}/TB[${repLabel}]`
+      `[${inIdx}:v]fps=30,scale=${scaleW}:${scaleH}:force_original_aspect_ratio=increase,crop=1080:1920:(iw-1080)/2:${cropYExpr},setsar=1,${trimExpr},setpts=PTS-STARTPTS${fadeChain},setpts=PTS+${rep.start.toFixed(3)}/TB[${repLabel}]`
     );
     filterParts.push(
       `[${curV}][${repLabel}]overlay=0:0:enable='between(t,${rep.start.toFixed(3)},${rep.end.toFixed(3)})':eof_action=pass[${nextLabel}]`

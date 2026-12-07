@@ -102,6 +102,7 @@ function buildFinishSignature(project, wordsData) {
       end: Number(Number(r.end || 0).toFixed(2)),
       zoom: Number(Number(r.zoom || 1.0).toFixed(2)),
       offsetY: Math.round(Number(r.offsetY || 0)),
+      clipStart: Number(Math.max(0, Number(r.clipStart || 0)).toFixed(2)),
       clip: r.clip || '',
     })),
     sfxCues: (Array.isArray(project.sfxCues) ? project.sfxCues : []).map((s) => ({
