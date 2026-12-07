@@ -166,7 +166,7 @@ description: >-
 
      <LINK_LYNK_ID>
 
-     File ini 100% gratis kak, cukup isi angka 0 di kolom harga untuk langsung download.
+     File ini 100% gratis kak, cukup isi angka 0 di kolom harga lalu klik lanjut — kalau diminta isi email, boleh diisi bebas/asal saja ya kak, link download tetap langsung kebuka kok! 😊
 
      Kalau dirasa bermanfaat dan berkenan, boleh juga isi seikhlasnya untuk traktir kopi biar makin semangat bikin tutorial gratis lainnya ☕🙏
 
