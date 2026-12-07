@@ -46,6 +46,8 @@ import {
   listUploadableAssets,
   getEpisodePublishHistory,
   uploadYouTubeDraft,
+  listYouTubePlaylists,
+  saveChannelDefaultPlaylist,
 } from './lib/youtube-uploader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -102,11 +104,13 @@ const SFX_CATEGORIES = {
 };
 
 const SFX_SUBDIR_LABELS = {
+  horror: 'Horror & Spooky',
   archival: 'Archival & Dokumenter',
   cinematic: 'Clipwing Cinematic',
   mechanical: 'Clipwing Mechanical',
   studio: 'Clipwing Studio UI',
   earshot: 'Earshot Procedural',
+  real: 'Real Recorded (CC0)',
 };
 
 function listSfxCatalog() {
@@ -2512,15 +2516,38 @@ app.get('/api/youtube/oauth/callback', async (req, res) => {
 // === API: YOUTUBE DRAFT UPLOAD (RESUMABLE + THUMBNAIL + PUBLISH LOG) ===
 const ytUploadJobs = new Map();
 
-app.get('/api/projects/:channel/:slug/youtube-upload/ready', (req, res) => {
+app.get('/api/projects/:channel/:slug/youtube-upload/ready', async (req, res) => {
   try {
     const ch = String(req.params.channel || '');
     const slug = String(req.params.slug || '');
+    const forceRefresh = req.query.refreshPlaylists === '1';
     const epDir = getEpisodeDir(ch, slug);
     const account = getAccountSummary(ch);
     const assets = listUploadableAssets(epDir);
     const history = getEpisodePublishHistory(ch, slug);
-    res.json({ ok: true, account, assets, history });
+    const plInfo = account.connected
+      ? await listYouTubePlaylists(ch, { forceRefresh })
+      : { playlists: [], defaultPlaylistId: '', error: '' };
+    res.json({
+      ok: true,
+      account,
+      assets,
+      history,
+      playlists: plInfo.playlists,
+      defaultPlaylistId: plInfo.defaultPlaylistId,
+      playlistError: plInfo.error || '',
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/youtube/playlists/:channel/default', (req, res) => {
+  try {
+    const ch = String(req.params.channel || '');
+    const playlistId = String(req.body?.playlistId || '');
+    saveChannelDefaultPlaylist(ch, playlistId);
+    res.json({ ok: true, channel: ch, defaultPlaylistId: playlistId });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2579,6 +2606,8 @@ app.post('/api/projects/:channel/:slug/youtube-upload', (req, res) => {
       tags = '',
       categoryId = '27',
       publishAt = null,
+      playlistId = '',
+      playlistTitle = '',
     } = req.body || {};
 
     if (!videoPath || !isAllowedPath(videoPath) || !fs.existsSync(videoPath)) {
@@ -2625,6 +2654,8 @@ app.post('/api/projects/:channel/:slug/youtube-upload', (req, res) => {
       tags,
       categoryId,
       publishAt,
+      playlistId,
+      playlistTitle,
       onProgress: (p) => {
         job.stage = p.stage || job.stage;
         job.pct = p.pct ?? job.pct;

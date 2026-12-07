@@ -24,6 +24,7 @@ import {
   ChevronDown,
   ChevronUp,
   Link2,
+  ListVideo,
 } from 'lucide-react';
 import { api, mediaUrl } from '../api.js';
 import { decorateChannel } from '../channelUtils.js';
@@ -452,6 +453,8 @@ export default function PublishPackPanel({
   const [ytTitle, setYtTitle] = useState('');
   const [ytVideoPath, setYtVideoPath] = useState('');
   const [ytThumbPath, setYtThumbPath] = useState('');
+  const [ytPlaylistId, setYtPlaylistId] = useState('');
+  const [ytRefreshingPlaylists, setYtRefreshingPlaylists] = useState(false);
   const [ytIncludeSchedule, setYtIncludeSchedule] = useState(false);
   const [ytUploadJob, setYtUploadJob] = useState(null);
   const [ytUploading, setYtUploading] = useState(false);
@@ -545,6 +548,7 @@ export default function PublishPackPanel({
         setYtReady(res);
         setYtVideoPath(res.assets?.videos?.[0]?.path || '');
         setYtThumbPath(res.assets?.thumbnails?.[0]?.path || '');
+        setYtPlaylistId(res.defaultPlaylistId || '');
       })
       .catch((err) => {
         if (!cancelled) onNotify?.(err.message, 'err');
@@ -591,8 +595,35 @@ export default function PublishPackPanel({
     }
   };
 
+  const handleChangeYouTubePlaylist = async (nextId) => {
+    setYtPlaylistId(nextId);
+    try {
+      await api.saveDefaultYouTubePlaylist(channel, nextId);
+    } catch {
+      // non-fatal preference save
+    }
+  };
+
+  const handleRefreshPlaylists = async () => {
+    if (ytRefreshingPlaylists || !slug) return;
+    setYtRefreshingPlaylists(true);
+    try {
+      const fresh = await api.getYouTubeUploadReady(channel, slug, true);
+      setYtReady(fresh);
+      if (fresh.defaultPlaylistId !== undefined) {
+        setYtPlaylistId(fresh.defaultPlaylistId || '');
+      }
+      onNotify?.(`Daftar playlist diperbarui (${(fresh.playlists || []).length} playlist).`);
+    } catch (err) {
+      onNotify?.(err.message, 'err');
+    } finally {
+      setYtRefreshingPlaylists(false);
+    }
+  };
+
   const handleStartYouTubeUpload = async () => {
     if (ytUploading || !ytVideoPath || !ytTitle.trim()) return;
+    const selectedPlaylist = (ytReady?.playlists || []).find((p) => p.id === ytPlaylistId);
     setYtUploading(true);
     setYtUploadJob({ status: 'running', pct: 2, message: 'Memulai upload ke YouTube...' });
     try {
@@ -604,6 +635,8 @@ export default function PublishPackPanel({
         tags: parsed?.tags || '',
         categoryId: '27',
         publishAt: ytIncludeSchedule && computedPublishAtIso ? computedPublishAtIso : null,
+        playlistId: ytPlaylistId || '',
+        playlistTitle: selectedPlaylist?.title || '',
       });
 
       const poll = async () => {
@@ -1136,6 +1169,7 @@ export default function PublishPackPanel({
                         {' • '}
                         {new Date(ytReady.history[0].uploadedAt).toLocaleString('id-ID')}
                         {ytReady.history[0].thumbnailNote ? ` • ${ytReady.history[0].thumbnailNote}` : ''}
+                        {ytReady.history[0].playlistNote ? ` • ${ytReady.history[0].playlistNote}` : ''}
                       </div>
                     </div>
                     <a
@@ -1297,6 +1331,42 @@ export default function PublishPackPanel({
                           </div>
                         </div>
 
+                        {/* Auto-Add Playlist Selector */}
+                        <div className="space-y-1 text-[11px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-300 flex items-center gap-1.5">
+                              <ListVideo className="w-3.5 h-3.5 text-violet-400" /> Auto-Masuk Playlist YouTube
+                              <span className="text-[10px] font-normal text-slate-500">(tersimpan otomatis sebagai default channel)</span>
+                            </span>
+                            <button
+                              type="button"
+                              disabled={ytUploading || ytRefreshingPlaylists}
+                              onClick={handleRefreshPlaylists}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-bold cursor-pointer disabled:opacity-50"
+                              title="Muat ulang daftar playlist dari YouTube"
+                            >
+                              <RefreshCw className={`w-3 h-3 ${ytRefreshingPlaylists ? 'animate-spin' : ''}`} />
+                              Refresh
+                            </button>
+                          </div>
+                          <select
+                            value={ytPlaylistId}
+                            onChange={(e) => handleChangeYouTubePlaylist(e.target.value)}
+                            disabled={ytUploading}
+                            className="w-full rounded-lg bg-[#080d19] border border-slate-700 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-violet-400"
+                          >
+                            <option value="">(Tanpa Playlist)</option>
+                            {(ytReady?.playlists || []).map((pl) => (
+                              <option key={pl.id} value={pl.id}>
+                                {pl.title} ({pl.itemCount} video)
+                              </option>
+                            ))}
+                          </select>
+                          {ytReady?.playlistError && (
+                            <div className="text-[10px] text-amber-300">{ytReady.playlistError}</div>
+                          )}
+                        </div>
+
                         {/* Metadata summary + optional publishAt + Upload button */}
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                           <div className="space-y-1">
@@ -1368,6 +1438,7 @@ export default function PublishPackPanel({
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
                                 <div className="text-slate-300">
                                   {ytUploadJob.result.thumbnailNote || 'Draft siap dicek di YouTube Studio.'}{' '}
+                                  {ytUploadJob.result.playlistNote ? `• ${ytUploadJob.result.playlistNote} ` : ''}
                                   {ytUploadJob.result.scheduleNote ? `• ${ytUploadJob.result.scheduleNote}` : ''}
                                 </div>
                                 <a
@@ -1384,7 +1455,7 @@ export default function PublishPackPanel({
                         )}
 
                         <div className="text-[10px] text-slate-500 leading-relaxed">
-                          Catatan Google Cloud: Selama app berstatus <b>Testing/Unverified</b>, upload via API masuk sebagai <b>Private Draft</b> agar aman. Setelah selesai upload, klik <b>Buka di YT Studio</b> untuk 1-klik ubah visibilitas ke <i>Public / Scheduled</i>.
+                          Catatan: Upload menunggu YouTube selesai memproses video sebelum mengunci thumbnail kustom agar tidak tertimpa. <b>Auto-Playlist</b> berjalan otomatis via API, sedangkan <b>Related Video (Shorts)</b> belum tersedia di YouTube Data API v3 sehingga tetap dipilih manual 1-klik di YT Studio.
                         </div>
                       </>
                     )}

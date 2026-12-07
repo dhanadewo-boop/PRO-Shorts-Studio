@@ -13,8 +13,205 @@ import {
 } from './analytics-service.mjs';
 
 export const PUBLISH_LOG_FILE = path.join(DATA_DIR, 'publish-log.json');
+export const PUBLISH_PREFS_FILE = path.join(DATA_DIR, 'youtube-publish-prefs.json');
 const CHUNK_SIZE = 8 * 1024 * 1024; // 8 MB (multiple of 256 KB required by Google Resumable Upload)
 const MAX_THUMB_BYTES = 1.95 * 1024 * 1024; // YouTube hard limit is 2 MB
+const PLAYLIST_CACHE_TTL_MS = 60_000;
+const playlistCache = new Map();
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// ---------------------------------------------------------------------------
+// Publish Preferences Store (.studio-data/youtube-publish-prefs.json)
+// ---------------------------------------------------------------------------
+export function loadPublishPrefs() {
+  return readJson(PUBLISH_PREFS_FILE, { version: 1, defaultPlaylistByChannel: {} });
+}
+
+export function getChannelDefaultPlaylist(channel) {
+  const prefs = loadPublishPrefs();
+  return String(prefs?.defaultPlaylistByChannel?.[channel] || '');
+}
+
+export function saveChannelDefaultPlaylist(channel, playlistId) {
+  const prefs = loadPublishPrefs();
+  const map = { ...(prefs?.defaultPlaylistByChannel || {}) };
+  if (playlistId === null || playlistId === undefined) {
+    delete map[channel];
+  } else {
+    // Empty string '' means user explicitly chose "(Tanpa Playlist)"
+    map[channel] = String(playlistId);
+  }
+  const next = { version: 1, defaultPlaylistByChannel: map, updatedAt: new Date().toISOString() };
+  writeJsonAtomic(PUBLISH_PREFS_FILE, next);
+  return next;
+}
+
+export async function listYouTubePlaylists(channel, { forceRefresh = false } = {}) {
+  const prefs = loadPublishPrefs();
+  const hasSavedPref = Object.prototype.hasOwnProperty.call(
+    prefs?.defaultPlaylistByChannel || {},
+    channel
+  );
+  const savedPlaylistId = hasSavedPref ? String(prefs.defaultPlaylistByChannel[channel] || '') : null;
+
+  const account = getAccountSummary(channel);
+  if (!account.connected) {
+    return { playlists: [], defaultPlaylistId: savedPlaylistId || '', error: '' };
+  }
+
+  const cached = playlistCache.get(channel);
+  if (!forceRefresh && cached && Date.now() - cached.fetchedAt < PLAYLIST_CACHE_TTL_MS) {
+    const resolvedDefault =
+      savedPlaylistId !== null ? savedPlaylistId : (cached.playlists[0]?.id || '');
+    return { playlists: cached.playlists, defaultPlaylistId: resolvedDefault, error: '' };
+  }
+
+  try {
+    const accessToken = await getValidAccessToken(channel);
+    const res = await fetch(
+      'https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=50',
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      return {
+        playlists: cached?.playlists || [],
+        defaultPlaylistId: savedPlaylistId !== null ? savedPlaylistId : (cached?.playlists?.[0]?.id || ''),
+        error: `Gagal memuat playlist (${res.status}): ${txt.slice(0, 140)}`,
+      };
+    }
+    const data = await res.json();
+    const playlists = (data.items || []).map((p) => ({
+      id: p.id,
+      title: p.snippet?.title || p.id,
+      itemCount: Number(p.contentDetails?.itemCount || 0),
+    }));
+    playlistCache.set(channel, { playlists, fetchedAt: Date.now() });
+    const resolvedDefault = savedPlaylistId !== null ? savedPlaylistId : (playlists[0]?.id || '');
+    return { playlists, defaultPlaylistId: resolvedDefault, error: '' };
+  } catch (err) {
+    return {
+      playlists: cached?.playlists || [],
+      defaultPlaylistId: savedPlaylistId !== null ? savedPlaylistId : (cached?.playlists?.[0]?.id || ''),
+      error: err.message || String(err),
+    };
+  }
+}
+
+async function waitForVideoProcessing({
+  accessToken,
+  videoId,
+  totalBytes,
+  onProgress,
+  timeoutMs = 90_000,
+  pollIntervalMs = 3_000,
+}) {
+  const started = Date.now();
+  let lastStatus = 'unknown';
+
+  while (Date.now() - started < timeoutMs) {
+    const waitedSec = Math.round((Date.now() - started) / 1000);
+    try {
+      const res = await fetch(
+        `https://www.googleapis.com/youtube/v3/videos?part=processingDetails&id=${encodeURIComponent(videoId)}`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const pd = data.items?.[0]?.processingDetails;
+        lastStatus = pd?.processingStatus || 'processing';
+        if (lastStatus === 'succeeded') {
+          onProgress({
+            stage: 'processing',
+            pct: 94,
+            uploadedBytes: totalBytes,
+            totalBytes,
+            message: 'Video selesai diproses YouTube, mengunci thumbnail kustom...',
+          });
+          // Give YouTube Shorts transcoder 2s to finalize its auto-generated frame before overriding
+          await sleep(2_000);
+          return { status: 'succeeded', waitedSec: waitedSec + 2 };
+        }
+        if (lastStatus === 'failed' || lastStatus === 'terminated') {
+          return { status: lastStatus, waitedSec };
+        }
+      }
+    } catch {
+      // transient network hiccup — keep polling until timeout
+    }
+
+    const pct = Math.min(93, 91 + Math.floor(waitedSec / 15));
+    onProgress({
+      stage: 'processing',
+      pct,
+      uploadedBytes: totalBytes,
+      totalBytes,
+      message: `Menunggu YouTube memproses video Shorts (${waitedSec}s) agar thumbnail tidak tertimpa...`,
+    });
+    await sleep(pollIntervalMs);
+  }
+
+  return { status: lastStatus, waitedSec: Math.round((Date.now() - started) / 1000), timedOut: true };
+}
+
+async function setThumbnailWithRetry({ accessToken, videoId, prep }) {
+  let lastErrMsg = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const thumbRes = await fetch(
+      `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': prep.contentType,
+          'Content-Length': String(prep.buffer.length),
+        },
+        body: prep.buffer,
+      }
+    );
+    if (thumbRes.ok) {
+      return { ok: true, attempt };
+    }
+    const errJson = await thumbRes.json().catch(() => ({}));
+    lastErrMsg = errJson?.error?.message || `HTTP ${thumbRes.status}`;
+    if (attempt < 2) {
+      await sleep(3_000);
+    }
+  }
+  return { ok: false, error: lastErrMsg };
+}
+
+async function addVideoToPlaylist({ accessToken, playlistId, videoId }) {
+  const res = await fetch(
+    'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json; charset=UTF-8',
+      },
+      body: JSON.stringify({
+        snippet: {
+          playlistId,
+          resourceId: {
+            kind: 'youtube#video',
+            videoId,
+          },
+        },
+      }),
+    }
+  );
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    const msg = errJson?.error?.message || `HTTP ${res.status}`;
+    return { ok: false, error: msg };
+  }
+  const data = await res.json().catch(() => ({}));
+  return { ok: true, itemId: data?.id || '' };
+}
 
 // ---------------------------------------------------------------------------
 // Publish Log Store (.studio-data/publish-log.json)
@@ -253,6 +450,8 @@ export async function uploadYouTubeDraft({
   categoryId = '27', // 27 = Education
   defaultLanguage = '',
   publishAt = null,
+  playlistId = '',
+  playlistTitle = '',
   onProgress = () => {},
 }) {
   const account = getAccountSummary(channel);
@@ -395,43 +594,77 @@ export async function uploadYouTubeDraft({
     throw new Error('Upload selesai tetapi YouTube tidak mengembalikan video ID.');
   }
 
-  // Step 3: Upload custom thumbnail (best-effort, auto-compress if > 2 MB)
+  // Step 3: Wait for YouTube video processing (fixes Shorts custom thumbnail race condition)
+  //         then upload custom thumbnail (auto-compress if > 2 MB)
   let thumbnailUploaded = false;
   let thumbnailNote = '';
+  let processingResult = null;
   if (thumbnailPath && fs.existsSync(thumbnailPath)) {
+    processingResult = await waitForVideoProcessing({
+      accessToken,
+      videoId,
+      totalBytes,
+      onProgress,
+    });
     onProgress({
       stage: 'thumbnail',
-      pct: 94,
+      pct: 95,
       uploadedBytes: totalBytes,
       totalBytes,
-      message: 'Mengupload thumbnail kustom...',
+      message: 'Mengupload thumbnail kustom ke YouTube...',
     });
     try {
       const prep = prepareThumbnailBuffer(thumbnailPath);
-      const thumbRes = await fetch(
-        `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}&uploadType=media`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': prep.contentType,
-            'Content-Length': String(prep.buffer.length),
-          },
-          body: prep.buffer,
-        }
-      );
-      if (thumbRes.ok) {
+      const setRes = await setThumbnailWithRetry({ accessToken, videoId, prep });
+      if (setRes.ok) {
         thumbnailUploaded = true;
+        const procTag = processingResult?.status === 'succeeded'
+          ? `setelah proses selesai (${processingResult.waitedSec}s)`
+          : `status proses: ${processingResult?.status || 'timeout'}`;
         thumbnailNote = prep.compressed
-          ? 'Thumbnail berhasil diupload (otomatis dikompres ke JPEG <2 MB).'
-          : 'Thumbnail kustom berhasil diupload.';
+          ? `Thumbnail terpasang (${procTag}, auto-kompres JPEG <2 MB).`
+          : `Thumbnail kustom terpasang (${procTag}).`;
       } else {
-        const errJson = await thumbRes.json().catch(() => ({}));
-        const msg = errJson?.error?.message || `HTTP ${thumbRes.status}`;
-        thumbnailNote = `Video sukses, tetapi thumbnail dilewati YouTube (${msg}).`;
+        thumbnailNote = `Video sukses, tetapi thumbnail dilewati YouTube (${setRes.error}).`;
       }
     } catch (err) {
       thumbnailNote = `Video sukses, tetapi thumbnail gagal (${err.message}).`;
+    }
+  }
+
+  // Step 4: Auto-add video to selected playlist (if any) & persist default playlist preference
+  const cleanPlaylistId = String(playlistId || '').trim();
+  let playlistAdded = false;
+  let playlistNote = '';
+  try {
+    saveChannelDefaultPlaylist(channel, cleanPlaylistId);
+  } catch {
+    // non-fatal
+  }
+
+  if (cleanPlaylistId) {
+    onProgress({
+      stage: 'playlist',
+      pct: 98,
+      uploadedBytes: totalBytes,
+      totalBytes,
+      message: `Memasukkan video ke playlist ${playlistTitle || cleanPlaylistId}...`,
+    });
+    try {
+      const plRes = await addVideoToPlaylist({
+        accessToken,
+        playlistId: cleanPlaylistId,
+        videoId,
+      });
+      if (plRes.ok) {
+        playlistAdded = true;
+        playlistCache.delete(channel);
+        playlistNote = `Masuk playlist "${playlistTitle || cleanPlaylistId}".`;
+      } else {
+        playlistNote = `Gagal masuk playlist (${plRes.error}).`;
+      }
+    } catch (err) {
+      playlistNote = `Gagal masuk playlist (${err.message}).`;
     }
   }
 
@@ -452,6 +685,10 @@ export async function uploadYouTubeDraft({
     thumbnailName: thumbnailPath ? path.basename(thumbnailPath) : '',
     thumbnailUploaded,
     thumbnailNote,
+    playlistId: cleanPlaylistId,
+    playlistTitle: playlistTitle || '',
+    playlistAdded,
+    playlistNote,
     uploadedAt: new Date().toISOString(),
   };
 

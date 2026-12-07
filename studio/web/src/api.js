@@ -189,8 +189,18 @@ export const api = {
     }),
   getYouTubeOAuthStartUrl: (channel) =>
     `/api/youtube/oauth/start?account=${encodeURIComponent(channel)}`,
-  getYouTubeUploadReady: (channel, slug) =>
-    reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload/ready`),
+  getYouTubeUploadReady: (channel, slug, refreshPlaylists = false) =>
+    reqJson(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/youtube-upload/ready${
+        refreshPlaylists ? '?refreshPlaylists=1' : ''
+      }`
+    ),
+  saveDefaultYouTubePlaylist: (channel, playlistId) =>
+    reqJson(`/api/youtube/playlists/${encodeURIComponent(channel)}/default`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ playlistId }),
+    }),
   uploadCustomThumbnail: async (channel, slug, file) => {
     const fd = new FormData();
     fd.append('file', file);
