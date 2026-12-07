@@ -310,12 +310,42 @@ function parsePublishPack(md) {
     extractNestedSection(md, /^tiktok/i, /caption/i)
   );
   const pinned = cleanPublishBlock(extractSection(md, /pinned comment/i));
+  const publicReply = cleanPublishBlock(extractSection(md, /balasan publik/i));
+  const dmMessage = cleanPublishBlock(extractSection(md, /pesan dm/i));
   const tags = cleanPublishBlock(extractSection(md, /tags?\s*(youtube)?/i));
+  const h1Match = String(md || '').match(/^#\s+(?:Paket Publikasi\s*[—–-]\s*)?(.+)$/im);
+  const packTitle = h1Match ? h1Match[1].trim() : '';
 
   const isLongForm = Boolean(ytDesc && !fbCaption && !tiktokCaption);
   const hasStructured =
-    Boolean(schedule) || titles.length > 0 || Boolean(ytDesc || fbCaption || tiktokCaption || pinned || tags);
-  return { hasStructured, isLongForm, schedule, titles, ytDesc, fbCaption, tiktokCaption, pinned, tags };
+    Boolean(schedule) ||
+    titles.length > 0 ||
+    Boolean(ytDesc || fbCaption || tiktokCaption || pinned || dmMessage || tags);
+  return {
+    hasStructured,
+    isLongForm,
+    packTitle,
+    schedule,
+    titles,
+    ytDesc,
+    fbCaption,
+    tiktokCaption,
+    pinned,
+    publicReply,
+    dmMessage,
+    tags,
+  };
+}
+
+function withTitleFirstLine(text, title) {
+  const body = String(text || '').trim();
+  const cleanTitle = String(title || '').trim();
+  if (!body || !cleanTitle) return body;
+  const firstLine = body.split(/\r?\n/)[0].trim();
+  if (firstLine.startsWith('📄') || firstLine.toLowerCase().includes(cleanTitle.toLowerCase().slice(0, 20))) {
+    return body;
+  }
+  return `📄 ${cleanTitle}\n\n${body}`;
 }
 
 function extractGDriveFileId(input) {
@@ -444,6 +474,11 @@ export default function PublishPackPanel({
 
   const parsed = useMemo(() => parsePublishPack(publishPack?.content || ''), [publishPack?.content]);
   const soloPack = useMemo(() => parseSoloLynkPack(publishPack?.content || ''), [publishPack?.content]);
+  const clipboardTitle = soloPack.productTitle || parsed?.packTitle || episodeTitle || slug || '';
+  const dmWithTitle = useMemo(
+    () => withTitleFirstLine(parsed?.dmMessage || '', clipboardTitle),
+    [parsed?.dmMessage, clipboardTitle]
+  );
   const convertedGdrive = useMemo(() => toGDriveDirectUrl(gdriveInput), [gdriveInput]);
 
   useEffect(() => {
@@ -1493,6 +1528,31 @@ export default function PublishPackPanel({
                 </div>
                 <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-slate-800 rounded-xl p-4 leading-relaxed select-all">
                   {parsed.pinned}
+                </pre>
+              </section>
+            )}
+
+            {/* Row 3.5: Pesan DM (Solo Builder — Link Lynk.id dengan Judul di Baris 1) */}
+            {dmWithTitle && (
+              <section className="rounded-xl bg-[#111827] border border-emerald-500/35 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                    Pesan DM Kirim Link (Judul di Baris 1 — Anti Tertukar di Clipboard)
+                  </span>
+                  <button
+                    onClick={() => copyText('dm', dmWithTitle, 'Pesan DM (+ Judul)')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-xs font-bold cursor-pointer border border-emerald-500/35 shrink-0"
+                  >
+                    {copiedKey === 'dm' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    Copy Pesan DM
+                  </button>
+                </div>
+                <pre className="whitespace-pre-wrap font-sans text-sm text-slate-100 bg-[#0a0f1a] border border-slate-800 rounded-xl p-4 leading-relaxed select-all">
+                  {dmWithTitle}
                 </pre>
               </section>
             )}

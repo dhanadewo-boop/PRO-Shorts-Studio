@@ -1,6 +1,6 @@
 ---
 name: reel-economy-studio
-description: Workflow produksi dokumenter long-form YouTube 16:9 (15-20 menit) khusus channel Reel Economy di D:\PROYEK\PRO-Shorts-Studio: ide & fact-check, ElevenLabs API hemat kredit (sanitizer + dry-run + potong hening + align per bab), aturan ketat 0% visual reuse (foto arsip + video 35mm + animasi 2D variatif + stickman kertas arsip), 7 gaya selective editorial emphasis TANPA auto-caption, 5 BGM Act crossfade 3.0 detik + SFX presisi, proteksi CPU & ukuran YouTube 180-250 MB, Director Screening Room + review-notes.json, auto chapters.txt & Soft-CC subtitles-en.srt, serta Publish Pack ala Depth Theory (Hook + Chapters + Academic/Historical Sources + Credits). Gunakan saat user ingin membuat, merevisi, atau mempublikasikan episode Reel Economy.
+description: Workflow produksi dokumenter long-form YouTube 16:9 (mode ramping 8-10 menit untuk Ep 02+, max-CTR) khusus channel Reel Economy di D:\PROYEK\PRO-Shorts-Studio: ide Blue-Ocean & fact-check, Edge TTS ryan-uk Rp 0 (atau ElevenLabs API), aturan ketat 0% visual reuse (foto arsip + video 35mm + animasi 2D variatif + stickman kertas arsip), 7 gaya selective editorial emphasis TANPA auto-caption, BGM Act crossfade 3.0 detik + SFX presisi, proteksi CPU & ukuran YouTube ringkas, Director Screening Room + review-notes.json, auto chapters.txt & Soft-CC subtitles-en.srt, serta Publish Pack ala Depth Theory. Gunakan saat user ingin membuat, merevisi, atau mempublikasikan episode Reel Economy.
 ---
 
 # Reel Economy Studio — 16:9 Long-Form Documentary Workflow (YouTube Tier-1)
@@ -35,8 +35,11 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
    - **NEVER self-view, self-like, or self-comment** with secondary accounts, and **NEVER share links to relatives/Indonesian WA circle groups** (destroys AVD and poisons YouTube's Tier-1 US/UK audience matching).
    - **YouTube Only** until validated (postpone creating a Facebook Page).
    - **TV-First Readability:** Keep charts, numbers, editorial emphasis, and historical quotes large and high-contrast for living-room TV viewing.
-   - **Pacing & Iteration Rule:** Publish at a sustainable **1 video per 10–14 days** (Ep. 02–03 using remaining ElevenLabs Starter credits before **25 Dec 2026**). Never re-upload a live episode to tweak edits—only iterate **Thumbnail + Title** for CTR on a live video, and apply structural/editing upgrades to the **next episode** after observing 5–7 days of clean organic data.
-   - **Kill / Scale Gate (25 Dec 2026):** Evaluate clean organic CTR (>4%), AVD, and impressions growth before renewing ElevenLabs.
+   - **Keputusan Audit 7 Des 2026 (Ep. 01 Hari ke-8: 223 views, 33,1 jam watch time, AVD 8:54–10:14 / 56–64%, CTR 2,89%):**
+     - **Ep. 01 (`1929 Crash`) — BIARKAN ORGANIK MURNI:** Tidak perlu edit maupun A/B Test tambahan (3 variasi sudah diuji; jangan menyedot energi lagi di Ep. 01 saat grafik sudah naik organik ~50 views/hari).
+     - **Mode Ramping Ep. 02+ (`8–10 Menit`, Hemat Tenaga 40–50%):** Pangkas target durasi dari 15–20 menit menjadi **`8–10 menit`** (~7.500–9.500 karakter, 5–6 bab, tetap mid-roll YouTube, tetap 0% visual reuse) agar effort produksi jauh lebih ringan sambil menguji potensi CTR >4–5% pada topik personal (*Everyday Economy History*).
+     - **Target Publish Ep. 02:** **Minggu, 13 Des 2026 (21:00 WIB)** · Prioritas kerja #3 (setelah harian Solo & Daily aman).
+   - **Kill / Scale Gate (25 Dec 2026):** Jika setelah Ep. 02 tayang 10 hari CTR organik tetap `<4%` atau views `<500` → **Parkir / Freeze Reel Economy tanpa penyesalan**.
 9. **4 Structural & VO Upgrades Mandatory for Ep 02+ (Updated 4 Des 2026 — Ep 01 5-Day Ask Studio Audit: AVD `7:10` / 45.1%, Suggested AVD `9:56` / 62.4%, Browse CTR `4.61%` vs Suggested CTR `1.47%`):**
    - **Instant Stakes Hook (`00:00–00:20` anti-drop — CRITICAL UPGRADE):** Ep 01 dropped sharply `100% → 59%` by `00:48` (dips at `00:10`, `00:29`, `00:38`) because the opening told the chronological `$1` anecdote first and delayed the core premise/stakes until `00:48`. **Rule:** Deliver the central paradox + personal stakes within the **first 15–20 seconds**, THEN launch into the story, followed by a tight **45–60s Post-Hook Bridge** explaining the core mechanism before zooming out into wider historical context.
    - **Hard Act-Reset at the ~5:30–6:00 Turning Point (`6:00` anti-drop):** Ep 01 stepped down `60% → 44%` (`5:54–7:01`) at the shift from buildup into crisis. **Rule:** Insert an unmistakable **pattern interrupt** when shifting from setup to crisis/inflection—brief audio/BGM drop + impact hit + dramatic full-screen Date/Title card + faster pacing / fresh animation style.
@@ -50,7 +53,7 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
 ### Stage 1: Brainstorm, Blue-Ocean Competition Check, Packaging-First & Fact-Check (Shared Workspace)
 - **Blue-Ocean Competition Gate (MANDATORY before scripting):** Search YouTube first for every candidate topic; reject Red-Ocean topics that already have 5+ documentary videos with near-identical titles unless we have a genuinely distinct, high-curiosity angle.
 - **Packaging-First:** Validate **Title + 1 Thumbnail concept** (passing `168×94px` Squint Test with strong human/numeric contrast) BEFORE finalizing the full script.
-- Structure: **Cold Open (60–75s)** + **45–60s Post-Hook Bridge** + **8–10 Chapters** (~14,000–16,000 chars, 15–17 min) + **Hard Act-Reset at ~5:30–6:00** + **5 Musical Acts**.
+- Structure (Mode Ramping Ep. 02+ — 7 Des 2026): **Cold Open (`00:00–00:20` Instant Stakes Hook + cerita pembuka, ~45–60s)** + **30–45s Post-Hook Bridge** + **5–6 Chapters padat** (~7.500–9.500 chars, **8–10 menit** — hemat tenaga 40–50% dibanding 16 menit, tetap mid-roll) + **Hard Act-Reset di ~3:30–4:30** + **3–4 Musical Acts**.
 - **Fact-Check EVERY statistic, date, name, and direct quote BEFORE generating VO**, logging real authoritative source URLs (`Federal Reserve History`, `Library of Congress`, `SEC Historical Society`, academic papers, books) for the final Publish Pack.
 - Save cleaned per-chapter scripts into `channels/reel-economy/<slug>/vo-scripts/00_cold_open.txt` .. `10_*.txt`.
 
