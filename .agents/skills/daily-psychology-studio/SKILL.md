@@ -11,9 +11,9 @@ description: >-
   menyelesaikan video Daily Psychology di D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Daily Psychology Studio — Living Workflow (`v0.8.3` — Kembali ke DNA Pemenang 6K→10K+, Padat 20–23s & Ritme Fleksibel)
+# Daily Psychology Studio — Living Workflow (`v0.8.4` — DNA Pemenang 6K→10K+, Padat 20–23s & Auto-SFX Pasca-Align)
 
-> **Status:** Aktif v0.8.3 (7 Des 2026). Diperbarui pasca-audit mingguan `V50–V56` (+146% views mingguan `9,5K → 23,5K`, **3 video tembus ~6K**: `V50` 6.134, `V53` 5.835, `V51` 5.772/loop **103,6%**, sementara `V54–V55` keluar koridor formula langsung drop ke 1,6K): **kembali 100% ke DNA pemenang `V50/V51/V53`**, larang istilah ilmiah asing di judul & tes fisik ribet, rapatkan durasi ketat **`20–23 detik`** (maks 24s) untuk jebol barrier 6K → 10K+, dan terapkan ritme produksi fleksibel harian ikut mood (1 Daily + 1 Solo/hari, tanpa paksaan batch). **Kill/Scale Gate Final: 14 Desember 2026.**
+> **Status:** Aktif v0.8.4 (7 Des 2026). Diperbarui pasca-audit mingguan `V50–V56` (+146% views mingguan `9,5K → 23,5K`, **3 video tembus ~6K**: `V50` 6.134, `V53` 5.835, `V51` 5.772/loop **103,6%**, sementara `V54–V55` keluar koridor formula langsung drop ke 1,6K): **kembali 100% ke DNA pemenang `V50/V51/V53`**, larang istilah ilmiah asing di judul & tes fisik ribet, rapatkan durasi ketat **`20–23 detik`** (maks 24s) untuk jebol barrier 6K → 10K+, terapkan ritme produksi fleksibel harian ikut mood (1 Daily + 1 Solo/hari, tanpa paksaan batch), serta **otomatis pilih/generate SFX sesuai mood & langsung isi `sfxCues` ke `project.json` segera setelah `words.json` selesai di-align**. **Kill/Scale Gate Final: 14 Desember 2026.**
 > **Penanda status:** ✅ = sudah berjalan penuh di `engine/` & `studio/`. 🛠 = rencana pengembangan lanjutan.
 
 ## Aturan Dokumen Hidup
@@ -95,8 +95,11 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
 
 ### Langkah 3 — Produksi & Finishing Cepat (`capcut-fast` atau `auto-engine`) ✅
 1. User/agent membuat **VO ElevenLabs** (`1.08x – 1.12x`, potong dead-air awal hingga **0.00s langsung bersuara**, potong ujung rapat untuk seamless loop). **GUARD GAGAL API ELEVENLABS (WAJIB STOP):** Jika `tools/gen-short-vo.mjs` gagal pada akun default channel (`HTTP 402` / kuota habis / error API), agent **DILARANG** pindah ke `--account` lain secara sepihak — **WAJIB STOP dan tanyakan ke user apakah ingin generate VO secara manual**.
-2. User membuka **Stock Picker** di Web App Studio (`PSS-start.bat` → `http://127.0.0.1:4321`), memilih klip per beat dari tab **Kurasi AI** (1-klik simpan ke `clips/`), dan hanya men-generate **0–1 klip Google Flow** bila ada beat bertanda `flow-recommended`.
-3. **Finishing di CapCut (`capcut-fast`):**
+2. **AUTO-SFX CUES WAJIB PASCA-ALIGN (`v0.8.4` — Zero Manual Pick):** Segera setelah `words.json` selesai di-align (tanpa menunggu diminta!), agent **WAJIB**:
+   * Mengecek apakah folder `sfx/` sudah punya SFX sesuai **mood/tema episode** (mis. `sfx/horror/` untuk horor psikologis, `sfx/earshot/` atau `sfx/real/` untuk sains/misteri). Jika belum cukup, **langsung generate pack SFX bersih via `python -m earshot make --spec`**.
+   * Mengukur **peak offset** tiap file SFX, lalu **langsung menulis 5–8 titik `sfxCues` presisi** ke `project.json` (membuat `project.json` minimal atau memperbarui yang sudah ada) dengan volume tegas namun bersih dari VO (`0.65–0.78` untuk *hit/foley/riser* `-17 s/d -20 LUFS`, `0.40–0.48` untuk *drone/bed* `-26 LUFS`) — sehingga begitu user membuka Studio UI (`PSS-start.bat`), seluruh SFX sudah langsung terpasang tinggal dinikmati! (Jika user kemudian mengubah `beats[].start`, lakukan fine-tune ulang titik `sfxCues` ke frame cut terbaru.)
+3. User membuka **Stock Picker** di Web App Studio (`PSS-start.bat` → `http://127.0.0.1:4321`), memilih klip per beat dari tab **Kurasi AI** (1-klik simpan ke `clips/`), dan hanya men-generate **0–1 klip Google Flow** bila ada beat bertanda `flow-recommended`.
+4. **Finishing di CapCut (`capcut-fast`):**
    * Susun 3–4 klip mengikuti beat VO; terapkan **cut atau punch-in zoom 112–118% tiap 2–3 detik** agar layar selalu hidup.
    * Pasang **Teks Hook 3–5 kata** di 0–2.5 detik + 2 SFX mikro (detik 0.0 & saat nama fenomena muncul).
    * Pasang Auto-Caption cepat, BGM tipis (`0.12–0.14`, jangan fade out panjang di akhir agar loop tidak ketahuan), lalu export `1080×1920`, 30fps.
@@ -130,3 +133,4 @@ Segera setelah ide disetujui, buat folder `channels/daily-psychology/video-<NN>-
 * **v0.8.1 (2026-12-02):** Tambahkan aturan wajib **Auto-Push Publish Pack & Pinned Comment 1-Tap Copy ke Notion HP** (`42a5466f-b5d4-81cb-afdd-faddb03c7a5f` di bawah `Antigravity Hub`) setiap kali `publish-pack.md` selesai dibuat/direvisi, serta bersihkan sisa instruksi upload FB Reels di Langkah 4.
 * **v0.8.2 (2026-12-03):** **Audit V50–V52 (5,8K & 3,4K vs 409 views):** tambah aturan **Cooldown Kategori/Organ 5 Video** (cegah jenuh tema mata beruntun), **Zero-Friction Instant Test** (tes detik 0–2 wajib bisa dicoba di badan sendiri / layar HP tanpa benda sekitar), **Anti-Repetisi Prefix Judul** (10 episode), dan kewajiban **Shot 1 VFX/Flow mulai detik `0.00`**.
 * **v0.8.3 (2026-12-07):** **Audit Mingguan V50–V56 (+146% views, 3 video ~6K vs V54–V55 drop ke 1,6K):** kunci kembali 100% ke DNA pemenang `V50/V51/V53` (keanehan tubuh/indera/tidur/merinding ringan), **larang istilah ilmiah asing di judul & tes fisik/kartu instruksi ribet**, padatkan durasi ketat **`20–23 detik` (maks 24s)** untuk tembus barrier 6K → 10K+ (incar loop >105% & CSV Watch/View >15s), dan ubah ritme kerja ke fleksibel harian ikut mood (**1 Daily + 1 Solo/hari**).
+* **v0.8.4 (2026-12-07):** Tambahkan **Auto-SFX Cues Wajib Pasca-Align** di Langkah 3 (agent otomatis pilih/generate SFX sesuai mood episode termasuk pack baru `sfx/horror/` via `earshot`, hitung *peak offset*, dan langsung tulis `sfxCues` bervolume mantap ke `project.json` segera setelah `words.json` jadi tanpa perlu diminta).
