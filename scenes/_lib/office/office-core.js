@@ -173,10 +173,27 @@
     arrow: `<svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><path d="M10 6 L10 34 L17.5 27 L23 38 L28 35.5 L22.5 24.5 L33 24.5 Z" fill="#FFFFFF" stroke="#1B1A19" stroke-width="3" stroke-linejoin="round" /></svg>`,
   };
 
+  const BANNER_THEMES = [
+    'clean-white-accent',
+    'amber-bold-card',
+    'dark-slate-neon',
+    'word-ribbon-glass',
+    'emerald-pro',
+    'coral-studio',
+    'classic-navy',
+  ];
+
+  function pickBannerTheme(seed = 0) {
+    const pool = BANNER_THEMES.slice(0, 6);
+    const idx = Math.abs(Math.floor(Number(seed) || 0)) % pool.length;
+    return pool[idx];
+  }
+
   function createDirector({
     duration = 26.0,
     defaultCursorMode = 'cross',
     autoArrowAboveY = 272, // Auto-switch to Arrow pointer when cursor enters Office Ribbon/Menus!
+    bannerTheme = '',      // Optional: 'clean-white-accent' | 'amber-bold-card' | 'dark-slate-neon' | 'word-ribbon-glass' | 'emerald-pro' | 'coral-studio'
     cameraEl = '#office-camera',
     cursorEl = '#office-cursor',
     clickRingEl = '#office-click-ring',
@@ -192,6 +209,10 @@
     const elBannerBox = resolveEl(bannerBoxEl);
     const elBannerText = resolveEl(bannerTextEl);
     let elRowCounter = document.getElementById('office-row-counter');
+
+    if (elBannerBox && bannerTheme && bannerTheme !== 'classic-navy') {
+      elBannerBox.classList.add(`banner-theme-${bannerTheme}`);
+    }
 
     const camKeyframes = [];
     const cursorSegments = []; // { start, end, fromX, fromY, toX, toY }
@@ -492,6 +513,8 @@
     scrollShowcase,
     generateRows,
     createPrng,
+    pickBannerTheme,
+    BANNER_THEMES,
     SAFE_ZONE,
   };
 })(window);

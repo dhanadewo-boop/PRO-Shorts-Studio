@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 49 — Kop Surat Word + Logo Anti-Geser & Garis ### Enter (v0.6.7)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Authentic Microsoft Word A4 Letterhead Styling */
+    .wd-page {
+      font-family: "Times New Roman", Georgia, serif;
+      padding: 36px 50px 36px;
+      min-height: 1260px;
+      position: relative;
+    }
+    .wd-rib-btn-lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+    }
+
+    /* Letterhead Stage inside Strict Safe Zone (y ~ 340..840) */
+    .kop-stage {
+      position: relative;
+      min-height: 290px;
+      margin-bottom: 18px;
+    }
+
+    /* Reusable Authentic Company Emblem Logo */
+    .op-logo {
+      width: 86px;
+      height: 86px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #185ABD 0%, #0E3A8A 100%);
+      border: 4px solid #FACC15;
+      box-shadow: 0 6px 18px rgba(24, 90, 189, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FDE047;
+      font-family: var(--font-office);
+      font-weight: 900;
+      font-size: 32px;
+      line-height: 1;
+      flex-shrink: 0;
+      position: relative;
+      user-select: none;
+    }
+    .op-logo small {
+      font-size: 11px;
+      color: #FFFFFF;
+      letter-spacing: 1.2px;
+      margin-top: 2px;
+      font-weight: 800;
+    }
+
+    /* Word Picture 8-dot Resize Handles (Visible during drag / live proof resize!) */
+    .pic-handles {
+      position: absolute;
+      inset: -6px;
+      border: 2px solid #185ABD;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .pic-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #185ABD;
+    }
+    .pic-dot.tl { top: -6px; left: -6px; }
+    .pic-dot.tr { top: -6px; right: -6px; }
+    .pic-dot.bl { bottom: -6px; left: -6px; }
+    .pic-dot.br { bottom: -6px; right: -6px; }
+    .pic-dot.tc { top: -6px; left: 50%; transform: translateX(-50%); }
+    .pic-dot.bc { bottom: -6px; left: 50%; transform: translateX(-50%); }
+    .pic-dot.ml { top: 50%; left: -6px; transform: translateY(-50%); }
+    .pic-dot.mr { top: 50%; right: -6px; transform: translateY(-50%); }
+
+    /* === PHASE A: BROKEN MANUAL KOP SURAT (0.00 - 4.30s — INSTANT CHAOS AT 0.15s!) === */
+    #broken-kop {
+      position: relative;
+      padding: 18px 16px 24px;
+      border-radius: 10px;
+      border-bottom: 4px double #334155;
+      min-height: 170px;
+      background: #FFFFFF;
+    }
+    #broken-kop.messy-bg {
+      background: rgba(254, 226, 226, 0.58);
+      outline: 3px dashed #DC2626;
+      border-bottom-color: #DC2626;
+    }
+    .bk-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+    #bk-logo {
+      position: relative;
+      z-index: 6;
+      transform-origin: center center;
+    }
+    #bk-text-wrap {
+      flex: 1;
+      text-align: center;
+      padding-right: 104px; /* Optical dead-center aligned 1:1 with SURAT TUGAS RESMI */
+    }
+    .bk-co {
+      font-size: 30px;
+      font-weight: 700;
+      color: #0F2E6D;
+      letter-spacing: 0.5px;
+      line-height: 1.15;
+    }
+    .bk-div {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-top: 3px;
+    }
+    .bk-addr {
+      font-family: var(--font-office);
+      font-size: 14px;
+      color: #475569;
+      margin-top: 4px;
+    }
+    .bk-sp {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: rgba(220, 38, 38, 0.85);
+      font-weight: 800;
+      display: none;
+    }
+
+    /* Big Red X Stamp on Hook Chaos */
+    #hook-x-stamp {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%) scale(0.5) rotate(-8deg);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.95);
+      border: 6px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 58px;
+      font-weight: 900;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 6px 20px;
+      border-radius: 999px;
+      letter-spacing: 0.7px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.4);
+    }
+
+    /* === PHASE B: AUTHENTIC WORD 2x1 TABLE KOP SURAT (7.95 - 31.15s) === */
+    #wd-kop-wrap {
+      position: relative;
+      opacity: 0;
+      padding-top: 10px;
+    }
+    #wd-table-handle {
+      position: absolute;
+      top: -12px;
+      left: -14px;
+      width: 30px;
+      height: 30px;
+      background: #FFFFFF;
+      border: 2px solid #185ABD;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-office);
+      font-size: 18px;
+      font-weight: 900;
+      color: #185ABD;
+      box-shadow: 0 4px 10px rgba(24, 90, 189, 0.22);
+      z-index: 8;
+      opacity: 0;
+    }
+    #wd-table-handle.lit {
+      background: #185ABD;
+      color: #FFFFFF;
+      transform: scale(1.12);
+    }
+    .wd-kop-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #FFFFFF;
+    }
+    .wd-kop-table td {
+      border: 2px solid #334155;
+      padding: 16px 14px;
+      vertical-align: middle;
+      transition: background 0.1s;
+      position: relative;
+    }
+    .wd-kop-table.no-border td {
+      border-color: transparent !important;
+    }
+    .wd-kop-table td.sel-blue {
+      background: rgba(24, 90, 189, 0.17) !important;
+    }
+    .wd-kop-table td.flash-clean {
+      background: rgba(22, 163, 74, 0.13) !important;
+    }
+    #col-logo-cell {
+      width: 50%;
+      text-align: center;
+    }
+    #col-text-cell {
+      width: 50%;
+      text-align: center;
+    }
+    /* Highlight divider glow while dragging column border */
+    #divider-guide {
+      position: absolute;
+      top: 10px;
+      bottom: 58px;
+      width: 4px;
+      background: #185ABD;
+      box-shadow: 0 0 12px rgba(24, 90, 189, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9;
+    }
+    #clean-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      opacity: 0;
+    }
+    #clean-text-wrap {
+      opacity: 0;
+      text-align: center;
+    }
+    .cl-co {
+      font-size: 29px;
+      font-weight: 700;
+      color: #0F2E6D;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .cl-div {
+      font-size: 17px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .cl-addr {
+      font-family: var(--font-office);
+      font-size: 13.8px;
+      color: #475569;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    /* Paragraph BELOW Table for ### + Enter Official Triple Line */
+    #below-table-row {
+      position: relative;
+      min-height: 44px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+    }
+    #hash-typed {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 900;
+      color: #185ABD;
+      letter-spacing: 3px;
+      padding-left: 6px;
+    }
+    .wd-caret {
+      display: inline-block;
+      width: 3px;
+      height: 30px;
+      background: #185ABD;
+      vertical-align: middle;
+      margin-left: 2px;
+      opacity: 0;
+    }
+    /* Official Thick-Thin-Thick Letterhead Line (### + Enter) */
+    #official-kop-line {
+      position: absolute;
+      left: 0;
+      top: 14px;
+      width: 0%;
+      height: 11px;
+      border-top: 2px solid #0F172A;
+      border-bottom: 5.5px solid #0F172A;
+      box-sizing: border-box;
+      opacity: 0;
+    }
+    #official-kop-line::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -9px;
+      height: 1.5px;
+      background: #0F172A;
+    }
+    #line-auto-pill {
+      position: absolute;
+      right: 0;
+      top: 32px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+      opacity: 0;
+    }
+
+    /* Emerald Lock Proof Vertical Guide */
+    #lock-guide {
+      position: absolute;
+      top: 6px;
+      bottom: 56px;
+      width: 3px;
+      border-left: 3.5px dashed #16A34A;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+    #lock-guide-tag {
+      position: absolute;
+      top: -30px;
+      left: -48px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 14px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 3D Keycap Overlay for ### + Enter */
+    #keycap-overlay {
+      position: absolute;
+      left: 50%;
+      top: 470px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      z-index: 18;
+      pointer-events: none;
+    }
+    .key-3d {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      color: #0F172A;
+      border: 2.5px solid #94A3B8;
+      border-bottom-width: 7px;
+      border-radius: 14px;
+      padding: 12px 26px;
+      font-family: var(--font-office);
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.24);
+      letter-spacing: 2px;
+    }
+    .key-3d.pressed {
+      transform: translateY(4px);
+      border-bottom-width: 3px;
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #CA8A04;
+      color: #0F172A;
+    }
+    .key-plus {
+      font-family: var(--font-office);
+      font-size: 28px;
+      font-weight: 900;
+      color: #185ABD;
+    }
+
+    /* Live Proof Badge */
+    #proof-badge {
+      position: absolute;
+      left: 50%;
+      top: 465px;
+      transform: translateX(-50%);
+      background: #15803D;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 10px 24px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(21, 128, 61, 0.38);
+      white-space: nowrap;
+      opacity: 0;
+      z-index: 18;
+    }
+
+    /* Dummy Official Letter Body below Kop Surat */
+    .wd-letter-body {
+      margin-top: 20px;
+      color: #1E293B;
+    }
+    .wd-doc-heading {
+      font-size: 23px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: underline;
+      margin-bottom: 4px;
+      color: #0F172A;
+    }
+    .wd-doc-num {
+      font-family: var(--font-office);
+      font-size: 15px;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .wd-para {
+      font-size: 20.5px;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 16px;
+      text-align: justify;
+    }
+
+    /* Authentic Word Dropdown Popups (Inside Camera Layer!) */
+    .om-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .om-panel {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid #C8C6C4;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+      padding: 8px 0;
+      font-family: var(--font-office);
+      opacity: 0;
+    }
+    #wd-pop-table {
+      width: 274px;
+      padding: 10px 12px;
+    }
+    .wd-grid-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1B1A19;
+      background: #F3F2F1;
+      padding: 5px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .wd-grid-matrix {
+      display: grid;
+      grid-template-columns: repeat(8, 27px);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    .wd-grid-cell {
+      width: 27px;
+      height: 24px;
+      border: 1.5px solid #A19F9D;
+      background: #FFFFFF;
+      border-radius: 2px;
+    }
+    .wd-grid-cell.hi {
+      border-color: #D97706;
+      background: #FEF3C7;
+      box-shadow: inset 0 0 0 1.5px #F59E0B;
+    }
+    #wd-pop-borders {
+      width: 276px;
+    }
+    .om-item {
+      height: 39px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      color: #1B1A19;
+    }
+    .om-item.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 800;
+    }
+    .om-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .om-divider {
+      height: 1px;
+      background: #E1DFDD;
+      margin: 5px 0;
+    }
+    .bdr-ico {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 1.5px dashed #94A3B8;
+      background: #FFFFFF;
+      position: relative;
+    }
+    .bdr-ico.b-bot { border-bottom: 3px solid #1E293B; }
+    .bdr-ico.b-top { border-top: 3px solid #1E293B; }
+    .bdr-ico.b-left { border-left: 3px solid #1E293B; }
+    .bdr-ico.b-right { border-right: 3px solid #1E293B; }
+    .bdr-ico.b-all { border: 2px solid #1E293B; background: linear-gradient(90deg, transparent 46%, #1E293B 46%, #1E293B 54%, transparent 54%), linear-gradient(0deg, transparent 46%, #1E293B 46%, #1E293B 54%, transparent 54%); }
+    .bdr-ico.b-out { border: 2.5px solid #1E293B; }
+    .bdr-ico.b-none { border: 1.5px dashed #CBD5E1; }
+
+    /* Bonus Showcase Overlay (27.55 - 31.15s) */
+    #tpl-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #tpl-showcase {
+      position: absolute;
+      left: 64px;
+      right: 64px;
+      top: 430px;
+      background: linear-gradient(160deg, #1E3A8A 0%, #0F265C 100%);
+      border: 3px solid rgba(147, 197, 253, 0.6);
+      border-radius: 26px;
+      padding: 28px 28px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      opacity: 0;
+      z-index: 65;
+      pointer-events: none;
+    }
+    .tpl-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .tpl-kicker {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FDE047;
+      letter-spacing: 0.8px;
+    }
+    .tpl-title {
+      font-size: 28px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+    .tpl-badge {
+      background: #FACC15;
+      color: #0F172A;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .tpl-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .tpl-card-num {
+      font-size: 17px;
+      font-weight: 900;
+      color: #185ABD;
+      margin-bottom: 10px;
+    }
+    .mini-kop {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 10px 10px;
+      background: #F8FAFC;
+    }
+    .mini-kop-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 3.5px double #0F172A;
+    }
+    .mini-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #185ABD;
+      color: #FDE047;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-logo.alt { background: #0F766E; }
+    .mini-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+    .mini-lines span {
+      display: block;
+      height: 5px;
+      border-radius: 3px;
+      background: #334155;
+    }
+    .tpl-shortcuts {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: #FDE047;
+    }
+    .tpl-shortcuts span { color: #FFFFFF; font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div id="office-stage">
+    <div id="office-camera">
+      <div class="xl-app wd-app" data-qa-ignore="1">
+        <!-- Title Bar -->
+        <div class="xl-titlebar">
+          <div class="xl-tb-left">
+            <div class="xl-app-icon">W</div>
+            <div class="xl-autosave">AutoSave <span class="xl-toggle"></span></div>
+            <div class="xl-filename">Surat_Tugas_OnePiece.docx<span>• Saved</span></div>
+          </div>
+          <div class="xl-tb-right">
+            <div class="xl-search-pill">🔍 Search</div>
+            <div class="xl-avatar">DH</div>
+          </div>
+        </div>
+
+        <!-- Ribbon Tabs -->
+        <div class="xl-ribbon-tabs" id="wd-ribbon-tabs" style="gap: 16px; font-size: 18px;">
+          <div class="xl-tab-item active" data-tab="Home" id="tab-home">Home</div>
+          <div class="xl-tab-item" data-tab="Insert" id="tab-insert">Insert</div>
+          <div class="xl-tab-item" data-tab="Design">Design</div>
+          <div class="xl-tab-item" data-tab="LayoutPage">Layout</div>
+          <div class="xl-tab-item" data-tab="References">References</div>
+          <div class="xl-tab-item" data-tab="View">View</div>
+        </div>
+
+        <!-- RIBBON 1: HOME -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-home" style="display:flex;">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:24px">📋</span><span>Paste</span></div>
+            </div>
+            <div class="xl-rib-label">Clipboard</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls" style="flex-direction:column; align-items:flex-start; gap:6px;">
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-chip" style="width:154px; justify-content:space-between;">Times New R... <small>▾</small></span>
+                <span class="xl-btn-chip" style="width:46px;">12</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-icon"><b>B</b></span>
+                <span class="xl-btn-icon"><i>I</i></span>
+                <span class="xl-btn-icon"><u>U</u></span>
+                <span class="xl-btn-icon" style="border-bottom:4px solid #DC2626;">A</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Font</div>
+          </div>
+          <div class="xl-rib-group" style="min-width: 248px;">
+            <div class="xl-rib-controls" style="flex-direction:column; align-items:flex-start; gap:7px;">
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="xl-btn-icon">•≡</span>
+                <span class="xl-btn-icon">1≡</span>
+                <span class="xl-btn-icon">¶</span>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="xl-btn-icon">≡</span>
+                <span class="xl-btn-icon" style="background:#EFF6FF; color:#185ABD;">☷</span>
+                <span class="xl-btn-icon">≣</span>
+                <span class="xl-btn-chip" id="wd-btn-borders" style="height:32px; gap:6px; padding:0 10px; border:1.5px solid #B3B0AD; background:#FFFFFF;">
+                  <span class="bdr-ico b-all" style="width:18px; height:18px;"></span>
+                  <span style="font-size:15px;">Borders ▾</span>
+                </span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Paragraph</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-style-chip active"><span>AaBbCc</span><small>Normal</small></div>
+              <div class="wd-style-chip"><b>AaBb</b><small>Heading 1</small></div>
+            </div>
+            <div class="xl-rib-label">Styles</div>
+          </div>
+        </div>
+
+        <!-- RIBBON 2: INSERT -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-insert" style="display:none;">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:24px">📄</span><span>Cover<br>Page</span></div>
+              <div class="xl-btn-big"><span style="font-size:24px">📃</span><span>Blank<br>Page</span></div>
+            </div>
+            <div class="xl-rib-label">Pages</div>
+          </div>
+          <div class="xl-rib-group" style="min-width: 112px; align-items:center;">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big" id="wd-btn-table" style="padding:7px 16px; border:1.5px solid #D2D0CE; background:#FAF9F8;">
+                <span style="display:grid; grid-template-columns:repeat(3,9px); gap:2px; padding:3px; border:2px solid #185ABD; border-radius:3px; background:#EFF6FF;">
+                  <i style="width:9px;height:6px;background:#185ABD;display:block;"></i><i style="width:9px;height:6px;background:#185ABD;display:block;"></i><i style="width:9px;height:6px;background:#185ABD;display:block;"></i>
+                  <i style="width:9px;height:6px;background:#93C5FD;display:block;"></i><i style="width:9px;height:6px;background:#93C5FD;display:block;"></i><i style="width:9px;height:6px;background:#93C5FD;display:block;"></i>
+                </span>
+                <span style="font-size:16px; font-weight:800; color:#1B1A19;">Table ▾</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Tables</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:24px">🖼️</span><span>Pictures</span></div>
+              <div class="xl-btn-big"><span style="font-size:24px">🔷</span><span>Shapes ▾</span></div>
+              <div class="xl-btn-big"><span style="font-size:24px">📊</span><span>Chart</span></div>
+            </div>
+            <div class="xl-rib-label">Illustrations</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:24px">📑</span><span>Header ▾</span></div>
+              <div class="xl-btn-big"><span style="font-size:24px">🔢</span><span>Page<br>Number</span></div>
+            </div>
+            <div class="xl-rib-label">Header &amp; Footer</div>
+          </div>
+        </div>
+
+        <!-- Horizontal Ruler -->
+        <div class="wd-ruler-wrap">
+          <div class="wd-ruler-bar">
+            <div class="wd-ruler-margin-l"></div>
+            <div class="wd-ruler-margin-r"></div>
+            <div class="wd-ruler-ticks">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- A4 Document Workspace -->
+        <div class="wd-workspace">
+          <div class="wd-page" id="wd-page">
+            <div class="kop-stage" id="kop-stage">
+              <!-- PHASE A: MANUAL KOP SURAT — INSTANT LOGO DRAG CHAOS AT 0.15s! -->
+              <div id="broken-kop">
+                <div class="bk-row">
+                  <div class="op-logo" id="bk-logo">
+                    OP<small>LOGO</small>
+                    <div class="pic-handles" id="bk-handles" style="opacity:1;">
+                      <span class="pic-dot tl"></span><span class="pic-dot tc"></span><span class="pic-dot tr"></span>
+                      <span class="pic-dot ml"></span><span class="pic-dot mr"></span>
+                      <span class="pic-dot bl"></span><span class="pic-dot bc"></span><span class="pic-dot br"></span>
+                    </div>
+                  </div>
+                  <div id="bk-text-wrap">
+                    <div class="bk-co" id="bk-co">PT. ONE PIECE INDONESIA</div>
+                    <div class="bk-div" id="bk-div">DIVISI LOGISTIK &amp; OPERASIONAL KANTOR PUSAT</div>
+                    <div class="bk-addr" id="bk-addr">Jl. Grand Line No. 14, East Blue • Telp. (021) 555-0192</div>
+                  </div>
+                </div>
+                <div id="hook-x-stamp">
+                  <div class="x-circle">✕</div>
+                  <div class="x-pill">KOP BUBAR SEMUA!</div>
+                </div>
+              </div>
+
+              <!-- PHASE B: AUTHENTIC WORD 2x1 TABLE + ### ENTER OFFICIAL LINE -->
+              <div id="wd-kop-wrap">
+                <div id="wd-table-handle">✥</div>
+                <div id="divider-guide"></div>
+                <div id="lock-guide"><div id="lock-guide-tag">TERKUNCI ✓</div></div>
+
+                <table class="wd-kop-table" id="wd-kop-table">
+                  <tr>
+                    <td id="col-logo-cell">
+                      <div id="clean-logo-wrap">
+                        <div class="op-logo" id="clean-logo">
+                          OP<small>LOGO</small>
+                          <div class="pic-handles" id="clean-handles">
+                            <span class="pic-dot tl"></span><span class="pic-dot tc"></span><span class="pic-dot tr"></span>
+                            <span class="pic-dot ml"></span><span class="pic-dot mr"></span>
+                            <span class="pic-dot bl"></span><span class="pic-dot bc"></span><span class="pic-dot br" id="clean-handle-br"></span>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td id="col-text-cell">
+                      <div id="clean-text-wrap">
+                        <div class="cl-co">PT. ONE PIECE INDONESIA</div>
+                        <div class="cl-div">DIVISI LOGISTIK &amp; OPERASIONAL</div>
+                        <div class="cl-addr">Jl. Grand Line No. 14, East Blue • Telp. (021) 555-0192</div>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Paragraph right below table for ### + Enter -->
+                <div id="below-table-row">
+                  <span id="hash-typed"></span><span class="wd-caret" id="below-caret"></span>
+                  <div id="official-kop-line"></div>
+                  <div id="line-auto-pill">✨ GARIS KOP OTOMATIS!</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D Keycap Overlay (### + Enter) -->
+            <div id="keycap-overlay">
+              <div class="key-3d" id="key-hash"># # #</div>
+              <div class="key-plus">+</div>
+              <div class="key-3d" id="key-enter">Enter ↵</div>
+            </div>
+
+            <!-- Live Proof Badge -->
+            <div id="proof-badge">✅ BESARKAN LOGO TETAP RAPI, ANTI GESER!</div>
+
+            <!-- Official Letter Body Preview -->
+            <div class="wd-letter-body">
+              <div class="wd-doc-heading">SURAT TUGAS RESMI</div>
+              <div class="wd-doc-num">Nomor: 049/ST-OP/XII/2026</div>
+              <div class="wd-para">
+                Yang bertanda tangan di bawah ini, Manajemen Operasional <b>PT. ONE PIECE INDONESIA</b> cabang East Blue, dengan ini menugaskan kepada tim administrasi gudang &amp; keuangan untuk melaksanakan audit rutin akhir bulan.
+              </div>
+              <div class="wd-para">
+                Demikian surat tugas ini dibuat dengan sebenarnya agar dapat dilaksanakan dengan penuh tanggung jawab sebagaimana mestinya.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="xl-status-bar">
+          <span>Page 1 of 1 &nbsp;·&nbsp; 62 words &nbsp;·&nbsp; Indonesian</span>
+          <span>📖 &nbsp; 📄 &nbsp; ───●─── &nbsp; 100%</span>
+        </div>
+      </div>
+
+      <!-- AUTHENTIC WORD DROPDOWN POPUPS (INSIDE CAMERA LAYER SO THEY ZOOM!) -->
+      <div class="om-layer" data-qa-ignore="1">
+        <!-- Popup 1: Insert -> Table 2x1 Grid -->
+        <div class="om-panel" id="wd-pop-table">
+          <div class="wd-grid-title" id="wd-grid-title">Insert Table</div>
+          <div class="wd-grid-matrix" id="wd-grid-matrix"></div>
+          <div class="om-divider"></div>
+          <div class="om-item" style="height:36px; font-size:16px;"><span class="om-item-left">⊞ Insert Table...</span></div>
+          <div class="om-item" style="height:36px; font-size:16px;"><span class="om-item-left">✏️ Draw Table</span></div>
+        </div>
+
+        <!-- Popup 2: Home -> Borders Dropdown -->
+        <div class="om-panel" id="wd-pop-borders">
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-bot"></span>Bottom Border</span></div>
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-top"></span>Top Border</span></div>
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-left"></span>Left Border</span></div>
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-right"></span>Right Border</span></div>
+          <div class="om-divider"></div>
+          <div class="om-item" id="wd-item-noborder"><span class="om-item-left"><span class="bdr-ico b-none"></span><b>No Border</b></span></div>
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-all"></span>All Borders</span></div>
+          <div class="om-item"><span class="om-item-left"><span class="bdr-ico b-out"></span>Outside Borders</span></div>
+          <div class="om-divider"></div>
+          <div class="om-item"><span class="om-item-left">⊞ View Gridlines</span></div>
+          <div class="om-item"><span class="om-item-left">⚙️ Borders and Shading...</span></div>
+        </div>
+      </div>
+
+      <!-- Cursor & Yellow Click Ring -->
+      <div id="office-cursor-layer" data-qa-ignore="1">
+        <div id="office-click-ring"></div>
+        <div id="office-cursor"></div>
+      </div>
+    </div>
+
+    <!-- BONUS SHOWCASE OVERLAY (27.55 - 31.15s) -->
+    <div id="tpl-backdrop" data-qa-ignore="1"></div>
+    <div id="tpl-showcase" data-qa-ignore="1">
+      <div class="tpl-hdr">
+        <div>
+          <div class="tpl-kicker">🎁 BONUS FILE WORD (.DOCX)</div>
+          <div class="tpl-title">Template Kop Surat Siap Pakai</div>
+        </div>
+        <div class="tpl-badge">100% GRATIS</div>
+      </div>
+      <div class="tpl-grid">
+        <div class="tpl-card">
+          <div class="tpl-card-num">Perusahaan (1 Logo)</div>
+          <div class="mini-kop">
+            <div class="mini-kop-row">
+              <div class="mini-logo">OP</div>
+              <div class="mini-lines">
+                <span style="width:92%; height:7px; background:#0F2E6D;"></span>
+                <span style="width:76%;"></span>
+                <span style="width:84%; background:#94A3B8;"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tpl-card">
+          <div class="tpl-card-num">Instansi / Panitia (2 Logo)</div>
+          <div class="mini-kop">
+            <div class="mini-kop-row">
+              <div class="mini-logo">OP</div>
+              <div class="mini-lines">
+                <span style="width:94%; height:7px; background:#0F2E6D;"></span>
+                <span style="width:78%;"></span>
+                <span style="width:82%; background:#94A3B8;"></span>
+              </div>
+              <div class="mini-logo alt">EB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tpl-shortcuts">
+        <div>### <span>Tebal-Tipis</span></div>
+        <div>=== <span>Garis Ganda</span></div>
+        <div>--- <span>Garis Tipis</span></div>
+      </div>
+    </div>
+
+    <!-- Safe-Zone Instruction Step Banner (Outside Camera Zoom) -->
+    <div id="office-banner-layer" data-qa-ignore="1">
+      <div id="office-banner-box">
+        <div id="office-banner-text"></div>
+      </div>
+      <div class="office-watermark">Tutor by Dhana</div>
+    </div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script>
+    (function initV49Scene() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.15; // Synced to words.json (VO = 30.82s)
+
+      // Build 8x5 Insert Table grid cells deterministically
+      const gridMatrix = document.getElementById('wd-grid-matrix');
+      const gridCells = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'wd-grid-cell';
+          cell.dataset.r = String(r + 1);
+          cell.dataset.c = String(c + 1);
+          gridMatrix.appendChild(cell);
+          gridCells.push(cell);
+        }
+      }
+
+      // DOM Refs
+      const elCam = document.getElementById('office-camera');
+      const tabHome = document.getElementById('tab-home');
+      const tabInsert = document.getElementById('tab-insert');
+      const ribHome = document.getElementById('wd-ribbon-home');
+      const ribInsert = document.getElementById('wd-ribbon-insert');
+      const btnTable = document.getElementById('wd-btn-table');
+      const btnBorders = document.getElementById('wd-btn-borders');
+
+      const popTable = document.getElementById('wd-pop-table');
+      const gridTitle = document.getElementById('wd-grid-title');
+      const popBorders = document.getElementById('wd-pop-borders');
+      const itemNoBorder = document.getElementById('wd-item-noborder');
+
+      const brokenKop = document.getElementById('broken-kop');
+      const bkLogo = document.getElementById('bk-logo');
+      const bkCo = document.getElementById('bk-co');
+      const bkDiv = document.getElementById('bk-div');
+      const bkAddr = document.getElementById('bk-addr');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+
+      const kopWrap = document.getElementById('wd-kop-wrap');
+      const tableHandle = document.getElementById('wd-table-handle');
+      const kopTable = document.getElementById('wd-kop-table');
+      const colLogoCell = document.getElementById('col-logo-cell');
+      const colTextCell = document.getElementById('col-text-cell');
+      const dividerGuide = document.getElementById('divider-guide');
+      const lockGuide = document.getElementById('lock-guide');
+      const cleanLogoWrap = document.getElementById('clean-logo-wrap');
+      const cleanLogo = document.getElementById('clean-logo');
+      const cleanHandles = document.getElementById('clean-handles');
+      const cleanHandleBr = document.getElementById('clean-handle-br');
+      const cleanTextWrap = document.getElementById('clean-text-wrap');
+
+      const belowRow = document.getElementById('below-table-row');
+      const hashTyped = document.getElementById('hash-typed');
+      const belowCaret = document.getElementById('below-caret');
+      const officialLine = document.getElementById('official-kop-line');
+      const lineAutoPill = document.getElementById('line-auto-pill');
+
+      const keycapOverlay = document.getElementById('keycap-overlay');
+      const keyHash = document.getElementById('key-hash');
+      const keyEnter = document.getElementById('key-enter');
+      const proofBadge = document.getElementById('proof-badge');
+      const tplBackdrop = document.getElementById('tpl-backdrop');
+      const tplShowcase = document.getElementById('tpl-showcase');
+
+      // Measure exact button centers at scale=1
+      function measureCenter(el, activeRib) {
+        if (activeRib) {
+          ribHome.style.display = activeRib === ribHome ? 'flex' : 'none';
+          ribInsert.style.display = activeRib === ribInsert ? 'flex' : 'none';
+        }
+        const r = el.getBoundingClientRect();
+        if (activeRib) {
+          ribHome.style.display = 'flex';
+          ribInsert.style.display = 'none';
+        }
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      const ptTabHome = measureCenter(tabHome);
+      const ptTabInsert = measureCenter(tabInsert);
+      const ptBtnTable = measureCenter(btnTable, ribInsert);
+      const ptBtnBorders = measureCenter(btnBorders, ribHome);
+      const ptBkLogo = measureCenter(bkLogo);
+
+      // Position Popups anchored authentically beneath their buttons
+      popTable.style.left = `${Math.max(36, Math.round(ptBtnTable.rect.left - 18))}px`;
+      popTable.style.top = `${Math.round(ptBtnTable.rect.bottom + 6)}px`;
+      popBorders.style.left = `${Math.max(40, Math.round(ptBtnBorders.rect.left - 36))}px`;
+      popBorders.style.top = `${Math.round(ptBtnBorders.rect.bottom + 6)}px`;
+
+      // Measure cell (1,2) = 2 Columns x 1 Row inside Insert Table popup & No Border inside Borders popup
+      popTable.style.opacity = '1';
+      const cell2x1El = gridCells.find((el) => el.dataset.r === '1' && el.dataset.c === '2');
+      const ptGrid2x1 = measureCenter(cell2x1El);
+      popTable.style.opacity = '0';
+
+      popBorders.style.opacity = '1';
+      const ptNoBorder = measureCenter(itemNoBorder);
+      popBorders.style.opacity = '0';
+
+      // Measure Table positions cleanly while in flow
+      brokenKop.style.display = 'none';
+      kopWrap.style.opacity = '1';
+      const ptTableHandle = measureCenter(tableHandle);
+      const tableRect = kopTable.getBoundingClientRect();
+      const ptKopCenter = {
+        cx: Math.round(tableRect.left + tableRect.width / 2),
+        cy: Math.round(tableRect.top + tableRect.height / 2),
+      };
+      const divStartX = Math.round(tableRect.left + tableRect.width * 0.50);
+      const divEndX = Math.round(tableRect.left + tableRect.width * 0.19);
+      const divY = Math.round(tableRect.top + tableRect.height * 0.50);
+      // Optical Dead-Center right padding so Kop text center sits at EXACT 50.0% of A4 page!
+      // Formula: L = 0.19*W + 14, R = W - padR => (L+R)/2 = 0.50*W => padR = 0.19*W + 14
+      const deadCenterPadR = Math.round(tableRect.width * 0.19 + 14);
+
+      // Set final column ratio temporarily to measure exact below-table click point & logo BR handle
+      colLogoCell.style.width = '19%';
+      colTextCell.style.width = '81%';
+      colTextCell.style.paddingRight = `${deadCenterPadR}px`;
+      const belowRect = belowRow.getBoundingClientRect();
+      const ptBelowTable = {
+        cx: Math.round(belowRect.left + 26),
+        cy: Math.round(belowRect.top + 22),
+      };
+      const logoFinalRect = cleanLogo.getBoundingClientRect();
+      const ptLogoBRStart = {
+        cx: Math.round(logoFinalRect.right + 2),
+        cy: Math.round(logoFinalRect.bottom + 2),
+      };
+      colLogoCell.style.width = '50%';
+      colTextCell.style.width = '50%';
+      colTextCell.style.paddingRight = '14px';
+      kopWrap.style.opacity = '0';
+      brokenKop.style.display = 'block';
+
+      // Create Office Director (v0.6.7 — Tema #2 amber-bold-card!)
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 30.82s, render = 31.15s)
+      // =========================================================================
+
+      // 0.00-4.65s: ANTI-DROP HOOK (ACTION + SFX IMMEDIATELY AT 0.15s — ZERO STATIC FRAMES!)
+      // "Geser logo dikit (0.00-0.96), kop surat di Word langsung bubar? (1.42-2.78) Stop atur manual! (3.38-4.36)"
+      dir.addCameraFocus(0.0, ptKopCenter.cx, ptKopCenter.cy + 15, 1.12, 540, 610);
+      dir.addCameraFocus(1.42, ptKopCenter.cx, ptKopCenter.cy + 25, 1.16, 540, 615);
+      dir.addCameraFocus(3.30, ptKopCenter.cx, ptKopCenter.cy + 25, 1.16, 540, 615);
+      dir.addCameraReset(3.75);
+      dir.addCameraReset(4.70);
+
+      // Immediate cursor grab & drag of logo starting at 0.12s!
+      dir.addCursorMove(0.02, 0.15, ptBkLogo.cx + 25, ptBkLogo.cy + 30, ptBkLogo.cx, ptBkLogo.cy);
+      dir.addClick(0.15, ptBkLogo.cx, ptBkLogo.cy, { sfx: 'real/mouse-click', vol: 0.90, dur: 0.45 });
+      dir.addCursorMove(0.18, 0.95, ptBkLogo.cx, ptBkLogo.cy, ptBkLogo.cx + 76, ptBkLogo.cy + 22);
+      dir.addSfx(0.45, 'real/page-swipe', 0.72);
+      dir.addSfx(1.42, 'real/newspaper-flip', 0.68);
+      dir.addSfx(1.80, 'real/stamp-thud', 0.84);
+
+      // 4.85-8.75s: STEP 1 — "Klik Insert (4.94-5.54), Table (6.14-6.36), pilih dua kolom satu baris (7.00-8.42)."
+      dir.addClickZoomHold(5.16, ptTabInsert.cx, ptTabInsert.cy, {
+        scale: 1.90, hold: 0.66, targetX: 490, targetY: 540,
+        fromX: ptTabInsert.cx + 70, fromY: ptTabInsert.cy + 85, moveDur: 0.26,
+        vol: 0.90, ringDur: 0.70,
+      });
+      dir.addClickZoomHold(6.18, ptBtnTable.cx, ptBtnTable.cy, {
+        scale: 1.92, hold: 0.45, targetX: 490, targetY: 600,
+        fromX: ptTabInsert.cx, fromY: ptTabInsert.cy, moveDur: 0.24,
+        vol: 0.92, ringDur: 0.65,
+      });
+      // Glide cursor cleanly onto 2x1 cell (6.92 -> 7.36s), hover visibly, then click at 7.92s!
+      dir.addCursorMove(6.92, 7.36, ptBtnTable.cx, ptBtnTable.cy, ptGrid2x1.cx, ptGrid2x1.cy);
+      dir.addCameraFocus(7.10, ptGrid2x1.cx, ptGrid2x1.cy, 1.92, 490, 660);
+      dir.addCameraFocus(8.42, ptGrid2x1.cx, ptGrid2x1.cy, 1.92, 490, 660);
+      dir.addClick(7.92, ptGrid2x1.cx, ptGrid2x1.cy, { sfx: 'real/mouse-click', vol: 0.94, dur: 0.74 });
+      dir.addSuccessSfx(8.18, { vol: 0.52 });
+
+      // 8.85-11.45s: "Taruh logo di kiri (8.92-9.99), teks kop di kanan (9.99-11.16),"
+      dir.addCameraFocus(8.92, ptKopCenter.cx, ptKopCenter.cy + 15, 1.24, 520, 620);
+      dir.addCameraFocus(11.35, ptKopCenter.cx, ptKopCenter.cy + 15, 1.24, 520, 620);
+      dir.addSuccessSfx(9.18, { vol: 0.46 });
+      dir.addTypingSfx(10.02, 11.12, { step: 0.16, vol: 0.52 });
+
+      // 11.55-12.90s: "geser garis tengahnya. (11.66-12.64)" — Live column divider drag!
+      dir.addCursorMove(11.42, 11.68, divStartX + 40, divY + 50, divStartX, divY);
+      dir.addCursorMove(11.72, 12.56, divStartX, divY, divEndX, divY);
+      dir.addCameraFocus(11.68, ptKopCenter.cx - 40, ptKopCenter.cy + 15, 1.32, 510, 620);
+      dir.addCameraFocus(12.78, ptKopCenter.cx - 40, ptKopCenter.cy + 15, 1.32, 510, 620);
+      dir.addSfx(11.78, 'real/page-swipe', 0.64);
+      dir.addSuccessSfx(12.62, { vol: 0.46 });
+
+      // 13.00-17.28s: STEP 2 — "Blok tabel (13.10-13.76), di tab Home (14.20-14.70), klik Borders (15.14-15.66), pilih No Border (16.18-17.04)."
+      dir.addClickZoomHold(13.26, ptTableHandle.cx, ptTableHandle.cy, {
+        scale: 1.72, hold: 0.56, targetX: 450, targetY: 620,
+        fromX: divEndX, fromY: divY, moveDur: 0.28,
+        vol: 0.90, ringDur: 0.70,
+      });
+      dir.addClickZoomHold(14.32, ptTabHome.cx, ptTabHome.cy, {
+        scale: 1.85, hold: 0.46, targetX: 480, targetY: 540,
+        fromX: ptTableHandle.cx, fromY: ptTableHandle.cy, moveDur: 0.24,
+        vol: 0.88, ringDur: 0.62,
+      });
+      dir.addClickZoomHold(15.26, ptBtnBorders.cx, ptBtnBorders.cy, {
+        scale: 1.92, hold: 0.56, targetX: 490, targetY: 600,
+        fromX: ptTabHome.cx, fromY: ptTabHome.cy, moveDur: 0.26,
+        vol: 0.92, ringDur: 0.68,
+      });
+      dir.addCursorMove(15.90, 16.22, ptBtnBorders.cx, ptBtnBorders.cy, ptNoBorder.cx, ptNoBorder.cy);
+      dir.addCameraFocus(16.05, ptNoBorder.cx, ptNoBorder.cy, 1.92, 490, 740);
+      dir.addCameraFocus(17.18, ptNoBorder.cx, ptNoBorder.cy, 1.92, 490, 740);
+      dir.addClick(16.58, ptNoBorder.cx, ptNoBorder.cy, { sfx: 'real/mouse-click', vol: 0.96, dur: 0.78 });
+      dir.addSuccessSfx(16.82, { vol: 0.56 });
+
+      // 17.42-23.95s: STEP 3 — "Lalu klik di bawah tabel (17.48-18.88), ketik pagar tiga kali (19.22-20.34), tekan Enter (20.74-21.24)... langsung jadi garis kop resmi otomatis! (21.76-23.78)"
+      dir.addClickZoomHold(18.02, ptBelowTable.cx, ptBelowTable.cy, {
+        scale: 1.38, hold: 0.65, targetX: 360, targetY: 640,
+        fromX: ptBelowTable.cx + 90, fromY: ptBelowTable.cy + 75, moveDur: 0.30,
+        vol: 0.88, ringDur: 0.68,
+      });
+      dir.addCameraFocus(19.15, ptKopCenter.cx, ptKopCenter.cy + 45, 1.08, 540, 610);
+      dir.addCameraFocus(23.85, ptKopCenter.cx, ptKopCenter.cy + 40, 1.08, 540, 610);
+      // 3 crisp keypresses for #, ##, ### then heavy Enter!
+      dir.addKeyPress(19.42, { vol: 0.76 });
+      dir.addKeyPress(19.72, { vol: 0.76 });
+      dir.addKeyPress(20.02, { vol: 0.76 });
+      dir.addKeyPress(20.96, { vol: 0.90 });
+      dir.addSfx(21.15, 'real/page-swipe', 0.68);
+      dir.addSuccessSfx(21.48, { vol: 0.62 });
+
+      // 24.10-27.45s: LIVE PROOF — "Besarkan logonya pun tetap rapi, nggak bakal geser." (24.24-27.16)
+      dir.addCameraFocus(24.20, ptKopCenter.cx, ptKopCenter.cy + 25, 1.10, 540, 620);
+      dir.addCameraFocus(27.35, ptKopCenter.cx, ptKopCenter.cy + 25, 1.10, 540, 620);
+      dir.addCursorMove(24.05, 24.30, ptLogoBRStart.cx + 45, ptLogoBRStart.cy + 45, ptLogoBRStart.cx, ptLogoBRStart.cy);
+      dir.addCursorMove(24.35, 25.65, ptLogoBRStart.cx, ptLogoBRStart.cy, ptLogoBRStart.cx + 26, ptLogoBRStart.cy + 26);
+      dir.addSfx(24.45, 'real/page-swipe', 0.56);
+      dir.addSuccessSfx(26.15, { vol: 0.60 });
+
+      // 27.55-31.15s: BONUS SHOWCASE + ULTRA-SHORT CTA SLOT (28.65-31.15 = 2.50s)
+      dir.addCameraReset(27.62);
+      dir.addCameraReset(DURATION);
+      dir.addSfx(27.58, 'real/page-swipe', 0.54);
+
+      // Safe-Zone Instruction Step Banners (Bilingual Cerdas!)
+      dir.addBanner(0.05, 1.40, 'Geser logo dikit → <span class="hl">LIAT TEKSNYA!</span>');
+      dir.addBanner(1.42, 3.30, 'Kop surat langsung <span class="hl">BUBAR SEMUA!</span> ❌');
+      dir.addBanner(3.35, 4.82, 'STOP atur manual! Pakai <span class="hl">TABEL 2×1</span>');
+      dir.addBanner(4.86, 8.78, '1. Klik <span class="hl">Insert → Table → 2×1</span>');
+      dir.addBanner(8.82, 11.48, 'Taruh <span class="hl">Logo Kiri</span> + <span class="hl">Teks Kop Kanan</span>');
+      dir.addBanner(11.52, 12.95, 'Geser <span class="hl">garis tengah</span> biar proporsional');
+      dir.addBanner(13.00, 17.35, '2. Blok tabel → <span class="hl">Home → Borders → No Border</span>');
+      dir.addBanner(17.40, 21.12, '3. Klik bawah tabel → ketik <span class="hl">###</span> + <span class="hl">Enter</span>');
+      dir.addBanner(21.15, 24.05, 'Langsung jadi <span class="hl">GARIS KOP RESMI OTOMATIS!</span> ✨');
+      dir.addBanner(24.10, 27.48, 'Besarkan logo → teks <span class="hl">TETAP RAPI, ANTI GESER!</span> ✅');
+      dir.addBanner(27.52, 31.10, 'Komen <span class="hl">"TEMPLATE"</span> buat 1 Logo &amp; 2 Logo! 👇');
+
+      dir.commitSfx();
+
+      function setRibbon(mode) {
+        tabHome.classList.toggle('active', mode === 'Home');
+        tabInsert.classList.toggle('active', mode === 'Insert');
+        ribHome.style.display = mode === 'Home' ? 'flex' : 'none';
+        ribInsert.style.display = mode === 'Insert' ? 'flex' : 'none';
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // Hide pointer cleanly during non-cursor showcase moments
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && ((t >= 19.05 && t < 24.02) || t >= 26.20)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-Shake right when Kop Surat breaks (1.42 - 1.98s)
+        if (t >= 1.42 && t <= 1.98) {
+          const decay = 1 - E.prog(t, 1.42, 1.98);
+          const sx = Math.sin(t * 72) * 14 * decay;
+          const sy = Math.cos(t * 58) * 9 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // Ribbon switching
+        if (t >= 5.16 && t < 8.15) {
+          setRibbon('Insert');
+        } else {
+          setRibbon('Home');
+        }
+        btnTable.classList.toggle('wd-rib-btn-lit', t >= 6.10 && t < 8.05);
+        btnBorders.classList.toggle('wd-rib-btn-lit', t >= 15.18 && t < 16.68);
+
+        // PHASE A: BROKEN KOP SURAT (0.00 - 4.35s — DRAG STARTS AT 0.18s!)
+        const showBroken = t < 4.35;
+        brokenKop.style.display = showBroken ? 'block' : 'none';
+        if (showBroken) {
+          const dragP = E.easeOutCubic(E.prog(t, 0.18, 0.98));
+          const lx = E.lerp(0, 76, dragP);
+          const ly = E.lerp(0, 22, dragP);
+          bkLogo.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+
+          // Text immediately explodes & scrambles starting at 0.45s!
+          const breakP = E.easeOutCubic(E.prog(t, 0.45, 1.65));
+          bkCo.style.transform = `translate(${E.lerp(0, 72, breakP).toFixed(1)}px, ${E.lerp(0, -14, breakP).toFixed(1)}px) rotate(${E.lerp(0, 2.8, breakP).toFixed(2)}deg)`;
+          bkDiv.style.transform = `translate(${E.lerp(0, -48, breakP).toFixed(1)}px, ${E.lerp(0, 34, breakP).toFixed(1)}px) rotate(${E.lerp(0, -3.2, breakP).toFixed(2)}deg)`;
+          bkAddr.style.transform = `translate(${E.lerp(0, 64, breakP).toFixed(1)}px, ${E.lerp(0, 46, breakP).toFixed(1)}px) rotate(${E.lerp(0, 2.1, breakP).toFixed(2)}deg)`;
+
+          brokenKop.classList.toggle('messy-bg', t >= 1.15);
+
+          // Red X Stamp Slam (1.78 - 4.15s)
+          if (t >= 1.78) {
+            const pX = E.easeOutBack(E.prog(t, 1.78, 2.04));
+            const fadeOut = 1 - E.prog(t, 3.88, 4.25);
+            hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+            const sc = E.lerp(1.55, 1.0, Math.min(1, pX));
+            hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-6deg)`;
+          } else {
+            hookXStamp.style.opacity = '0';
+          }
+        }
+
+        // POPUP 1: Insert -> Table 2x1 Grid (6.22 - 8.02s)
+        const showPopTable = t >= 6.22 && t <= 8.02;
+        popTable.style.opacity = showPopTable ? '1' : '0';
+        if (showPopTable) {
+          const hover2x1 = t >= 7.05;
+          gridTitle.textContent = hover2x1 ? '2x1 Table' : 'Insert Table';
+          for (const cell of gridCells) {
+            const r = Number(cell.dataset.r);
+            const c = Number(cell.dataset.c);
+            cell.classList.toggle('hi', hover2x1 && r === 1 && c <= 2);
+          }
+        }
+
+        // POPUP 2: Home -> Borders Dropdown (15.30 - 16.66s)
+        const showPopBorders = t >= 15.30 && t <= 16.66;
+        popBorders.style.opacity = showPopBorders ? '1' : '0';
+        if (showPopBorders) {
+          itemNoBorder.classList.toggle('active', t >= 16.12);
+        }
+
+        // PHASE B: AUTHENTIC WORD 2x1 TABLE + ### ENTER (7.96 - 31.15s)
+        const tableExists = t >= 7.96;
+        kopWrap.style.opacity = tableExists ? '1' : '0';
+        if (tableExists) {
+          const tIn = E.easeOutCubic(E.prog(t, 7.96, 8.28));
+          kopWrap.style.transform = `scale(${E.lerp(0.95, 1.0, tIn).toFixed(3)})`;
+
+          // Fill Logo (left) & Kop Text (right)
+          cleanLogoWrap.style.opacity = E.prog(t, 9.02, 9.45).toFixed(3);
+          cleanTextWrap.style.opacity = E.prog(t, 9.95, 10.70).toFixed(3);
+
+          // Live Column Divider Drag (11.72 - 12.56s): 50% -> 19% + optical dead-center alignment!
+          const dragColP = E.easeInOutCubic(E.prog(t, 11.72, 12.56));
+          const leftPct = E.lerp(50, 19, dragColP);
+          colLogoCell.style.width = `${leftPct.toFixed(2)}%`;
+          colTextCell.style.width = `${(100 - leftPct).toFixed(2)}%`;
+          colTextCell.style.paddingRight = `${E.lerp(14, deadCenterPadR, dragColP).toFixed(1)}px`;
+
+          const showDivGuide = t >= 11.65 && t <= 12.75;
+          dividerGuide.style.opacity = showDivGuide ? '1' : '0';
+          dividerGuide.style.left = `${leftPct.toFixed(2)}%`;
+
+          // Table Select Handle (✥) & Blue Selection (13.26 - 16.66s)
+          const showHandle = t >= 12.80 && t < 16.75;
+          tableHandle.style.opacity = showHandle ? '1' : '0';
+          tableHandle.classList.toggle('lit', t >= 13.26 && t < 16.66);
+
+          const selAll = t >= 13.28 && t < 16.66;
+          colLogoCell.classList.toggle('sel-blue', selAll);
+          colTextCell.classList.toggle('sel-blue', selAll);
+
+          // NO BORDER APPLIED AT 16.62s!
+          const isNoBorder = t >= 16.62;
+          kopTable.classList.toggle('no-border', isNoBorder);
+          const flashClean = t >= 16.64 && t <= 17.35;
+          colLogoCell.classList.toggle('flash-clean', flashClean);
+          colTextCell.classList.toggle('flash-clean', flashClean);
+
+          // STEP 3: Below-table caret, typing ###, and Enter -> Official Triple Line!
+          const showCaret = t >= 18.04 && t < 21.12;
+          belowCaret.style.opacity = showCaret ? (Math.floor(t * 8) % 2 === 0 ? '1' : '0.2') : '0';
+
+          if (t < 19.40 || t >= 21.12) {
+            hashTyped.textContent = '';
+          } else if (t < 19.72) {
+            hashTyped.textContent = '#';
+          } else if (t < 20.02) {
+            hashTyped.textContent = '##';
+          } else {
+            hashTyped.textContent = '###';
+          }
+
+          // 3D Keycap Overlay (19.15 - 22.85s)
+          if (t >= 19.15 && t <= 22.85) {
+            const kIn = E.easeOutBack(E.prog(t, 19.15, 19.45));
+            const kOut = 1 - E.prog(t, 22.45, 22.85);
+            keycapOverlay.style.opacity = Math.max(0, Math.min(1, kIn * kOut)).toFixed(3);
+            keyHash.classList.toggle('pressed', t >= 19.40 && t <= 20.30);
+            keyEnter.classList.toggle('pressed', t >= 20.92 && t <= 21.55);
+          } else {
+            keycapOverlay.style.opacity = '0';
+          }
+
+          // Official Thick-Thin Line sweeps 0% -> 100% right after Enter at 21.12s!
+          if (t >= 21.12) {
+            const lineP = E.easeOutCubic(E.prog(t, 21.12, 21.72));
+            officialLine.style.opacity = '1';
+            officialLine.style.width = `${(lineP * 100).toFixed(1)}%`;
+
+            const pillIn = E.easeOutBack(E.prog(t, 21.65, 21.95));
+            const pillOut = 1 - E.prog(t, 23.85, 24.15);
+            lineAutoPill.style.opacity = Math.max(0, Math.min(1, pillIn * pillOut)).toFixed(3);
+          } else {
+            officialLine.style.opacity = '0';
+            officialLine.style.width = '0%';
+            lineAutoPill.style.opacity = '0';
+          }
+
+          // LIVE PROOF (24.20 - 27.45s): Resize logo bigger (86px -> 114px) while text stays 100% LOCKED!
+          const showResizeHandles = t >= 24.18 && t < 26.25;
+          cleanHandles.style.opacity = showResizeHandles ? '1' : '0';
+          const resizeP = E.easeInOutCubic(E.prog(t, 24.35, 25.65));
+          const logoSz = E.lerp(86, 114, resizeP);
+          cleanLogo.style.width = `${logoSz.toFixed(1)}px`;
+          cleanLogo.style.height = `${logoSz.toFixed(1)}px`;
+          cleanLogo.style.fontSize = `${E.lerp(32, 42, resizeP).toFixed(1)}px`;
+
+          // Lock vertical laser guide at text column left edge (19.5%)
+          const showLock = t >= 24.40 && t < 27.45;
+          lockGuide.style.left = '19.5%';
+          lockGuide.style.opacity = showLock
+            ? (Math.min(E.prog(t, 24.40, 24.72), 1 - E.prog(t, 27.15, 27.45)) * 0.88).toFixed(3)
+            : '0';
+
+          // Proof Badge (25.75 - 27.45s)
+          if (t >= 25.75 && t < 27.48) {
+            const bIn = E.easeOutBack(E.prog(t, 25.75, 26.05));
+            const bOut = 1 - E.prog(t, 27.20, 27.48);
+            proofBadge.style.opacity = Math.max(0, Math.min(1, bIn * bOut)).toFixed(3);
+          } else {
+            proofBadge.style.opacity = '0';
+          }
+        }
+
+        // PHASE C: BONUS TEMPLATE SHOWCASE OVERLAY (27.55 - 31.15s)
+        if (t >= 27.55) {
+          const sIn = E.easeOutCubic(E.prog(t, 27.55, 27.88));
+          tplBackdrop.style.opacity = sIn.toFixed(3);
+          tplShowcase.style.opacity = sIn.toFixed(3);
+          tplShowcase.style.transform = `translateY(${E.lerp(24, 0, sIn).toFixed(1)}px)`;
+        } else {
+          tplBackdrop.style.opacity = '0';
+          tplShowcase.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
