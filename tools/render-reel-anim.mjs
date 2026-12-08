@@ -1161,6 +1161,121 @@ function renderStickmanSketch(t) {
       ctx.fillText('SECRET FILE  •  NO ACCESS', 0, 3);
       ctx.restore();
     }
+  } else if (SPEC.variant === 'fico-50-letters') {
+    // Ch 2: Warm archival paper stickman sketch — 50 Pitch Letters -> 49 Slashed Crimson X -> 1 Gold Survivor (American Investment Co.)
+    const lettersAt = Number(SPEC.lettersAt ?? 3.5);
+    const rejectAt = Number(SPEC.rejectAt ?? 8.0);
+    const oneReplyAt = Number(SPEC.oneReplyAt ?? 10.65);
+
+    ctx.save();
+    ctx.globalAlpha = clamp(t / 0.45);
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText("1958  •  THE PITCH TO AMERICA'S LENDERS", W / 2, 118);
+    drawHandLine(320, 140, 1600, 140, clamp(t / 0.5), 'rgba(20,20,20,0.28)', 3, boil + 13);
+    ctx.restore();
+
+    // Left & right researchers
+    drawStickman(230, 620, 0.92, t >= oneReplyAt ? 'celebrate' : 'offer', t / 0.8, boil + 21, 'fedora');
+    drawStickman(1690, 620, 0.92, t >= oneReplyAt ? 'celebrate' : 'think', (t - 0.15) / 0.8, boil + 81, 'cap');
+    ctx.save();
+    ctx.globalAlpha = clamp((t - 0.35) / 0.4);
+    ctx.font = '700 20px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#374151';
+    ctx.textAlign = 'center';
+    ctx.fillText('BILL FAIR', 230, 825);
+    ctx.fillText('EARL ISAAC', 1690, 825);
+    ctx.restore();
+
+    // 50 Envelopes Grid (5 rows x 10 cols) in center (x: 410..1510, y: 205..670)
+    const cols = 10, rows = 5;
+    const cellW = 106, cellH = 84;
+    const gridX = 435, gridY = 210;
+    const envBuildP = clamp((t - 0.4) / Math.max(1.2, lettersAt - 0.4));
+    const rejP = clamp((t - rejectAt) / 1.35);
+    const winP = easeOutBack((t - oneReplyAt) / 0.45);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c; // 0..49; index 49 (bottom-right) or 24 (center) is the 1 survivor! Let's make idx=24 (row 2 col 4) the 1 survivor!
+        const isWinner = idx === 24;
+        const showThr = idx / 50;
+        if (envBuildP <= showThr) continue;
+        const ex = gridX + c * cellW;
+        const ey = gridY + r * cellH;
+        const ew = 82, eh = 56;
+        const localP = clamp((envBuildP - showThr) * 14);
+
+        ctx.save();
+        ctx.translate(ex + ew / 2, ey + eh / 2);
+        const sc = isWinner && winP > 0 ? (1 + 0.38 * winP) : (0.7 + 0.3 * localP);
+        ctx.scale(sc, sc);
+        const bg = isWinner && winP > 0 ? 'rgba(245, 200, 49, 0.55)' : 'rgba(255, 250, 235, 0.82)';
+        const strokeCol = isWinner && winP > 0 ? '#B45309' : '#262626';
+        drawHandRect(-ew / 2, -eh / 2, ew, eh, 1, strokeCol, isWinner && winP > 0 ? 5 : 3.2, boil + idx * 3, bg);
+        // Envelope V-flap
+        drawHandLine(-ew / 2, -eh / 2, 0, 4, 1, strokeCol, 2.5, boil + idx * 5, 0.9);
+        drawHandLine(ew / 2, -eh / 2, 0, 4, 1, strokeCol, 2.5, boil + idx * 7, 0.9);
+
+        // Slash the other 49 with bold crimson X!
+        if (!isWinner && rejP > 0) {
+          const rOrder = idx < 24 ? idx / 49 : (idx - 1) / 49;
+          if (rejP > rOrder) {
+            ctx.strokeStyle = '#C81E1E';
+            ctx.lineWidth = 6.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-ew / 2 + 10, -eh / 2 + 8); ctx.lineTo(ew / 2 - 10, eh / 2 - 8);
+            ctx.moveTo(ew / 2 - 10, -eh / 2 + 8); ctx.lineTo(-ew / 2 + 10, eh / 2 - 8);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Counter badge bottom-left / center-bottom
+    if (t >= lettersAt - 0.2 && t < rejectAt) {
+      const p = easeOutBack((t - (lettersAt - 0.2)) / 0.35);
+      ctx.save();
+      ctx.translate(W / 2, 765);
+      ctx.scale(p, p);
+      drawHandRect(-290, -48, 580, 96, 1, '#1A1A1A', 6, boil + 200, 'rgba(245,200,49,0.22)');
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('50 MAJOR U.S. LENDERS', 0, 3);
+      ctx.restore();
+    } else if (t >= rejectAt && t < oneReplyAt) {
+      const p = easeOutBack((t - rejectAt) / 0.3);
+      ctx.save();
+      ctx.translate(W / 2, 765);
+      ctx.rotate(-0.025);
+      ctx.scale(p, p);
+      drawHandRect(-330, -52, 660, 104, 1, '#B91C1C', 8, boil + 210, 'rgba(185,28,28,0.14)');
+      ctx.font = '900 50px "Inter", sans-serif';
+      ctx.fillStyle = '#B91C1C';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('49 IGNORED OR SAID NO', 0, 3);
+      ctx.restore();
+    } else if (t >= oneReplyAt) {
+      ctx.save();
+      ctx.translate(W / 2, 790);
+      ctx.scale(Math.min(1, winP), Math.min(1, winP));
+      drawHandRect(-470, -64, 940, 128, 1, '#197A42', 8, boil + 220, 'rgba(25,122,66,0.14)');
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.fillText('ONLY 1 COMPANY WROTE BACK  •  ST. LOUIS, MO', 0, -24);
+      ctx.font = '900 48px "Inter", sans-serif';
+      ctx.fillStyle = '#14532D';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AMERICAN INVESTMENT COMPANY', 0, 22);
+      ctx.restore();
+    }
   } else {
     // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
@@ -1210,7 +1325,7 @@ function renderChapterCard(t) {
   ctx.font = '700 30px "IBM Plex Mono", monospace';
   ctx.fillStyle = '#F5C831';
   ctx.textAlign = 'center';
-  ctx.fillText(SPEC.chapter || 'CHAPTER 01', W / 2, 410);
+  ctx.fillText(SPEC.chapter || SPEC.chapterNum || 'CHAPTER 01', W / 2, 410);
   ctx.restore();
 
   const hP = easeOutCubic((t - 0.18) / 0.55);

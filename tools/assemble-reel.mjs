@@ -21,13 +21,14 @@ const FFMPEG = path.join(__dirname, 'ffmpeg.exe');
 const SAFE_THREADS = String(Math.max(2, Math.min(4, Math.floor((os.cpus()?.length || 4) / 2))));
 
 function parseArgs(argv) {
-  const opts = { timeline: '', out: '', animDir: '', overlaysDir: '' };
+  const opts = { timeline: '', out: '', animDir: '', overlaysDir: '', audioOnly: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--timeline') opts.timeline = path.resolve(argv[++i] || '');
     else if (a === '--out') opts.out = path.resolve(argv[++i] || '');
     else if (a === '--anim-dir') opts.animDir = path.resolve(argv[++i] || '');
     else if (a === '--overlays-dir') opts.overlaysDir = path.resolve(argv[++i] || '');
+    else if (a === '--audio-only') opts.audioOnly = true;
   }
   return opts;
 }
@@ -238,30 +239,35 @@ function main() {
   const totalDur = Number(Math.max(voDur + padEnd, lastShot.end).toFixed(3));
   lastShot.end = totalDur;
 
-  console.log(`[Assemble] Rendering ${tl.shots.length} shot clips (${W}x${H} @ ${fps}fps, total ${totalDur.toFixed(2)}s)...`);
-  const clipPaths = [];
-  for (const shot of tl.shots) {
-    process.stdout.write(`  - ${shot.id} (${shot.kind}, ${(shot.end - shot.start).toFixed(1)}s)... `);
-    const cp = renderShotClip(shot, baseDir, animDir, overlaysDir, tmpDir, W, H, fps);
-    clipPaths.push(cp);
-    console.log('OK');
-  }
-
-  // Concatenate video track cleanly
-  const listFile = path.join(tmpDir, 'concat.txt');
-  fs.writeFileSync(
-    listFile,
-    clipPaths.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n') + '\n',
-    'utf8'
-  );
   const videoOnly = path.join(tmpDir, 'video-only.mp4');
-  console.log('[Assemble] Concatenating video track (zero-reencode stream copy)...');
-  runFfmpeg([
-    '-y', '-v', 'error',
-    '-f', 'concat', '-safe', '0', '-i', listFile,
-    '-c:v', 'copy',
-    videoOnly,
-  ], 'concat');
+  if (opts.audioOnly && fs.existsSync(opts.out)) {
+    console.log(`[Assemble] Fast --audio-only remux: reusing video track from ${path.basename(opts.out)} (-c:v copy)...`);
+    runFfmpeg(['-y', '-v', 'error', '-i', opts.out, '-an', '-c:v', 'copy', videoOnly], 'strip-video');
+  } else {
+    console.log(`[Assemble] Rendering ${tl.shots.length} shot clips (${W}x${H} @ ${fps}fps, total ${totalDur.toFixed(2)}s)...`);
+    const clipPaths = [];
+    for (const shot of tl.shots) {
+      process.stdout.write(`  - ${shot.id} (${shot.kind}, ${(shot.end - shot.start).toFixed(1)}s)... `);
+      const cp = renderShotClip(shot, baseDir, animDir, overlaysDir, tmpDir, W, H, fps);
+      clipPaths.push(cp);
+      console.log('OK');
+    }
+
+    // Concatenate video track cleanly
+    const listFile = path.join(tmpDir, 'concat.txt');
+    fs.writeFileSync(
+      listFile,
+      clipPaths.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n') + '\n',
+      'utf8'
+    );
+    console.log('[Assemble] Concatenating video track (zero-reencode stream copy)...');
+    runFfmpeg([
+      '-y', '-v', 'error',
+      '-f', 'concat', '-safe', '0', '-i', listFile,
+      '-c:v', 'copy',
+      videoOnly,
+    ], 'concat');
+  }
 
   // Build layered audio mix:
   // Normalize VO ONLY (-15 LUFS) BEFORE mixing so BGM/vinyl stay rock-solid constant dB with ZERO AGC pumping!
