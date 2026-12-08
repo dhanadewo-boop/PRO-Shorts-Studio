@@ -677,6 +677,23 @@ export default function PreviewStage({
               );
             })()}
 
+            {/* Layer 1C: Transparent PNG Overlays (e.g., floating Bonus Template Card over B-Roll!) */}
+            {previewSource === 'edit' && Array.isArray(project?.overlays) && project.overlays
+              .filter((ov) => ov?.file && currentTime >= Number(ov.start || 0) && currentTime <= Number(ov.end || 0))
+              .map((ov, idx) => (
+                <img
+                  key={`${ov.file}-${idx}`}
+                  src={mediaUrl(ov.file)}
+                  alt=""
+                  style={{
+                    left: `${Number(ov.x || 0)}px`,
+                    top: `${Number(ov.y || 0)}px`,
+                    zIndex: 15,
+                  }}
+                  className="absolute w-full h-full object-contain pointer-events-none"
+                />
+              ))}
+
             {/* Layer 2: Hook Besar (khusus Shorts 9:16) */}
             {!isLandscape && hookVisible && (
               <div
