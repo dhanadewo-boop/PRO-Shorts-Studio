@@ -87,18 +87,25 @@ Channel folder: `channels/reel-economy/<ep-slug>/`
   node tools/stitch-reel.mjs --ep channels/reel-economy/<slug> --opening opt2 --audit-only
   ```
 
-### Stage 4: Render Overlays, 2D Animations & Chapter Previews
-- Render all selective editorial PNG overlays:
-  ```powershell
-  node tools/render-reel-overlays.mjs --timeline channels/reel-economy/<slug>/timeline-<ch>.json
-  ```
+### Stage 4: Render Overlays, 2D Animations & Chapter Previews (FAST-PATH — Target 6–8 Menit/Bab)
+> **Aturan Kecepatan Produksi (Locked 8 Des 2026 — Zero Waste, Zero Double-Render):**
+> 1. **Wikimedia Cached Thumb Fetch (`< 15 detik`, Anti-429):** SELALU query Wikimedia API dengan `&iiurlwidth=1280` dan download dari URL cache `thumb.wikimedia.org` (`curl.exe -4 -sSL --connect-timeout 8 --max-time 15`, jeda `1.2s`). **JANGAN** download file original raksasa `upload.wikimedia.org` yang memicu rate-limit HTTP 429 dan menggantung puluhan detik.
+> 2. **1× Pre-Flight Audit Sebelum Render:** Begitu `timeline-<ch>.json` selesai ditulis, jalankan 1× skrip audit Node untuk cek sekaligus: `0` zone-overlap overlay, `0` duplikat SFX berurutan, `0` missing file, dan `0%` visual reuse kumulatif.
+> 3. **1× Assemble Anti-Lupa Overlay:** `tools/assemble-reel.mjs` sekarang **otomatis mendeteksi & menjalankan `tools/render-reel-overlays.mjs`** jika ada PNG overlay yang belum dirender (anti double-render!). Jika hanya merevisi audio/BGM/SFX/timing, wajib pakai flag **`--audio-only`** (`~10 detik`, zero video re-encode).
+> 4. **QA Grid Final 2 Detik (`tools/qa-grid.mjs`):** Setelah `assemble-reel.mjs` selesai, jalankan `node tools/qa-grid.mjs --in <output/segments/chXX.mp4>` (2 detik, kebal bug mixed `yuvj420p`/`yuv420p` FFmpeg) lalu inspeksi hasilnya via `read_file` sebelum diserahkan ke user.
+
 - Render 2D Canvas animations with cache + inspect generated `anim/*.sheet.jpg` contact sheets for zero clipping/overlap:
   ```powershell
-  node tools/render-reel-anim.mjs --spec channels/reel-economy/<slug>/timeline-<ch>.json --skip-existing
+  node tools/render-reel-anim.mjs --spec channels/reel-economy/<slug>/timeline-<ch>.json --out channels/reel-economy/<slug>/anim --skip-existing
   ```
-- Assemble chapter previews into `output/cold-open-opt2-vector.mp4` and `output/segments/ch01.mp4`..`ch10.mp4`:
+- Assemble chapter previews (auto-renders any missing PNG overlays in 1 pass!) + 2-second visual QA grid:
   ```powershell
-  node tools/assemble-reel.mjs --timeline channels/reel-economy/<slug>/timeline-ch01-*.json --out channels/reel-economy/<slug>/output/segments/ch01.mp4
+  node tools/assemble-reel.mjs --timeline channels/reel-economy/<slug>/timeline-<ch>.json --out channels/reel-economy/<slug>/output/segments/<ch>.mp4
+  node tools/qa-grid.mjs --in channels/reel-economy/<slug>/output/segments/<ch>.mp4
+  ```
+- Optional fast audio/SFX-only revision (`~10s`):
+  ```powershell
+  node tools/assemble-reel.mjs --timeline channels/reel-economy/<slug>/timeline-<ch>.json --out channels/reel-economy/<slug>/output/segments/<ch>.mp4 --audio-only
   ```
 
 ### Stage 5: Director Screening & Revision Loop (Web App)

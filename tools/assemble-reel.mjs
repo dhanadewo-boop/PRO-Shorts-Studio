@@ -244,6 +244,27 @@ function main() {
     console.log(`[Assemble] Fast --audio-only remux: reusing video track from ${path.basename(opts.out)} (-c:v copy)...`);
     runFfmpeg(['-y', '-v', 'error', '-i', opts.out, '-an', '-c:v', 'copy', videoOnly], 'strip-video');
   } else {
+    // Auto-overlay guard: if any shot defines emphasis cues whose PNG is missing, render overlays automatically!
+    const missingOverlays = [];
+    for (const shot of tl.shots) {
+      const cues = Array.isArray(shot.emphasis) ? shot.emphasis : [];
+      cues.forEach((_, idx) => {
+        const pngPath = path.join(overlaysDir, `${shot.id}_e${idx}.png`);
+        if (!fs.existsSync(pngPath)) missingOverlays.push(path.basename(pngPath));
+      });
+    }
+    if (missingOverlays.length > 0) {
+      console.log(`[Assemble] Auto-rendering ${missingOverlays.length} missing overlay PNG(s) via render-reel-overlays.mjs...`);
+      const ovScript = path.join(__dirname, 'render-reel-overlays.mjs');
+      const ovRes = spawnSync(process.execPath, [ovScript, '--timeline', opts.timeline, '--out', overlaysDir], {
+        stdio: 'inherit',
+        windowsHide: true,
+      });
+      if (ovRes.status !== 0) {
+        throw new Error(`Auto render-reel-overlays.mjs failed (exit ${ovRes.status})`);
+      }
+    }
+
     console.log(`[Assemble] Rendering ${tl.shots.length} shot clips (${W}x${H} @ ${fps}fps, total ${totalDur.toFixed(2)}s)...`);
     const clipPaths = [];
     for (const shot of tl.shots) {

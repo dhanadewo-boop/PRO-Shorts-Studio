@@ -2741,13 +2741,14 @@ function renderDominoChain(t) {
   const startX = 270, dx = 460;
 
   items.forEach((it, i) => {
-    const p = easeOutBack((t - 0.5 - i * stepGap) / 0.55);
+    const showAt = Number.isFinite(it.at) ? it.at : (0.5 + i * stepGap);
+    const p = easeOutBack((t - showAt) / 0.55);
     if (p <= 0) return;
     const cx = startX + i * dx, cy = 480;
     // Connecting arrow
     if (i > 0) {
       ctx.save();
-      ctx.globalAlpha = clamp((t - 0.3 - i * stepGap) / 0.35);
+      ctx.globalAlpha = clamp((t - (showAt - 0.2)) / 0.35);
       ctx.strokeStyle = '#E0483B';
       ctx.lineWidth = 6;
       ctx.beginPath(); ctx.moveTo(cx - dx + 185, cy); ctx.lineTo(cx - 185, cy); ctx.stroke();
@@ -2756,7 +2757,7 @@ function renderDominoChain(t) {
     }
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(i * 0.025 * clamp((t - 0.8 - i * stepGap) / 0.6)); // subtle domino lean!
+    ctx.rotate(i * 0.025 * clamp((t - (showAt + 0.3)) / 0.6)); // subtle domino lean!
     ctx.scale(p, p);
     ctx.fillStyle = 'rgba(15, 23, 34, 0.92)';
     ctx.strokeStyle = it.col || '#E0483B';
@@ -2766,17 +2767,20 @@ function renderDominoChain(t) {
     ctx.fillStyle = it.col || '#E0483B';
     ctx.textAlign = 'center';
     ctx.fillText(it.num || ('0' + (i + 1)), 0, -90);
-    ctx.font = '900 34px "Inter", sans-serif';
+    const titleSize = (it.title || '').length > 14 ? 28 : 34;
+    ctx.font = '900 ' + titleSize + 'px "Inter", sans-serif';
     ctx.fillStyle = '#F5F0E4';
     ctx.fillText(it.title, 0, -10);
-    ctx.font = '600 24px "Inter", sans-serif';
+    const subSize = (it.sub || '').length > 24 ? 21 : 24;
+    ctx.font = '600 ' + subSize + 'px "Inter", sans-serif';
     ctx.fillStyle = '#94A3B8';
     ctx.fillText(it.sub || '', 0, 56);
     ctx.restore();
   });
 
   if (SPEC.verdict) {
-    const vp = easeOutBack((t - dur * 0.72) / 0.45);
+    const vAt = Number.isFinite(SPEC.verdictAt) ? SPEC.verdictAt : (dur * 0.72);
+    const vp = easeOutBack((t - vAt) / 0.45);
     if (vp > 0) {
       ctx.save();
       ctx.translate(W / 2, 855);
@@ -2785,8 +2789,9 @@ function renderDominoChain(t) {
       ctx.fillStyle = 'rgba(200, 62, 50, 0.16)';
       ctx.strokeStyle = '#E0483B';
       ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.roundRect(-340, -52, 680, 104, 8); ctx.fill(); ctx.stroke();
-      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.beginPath(); ctx.roundRect(-380, -52, 760, 104, 8); ctx.fill(); ctx.stroke();
+      const vSize = (SPEC.verdict || '').length > 20 ? 44 : 54;
+      ctx.font = '900 ' + vSize + 'px "Inter", sans-serif';
       ctx.fillStyle = '#FF6B5B';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
