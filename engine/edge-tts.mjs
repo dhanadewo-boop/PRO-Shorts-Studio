@@ -11,10 +11,10 @@ const FFMPEG = CONFIG.paths.ffmpeg || path.join(STUDIO_ROOT, 'tools', 'ffmpeg.ex
 export const EDGE_VOICE_PROFILES = {
   'ryan-uk': {
     voice: 'en-GB-RyanNeural',
-    rate: '+12%',
+    rate: '+10%',
     atempo: 1.0,
     studioEq: true,
-    label: 'Ryan UK 1.12x (Documentary British — Default)',
+    label: 'Ryan UK 1.10x (Documentary British — Default)',
   },
   'ryan-uk-fast': {
     voice: 'en-GB-RyanNeural',
@@ -62,7 +62,7 @@ export function resolveEdgeProfile(voiceOrProfile = 'ryan-uk', overrides = {}) {
     : {
         profile: voiceOrProfile,
         voice: String(voiceOrProfile || 'en-GB-RyanNeural').trim(),
-        rate: '+12%',
+        rate: '+10%',
         atempo: 1.0,
         studioEq: true,
         label: String(voiceOrProfile || 'en-GB-RyanNeural').trim(),

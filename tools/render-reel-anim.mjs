@@ -992,6 +992,175 @@ function renderStickmanSketch(t) {
       ctx.fillText('ZERO DEPOSIT INSURANCE IN 1929', 0, 4);
       ctx.restore();
     }
+  } else if (SPEC.variant === 'fico-800-apartment') {
+    // Ep 02 Cold Open: Two researchers (Bill Fair + Earl Isaac) in a San Rafael studio apartment pooling $400 + $400 = $800
+    // Faint studio apartment frame lines
+    drawHandRect(160, 175, 1600, 770, clamp(t / 0.6), 'rgba(20,20,20,0.22)', 4, boil + 11);
+    // Window sketch top-right
+    drawHandRect(1450, 225, 220, 195, clamp((t - 0.15) / 0.55), 'rgba(20,20,20,0.45)', 5, boil + 19, 'rgba(245,200,49,0.10)');
+    drawHandLine(1560, 225, 1560, 420, clamp((t - 0.25) / 0.45), 'rgba(20,20,20,0.45)', 4, boil + 21);
+    drawHandLine(1450, 322, 1670, 322, clamp((t - 0.30) / 0.45), 'rgba(20,20,20,0.45)', 4, boil + 23);
+
+    // Left Researcher: Bill Fair (Engineer, fedora)
+    drawStickman(410, 665, 1.0, 'offer', t / 0.85, boil + 10, 'fedora');
+    ctx.save();
+    ctx.globalAlpha = clamp((t - 0.35) / 0.4);
+    ctx.font = '700 24px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#374151';
+    ctx.textAlign = 'center';
+    ctx.fillText('BILL FAIR  •  ENGINEER', 410, 888);
+    ctx.restore();
+
+    // Right Researcher: Earl Isaac (Mathematician, cap)
+    drawStickman(1510, 665, 1.0, 'think', (t - 0.2) / 0.85, boil + 120, 'cap');
+    ctx.save();
+    ctx.globalAlpha = clamp((t - 0.5) / 0.4);
+    ctx.font = '700 24px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#374151';
+    ctx.textAlign = 'center';
+    ctx.fillText('EARL ISAAC  •  MATHEMATICIAN', 1510, 888);
+    ctx.restore();
+
+    // Two $400 contribution boxes sliding in
+    const b1P = easeOutBack((t - 0.9) / 0.55);
+    if (b1P > 0) {
+      ctx.save();
+      ctx.translate(710, 430);
+      ctx.scale(b1P, b1P);
+      drawHandRect(-115, -54, 230, 108, 1, '#197A42', 7, boil + 45, 'rgba(25,122,66,0.12)');
+      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$400', 0, 2);
+      ctx.restore();
+    }
+    const b2P = easeOutBack((t - 1.35) / 0.55);
+    if (b2P > 0) {
+      ctx.save();
+      ctx.translate(1210, 430);
+      ctx.scale(b2P, b2P);
+      drawHandRect(-115, -54, 230, 108, 1, '#197A42', 7, boil + 55, 'rgba(25,122,66,0.12)');
+      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$400', 0, 2);
+      ctx.restore();
+    }
+    if (t > 1.2) {
+      ctx.save();
+      ctx.globalAlpha = clamp((t - 1.2) / 0.35);
+      ctx.font = '900 62px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.fillText('+', 960, 448);
+      ctx.restore();
+    }
+
+    // Center $800 TOTAL stamp slams right around t=2.7s ("eight hundred dollars")
+    const totAt = Number(SPEC.totalAt ?? 2.65);
+    const totP = easeOutBack((t - totAt) / 0.45);
+    if (totP > 0) {
+      ctx.save();
+      ctx.translate(960, 675);
+      ctx.rotate(-0.03);
+      ctx.scale(totP, totP);
+      drawHandRect(-265, -86, 530, 172, 1, '#B91C1C', 9, boil + 88, 'rgba(245,200,49,0.22)');
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.fillText('SAN RAFAEL, CA  •  1956', 0, -40);
+      ctx.font = '900 84px "Inter", sans-serif';
+      ctx.fillStyle = '#B91C1C';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$800 TOTAL', 0, 26);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'dossier-gossip') {
+    // Ch 1: Warm archival paper stickman sketch — Neighbor whispering gossip to RCC Field Investigator + ACCESS DENIED stamp
+    // Subtle header rule
+    ctx.save();
+    ctx.globalAlpha = clamp(t / 0.45);
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('RETAIL CREDIT COMPANY  •  FIELD INVESTIGATION FILE', W / 2, 130);
+    drawHandLine(320, 152, 1600, 152, clamp(t / 0.5), 'rgba(20,20,20,0.28)', 3, boil + 7);
+    ctx.restore();
+
+    // Left stickman: Neighbor gossiping
+    drawStickman(310, 610, 0.98, 'offer', t / 0.8, boil + 15, 'cap');
+    ctx.save();
+    ctx.globalAlpha = clamp((t - 0.3) / 0.4);
+    ctx.font = '700 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#374151';
+    ctx.textAlign = 'center';
+    ctx.fillText('NEIGHBOR / BOSS', 310, 825);
+    ctx.restore();
+
+    // Right stickman: Field Investigator in fedora taking notes
+    drawStickman(1610, 610, 0.98, 'think', (t - 0.2) / 0.8, boil + 95, 'fedora');
+    ctx.save();
+    ctx.globalAlpha = clamp((t - 0.45) / 0.4);
+    ctx.font = '700 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#374151';
+    ctx.textAlign = 'center';
+    ctx.fillText('FIELD INVESTIGATOR', 1610, 825);
+    ctx.restore();
+
+    // Center sketched Manila Dossier Card
+    const cardP = clamp((t - 0.4) / 0.65);
+    if (cardP > 0) {
+      drawHandRect(560, 210, 800, 500, cardP, '#1A1A1A', 6, boil + 33, 'rgba(245, 222, 179, 0.32)');
+      ctx.save();
+      ctx.globalAlpha = cardP;
+      ctx.font = '900 32px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.textAlign = 'left';
+      ctx.fillText('CONFIDENTIAL CHARACTER REPORT', 610, 272);
+      drawHandLine(610, 292, 1310, 292, cardP, '#1A1A1A', 3, boil + 39);
+      ctx.restore();
+    }
+
+    // 4 Gossip items popping in synced to exact VO words
+    const items = SPEC.items || [
+      { at: 5.2, text: '• Drinking Habits' },
+      { at: 6.35, text: '• Marital Fights' },
+      { at: 7.45, text: '• Political Views' },
+      { at: 8.40, text: '• Lifestyle Gossip' }
+    ];
+    items.forEach((it, idx) => {
+      const p = easeOutBack((t - it.at) / 0.35);
+      if (p <= 0) return;
+      const y = 365 + idx * 82;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p);
+      ctx.translate(625, y);
+      ctx.scale(0.85 + 0.15 * Math.min(1, p), 0.85 + 0.15 * Math.min(1, p));
+      ctx.font = '700 48px "Caveat", cursive';
+      ctx.fillStyle = '#991B1B';
+      ctx.textAlign = 'left';
+      ctx.fillText(it.text, 0, 0);
+      ctx.restore();
+    });
+
+    // Crimson stamp slam: SECRET FILE • ACCESS DENIED
+    const stampAt = Number(SPEC.stampAt ?? 10.0);
+    const stP = easeOutBack((t - stampAt) / 0.32);
+    if (stP > 0) {
+      ctx.save();
+      ctx.translate(960, 865);
+      ctx.rotate(-0.035);
+      ctx.scale(stP, stP);
+      drawHandRect(-430, -54, 860, 108, 1, '#B91C1C', 9, boil + 120, 'rgba(185, 28, 28, 0.14)');
+      ctx.font = '900 48px "Inter", sans-serif';
+      ctx.fillStyle = '#B91C1C';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SECRET FILE  •  NO ACCESS', 0, 3);
+      ctx.restore();
+    }
   } else {
     // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
@@ -1630,11 +1799,12 @@ function renderStatCounter(t) {
     ctx.fillText(SPEC.badge || 'BLACK MONDAY  •  OCT 28, 1929', W / 2, 255);
     const numP = easeOutCubic((t - 0.35) / 1.3);
     const curVal = Math.round((SPEC.startVal ?? 0) + ((SPEC.endVal ?? 13) - (SPEC.startVal ?? 0)) * numP);
-    ctx.font = '900 245px "Inter", sans-serif';
+    const dispVal = (SPEC.prefix ?? '-') + curVal.toLocaleString('en-US') + (SPEC.suffix ?? '%');
+    ctx.font = '900 ' + (dispVal.length >= 8 ? 196 : 245) + 'px "Inter", sans-serif';
     ctx.fillStyle = '#FF5B4D';
     ctx.shadowColor = 'rgba(255, 91, 77, 0.45)';
     ctx.shadowBlur = 40;
-    ctx.fillText((SPEC.prefix || '-') + curVal + (SPEC.suffix || '%'), W / 2, 530);
+    ctx.fillText(dispVal, W / 2, 530);
     ctx.shadowBlur = 0;
     ctx.font = '700 54px "Caveat", cursive';
     ctx.fillStyle = '#F2E8D5';
@@ -3156,6 +3326,386 @@ function renderBeliefDissolve(t) {
   ctx.restore();
 }
 
+function renderVectorCreditOpening(t) {
+  // Ep 02 Signature Vector Opening: 3-Digit Counter + House/Car/Keys Cards -> 300-850 Gauge + APPROVED / DENIED Stamp
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 90, W * 0.5, H * 0.5, W * 0.72);
+  g.addColorStop(0, '#142320');
+  g.addColorStop(0.55, '#0D1514');
+  g.addColorStop(1, '#060A09');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Crisp subtle archival ledger grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.055)';
+  ctx.lineWidth = 1.5;
+  const shiftX = (t * 8) % 96;
+  for (let x = -96 + shiftX; x <= W + 96; x += 96) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 96) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+
+  const houseAt = Number(SPEC.houseAt ?? 1.65);
+  const carAt = Number(SPEC.carAt ?? 3.55);
+  const keysAt = Number(SPEC.keysAt ?? 5.35);
+  const gaugeAt = Number(SPEC.gaugeAt ?? 7.55);
+  const approvedAt = Number(SPEC.approvedAt ?? 12.55);
+  const deniedAt = Number(SPEC.deniedAt ?? 13.22);
+
+  // --- BEAT 1 (0.0s .. gaugeAt): Rolling 3-Digit Aperture + 3 Flat-Vector Life Gatekeeper Cards ---
+  const b1Out = 1 - easeInOut((t - (gaugeAt - 0.40)) / 0.38);
+  if (b1Out > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = b1Out;
+    const z1 = 1 + t * 0.008;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(z1, z1);
+    ctx.translate(-W / 2, -H / 2);
+
+    // Kicker
+    const kP = easeOutCubic(t / 0.45);
+    ctx.save();
+    ctx.globalAlpha = b1Out * kP;
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.textAlign = 'center';
+    ctx.fillText('ONE THREE-DIGIT NUMBER', W / 2, 165);
+    ctx.restore();
+
+    // Brass-framed 3-digit counter aperture
+    const boxP = easeOutBack((t - 0.12) / 0.5);
+    if (boxP > 0) {
+      ctx.save();
+      ctx.translate(W / 2, 315);
+      ctx.scale(boxP, boxP);
+      ctx.fillStyle = 'rgba(10, 16, 15, 0.92)';
+      ctx.strokeStyle = '#D4A63A';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-270, -108, 540, 216, 16); ctx.fill(); ctx.stroke();
+      // Subtle inner brass hairline
+      ctx.strokeStyle = 'rgba(212, 166, 58, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(-256, -94, 512, 188, 10); ctx.stroke();
+
+      // Dynamic rolling 3-digit score (cycles smoothly between 540 and 820)
+      const osc = Math.round(680 + Math.sin(t * 2.4) * 145 + Math.cos(t * 5.1) * 22);
+      const val = Math.max(300, Math.min(850, osc));
+      const str = String(val);
+      // 3 mechanical digit slots
+      [-155, 0, 155].forEach((dx, di) => {
+        ctx.fillStyle = 'rgba(242, 232, 213, 0.06)';
+        ctx.beginPath(); ctx.roundRect(dx - 64, -76, 128, 152, 10); ctx.fill();
+        ctx.font = '900 132px "IBM Plex Mono", monospace';
+        ctx.fillStyle = val >= 700 ? '#F5C831' : (val < 600 ? '#FF5B4D' : '#F2E8D5');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(str[di], dx, 4);
+      });
+      ctx.restore();
+    }
+
+    // Connecting gold lines from counter down to 3 cards
+    const drawCard = (cx, cy, showAt, title, sub, iconKind) => {
+      const p = easeOutBack((t - showAt) / 0.45);
+      if (p <= 0) return;
+      // Connector line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(212, 166, 58, 0.42)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, 424);
+      ctx.lineTo(W / 2, 495);
+      ctx.lineTo(cx, 495);
+      ctx.lineTo(cx, cy - 135);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(p, p);
+      ctx.fillStyle = 'rgba(15, 25, 23, 0.94)';
+      ctx.strokeStyle = '#D4A63A';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-215, -135, 430, 270, 16); ctx.fill(); ctx.stroke();
+
+      // Flat-vector crisp icon
+      ctx.strokeStyle = '#F5C831';
+      ctx.fillStyle = 'rgba(245, 200, 49, 0.14)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (iconKind === 'house') {
+        ctx.beginPath(); ctx.moveTo(-58, -18); ctx.lineTo(0, -72); ctx.lineTo(58, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(-42, -18, 84, 56); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(-13, 6, 26, 32); ctx.stroke();
+      } else if (iconKind === 'car') {
+        ctx.beginPath(); ctx.roundRect(-64, -18, 128, 38, 10); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-42, -18); ctx.lineTo(-24, -52); ctx.lineTo(26, -52); ctx.lineTo(44, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0D1514';
+        ctx.beginPath(); ctx.arc(-36, 24, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(36, 24, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        // Key icon
+        ctx.beginPath(); ctx.arc(-28, -22, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-28, -22, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-2, -22); ctx.lineTo(62, -22); ctx.lineTo(62, -2); ctx.moveTo(42, -22); ctx.lineTo(42, -6); ctx.stroke();
+      }
+
+      ctx.font = '900 34px "Inter", sans-serif';
+      ctx.fillStyle = '#F2E8D5';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 0, 82);
+      ctx.font = '700 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#A8B5AE';
+      ctx.fillText(sub, 0, 114);
+      ctx.restore();
+    };
+
+    drawCard(430, 710, houseAt, 'YOUR HOUSE', 'MORTGAGE RATE', 'house');
+    drawCard(960, 710, carAt, 'YOUR CAR', 'AUTO FINANCING', 'car');
+    drawCard(1490, 710, keysAt, 'YOUR LEASE', 'LANDLORD APPROVAL', 'keys');
+    ctx.restore();
+  }
+
+  // --- BEAT 2 (gaugeAt .. end): Giant TV-First 300 -> 850 Gauge + APPROVED -> DENIED Slam ---
+  const gt = t - gaugeAt;
+  if (gt > -0.1) {
+    const inP = easeOutCubic((gt + 0.1) / 0.45);
+    const sweepP = easeOutCubic((gt - 0.55) / 1.55);
+
+    ctx.save();
+    ctx.globalAlpha = inP;
+
+    // Top kicker
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE CREDIT SCORE SCALE', W / 2, 130);
+
+    const cx = W / 2, cy = 675, R = 395;
+
+    // Background track arc (PI -> 2*PI)
+    ctx.strokeStyle = 'rgba(242, 232, 213, 0.12)';
+    ctx.lineWidth = 46;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, Math.PI, Math.PI * 2);
+    ctx.stroke();
+
+    // Colored arc sweep (Crimson -> Gold -> Emerald)
+    const arcGrad = ctx.createLinearGradient(cx - R, cy, cx + R, cy);
+    arcGrad.addColorStop(0.0, '#E03E32');
+    arcGrad.addColorStop(0.45, '#F5C831');
+    arcGrad.addColorStop(1.0, '#2EB872');
+    ctx.strokeStyle = arcGrad;
+    ctx.lineWidth = 46;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * sweepP);
+    ctx.stroke();
+
+    // Big TV-first endpoints: 300 (left) and 850 (right)
+    ctx.font = '900 84px "Inter", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FF5B4D';
+    ctx.fillText('300', cx - R - 115, cy + 20);
+    ctx.fillStyle = '#F5C831';
+    ctx.fillText('850', cx + R + 115, cy + 20);
+
+    // Needle calculation: sweeps up toward 812 on APPROVED, then slams hard to 518 on DENIED
+    let score = 300 + 550 * Math.min(1, sweepP) * 0.65; // climbs to ~658 while explaining scale
+    if (t >= approvedAt - 0.35 && t < deniedAt) {
+      const ap = easeOutCubic((t - (approvedAt - 0.35)) / 0.45);
+      score = 658 + (812 - 658) * ap;
+    } else if (t >= deniedAt) {
+      const dp = easeOutCubic((t - deniedAt) / 0.28);
+      score = 812 - (812 - 518) * dp;
+    }
+    const norm = clamp((score - 300) / 550);
+    const nAng = Math.PI + norm * Math.PI;
+
+    // Clean precision rim-indicator marker riding along the gauge arc (zero overlap with center digits!)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(nAng);
+    // Glowing dot on the gauge track
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0,0,0,0.75)';
+    ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(R, 0, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#0D1514';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    // Crisp inward brass pointer triangle
+    ctx.fillStyle = '#F5C831';
+    ctx.beginPath();
+    ctx.moveTo(R - 42, 0);
+    ctx.lineTo(R - 72, -16);
+    ctx.lineTo(R - 72, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Live numeric readout center (100% unobstructed!)
+    const isDenied = t >= deniedAt;
+    const isApproved = t >= approvedAt && !isDenied;
+    ctx.font = '900 176px "IBM Plex Mono", monospace';
+    ctx.fillStyle = isDenied ? '#FF5B4D' : (isApproved ? '#34D399' : '#F2E8D5');
+    ctx.textAlign = 'center';
+    ctx.fillText(String(Math.round(score)), cx, cy - 65);
+
+    // APPROVED emerald badge (briefly glows before DENIED slams over!)
+    if (isApproved) {
+      const ap = easeOutBack((t - approvedAt) / 0.25);
+      ctx.save();
+      ctx.translate(cx, 835);
+      ctx.scale(ap, ap);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-240, -54, 480, 108, 12); ctx.fill(); ctx.stroke();
+      ctx.font = '900 64px "Inter", sans-serif';
+      ctx.fillStyle = '#34D399';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('APPROVED', 0, 4);
+      ctx.restore();
+    }
+
+    // DENIED crimson ink stamp slam (matches thumbnail payoff!)
+    if (isDenied) {
+      const dp = easeOutBack((t - deniedAt) / 0.24);
+      // Crimson vignette pulse on impact
+      const flash = Math.max(0, 1 - (t - deniedAt) / 0.65);
+      if (flash > 0) {
+        ctx.fillStyle = 'rgba(200, 62, 50, ' + (flash * 0.22).toFixed(3) + ')';
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.save();
+      ctx.translate(cx, 835);
+      ctx.rotate(-0.06);
+      ctx.scale(1 + (1 - Math.min(1, dp)) * 0.65, 1 + (1 - Math.min(1, dp)) * 0.65);
+      ctx.globalAlpha = clamp((t - deniedAt) / 0.12);
+      ctx.fillStyle = 'rgba(200, 62, 50, 0.18)';
+      ctx.strokeStyle = '#FF4D3F';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(-275, -62, 550, 124);
+      ctx.fillRect(-275, -62, 550, 124);
+      ctx.font = '900 84px "Inter", sans-serif';
+      ctx.fillStyle = '#FF4D3F';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('DENIED', 0, 4);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // Subtle archival film grain overlay
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
+function renderRebrandCard(t) {
+  // Dramatic Archival Noir Corporate Rebrand Reveal (Ch 1: Retail Credit Company -> EQUIFAX 1975)
+  drawDarkGridBackground(t);
+  const strikeAt = Number(SPEC.strikeAt ?? 5.05);
+  const revealAt = Number(SPEC.revealAt ?? 7.50);
+  const tag1At = Number(SPEC.tag1At ?? 2.35);
+  const tag2At = Number(SPEC.tag2At ?? 3.05);
+
+  if (t < revealAt) {
+    // Phase 1: Old name + Distrust & FTC Complaint stamps + red strikethrough
+    const inP = easeOutCubic(t / 0.45);
+    ctx.save();
+    ctx.globalAlpha = inP;
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.kicker || 'LATE 1975  •  CORPORATE REBRAND', W / 2, 265);
+
+    ctx.font = '900 92px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F2E8D5';
+    ctx.fillText(SPEC.oldName || 'RETAIL CREDIT COMPANY', W / 2, 465);
+
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#A8B5AE';
+    ctx.fillText(SPEC.oldSub || 'FOUNDED 1899  •  ATLANTA, GEORGIA', W / 2, 540);
+    ctx.restore();
+
+    // Two pressure tags popping below
+    const drawTag = (cx, cy, at, txt) => {
+      const p = easeOutBack((t - at) / 0.35);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(p, p);
+      ctx.fillStyle = 'rgba(200, 62, 50, 0.16)';
+      ctx.strokeStyle = '#FF5B4D';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-245, -42, 490, 84, 10); ctx.fill(); ctx.stroke();
+      ctx.font = '900 32px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#FF5B4D';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, 0, 2);
+      ctx.restore();
+    };
+    drawTag(660, 685, tag1At, 'PUBLIC DISTRUST');
+    drawTag(1260, 685, tag2At, '1975 FTC COMPLAINT');
+
+    // Bold crimson strikethrough across old name
+    if (t >= strikeAt) {
+      const sp = easeOutCubic((t - strikeAt) / 0.5);
+      ctx.save();
+      ctx.strokeStyle = '#E03E32';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(290, 442);
+      ctx.lineTo(290 + (1630 - 290) * sp, 442);
+      ctx.stroke();
+      ctx.restore();
+    }
+  } else {
+    // Phase 2: Hard reveal of new name (EQUIFAX) on beat!
+    const rt = t - revealAt;
+    const p = easeOutBack(rt / 0.35);
+    const flash = Math.max(0, 1 - rt / 0.55);
+    if (flash > 0) {
+      ctx.fillStyle = 'rgba(245, 200, 49, ' + (flash * 0.14).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.save();
+    ctx.translate(W / 2, H / 2 - 20);
+    ctx.scale(0.88 + 0.12 * Math.min(1, p), 0.88 + 0.12 * Math.min(1, p));
+    ctx.font = '900 184px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.shadowColor = 'rgba(245, 200, 49, 0.32)';
+    ctx.shadowBlur = 40;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SPEC.newName || 'EQUIFAX', 0, 0);
+    ctx.shadowBlur = 0;
+
+    const barP = easeOutCubic((rt - 0.12) / 0.4);
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(-260 * barP, 115, 520 * barP, 8);
+
+    ctx.globalAlpha = easeOutCubic((rt - 0.25) / 0.45);
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.fillText(SPEC.newSub || 'REBRANDED LATE 1975  •  SAME SURVEILLANCE DATA', 0, 182);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
 window.renderFrame = function(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -3164,6 +3714,8 @@ window.renderFrame = function(t) {
   ctx.clearRect(0, 0, W, H);
   if (SPEC.type === 'archival-opening') renderArchivalOpening(t);
   else if (SPEC.type === 'vector-wallstreet-opening') renderVectorWallStreetOpening(t);
+  else if (SPEC.type === 'vector-credit-opening') renderVectorCreditOpening(t);
+  else if (SPEC.type === 'rebrand-card') renderRebrandCard(t);
   else if (SPEC.type === 'chapter-card') renderChapterCard(t);
   else if (SPEC.type === 'data-climb-chart') renderDataClimbChart(t);
   else if (SPEC.type === 'icon-ratio') renderIconRatio(t);
