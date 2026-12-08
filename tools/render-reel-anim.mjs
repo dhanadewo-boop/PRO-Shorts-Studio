@@ -1276,6 +1276,124 @@ function renderStickmanSketch(t) {
       ctx.fillText('AMERICAN INVESTMENT COMPANY', 0, 22);
       ctx.restore();
     }
+  } else if (SPEC.variant === 'fico-debt-paradox') {
+    // Ep 02 Ch 4: Warm archival paper stickman sketch — Cash-only debt-free person invisible to FICO black box
+    const cashAt = SPEC.cashAt ?? 3.7;
+    const blindAt = SPEC.blindAt ?? 6.9;
+    const nudgeAt = SPEC.nudgeAt ?? 11.9;
+
+    // Header kicker
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.4);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE PARADOX AT THE CENTER OF THE SYSTEM', W / 2, 108);
+    ctx.font = '900 62px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('PAY CASH  •  OWE NOTHING  •  GO INVISIBLE', W / 2, 178);
+    ctx.restore();
+
+    // Left: Debt-free cash stickman (becomes semi-ghosted when algorithm goes blind!)
+    const ghostAlpha = t >= blindAt ? Math.max(0.28, 1 - easeOutCubic((t - blindAt) / 0.8) * 0.72) : 1;
+    ctx.save();
+    ctx.globalAlpha = ghostAlpha;
+    drawStickman(410, 565, 1.05, t >= blindAt ? 'worried' : 'happy', t / 0.7, boil + 10, 'fedora');
+    drawMoneyStack(225, 650, 4, (t - 0.6) / 1.0, boil + 30);
+    ctx.restore();
+
+    // Dashed "invisible" halo around stickman once blind
+    if (t >= blindAt) {
+      const bp = easeOutCubic((t - blindAt) / 0.5);
+      ctx.save();
+      ctx.globalAlpha = bp;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeStyle = '#B91C1C';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(145, 315, 455, 435);
+      ctx.setLineDash([]);
+      ctx.font = '900 30px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#B91C1C';
+      ctx.textAlign = 'center';
+      ctx.fillText('INVISIBLE TO ALGORITHM', 372, 292);
+      ctx.restore();
+    }
+
+    // Cash / Debt-Free badge under stickman
+    if (t >= cashAt) {
+      const cp = easeOutBack((t - cashAt) / 0.35);
+      ctx.save();
+      ctx.translate(372, 795);
+      ctx.scale(Math.min(1, cp), Math.min(1, cp));
+      drawHandRect(-220, -36, 440, 72, 1, '#15803D', 5, boil + 60, 'rgba(21,128,61,0.12)');
+      ctx.font = '900 30px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#14532D';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$0 DEBT  •  100% CASH', 0, 2);
+      ctx.restore();
+    }
+
+    // Right: Giant hand-drawn FICO Black Box scanner
+    const boxP = easeOutCubic((t - 1.2) / 0.7);
+    if (boxP > 0) {
+      ctx.save();
+      ctx.globalAlpha = boxP;
+      drawHandRect(1080, 310, 640, 410, 1, '#111827', 8, boil + 90, '#121820');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#F5C831';
+      ctx.textAlign = 'center';
+      ctx.fillText('FICO BLACK BOX', 1400, 378);
+      if (t < blindAt) {
+        ctx.font = '700 42px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('SCANNING DEBT...', 1400, 520);
+        const sweep = 0.5 + 0.5 * Math.sin(t * 4.5);
+        ctx.strokeStyle = 'rgba(245, 200, 49, 0.55)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(1080, 440 + sweep * 140);
+        ctx.lineTo(610, 440 + sweep * 140);
+        ctx.stroke();
+      } else {
+        const erP = easeOutBack((t - blindAt) / 0.35);
+        ctx.save();
+        ctx.translate(1400, 525);
+        ctx.scale(Math.min(1, erP), Math.min(1, erP));
+        ctx.font = '900 66px "Inter", sans-serif';
+        ctx.fillStyle = '#FF6B5B';
+        ctx.fillText('NO SCORE', 0, -18);
+        ctx.font = '700 28px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#F5F0E4';
+        ctx.fillText('ERROR: ZERO DEBT HISTORY', 0, 44);
+        ctx.restore();
+        ctx.strokeStyle = '#B91C1C';
+        ctx.lineWidth = 6;
+        ctx.setLineDash([14, 12]);
+        ctx.beginPath(); ctx.moveTo(625, 515); ctx.lineTo(1065, 515); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '900 72px "Inter", sans-serif';
+        ctx.fillStyle = '#B91C1C';
+        ctx.fillText('✕', 845, 538);
+      }
+      ctx.restore();
+    }
+
+    // Bottom paradox punchline stamp
+    if (t >= nudgeAt) {
+      const np = easeOutBack((t - nudgeAt) / 0.35);
+      ctx.save();
+      ctx.translate(W / 2, 935);
+      ctx.rotate(-0.015);
+      ctx.scale(Math.min(1, np), Math.min(1, np));
+      drawHandRect(-660, -52, 1320, 104, 1, '#B91C1C', 7, boil + 150, 'rgba(185,28,28,0.13)');
+      ctx.font = '900 40px "Inter", sans-serif';
+      ctx.fillStyle = '#B91C1C';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('NUDGED INTO DEBT JUST TO PROVE YOU CAN HANDLE IT', 0, 2);
+      ctx.restore();
+    }
   } else {
     // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
@@ -3826,6 +3944,117 @@ function renderRebrandCard(t) {
   ctx.restore();
 }
 
+function renderFicoWeights(t) {
+  // Ep 02 Ch 4: TV-First 35-30-15-10-10 FICO Formula Donut + 5 Glowing Horizontal Bar Cards
+  drawDarkGridBackground(t);
+  const items = SPEC.items || [
+    { at: 0.28, pct: 35, label: 'PAYMENT HISTORY', sub: 'Whether you pay on time', col: '#34B371' },
+    { at: 4.28, pct: 30, label: 'AMOUNTS OWED', sub: 'How much of your credit limit you use', col: '#F5C831' },
+    { at: 8.96, pct: 15, label: 'LENGTH OF HISTORY', sub: 'Age of your credit accounts', col: '#38BDF8' },
+    { at: 12.02, pct: 10, label: 'NEW CREDIT', sub: 'Recent applications & inquiries', col: '#F97316' },
+    { at: 15.72, pct: 10, label: 'CREDIT MIX', sub: 'Cards, car loans, or a mortgage', col: '#A78BFA' },
+  ];
+
+  // Header
+  const hP = easeOutCubic(t / 0.45);
+  ctx.save();
+  ctx.globalAlpha = hP;
+  ctx.font = '700 26px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.kicker || 'PUBLISHED FICO FORMULA  •  5 OFFICIAL INGREDIENTS', W / 2, 92);
+  ctx.font = '900 66px "Playfair Display", Georgia, serif';
+  ctx.fillStyle = '#F5F0E4';
+  ctx.fillText(SPEC.title || 'WHAT DRIVES YOUR CREDIT SCORE', W / 2, 168);
+  ctx.restore();
+
+  // Left: Giant Glowing Donut Chart (cx=475, cy=605, r=255)
+  const cx = 475, cy = 605, R = 255;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.08)';
+  ctx.lineWidth = 76;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  let startAng = -Math.PI / 2;
+  let activeIdx = -1;
+  items.forEach((it, idx) => {
+    const p = easeOutCubic((t - it.at) / 0.75);
+    const fullSweep = (it.pct / 100) * Math.PI * 2;
+    if (p > 0) {
+      activeIdx = idx;
+      const sweep = Math.max(0.01, fullSweep * p - 0.025);
+      ctx.save();
+      ctx.strokeStyle = it.col;
+      ctx.lineWidth = 76;
+      ctx.shadowColor = it.col;
+      ctx.shadowBlur = (idx === activeIdx && t - it.at < 3.5) ? 24 : 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, startAng, startAng + sweep);
+      ctx.stroke();
+      ctx.restore();
+    }
+    startAng += fullSweep;
+  });
+
+  // Center readout inside donut
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const curItem = activeIdx >= 0 ? items[activeIdx] : null;
+  const showTotal = t > (items[items.length - 1].at + 3.2);
+  ctx.font = '900 128px "Inter", sans-serif';
+  ctx.fillStyle = showTotal ? '#F5F0E4' : (curItem ? curItem.col : '#F5F0E4');
+  ctx.fillText(showTotal ? '100%' : (curItem ? (curItem.pct + '%') : '0%'), cx, cy - 16);
+  ctx.font = '700 24px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#B8C4BE';
+  ctx.fillText(showTotal ? 'ALL 5 WEIGHTS' : (curItem ? curItem.label : 'SCORE WEIGHTS'), cx, cy + 70);
+  ctx.restore();
+
+  // Right: 5 Large TV-First Horizontal Bar Cards
+  const cardX = 870, cardW = 920, cardH = 134, gap = 22, startY = 235;
+  items.forEach((it, idx) => {
+    const p = easeOutCubic((t - it.at) / 0.55);
+    const y = startY + idx * (cardH + gap);
+    const isActive = idx === activeIdx && !showTotal;
+
+    ctx.save();
+    ctx.globalAlpha = p > 0 ? (0.35 + 0.65 * p) : 0.16;
+    ctx.fillStyle = isActive ? 'rgba(22, 34, 46, 0.96)' : 'rgba(13, 21, 26, 0.88)';
+    ctx.strokeStyle = isActive ? it.col : 'rgba(242, 232, 213, 0.14)';
+    ctx.lineWidth = isActive ? 4 : 2;
+    ctx.beginPath();
+    ctx.roundRect(cardX, y, cardW, cardH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = it.col;
+    ctx.fillRect(cardX, y, 12, cardH);
+
+    ctx.font = '900 54px "Inter", sans-serif';
+    ctx.fillStyle = it.col;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.pct + '%', cardX + 36, y + 54);
+
+    ctx.font = '900 34px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText(it.label, cardX + 185, y + 46);
+    ctx.font = '600 22px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.fillText(it.sub, cardX + 185, y + 84);
+
+    const barX = cardX + 36, barY = y + 108, barMaxW = cardW - 72;
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    ctx.fillRect(barX, barY, barMaxW, 10);
+    if (p > 0) {
+      ctx.fillStyle = it.col;
+      ctx.fillRect(barX, barY, barMaxW * (it.pct / 40) * p, 10);
+    }
+    ctx.restore();
+  });
+}
+
 window.renderFrame = function(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -3835,6 +4064,7 @@ window.renderFrame = function(t) {
   if (SPEC.type === 'archival-opening') renderArchivalOpening(t);
   else if (SPEC.type === 'vector-wallstreet-opening') renderVectorWallStreetOpening(t);
   else if (SPEC.type === 'vector-credit-opening') renderVectorCreditOpening(t);
+  else if (SPEC.type === 'fico-weights') renderFicoWeights(t);
   else if (SPEC.type === 'rebrand-card') renderRebrandCard(t);
   else if (SPEC.type === 'chapter-card') renderChapterCard(t);
   else if (SPEC.type === 'data-climb-chart') renderDataClimbChart(t);
