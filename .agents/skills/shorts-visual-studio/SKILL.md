@@ -2,21 +2,21 @@
 name: shorts-visual-studio
 description: >-
   Workflow produksi video pendek vertikal (Facebook Reels, 9:16) khusus channel
-  Solo Builder (Dhana) v0.6.6: Tutorial Admin Kantor Praktis Word-First (rasio
+  Solo Builder (Dhana) v0.6.7: Tutorial Admin Kantor Praktis Word-First (rasio
   5 Word : 2 Pembanding Excel/PPT/PDF) 100% Motion Graphic HTML Full-Screen
   Office 9:16 deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip
-  Beginner-Proof, Formula Word 24-32 detik (Hook Gerak Gagal 0-1s + Zoom-Hold +
-  Live Proof + Bilingual Cerdas VO Indonesia/Tombol Office Asli + CTA 1 kata
-  fleksibel jujur), 4 Gerbang ACC Hard Stop (GATE 0 -> GATE 1 -> GATE 2 -> GATE
-  3), file latihan/template gratis auto-sync ke GDrive -> Lynk.id, dan auto-push
-  Publish Pack (DM dengan Judul di Baris 1) ke Notion HP. Gunakan saat user
-  ingin brainstorm, merancang, atau merender video pendek di
+  Beginner-Proof, Formula Word 24-32 detik (Hook Gerak Gagal + SFX wajib jalan
+  0.15-1.00s + Teks Konflik Besar 70-76px + Zoom-Hold + Live Proof + Bilingual
+  Cerdas + CTA Padat <=2.5s), 4 Gerbang ACC Hard Stop (GATE 0 -> GATE 1 ->
+  GATE 2 -> GATE 3), file latihan/template gratis auto-sync ke GDrive ->
+  Lynk.id, dan auto-push Publish Pack (DM dengan Judul di Baris 1) ke Notion HP.
+  Gunakan saat user ingin brainstorm, merancang, atau merender video pendek di
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.6` — Scale Word-First 5:2, Formula 100K+ & Bilingual Cerdas)
+# Shorts Visual Studio — Living Workflow (`v0.6.7` — Anti-Drop Detik 0–1s, Scale Word-First 5:2 & Formula 100K+)
 
-> **Status:** Aktif `v0.6.6` (7 Des 2026 — **LOLOS SCALE GATE 🏆**: `V43` Word tembus **144.076 views / 2.383 saves / 308 shares / 123 komen** & `V47` Word tembus **104.259 views / 1.971 saves / 271 shares / 55 komen / AVD 11,5s / completion 11,08%**, vs Excel `383–645 views` & PPT `1.327 views`). **Fokus utama: manfaatkan momentum viral Microsoft Word (rasio mingguan 5 Word : 2 Pembanding Excel/PPT/PDF)** agar positioning *"Admin Kantor Serba Bisa"* tetap terjaga sekaligus memanen reach 100K+. Seluruh produksi dijaga **4 Gerbang ACC Hard Stop (GATE 0 Pilih Ide → GATE 1 Script & Keyword Visual → GATE 2 Preview → GATE 3 Publish)**, plus **Auto-Sync GDrive (`G:\My Drive\File Latihan Admin - Dhana\`) → Lynk.id → Notion HP (DM wajib Judul di Baris 1)**.
+> **Status:** Aktif `v0.6.7` (8 Des 2026 — **Upgrade Pasca-Audit `V48` 12,5 Jam:** `V48` tembus `2.380 views` / `12× tipikal` / `91% non-follower` / `save rate 1,18%` / tengah `3s→20s` sangat stabil di `14–15%`, namun drop `-37%` di detik `0→1` karena layar diam `2,35s` & teks hook datar. Kunci baru: **aksi gerak gagal + SFX WAJIB mulai `0.15–1.00s`**, **teks hook konflik besar `70–76px` di frame `0.00`**, dan **CTA akhir padat `≤2,5 detik`**). Tetap mengawal momentum **LOLOS SCALE GATE 🏆 (`V43` 144K & `V47` 104K)** dengan rasio mingguan **5 Word : 2 Pembanding**, **4 Gerbang ACC Hard Stop**, plus **Auto-Sync GDrive → Lynk.id → Notion HP**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -54,9 +54,9 @@ description: >-
 * **Durasi Target, Formula Word 100K+ & Aturan 1 Reel = 1 Masalah (`v0.6.6` — Audit 7 Des 2026):**
   * **Durasi Sweet Spot:** **`24–32 detik`** *(tervalidasi `V43` 32s = 144K views, AVD 9,6s; `V47` 32s = 104K views, AVD 11,5s, completion 11,08%)*. Target performa pantauan: **AVD `9–11 dtk`**, **completion `>6%`**, sinyal awal **`save ÷ views > 1%`**.
   * **1 Reel = 1 Masalah Surat/Dokumen Spesifik:** Jangan menggabungkan 2 fitur besar sekaligus. Utamakan ≤3 langkah jelas, **namun** bila sebuah trik nyata membutuhkan 4–5 klik di Word, **tetap Zero-Skip (dilarang melompati klik penting)** agar pemula tidak gagal praktik.
-  * **Hook `0–1 dtk` Wajib Gerak Gagal (Bukan Gambar Diam):** Buka detik `0.00` dengan dokumen berantakan **full-screen** + teks hook besar kontras (*"Masih pakai spasi?"*) + **aksi gerak gagal nyata di detik `0.5–2.0`** (diketik → langsung bergeser/bubar + tanda `❌`) yang 100% langsung kebaca meski ditonton *mute*.
+  * **Hook `0.00–1.00s` Anti-Drop 37% — 0 Detik Layar Diam (`v0.6.7`):** Buka detik `0.00` dengan dokumen berantakan **full-screen** + **teks konflik/pertanyaan tajam ukuran besar (`hookSize: 70–76`, DILARANG label judul datar seperti *"TITIK-TITIK FORMULIR RAPI"*)** + **aksi gerak gagal nyata + SFX pertama WAJIB mulai di detik `0.15–1.00`** paralel dengan kata pertama VO (dilarang layar diam 2+ detik menunggu kalimat pertama selesai!) sehingga 100% langsung kebaca & menahan scroll meski ditonton *mute*.
   * **Live Proof (`20–26 dtk`) Sebelum CTA:** Wajib tunjukkan bukti hidup (*ketik ulang / edit teks*) bahwa hasilnya tetap rapi & anti-geser sebelum masuk CTA akhir (terbukti menggandakan completion `V47` ke **11,08%**).
-  * **CTA 1 Kata Fleksibel & Jujur:** Tidak harus seragam 1 kata — sesuaikan secara jujur dengan isi file (`"TEMPLATE"` bila file siap pakai, `"LATIHAN"` bila file praktik, `"MAU"` bila umum/campuran).
+  * **CTA 1 Kata Fleksibel, Jujur & Padat (`≤2,5 detik`):** Tidak harus seragam 1 kata — sesuaikan secara jujur dengan isi file (`"TEMPLATE"` bila file siap pakai, `"LATIHAN"` bila file praktik, `"MAU"` bila umum/campuran). **Jaga durasi CTA akhir maksimal `2,0–2,5 detik`** agar tidak terjadi drop tajam di detik 27–30.
 * **0% Beban Footage (100% Motion Graphic HTML):** Tidak perlu kamera HP dan tidak perlu OBS (B-Roll `0–3s` bersifat opsional sesuai keinginan user per episode).
 * **Data Privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`production-spec.md` §3.5) atau nama/angka fiktif umum.
 
@@ -195,3 +195,4 @@ description: >-
 * **v0.6.4 (2026-12-04):** **Rebalance Pilar Word-First:** Data tayang `V43` Microsoft Word (`Titik Dua Rapi`) meledak hingga **8.569 views** dibanding Excel `V41` (215) & `V42` (202) karena Excel sudah Red Ocean di FB Reels. Porsi pilar resmi diubah menjadi **Word 40% (2–3×/minggu) · PDF & Word-PDF 20% · PPT 15% · Excel 15% (khusus trik jarang dibahas) · Solo Builder 10%**.
 * **v0.6.5 (2026-12-05):** **Anti-Drop Detik 3–6, VO-First Timing, 2-Layer Layout & GATE 0 Pilih Ide:** Audit V43 (9.237 views, **102 shares**) vs V44 Excel (**0 shares**, drop terbesar detik 3–6 karena menu kekecilan & kursor terlalu cepat) menetapkan standar baru: (1) `addClickZoomHold` zoom `1.8×–2.0×` + tahan `0,9–1,0s` untuk klik kritis (`0,5–0,6s` sekunder) + `targetX = 490` aman dari tombol kanan; (2) 2-Layer Layout (*Full-Bleed* data/grid vs *Strict Safe Zone* hook/caption/dialog/highlight/hasil akhir/Row Counter); (3) Kejujuran jumlah data (`generateRows`) + kurva `scrollShowcase` (cepat tengah → lambat akhir → diam saat instruksi) + nomor baris/counter; (4) **GATE 0 Pilih Ide** + **Tabel Keyword Visual per Bagian VO** + **Tes Universalitas Admin** (skip Mail Merge/Label dulu).
 * **v0.6.6 (2026-12-07):** **Scale Word-First `5:2`, Formula 100K+, Bilingual Cerdas & DM Judul Baris 1:** Pasca lolos Scale Gate (`V43` **144K views / 2.383 saves** & `V47` **104K views / 1.971 saves / completion 11,08%** vs Excel `383–645` & PPT `1.327`), kunci: (1) porsi mingguan **5 Word : 2 Pembanding** (geser Excel/PPT ke tengah minggu saat momentum Word panas); (2) Formula Word **24–32 dtk** (Hook `0–1s` gerak gagal nyata + Zoom-Hold + **Live Proof** sebelum CTA + pantauan AVD `9–11s`, completion `>6%`, `save/views > 1%`); (3) **Bilingual Cerdas** (VO/hook 100% bahasa Indonesia sederhana, tombol layar Office tetap asli Inggris + penjelasan Indonesia); (4) **CTA 1 kata fleksibel & jujur** (`TEMPLATE` / `LATIHAN` / `MAU`); (5) **Pesan DM wajib Judul di Baris 1** (`📄 ...`) di `publish-pack.md`, `PublishPackPanel.jsx`, dan Notion HP agar anti-tertukar saat balas ratusan DM.
+* **v0.6.7 (2026-12-08):** **Aturan Keras Hook `0.00–1.00s` Anti-Drop 37% & CTA Padat (`≤2,5s`) — Audit `V48` (12,5 Jam):** Data `V48` (`2.380 views / 12× tipikal / 91% non-follower / save rate 1,18% / tengah 3s→20s stabil 14–15%`) membuktikan isi tutorial kuat, namun drop `-37%` di `0→1s` karena animasi gagal & SFX baru mulai di `2.45s` + overlay judul datar (`60px`). Mulai `V49`: (1) aksi gerak gagal + SFX pertama WAJIB mulai `0.15–1.00s` (0 detik layar diam); (2) teks hook konflik/pertanyaan besar `70–76px` langsung di frame `0.00` (larang judul label datar); (3) kalimat VO pertama langsung menusuk tanpa jeda kosong + CTA akhir padat maksimal `2,0–2,5 detik`.
