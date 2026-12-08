@@ -246,6 +246,13 @@ function buildFinishSignature(project, wordsData) {
       clipStart: Number(Math.max(0, Number(r.clipStart || 0)).toFixed(2)),
       clip: r.clip || '',
     })),
+    overlays: (Array.isArray(project.overlays) ? project.overlays : []).map((o) => ({
+      start: Number(Number(o.start || 0).toFixed(2)),
+      end: Number(Number(o.end || 0).toFixed(2)),
+      x: Math.round(Number(o.x || 0)),
+      y: Math.round(Number(o.y || 0)),
+      file: o.file || '',
+    })),
     sfxCues: (Array.isArray(project.sfxCues) ? project.sfxCues : []).map((s) => ({
       time: Number(Number(s.time || 0).toFixed(2)),
       name: String(s.name || ''),
@@ -376,6 +383,7 @@ function defaultProject(channel, slug, epDir) {
     capScope: baseCapScope,
     capBrollOnly: baseCapScope === 'broll',
     replaces: [],
+    overlays: [],
     sfxCues: [],
     beats: [],
     assemblePunchZoom: true,
@@ -1954,6 +1962,19 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
             if (ss > 0) parts.push(`ss:${ss.toFixed(2)}`);
             const meta = parts.length ? `;${parts.join(';')}` : '';
             args.push('--replace', `${Number(rep.start).toFixed(2)}-${Number(rep.end).toFixed(2)}${meta}=${rep.clip}`);
+          }
+        }
+      }
+      if (Array.isArray(project.overlays)) {
+        for (const ov of project.overlays) {
+          if (ov.file && fs.existsSync(ov.file) && Number(ov.end) > Number(ov.start)) {
+            const x = Math.round(Number(ov.x || 0));
+            const y = Math.round(Number(ov.y || 0));
+            const parts = [];
+            if (x !== 0) parts.push(`x:${x}`);
+            if (y !== 0) parts.push(`y:${y}`);
+            const meta = parts.length ? `;${parts.join(';')}` : '';
+            args.push('--overlay', `${Number(ov.start).toFixed(2)}-${Number(ov.end).toFixed(2)}${meta}=${ov.file}`);
           }
         }
       }

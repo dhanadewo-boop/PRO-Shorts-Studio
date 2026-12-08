@@ -65,6 +65,32 @@ function parseReplaceSpec(spec) {
   return { start: s, end: e, zoom, offsetY, clipStart, clip };
 }
 
+function parseOverlaySpec(spec) {
+  // Format: start-end=pngPath OR start-end;x:0;y:0=pngPath
+  const eq = spec.indexOf('=');
+  if (eq < 0) return null;
+  const metaPart = spec.slice(0, eq);
+  const file = path.resolve(spec.slice(eq + 1));
+  if (!fs.existsSync(file)) return null;
+  const tokens = metaPart.split(';');
+  const [s, e] = tokens[0].split('-').map(Number);
+  if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return null;
+  let x = 0;
+  let y = 0;
+  for (let i = 1; i < tokens.length; i++) {
+    const kv = tokens[i];
+    const colon = kv.indexOf(':');
+    const sep = colon >= 0 ? colon : kv.indexOf('~');
+    if (sep < 0) continue;
+    const k = kv.slice(0, sep).trim().toLowerCase();
+    const v = Number(kv.slice(sep + 1));
+    if (!Number.isFinite(v)) continue;
+    if (k === 'x') x = Math.round(v);
+    if (k === 'y') y = Math.round(v);
+  }
+  return { start: s, end: e, x, y, file };
+}
+
 function parseSfxSpec(spec) {
   // Format: time:name[:vol]
   const parts = String(spec || '').split(':');
@@ -115,6 +141,7 @@ function parseArgs() {
     replaceFade: 0.15,      // smooth micro-crossfade (s) at B-Roll / Replace boundaries
     autoSfx: true,          // auto soft whoosh at B-Roll -> HTML transition
     replaces: [],           // { start, end, zoom, offsetY, clip }
+    overlays: [],           // { start, end, x, y, file } — transparent PNG overlays (float over B-Roll!)
     sfx: [],                // { time, name, vol, file }
     sfxFile: '',            // optional JSON array of [{ time, name, vol }] exported by render.mjs
   };
@@ -162,6 +189,9 @@ function parseArgs() {
     else if (a === '--replace') {
       const rep = parseReplaceSpec(args[++i]);
       if (rep) opts.replaces.push(rep);
+    } else if (a === '--overlay') {
+      const ov = parseOverlaySpec(args[++i]);
+      if (ov) opts.overlays.push(ov);
     } else if (a === '--sfx') {
       const fx = parseSfxSpec(args[++i]);
       if (fx) opts.sfx.push(fx);
@@ -579,6 +609,13 @@ function main() {
     nextIdx++;
   });
 
+  const overlayBaseIdx = nextIdx;
+  opts.overlays.forEach((ov) => {
+    const dur = Math.max(0.2, ov.end - ov.start);
+    inputs.push('-loop', '1', '-t', (dur + 0.3).toFixed(3), '-i', ov.file);
+    nextIdx++;
+  });
+
   let hookPngInputIdx = -1;
   if (hookPngPath && fs.existsSync(hookPngPath)) {
     hookPngInputIdx = nextIdx++;
@@ -656,6 +693,27 @@ function main() {
     );
     filterParts.push(
       `[${curV}][${repLabel}]overlay=0:0:enable='between(t,${rep.start.toFixed(3)},${rep.end.toFixed(3)})':eof_action=pass[${nextLabel}]`
+    );
+    curV = nextLabel;
+  });
+
+  // Transparent PNG Overlays (e.g., floating Bonus Template Card on top of B-Roll!)
+  opts.overlays.forEach((ov, idx) => {
+    const inIdx = overlayBaseIdx + idx;
+    const dur = Math.max(0.2, ov.end - ov.start);
+    const fadeInD = Math.min(0.22, dur * 0.25);
+    const fadeOutD = Math.min(0.20, dur * 0.25);
+    const fadeOutSt = Math.max(fadeInD, dur - fadeOutD);
+    const ovLabel = `vov${idx}`;
+    const nextLabel = `vovout${idx}`;
+    filterParts.push(
+      `[${inIdx}:v]fps=30,format=rgba,fade=t=in:st=0:d=${fadeInD.toFixed(3)}:alpha=1,fade=t=out:st=${fadeOutSt.toFixed(3)}:d=${fadeOutD.toFixed(3)}:alpha=1,setpts=PTS+${ov.start.toFixed(3)}/TB[${ovLabel}]`
+    );
+    const xPos = Math.round(Number(ov.x || 0));
+    const yBase = Math.round(Number(ov.y || 0));
+    const yExpr = `${yBase}+if(lt(t-${ov.start.toFixed(3)},0.22),28*(1-(t-${ov.start.toFixed(3)})/0.22)*(1-(t-${ov.start.toFixed(3)})/0.22),0)`;
+    filterParts.push(
+      `[${curV}][${ovLabel}]overlay=x=${xPos}:y='${yExpr}':enable='between(t,${ov.start.toFixed(3)},${ov.end.toFixed(3)})':eof_action=pass[${nextLabel}]`
     );
     curV = nextLabel;
   });
