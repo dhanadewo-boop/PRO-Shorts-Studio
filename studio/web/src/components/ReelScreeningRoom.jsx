@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, mediaUrl } from '../api.js';
+import ReelLiveAudioMixer from './ReelLiveAudioMixer.jsx';
 
 function fmtTime(sec) {
   const s = Math.max(0, Math.floor(Number(sec || 0)));
@@ -59,6 +60,7 @@ export default function ReelScreeningRoom({
   const [filterScope, setFilterScope] = useState('current'); // 'current' | 'all'
   const [showConsole, setShowConsole] = useState(false);
   const [curTime, setCurTime] = useState(0);
+  const [mediaBump, setMediaBump] = useState(0);
   const videoRef = useRef(null);
   const logEndRef = useRef(null);
 
@@ -82,7 +84,14 @@ export default function ReelScreeningRoom({
         }
         const firstCh = (res.chapters || []).find((c) => c.segmentExists);
         if (firstCh) {
-          return { id: firstCh.id, label: firstCh.label, path: firstCh.segmentPath, kind: 'chapter', sizeMb: firstCh.segmentSizeMb };
+          return {
+            id: firstCh.id,
+            label: firstCh.label,
+            path: firstCh.segmentPath,
+            kind: 'chapter',
+            sizeMb: firstCh.segmentSizeMb,
+            timelineFile: firstCh.file,
+          };
         }
         return null;
       });
@@ -393,6 +402,7 @@ export default function ReelScreeningRoom({
                       path: ch.segmentPath,
                       kind: 'chapter',
                       sizeMb: ch.segmentSizeMb,
+                      timelineFile: ch.file,
                     });
                     setPinnedTime(null);
                   }}
@@ -566,9 +576,9 @@ export default function ReelScreeningRoom({
         <div className="flex-1 min-h-0 flex items-center justify-center p-4 bg-black/70 overflow-hidden">
           {selectedItem?.path ? (
             <video
-              key={`${selectedItem.path}-${refreshToken}`}
+              key={`${selectedItem.path}-${refreshToken}-${mediaBump}`}
               ref={videoRef}
-              src={mediaUrl(selectedItem.path, refreshToken)}
+              src={mediaUrl(selectedItem.path, `${refreshToken}-${mediaBump}`)}
               controls
               playsInline
               onTimeUpdate={(e) => setCurTime(e.currentTarget.currentTime || 0)}
@@ -582,6 +592,22 @@ export default function ReelScreeningRoom({
             </div>
           )}
         </div>
+
+        {/* Live Real-Time BGM & SFX Stem Mixer (for chapter previews) */}
+        {selectedItem?.kind === 'chapter' && selectedItem?.timelineFile && (
+          <ReelLiveAudioMixer
+            channel={channel}
+            activeSlug={activeSlug}
+            timelineFile={selectedItem.timelineFile}
+            videoRef={videoRef}
+            videoKey={`${selectedItem.path}-${refreshToken}-${mediaBump}`}
+            notify={notify}
+            onApplied={() => {
+              setMediaBump((n) => n + 1);
+              loadState();
+            }}
+          />
+        )}
 
         {/* Collapsible Live Console (when rendering) */}
         {showConsole && (

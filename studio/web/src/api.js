@@ -65,6 +65,19 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(review),
     }),
+  getReelAudioStems: (channel, slug, timelineFile) =>
+    reqJson(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/reel-audio/${encodeURIComponent(timelineFile)}`
+    ),
+  applyReelAudioMix: (channel, slug, timelineFile, payload) =>
+    reqJson(
+      `/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}/reel-audio/${encodeURIComponent(timelineFile)}/apply`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    ),
   saveProject: (channel, slug, { project, script }) =>
     reqJson(`/api/projects/${encodeURIComponent(channel)}/${encodeURIComponent(slug)}`, {
       method: 'PUT',

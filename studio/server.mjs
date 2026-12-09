@@ -2185,6 +2185,150 @@ app.put('/api/projects/:channel/:slug/reel-review', (req, res) => {
   }
 });
 
+// === API: REEL ECONOMY LIVE AUDIO STEM MIXER (READ STEMS + FAST --AUDIO-ONLY REMUX) ===
+function resolveSafeTimelineFile(epDir, timelineFile) {
+  const clean = path.basename(String(timelineFile || ''));
+  if (!/^timeline-[a-z0-9._-]+\.json$/i.test(clean)) {
+    throw new Error('Nama file timeline tidak valid');
+  }
+  const full = path.join(epDir, clean);
+  if (!fs.existsSync(full)) {
+    throw new Error(`Timeline tidak ditemukan: ${clean}`);
+  }
+  return { clean, full };
+}
+
+app.get('/api/projects/:channel/:slug/reel-audio/:timelineFile', (req, res) => {
+  try {
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    const { clean, full } = resolveSafeTimelineFile(epDir, req.params.timelineFile);
+    const tl = JSON.parse(fs.readFileSync(full, 'utf8').replace(/^\uFEFF/, ''));
+
+    const resolveRel = (rel) => {
+      if (!rel) return '';
+      const p = path.resolve(epDir, String(rel));
+      return fs.existsSync(p) ? p : '';
+    };
+
+    const sfxList = (Array.isArray(tl.sfx) ? tl.sfx : []).map((cue, idx) => {
+      const resolvedPath = resolveRel(cue.file);
+      return {
+        index: idx,
+        time: Number(cue.time || 0),
+        db: Number(cue.db ?? -12),
+        file: String(cue.file || ''),
+        resolvedPath,
+        name: cue.file ? path.basename(String(cue.file)) : '',
+        note: String(cue.note || ''),
+      };
+    });
+
+    res.json({
+      timelineFile: clean,
+      chapterTitle: tl.chapterTitle || clean,
+      segmentPath: getReelSegmentOutPath(epDir, clean),
+      voPath: resolveRel(tl.vo),
+      bgmPath: resolveRel(tl.bgm),
+      bgmName: tl.bgm ? path.basename(String(tl.bgm)) : '',
+      bgmStart: Number(tl.bgmStart || 0),
+      bgmDb: Number(tl.bgmDb ?? -22),
+      bgmFadeIn: Number(tl.bgmFadeIn ?? 1.4),
+      bgmFadeOut: Number(tl.bgmFadeOut ?? 1.6),
+      vinylPath: resolveRel(tl.vinylBed),
+      vinylDb: Number(tl.vinylDb ?? -40),
+      silenceDrops: Array.isArray(tl.silenceDrops) ? tl.silenceDrops : [],
+      sfx: sfxList,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/projects/:channel/:slug/reel-audio/:timelineFile/apply', (req, res) => {
+  try {
+    const epDir = getEpisodeDir(req.params.channel, req.params.slug);
+    if (!fs.existsSync(epDir)) return res.status(404).json({ error: 'Episode tidak ditemukan' });
+    const { clean, full } = resolveSafeTimelineFile(epDir, req.params.timelineFile);
+    const body = req.body || {};
+    const bgmDb = Number(body.bgmDb);
+    const bgmStart = Math.max(0, Number(body.bgmStart ?? 0));
+    const vinylDb = Number(body.vinylDb ?? -41);
+    const sfxDbOffset = Number(body.sfxDbOffset || 0);
+    const applySfxToAll = Boolean(body.applySfxToAll);
+
+    if (!Number.isFinite(bgmDb) || bgmDb < -50 || bgmDb > 6) {
+      return res.status(400).json({ error: 'Nilai bgmDb tidak valid (-50..+6 dB)' });
+    }
+    if (!Number.isFinite(sfxDbOffset) || sfxDbOffset < -24 || sfxDbOffset > 24) {
+      return res.status(400).json({ error: 'Nilai sfxDbOffset tidak valid (-24..+24 dB)' });
+    }
+
+    const assembleScript = path.join(STUDIO_ROOT, 'tools', 'assemble-reel.mjs');
+    const remuxed = [];
+    const t0 = Date.now();
+
+    const updateAndRemux = (tlFile, isPrimary) => {
+      const tlPath = path.join(epDir, tlFile);
+      const tl = JSON.parse(fs.readFileSync(tlPath, 'utf8').replace(/^\uFEFF/, ''));
+      if (isPrimary) {
+        tl.bgmDb = Number(bgmDb.toFixed(1));
+        tl.bgmStart = Number(bgmStart.toFixed(1));
+        if (Number.isFinite(vinylDb)) tl.vinylDb = Number(vinylDb.toFixed(1));
+        if (Array.isArray(tl.silenceDrops) && tl.silenceDrops.length > 0) {
+          const gentleDrop = Number((tl.bgmDb - 6).toFixed(1));
+          tl.silenceDrops = tl.silenceDrops.map((d) => ({ ...d, db: gentleDrop }));
+        }
+      }
+      if (Math.abs(sfxDbOffset) >= 0.05 && Array.isArray(tl.sfx)) {
+        tl.sfx = tl.sfx.map((cue) => {
+          const prev = Number(cue.db ?? -12);
+          const next = Math.max(-36, Math.min(6, Number((prev + sfxDbOffset).toFixed(1))));
+          return { ...cue, db: next };
+        });
+      }
+      fs.writeFileSync(tlPath, JSON.stringify(tl, null, 2) + '\n', 'utf8');
+
+      const segPath = getReelSegmentOutPath(epDir, tlFile);
+      if (fs.existsSync(segPath)) {
+        const r = spawnSync(
+          process.execPath,
+          [assembleScript, '--timeline', tlPath, '--out', segPath, '--audio-only'],
+          { cwd: STUDIO_ROOT, encoding: 'utf8', windowsHide: true }
+        );
+        if (r.status !== 0) {
+          throw new Error(`Remux --audio-only gagal untuk ${tlFile}: ${(r.stderr || r.stdout || '').slice(-300)}`);
+        }
+        remuxed.push(path.basename(segPath));
+      }
+    };
+
+    updateAndRemux(clean, true);
+    if (applySfxToAll && Math.abs(sfxDbOffset) >= 0.05) {
+      const allTl = fs
+        .readdirSync(epDir)
+        .filter((f) => /^timeline-.*\.json$/i.test(f) && f !== clean)
+        .sort();
+      for (const other of allTl) {
+        updateAndRemux(other, false);
+      }
+    }
+
+    res.json({
+      ok: true,
+      timelineFile: clean,
+      bgmDb: Number(bgmDb.toFixed(1)),
+      bgmStart: Number(bgmStart.toFixed(1)),
+      vinylDb: Number(vinylDb.toFixed(1)),
+      sfxDbOffset: Number(sfxDbOffset.toFixed(1)),
+      remuxed,
+      elapsedSec: Number(((Date.now() - t0) / 1000).toFixed(1)),
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // === API: JOB LOG STREAM (SSE) ===
 app.get('/api/jobs/:jobId/stream', (req, res) => {
   const job = jobs.get(req.params.jobId);

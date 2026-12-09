@@ -1679,9 +1679,13 @@ function renderIconRatio(t) {
   ctx.fillText(badgeText, W / 2, 140);
   ctx.restore();
 
-  // Draw 2 rows x 10 clean vector person silhouettes
-  const cols = 10, rows = Math.ceil(total / cols);
-  const startX = 330, gapX = 140, startY = 360, gapY = 210;
+  // Draw centered vector person silhouettes (supports 1-row 8-icon or 2-row 20-icon ratios cleanly!)
+  const cols = total <= 10 ? total : 10;
+  const rows = Math.ceil(total / cols);
+  const gapX = total <= 8 ? 168 : 140;
+  const startX = W / 2 - ((cols - 1) * gapX) / 2;
+  const startY = rows === 1 ? 470 : 360;
+  const gapY = 210;
   for (let i = 0; i < total; i++) {
     const r = Math.floor(i / cols);
     const c = i % cols;
@@ -3149,16 +3153,113 @@ function renderBubbleTimeline(t) {
 }
 
 function renderOutroTeaser(t) {
-  // Ch 10 End Screen: "REMEMBER THE PLATEAU" -> Subscribe + Next Episode: March 1933 Bank Holiday
   const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 60, W * 0.5, H * 0.5, W * 0.72);
   g.addColorStop(0, '#152523');
   g.addColorStop(0.65, '#0B1312');
   g.addColorStop(1, '#040707');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+
+  // Subtle ledger grid + brass frame
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.04)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 120) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   ctx.strokeStyle = 'rgba(212, 166, 58, 0.28)';
   ctx.lineWidth = 2;
   ctx.strokeRect(56, 46, W - 112, H - 92);
+  ctx.restore();
+
+  if (SPEC.mode === 'end-screen') {
+    // Reusable YouTube 5-6s End Screen Layout (zero speech, clean Video + Subscribe safe zones!)
+    const hP = easeOutCubic(t / 0.5);
+    ctx.save();
+    ctx.globalAlpha = hP;
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.fillText(SPEC.kicker || 'REEL ECONOMY  •  REAL HISTORY. REAL MONEY.', W / 2, 138);
+    ctx.font = '900 72px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.fillText(SPEC.headline || 'CONTINUE THE STORY', W / 2, 224);
+    ctx.fillStyle = '#C83E32';
+    ctx.fillRect(W / 2 - 170 * hP, 258, 340 * hP, 5);
+    ctx.restore();
+
+    // Left Video End Screen Safe Frame (16:9 box: x=170, y=335, w=820, h=462)
+    const vP = easeOutCubic((t - 0.25) / 0.55);
+    if (vP > 0) {
+      ctx.save();
+      ctx.globalAlpha = vP;
+      ctx.fillStyle = 'rgba(8, 14, 15, 0.72)';
+      ctx.strokeStyle = 'rgba(245, 200, 49, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.roundRect(170, 335, 820, 462, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#F5C831';
+      ctx.textAlign = 'center';
+      ctx.fillText(SPEC.nextBadge || 'WATCH NEXT', 580, 520);
+      ctx.font = '900 36px "Playfair Display", Georgia, serif';
+      ctx.fillStyle = '#F5F0E4';
+      ctx.fillText(SPEC.nextTitle || 'NEXT DOCUMENTARY', 580, 578);
+      if (SPEC.nextSub) {
+        ctx.font = '600 22px "IBM Plex Mono", monospace';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(SPEC.nextSub, 580, 626);
+      }
+      ctx.restore();
+    }
+
+    // Right Subscribe Circle Safe Frame (cx=1425, cy=545, r=155)
+    const sP = easeOutCubic((t - 0.45) / 0.55);
+    if (sP > 0) {
+      ctx.save();
+      ctx.globalAlpha = sP;
+      ctx.strokeStyle = 'rgba(212, 166, 58, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.arc(1425, 545, 155, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '900 34px "Playfair Display", Georgia, serif';
+      ctx.fillStyle = '#F5F0E4';
+      ctx.textAlign = 'center';
+      ctx.fillText('REEL', 1425, 535);
+      ctx.fillStyle = '#F5C831';
+      ctx.fillText('ECONOMY', 1425, 578);
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#B8C4BE';
+      ctx.fillText(SPEC.subLabel || 'SUBSCRIBE FOR MORE', 1425, 765);
+      ctx.restore();
+    }
+
+    // Bottom subtle footer
+    const fP = easeOutCubic((t - 0.65) / 0.5);
+    if (fP > 0 && SPEC.footer) {
+      ctx.save();
+      ctx.globalAlpha = fP * 0.72;
+      ctx.font = '600 22px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'center';
+      ctx.fillText(SPEC.footer, W / 2, 945);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(darkGrain, 0, 0, W, H);
+    ctx.restore();
+    return;
+  }
+
+  // Legacy Ep 01 Ch 10 End Screen: "REMEMBER THE PLATEAU" -> Subscribe + Next Episode: March 1933 Bank Holiday
 
   // Beat 1 (0..4.5s): REMEMBER THE PLATEAU
   const p1Out = 1 - easeInOut((t - 4.0) / 0.45);

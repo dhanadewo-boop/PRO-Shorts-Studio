@@ -91,6 +91,7 @@ const UNIFORM_ENC = (fps) => [
   '-g', String(fps * 4),
   '-threads', SAFE_THREADS,
   '-pix_fmt', 'yuv420p',
+  '-color_range', 'tv',
 ];
 
 function buildOverlayFilterAndInputs(baseLabel, shot, overlaysDir, dur, fps, args) {
@@ -319,7 +320,8 @@ function main() {
         const e = Number(drop.end);
         const rDown = 0.35;
         const rUp = 0.45;
-        const dropLin = Math.pow(10, (Number(drop.db ?? -34) - baseDb) / 20);
+        const effDropDb = Math.max(baseDb - 8, Number(drop.db ?? (baseDb - 6)));
+        const dropLin = Math.pow(10, (effDropDb - baseDb) / 20);
         const minG = Math.max(0.08, Math.min(1, dropLin)).toFixed(4);
         const delta = (1 - Number(minG)).toFixed(4);
         const expr =
@@ -376,6 +378,7 @@ function main() {
     `alimiter=limit=0.95:attack=5:release=50[aout]`
   );
 
+  const tmpOut = path.join(path.dirname(opts.out), `.tmp-mux-${path.basename(opts.out)}-${process.pid}.mp4`);
   ffArgs.push(
     '-filter_complex', filterParts.join(';'),
     '-map', '0:v', '-map', '[aout]',
@@ -383,11 +386,16 @@ function main() {
     '-c:a', 'aac', '-b:a', '192k', '-ar', '44100',
     '-movflags', '+faststart',
     '-t', totalDur.toFixed(3),
-    opts.out
+    tmpOut
   );
 
   runFfmpeg(ffArgs, 'final-mux');
   fs.rmSync(tmpDir, { recursive: true, force: true });
+  // Atomic replace (prevents truncated/partial MP4 if Chrome or another player reads during remux)
+  if (fs.existsSync(opts.out)) {
+    try { fs.unlinkSync(opts.out); } catch { /* Windows fallback: rename over */ }
+  }
+  fs.renameSync(tmpOut, opts.out);
   const mb = (fs.statSync(opts.out).size / (1024 * 1024)).toFixed(2);
   console.log(`[Assemble] DONE! ${opts.out} (${mb} MB, ${totalDur.toFixed(2)}s)`);
 }
