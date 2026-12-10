@@ -254,10 +254,15 @@ function main() {
   if (opts.exportMetaOnly) return;
 
   let videoSource = tmpVid;
+  let useConcatInput = false;
   if (opts.videoIn && fs.existsSync(opts.videoIn)) {
     fs.rmSync(listPath, { force: true });
     videoSource = opts.videoIn;
     console.log(`[Stitch] Reusing existing video stream (-c:v copy, audio-only remux): ${path.basename(videoSource)}`);
+  } else if (opts.mode === 'youtube') {
+    useConcatInput = true;
+    videoSource = listPath;
+    console.log('[Stitch] Decoding concat segments directly for uniform YouTube-spec yuv420p(tv, bt709) encode...');
   } else {
     console.log('[Stitch] Concatenating 1080p video track (-c:v copy, zero re-encode)...');
     const vidRes = spawnSync(
@@ -294,7 +299,7 @@ function main() {
   });
 
   // 4. Build single FFmpeg Master Audio Pass (VO bus + Continuous Crossfaded BGM + Continuous Vinyl + Global SFX)
-  const ffArgs = ['-y', '-v', 'error', '-i', videoSource];
+  const ffArgs = ['-y', '-v', 'error', ...(useConcatInput ? ['-f', 'concat', '-safe', '0'] : []), '-i', videoSource];
   const filterParts = [];
   let inIdx = 1;
 
@@ -399,12 +404,19 @@ function main() {
   const fgPath = path.join(outDir, '.master-audio-filter.txt');
   fs.writeFileSync(fgPath, filterParts.join(';\n'), 'utf8');
 
+  const epPrefix = path.basename(opts.ep).match(/^(ep\d+)/i)?.[1]?.toLowerCase() || 'ep01';
   const outPath = opts.out || path.join(
     outDir,
-    opts.mode === 'youtube' ? `ep01-final-${opts.opening}-1080p-youtube.mp4` : `ep01-final-${opts.opening}-1080p.mp4`
+    opts.mode === 'youtube' ? `${epPrefix}-final-${opts.opening}-1080p-youtube.mp4` : `${epPrefix}-final-${opts.opening}-1080p.mp4`
   );
   const videoEncArgs = opts.mode === 'youtube'
-    ? ['-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.1', '-preset', 'veryfast', '-crf', '23', '-maxrate', '2400k', '-bufsize', '4800k', '-g', '120', '-threads', SAFE_THREADS, '-pix_fmt', 'yuv420p']
+    ? [
+        '-vf', 'scale=in_range=auto:out_range=tv,format=yuv420p',
+        '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.1',
+        '-preset', 'veryfast', '-crf', '23', '-maxrate', '2400k', '-bufsize', '4800k',
+        '-g', '120', '-threads', SAFE_THREADS,
+        '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      ]
     : ['-c:v', 'copy'];
 
   ffArgs.push(
@@ -420,6 +432,7 @@ function main() {
   console.log(`[Stitch] Mixing Continuous Master Audio (${entries.length} VO + ${acts.length} crossfaded BGM acts + ${sfxCount} global SFX)...`);
   const muxRes = spawnSync(FFMPEG, ffArgs, { encoding: 'utf8' });
   fs.rmSync(fgPath, { force: true });
+  if (useConcatInput) fs.rmSync(listPath, { force: true });
   if (videoSource === tmpVid) fs.rmSync(tmpVid, { force: true });
   if (muxRes.status !== 0) {
     throw new Error(`Master audio stitch failed:\n${(muxRes.stderr || '').slice(-1400)}`);
