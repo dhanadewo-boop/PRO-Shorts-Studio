@@ -625,7 +625,8 @@ export default function App() {
     const clamped = Math.max(0, Math.min(sec, duration || 60));
     setCurrentTime(clamped);
     const activeAudio = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
-    if (previewSource === 'edit' && activeAudio) {
+    const isLiveAudioPreview = previewSource === 'edit' || previewSource === 'scene';
+    if (isLiveAudioPreview && activeAudio) {
       seekAudioRef.current?.(clamped);
     }
   };
@@ -773,7 +774,7 @@ export default function App() {
   }
 
   const activeAudioPath = project?.useVideoAudio ? project?.videoPath : project?.audioPath;
-  const hasAudioMaster = Boolean(activeAudioPath && previewSource === 'edit');
+  const hasAudioMaster = Boolean(activeAudioPath && (previewSource === 'edit' || previewSource === 'scene'));
   const words = episodeState?.wordsData?.words || [];
   const hasFinalOutput = Boolean(
     (episodeState?.outputs || []).some((o) => /final/i.test(o.name))
@@ -1085,33 +1086,97 @@ export default function App() {
                     ))}
                   </select>
                   {project.scenePath && (
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <label className="flex items-center gap-1 bg-[#0a0f1a] border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-400 shrink-0">
-                        <span>Durasi</span>
-                        <input
-                          type="number"
-                          step="0.5"
-                          min="3"
-                          max="120"
-                          value={project.renderDuration ?? 23.0}
-                          onChange={(e) => {
-                            setProject({ ...project, renderDuration: Number(e.target.value) });
-                            setIsDirty(true);
-                          }}
-                          className="w-12 font-mono-num bg-transparent text-xs text-cyan-300 font-bold text-right focus:outline-none"
-                        />
-                        <span>s</span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => runJob('render-clean', { duration: project?.renderDuration })}
-                        disabled={Boolean(busyJob)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition disabled:opacity-50 cursor-pointer"
-                        title="Render HTML Scene ke Clean MP4 (disimpan di folder channel episode ini)"
-                      >
-                        <Cpu className="w-3.5 h-3.5" />
-                        {busyJob === 'render-clean' ? 'Merender...' : 'Render HTML'}
-                      </button>
+                    <div className="space-y-2 pt-0.5">
+                      {/* Guide Style (Banner Langkah) Visual Picker */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] text-slate-400">
+                          <span className="font-semibold text-slate-300">Guide Style (Banner Langkah)</span>
+                          <span className="text-cyan-300 font-semibold">
+                            {({
+                              '': 'Default Scene',
+                              'classic-navy': 'Classic Navy',
+                              'clean-white-accent': 'Clean White',
+                              'amber-bold-card': 'Amber Bold',
+                              'dark-slate-neon': 'Dark Neon',
+                              'word-ribbon-glass': 'Word Royal',
+                              'emerald-pro': 'Emerald Pro',
+                              'coral-studio': 'Coral Studio',
+                            }[project.bannerTheme || '']) || project.bannerTheme}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1">
+                          {[
+                            { id: '', label: 'Default Scene', bg: '#1e293b', border: '#475569', fg: '#cbd5e1', dot: '#38bdf8' },
+                            { id: 'classic-navy', label: 'Classic Navy', bg: '#0f172a', border: '#facc15', fg: '#ffffff', dot: '#fde047' },
+                            { id: 'clean-white-accent', label: 'Clean White', bg: '#ffffff', border: '#185abd', fg: '#0f172a', dot: '#185abd' },
+                            { id: 'amber-bold-card', label: 'Amber Bold', bg: '#fde047', border: '#0f172a', fg: '#0f172a', dot: '#0f172a' },
+                            { id: 'dark-slate-neon', label: 'Dark Neon', bg: '#0f172a', border: '#38bdf8', fg: '#f8fafc', dot: '#38bdf8' },
+                            { id: 'word-ribbon-glass', label: 'Word Royal', bg: '#185abd', border: '#93c5fd', fg: '#ffffff', dot: '#fef08a' },
+                            { id: 'emerald-pro', label: 'Emerald Pro', bg: '#107c41', border: '#86efac', fg: '#ffffff', dot: '#fef08a' },
+                            { id: 'coral-studio', label: 'Coral Studio', bg: '#ffffff', border: '#dc2626', fg: '#1e293b', dot: '#dc2626' },
+                          ].map((st) => {
+                            const active = (project.bannerTheme || '') === st.id;
+                            return (
+                              <button
+                                key={st.id || 'default'}
+                                type="button"
+                                onClick={() => {
+                                  setProject({ ...project, bannerTheme: st.id });
+                                  setIsDirty(true);
+                                  if (previewSource !== 'scene') setPreviewSource('scene');
+                                }}
+                                className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400 ring-1 ring-cyan-400/50'
+                                    : 'bg-[#0a0f1a] text-slate-300 border-slate-800 hover:border-slate-600'
+                                }`}
+                              >
+                                <span
+                                  className="w-4 h-3 rounded-sm shrink-0 flex items-center justify-center"
+                                  style={{ background: st.bg, border: `1.5px solid ${st.border}` }}
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: st.dot }} />
+                                </span>
+                                <span className="truncate">{st.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <label className="flex items-center gap-1 bg-[#0a0f1a] border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-400 shrink-0">
+                          <span>Durasi</span>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="3"
+                            max="120"
+                            value={project.renderDuration ?? 23.0}
+                            onChange={(e) => {
+                              setProject({ ...project, renderDuration: Number(e.target.value) });
+                              setIsDirty(true);
+                            }}
+                            className="w-12 font-mono-num bg-transparent text-xs text-cyan-300 font-bold text-right focus:outline-none"
+                          />
+                          <span>s</span>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runJob('render-clean', {
+                              duration: project?.renderDuration,
+                              bannerTheme: project?.bannerTheme || '',
+                            })
+                          }
+                          disabled={Boolean(busyJob)}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition disabled:opacity-50 cursor-pointer"
+                          title="Render HTML Scene ke Clean MP4 (disimpan di folder channel episode ini)"
+                        >
+                          <Cpu className="w-3.5 h-3.5" />
+                          {busyJob === 'render-clean' ? 'Merender...' : 'Render HTML'}
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1420,8 +1485,8 @@ export default function App() {
             isDailyPsych={isDailyPsych}
             currentTime={currentTime}
             duration={duration}
-            isPlaying={isPlaying && previewSource === 'edit'}
-            disabled={previewSource !== 'edit'}
+            isPlaying={isPlaying && (previewSource === 'edit' || previewSource === 'scene')}
+            disabled={previewSource !== 'edit' && previewSource !== 'scene'}
             masterVolume={previewMuted ? 0 : previewVolume}
             onReadyDuration={(d) => d && setDuration(d)}
             onTimeUpdate={(t) => setCurrentTime(t)}
@@ -1611,7 +1676,12 @@ export default function App() {
             onUploadClipForSlot={handleUploadClipForSlot}
             onUploadBroll={handleUploadBroll}
             onOpenFolder={handleOpenFolder}
-            onRenderClean={() => runJob('render-clean', { duration: project?.renderDuration })}
+            onRenderClean={() =>
+              runJob('render-clean', {
+                duration: project?.renderDuration,
+                bannerTheme: project?.bannerTheme || '',
+              })
+            }
             onRenderFinal={() => runRenderFinalPipeline()}
           />
         </aside>

@@ -773,6 +773,64 @@ export default function InspectorPanel({
             </p>
           ) : (
             <div className="space-y-1.5">
+              {/* Bulk Master Volume Control for ALL SFX cues at once */}
+              {(() => {
+                const avgVol =
+                  sfxCues.reduce((acc, c) => acc + Number(c.vol ?? 0.45), 0) / Math.max(1, sfxCues.length);
+                const scaleAllSfx = (delta) => {
+                  updateField(
+                    'sfxCues',
+                    sfxCues.map((c) => ({
+                      ...c,
+                      vol: Number(Math.max(0.05, Math.min(1, Number(c.vol ?? 0.45) + delta)).toFixed(2)),
+                    }))
+                  );
+                };
+                const setAllSfxVol = (targetVol) => {
+                  const v = Number(Math.max(0.05, Math.min(1, targetVol)).toFixed(2));
+                  updateField(
+                    'sfxCues',
+                    sfxCues.map((c) => ({ ...c, vol: v }))
+                  );
+                };
+                return (
+                  <div className="rounded-lg bg-[#0a0f1a] border border-violet-500/30 p-2 space-y-1.5">
+                    <div className="flex items-center justify-between gap-1 text-[10px]">
+                      <span className="font-bold text-violet-300">
+                        Semua SFX ({sfxCues.length}) • Avg {Math.round(avgVol * 100)}%
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => scaleAllSfx(-0.1)}
+                          className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 cursor-pointer"
+                          title="Turunkan semua SFX -10% (jaga rasio antar suara)"
+                        >
+                          -10%
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scaleAllSfx(0.1)}
+                          className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700 cursor-pointer"
+                          title="Naikkan semua SFX +10% (jaga rasio antar suara)"
+                        >
+                          +10%
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.05"
+                      max="1"
+                      step="0.05"
+                      value={Number(avgVol.toFixed(2))}
+                      onChange={(e) => setAllSfxVol(Number(e.target.value))}
+                      className="w-full accent-violet-400"
+                      title="Atur volume seluruh SFX sekaligus"
+                    />
+                  </div>
+                );
+              })()}
               {sfxCues.map((cue, idx) => {
                 const sfxMeta = availableSfx.find((s) => s.name === cue.name);
                 const shortName = String(cue.name || '').includes('/')

@@ -41,6 +41,7 @@ function parseArgs() {
     height: CONFIG.video.height || 1920,
     previewOnly: false,
     guides: false,
+    bannerTheme: '',
     previewTimes: [0.7, 2.4, 6.2, 8.9, 12.6, 16.4, 18.8, 22.0],
   };
   for (let i = 0; i < args.length; i++) {
@@ -55,6 +56,7 @@ function parseArgs() {
     else if (a === '--height') opts.height = Number(args[++i]);
     else if (a === '--preview') opts.previewOnly = true;
     else if (a === '--guides') opts.guides = true;
+    else if (a === '--banner-theme') opts.bannerTheme = String(args[++i] || '').trim();
     else if (a === '--preview-times') opts.previewTimes = args[++i].split(',').map(Number);
   }
   return opts;
@@ -296,7 +298,10 @@ async function main() {
     }`
   );
 
-  const { server, url } = await startStaticServer(opts.scene);
+  const { server, url: baseUrl } = await startStaticServer(opts.scene);
+  const url = opts.bannerTheme
+    ? `${baseUrl}?bannerTheme=${encodeURIComponent(opts.bannerTheme)}`
+    : baseUrl;
   const { chrome, wsUrl } = await launchChrome(opts.width, opts.height);
   const cdp = new CDPClient(wsUrl);
 

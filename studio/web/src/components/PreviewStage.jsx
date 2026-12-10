@@ -301,6 +301,34 @@ export default function PreviewStage({
     }
   }, [volume, muted, activeVideoSrc, previewSource]);
 
+  // Live 0ms Guide Style (Banner Theme) swap directly inside HTML Scene iframe — zero reload flicker!
+  const applyBannerThemeToIframe = (win, themeId) => {
+    if (!win?.document) return;
+    const box = win.document.getElementById('office-banner-box');
+    if (!box) return;
+    if (box.dataset.defaultBannerClasses === undefined) {
+      box.dataset.defaultBannerClasses = Array.from(box.classList)
+        .filter((c) => c.startsWith('banner-theme-'))
+        .join(' ');
+    }
+    Array.from(box.classList)
+      .filter((c) => c.startsWith('banner-theme-'))
+      .forEach((c) => box.classList.remove(c));
+    const tId = String(themeId || '').trim();
+    if (!tId) {
+      const def = (box.dataset.defaultBannerClasses || '').split(/\s+/).filter(Boolean);
+      def.forEach((c) => box.classList.add(c));
+    } else if (tId !== 'classic-navy') {
+      box.classList.add(`banner-theme-${tId}`);
+    }
+  };
+
+  useEffect(() => {
+    if (previewSource !== 'scene') return;
+    const win = iframeRef.current?.contentWindow;
+    if (win) applyBannerThemeToIframe(win, project?.bannerTheme);
+  }, [project?.bannerTheme, previewSource]);
+
   // Sync HTML Scene iframe renderFrame(t) for Solo Builder live scrub
   useEffect(() => {
     if (previewSource !== 'scene') return;
@@ -571,8 +599,11 @@ export default function PreviewStage({
                 className="border-0 pointer-events-none"
                 onLoad={() => {
                   const win = iframeRef.current?.contentWindow;
-                  if (win && typeof win.renderFrame === 'function') {
-                    win.renderFrame(currentTime);
+                  if (win) {
+                    applyBannerThemeToIframe(win, project?.bannerTheme);
+                    if (typeof win.renderFrame === 'function') {
+                      win.renderFrame(currentTime);
+                    }
                   }
                 }}
               />

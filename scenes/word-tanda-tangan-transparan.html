@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 51 — Foto Tanda Tangan Jadi Transparan Bening di Word (0% B-Roll v0.6.7)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    .wd-canvas {
+      background: #E2E8F0 !important;
+      padding: 20px 44px 120px !important;
+      overflow: hidden !important;
+    }
+
+    .wd-sheet {
+      width: 100%;
+      min-height: 1120px;
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      padding: 36px 52px 44px;
+      font-family: "Times New Roman", Georgia, serif;
+      color: #1E293B;
+      position: relative;
+    }
+
+    /* Picture Format Contextual Tab highlight */
+    .xl-tab-item.ctx-tab {
+      color: #185ABD;
+      font-weight: 800;
+      background: rgba(24, 90, 189, 0.10);
+      border-radius: 6px 6px 0 0;
+      padding: 4px 10px;
+      display: none;
+    }
+    .xl-tab-item.ctx-tab.visible {
+      display: flex;
+    }
+    .xl-tab-item.ctx-tab.active {
+      background: #185ABD;
+      color: #FFFFFF;
+    }
+
+    /* Ribbon active / lit button */
+    .wd-rib-btn-lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+      font-weight: 800 !important;
+    }
+
+    /* Letter content */
+    .doc-kop {
+      text-align: center;
+      border-bottom: 4px double #185ABD;
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+    }
+    .doc-kop h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0F2E6D;
+      letter-spacing: 0.6px;
+      margin: 0;
+    }
+    .doc-kop p {
+      font-family: var(--font-office);
+      font-size: 13.5px;
+      color: #475569;
+      margin: 4px 0 0;
+    }
+    .doc-title {
+      text-align: center;
+      font-size: 21px;
+      font-weight: 700;
+      text-decoration: underline;
+      margin-bottom: 4px;
+      color: #0F172A;
+    }
+    .doc-num {
+      text-align: center;
+      font-size: 16px;
+      color: #475569;
+      margin-bottom: 24px;
+    }
+    .doc-body {
+      font-size: 19px;
+      line-height: 1.55;
+      text-align: justify;
+      margin-bottom: 16px;
+      color: #1E293B;
+    }
+
+    /* Signature area (center-right inside Strict Safe Zone!) */
+    .sig-section {
+      margin-top: 34px;
+      margin-left: auto;
+      width: 390px;
+      text-align: center;
+      position: relative;
+      font-size: 19.5px;
+      line-height: 1.45;
+    }
+    .sig-date { color: #334155; }
+    .sig-role { font-weight: 700; color: #0F172A; margin-bottom: 10px; }
+
+    /* Name block that gets violently pushed down when photo is In Line with Text! */
+    #sig-name-block {
+      margin-top: 112px;
+      position: relative;
+      z-index: 4;
+      will-change: transform;
+    }
+    .sig-name {
+      font-weight: 700;
+      text-decoration: underline;
+      font-size: 21px;
+      color: #0F172A;
+    }
+    .sig-nik {
+      font-size: 16.5px;
+      color: #475569;
+    }
+    #sig-name-block.broken-text {
+      background: rgba(254, 226, 226, 0.72);
+      outline: 2.5px dashed #DC2626;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    /* Embedded Signature Photo Box (transforms: dull grey -> crisp white -> 100% transparent!) */
+    #sig-photo-wrap {
+      position: absolute;
+      left: 50%;
+      top: 66px;
+      width: 310px;
+      height: 126px;
+      transform: translateX(-50%);
+      z-index: 12;
+      background: linear-gradient(145deg, #CFCBC4 0%, #B7B2AA 55%, #A6A199 100%);
+      border: 1.5px solid #94A3B8;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #sig-photo-wrap.stage-white {
+      background: #FFFFFF !important;
+      border: 1.5px solid #CBD5E1 !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10) !important;
+    }
+    #sig-photo-wrap.stage-transparent {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* Word 8-dot Picture Selection Handles */
+    #sig-handles {
+      position: absolute;
+      inset: -5px;
+      border: 2px solid #185ABD;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ph-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #185ABD;
+    }
+    .ph-dot.tl { top: -6px; left: -6px; }
+    .ph-dot.tr { top: -6px; right: -6px; }
+    .ph-dot.bl { bottom: -6px; left: -6px; }
+    .ph-dot.br { bottom: -6px; right: -6px; }
+    .ph-dot.tc { top: -6px; left: 50%; transform: translateX(-50%); }
+    .ph-dot.bc { bottom: -6px; left: 50%; transform: translateX(-50%); }
+    .ph-dot.ml { top: 50%; left: -6px; transform: translateY(-50%); }
+    .ph-dot.mr { top: 50%; right: -6px; transform: translateY(-50%); }
+
+    /* Authentic Office Dropdown Popups inside #office-camera */
+    .wd-dropdown {
+      position: absolute;
+      z-index: 38;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.24);
+      font-family: var(--font-office);
+      padding: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wd-dd-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #64748B;
+      padding: 4px 10px 6px;
+      border-bottom: 1px solid #E2E8F0;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .wd-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1E293B;
+      white-space: nowrap;
+    }
+    .wd-dd-item.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 800;
+      outline: 2px solid #185ABD;
+    }
+    .wd-dd-sep {
+      height: 1px;
+      background: #E2E8F0;
+      margin: 4px 6px;
+    }
+
+    /* Authentic 5x5 Corrections Brightness/Contrast Grid */
+    .corr-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 48px);
+      gap: 5px;
+      padding: 4px;
+    }
+    .corr-cell {
+      width: 48px;
+      height: 36px;
+      border-radius: 4px;
+      border: 1.5px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .corr-cell.target-hi {
+      border: 3px solid #185ABD;
+      box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.28);
+      transform: scale(1.08);
+      z-index: 2;
+    }
+    .corr-tip {
+      margin-top: 6px;
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      color: #1E40AF;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* Color swatches mini grid inside Color Dropdown */
+    .color-row {
+      display: flex;
+      gap: 5px;
+      padding: 4px 8px 6px;
+    }
+    .color-sw {
+      width: 34px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Big Red X Stamp (cleanly positioned left of signature box, ZERO overlap!) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 235px;
+      top: 765px;
+      transform: translate(-50%, -50%) scale(0.6) rotate(-7deg);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.96);
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 16px 36px rgba(220, 38, 38, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 46px;
+      font-weight: 900;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 20px;
+      font-weight: 900;
+      padding: 6px 18px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.42);
+    }
+
+    /* Live Proof Green Stamp (fixed safe-zone pill cleanly above step banner — ZERO zoom drift!) */
+    #proof-badge {
+      position: absolute;
+      left: 490px;
+      top: 1088px;
+      transform: translateX(-50%);
+      z-index: 42;
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      border-radius: 20px;
+      padding: 13px 26px;
+      font-family: var(--font-office);
+      font-size: 23px;
+      font-weight: 900;
+      box-shadow: 0 16px 36px rgba(21, 128, 61, 0.38);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 0% B-Roll Full-Screen CTA Card (27.56 - 30.50s) */
+    #cta-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cta-card {
+      position: absolute;
+      left: 76px;
+      right: 150px; /* Strict Safe Zone x <= 930 */
+      top: 460px;
+      z-index: 65;
+      background: linear-gradient(160deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 5px solid #185ABD;
+      border-radius: 30px;
+      padding: 36px 32px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.48);
+      font-family: var(--font-office);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cta-top-pill {
+      display: inline-block;
+      background: #185ABD;
+      color: #FDE047;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .cta-title {
+      font-size: 37px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.18;
+      margin-bottom: 20px;
+    }
+    .cta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 26px;
+    }
+    .cta-item {
+      background: #FFFFFF;
+      border: 2px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cta-item span.num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #185ABD;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .cta-btn {
+      background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+      color: #0F172A;
+      border: 4px solid #0F172A;
+      border-radius: 20px;
+      padding: 18px 24px;
+      font-size: 34px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div id="proof-badge">✅ BENING 100% • TANPA APLIKASI LAIN!</div>
+  <div id="cta-backdrop" data-qa-ignore="1"></div>
+  <div id="cta-card">
+    <div class="cta-top-pill">📄 GRATIS FILE LATIHAN WORD (.DOCX)</div>
+    <div class="cta-title">Surat Resmi + Foto Tanda Tangan Mentah Siap Praktik!</div>
+    <div class="cta-list">
+      <div class="cta-item"><span class="num">1</span>Foto TTD kertas abu-abu mentah langsung di dalam file</div>
+      <div class="cta-item"><span class="num">2</span>Contoh hasil jadi 100% transparan bening</div>
+      <div class="cta-item"><span class="num">3</span>Panduan 3 langkah offline tanpa aplikasi lain</div>
+    </div>
+    <div class="cta-btn">💬 Komen "LATIHAN" 👇</div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV51() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 30.50;
+
+      // Crisp inline SVG handwritten cursive signature ("Nami")
+      const SIG_SVG = `
+        <svg viewBox="0 0 320 120" width="276" height="104" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 88 C36 52, 46 24, 54 20 C58 28, 62 66, 70 84 C82 64, 96 28, 106 18 C108 32, 102 68, 104 82 C116 74, 128 54, 142 54 C150 56, 146 78, 134 78 C126 76, 130 58, 148 56 C158 60, 162 76, 172 74 C180 62, 188 52, 194 56 C196 66, 194 74, 200 72 C208 60, 216 52, 222 56 C224 66, 224 74, 232 70 C240 60, 248 52, 254 56 C256 68, 258 74, 272 68 C286 62, 298 58, 308 56"
+                fill="none" stroke="#0F172A" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M46 102 C108 94, 204 88, 296 84"
+                fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="251" cy="39" r="3.4" fill="#0F172A" />
+        </svg>
+      `;
+
+      const pageHtml = `
+        <div class="wd-sheet" id="wd-sheet">
+          <div class="doc-kop">
+            <h1>PT. ONE PIECE INDONESIA</h1>
+            <p>Jl. Grand Line Raya No. 14, Surabaya • Divisi Keuangan &amp; Administrasi</p>
+          </div>
+          <div class="doc-title">SURAT TUGAS RESMI</div>
+          <div class="doc-num">Nomor: 051/ST-OP/XII/2026</div>
+          <p class="doc-body">
+            Yang bertanda tangan di bawah ini, Manajemen Operasional PT. ONE PIECE INDONESIA dengan ini menugaskan kepada tim administrasi untuk menyelesaikan verifikasi dokumen pengiriman akhir bulan sesuai jadwal yang telah ditetapkan.
+          </p>
+          <p class="doc-body">
+            Demikian surat tugas ini dibuat dengan sebenarnya agar dapat dilaksanakan dengan penuh tanggung jawab.
+          </p>
+
+          <div class="sig-section">
+            <div class="sig-date">Surabaya, 11 Desember 2026</div>
+            <div class="sig-role">Manajer Keuangan,</div>
+
+            <div id="sig-photo-wrap">
+              ${SIG_SVG}
+              <div id="sig-handles">
+                <span class="ph-dot tl"></span><span class="ph-dot tc"></span><span class="ph-dot tr"></span>
+                <span class="ph-dot ml"></span><span class="ph-dot mr"></span>
+                <span class="ph-dot bl"></span><span class="ph-dot bc"></span><span class="ph-dot br"></span>
+              </div>
+            </div>
+
+            <div id="sig-name-block">
+              <div class="sig-name">Nami, S.E., M.M.</div>
+              <div class="sig-nik">NIK. OP-2026-014</div>
+            </div>
+          </div>
+        </div>
+        <div id="hook-x-stamp">
+          <div class="x-circle">✕</div>
+          <div class="x-pill">KOTAK ABU-ABU &amp; BUBAR!</div>
+        </div>
+      `;
+
+      const stage = document.getElementById('stage');
+      window.OfficeWord.mountWord(stage, {
+        filename: 'Surat_Tugas_Resmi_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml,
+      });
+
+      const wdCanvas = stage.querySelector('.wd-canvas');
+      const wdPageOld = stage.querySelector('.wd-page');
+      if (wdCanvas && wdPageOld) wdCanvas.innerHTML = pageHtml;
+
+      // Prevent font name chip wrapping in Home Ribbon
+      const fontChips = stage.querySelectorAll('#wd-ribbon-home .xl-btn-chip');
+      if (fontChips[0]) {
+        fontChips[0].style.whiteSpace = 'nowrap';
+        fontChips[0].style.fontSize = '13.5px';
+      }
+
+      // Inject authentic Microsoft Word Contextual Tab "Picture Format" & its Ribbon!
+      const ribbonTabs = document.getElementById('wd-ribbon-tabs');
+      const tabPicFmt = document.createElement('div');
+      tabPicFmt.className = 'xl-tab-item ctx-tab';
+      tabPicFmt.id = 'wd-tab-picfmt';
+      tabPicFmt.textContent = 'Picture Format';
+      ribbonTabs.appendChild(tabPicFmt);
+
+      const ribHome = document.getElementById('wd-ribbon-home');
+      const ribPicFmt = document.createElement('div');
+      ribPicFmt.className = 'xl-ribbon-bar';
+      ribPicFmt.id = 'wd-ribbon-picfmt';
+      ribPicFmt.style.display = 'none';
+      ribPicFmt.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big" id="btn-corrections"><span style="font-size:24px">☀️</span><span>Corrections ▾</span></div>
+            <div class="xl-btn-big" id="btn-color"><span style="font-size:24px">🎨</span><span>Color ▾</span></div>
+            <div class="xl-btn-big"><span style="font-size:24px">✨</span><span>Artistic</span></div>
+          </div>
+          <div class="xl-rib-label">Adjust</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:6px;">
+            <div class="wd-style-chip"><span>🖼️</span><small>Shadow</small></div>
+            <div class="wd-style-chip"><span>⬜</span><small>Frame</small></div>
+          </div>
+          <div class="xl-rib-label">Picture Styles</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:24px">📐</span><span>Position ▾</span></div>
+            <div class="xl-btn-big" id="btn-wraptext"><span style="font-size:24px">🐕</span><span>Wrap Text ▾</span></div>
+            <div class="xl-btn-big"><span style="font-size:24px">✂️</span><span>Crop</span></div>
+          </div>
+          <div class="xl-rib-label">Arrange</div>
+        </div>
+      `;
+      ribHome.parentNode.insertBefore(ribPicFmt, ribHome.nextSibling);
+
+      // Build Authentic Dropdown Popups inside `#office-camera` (so camera zooms onto them cleanly!)
+      const elCam = document.getElementById('office-camera');
+
+      // 1) Wrap Text Dropdown (Authentic Microsoft Word list!)
+      const ddWrap = document.createElement('div');
+      ddWrap.className = 'wd-dropdown';
+      ddWrap.id = 'dd-wraptext';
+      ddWrap.style.left = '480px';
+      ddWrap.style.top = '232px';
+      ddWrap.style.width = '230px';
+      ddWrap.innerHTML = `
+        <div class="wd-dd-title">Wrap Text</div>
+        <div class="wd-dd-item"><span>📄</span> In Line with Text</div>
+        <div class="wd-dd-item"><span>🔲</span> Square</div>
+        <div class="wd-dd-item"><span>📐</span> Tight</div>
+        <div class="wd-dd-item"><span>⬆️</span> Top and Bottom</div>
+        <div class="wd-dd-sep"></div>
+        <div class="wd-dd-item"><span>⬇️</span> Behind Text</div>
+        <div class="wd-dd-item" id="dd-item-infront"><span>✅</span> In Front of Text</div>
+      `;
+      elCam.appendChild(ddWrap);
+
+      // 2) Corrections 5x5 Brightness/Contrast Gallery
+      const ddCorr = document.createElement('div');
+      ddCorr.className = 'wd-dropdown';
+      ddCorr.id = 'dd-corrections';
+      ddCorr.style.left = '28px';
+      ddCorr.style.top = '232px';
+      ddCorr.style.width = '288px';
+      const corrCellsHtml = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const lum = Math.min(255, Math.round(135 + c * 26 + r * 9));
+          const isTarget = r === 4 && c === 4;
+          const bg = isTarget ? '#FFFFFF' : `rgb(${lum},${lum - 2},${lum - 6})`;
+          corrCellsHtml.push(
+            `<div class="corr-cell${isTarget ? ' target-hi' : ''}" id="${isTarget ? 'corr-target-cell' : ''}" style="background:${bg}">
+              <svg viewBox="0 0 60 24" width="40" height="16"><path d="M6 18 C14 6, 22 4, 26 16 C32 8, 42 14, 54 10" fill="none" stroke="${isTarget ? '#0F172A' : '#334155'}" stroke-width="2.2" stroke-linecap="round"/></svg>
+            </div>`
+          );
+        }
+      }
+      ddCorr.innerHTML = `
+        <div class="wd-dd-title">Brightness / Contrast</div>
+        <div class="corr-grid">${corrCellsHtml.join('')}</div>
+        <div class="corr-tip">Pojok Kanan Bawah: Brightness +40% • Contrast +40%</div>
+      `;
+      elCam.appendChild(ddCorr);
+
+      // 3) Color Dropdown with "Set Transparent Color"
+      const ddColor = document.createElement('div');
+      ddColor.className = 'wd-dropdown';
+      ddColor.id = 'dd-color';
+      ddColor.style.left = '132px';
+      ddColor.style.top = '232px';
+      ddColor.style.width = '252px';
+      ddColor.innerHTML = `
+        <div class="wd-dd-title">Color Saturation &amp; Tone</div>
+        <div class="color-row">
+          <span class="color-sw" style="background:#E2E8F0"></span>
+          <span class="color-sw" style="background:#CBD5E1"></span>
+          <span class="color-sw" style="background:#DBEAFE"></span>
+          <span class="color-sw" style="background:#FEF3C7"></span>
+          <span class="color-sw" style="background:#DCFCE7"></span>
+        </div>
+        <div class="wd-dd-sep"></div>
+        <div class="wd-dd-item"><span>🎨</span> More Variations ▸</div>
+        <div class="wd-dd-item" id="dd-item-transparent"><span>🪄</span> Set Transparent Color</div>
+        <div class="wd-dd-item"><span>⚙️</span> Picture Color Options...</div>
+      `;
+      elCam.appendChild(ddColor);
+
+      const tabHome = stage.querySelector('.xl-tab-item[data-tab="Home"]');
+      const btnCorrections = document.getElementById('btn-corrections');
+      const btnColor = document.getElementById('btn-color');
+      const btnWrapText = document.getElementById('btn-wraptext');
+      const ddItemInFront = document.getElementById('dd-item-infront');
+      const corrTargetCell = document.getElementById('corr-target-cell');
+      const ddItemTransparent = document.getElementById('dd-item-transparent');
+      const sigPhotoWrap = document.getElementById('sig-photo-wrap');
+      const sigHandles = document.getElementById('sig-handles');
+      const sigNameBlock = document.getElementById('sig-name-block');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const proofBadge = document.getElementById('proof-badge');
+      const ctaBackdrop = document.getElementById('cta-backdrop');
+      const ctaCard = document.getElementById('cta-card');
+
+      // Temporarily show Picture Format ribbon & popups to measure exact centers at 1.0x!
+      tabPicFmt.classList.add('visible');
+      ribHome.style.display = 'none';
+      ribPicFmt.style.display = 'flex';
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+      const ptTabPicFmt = centerOf(tabPicFmt);
+      const ptBtnWrap = centerOf(btnWrapText);
+      const ptBtnCorr = centerOf(btnCorrections);
+      const ptBtnColor = centerOf(btnColor);
+      const ptItemInFront = centerOf(ddItemInFront);
+      const ptCorrTarget = centerOf(corrTargetCell);
+      const ptItemTransp = centerOf(ddItemTransparent);
+      const ptSigBox = centerOf(sigPhotoWrap);
+      // Restore initial state
+      tabPicFmt.classList.remove('visible');
+      ribPicFmt.style.display = 'none';
+      ribHome.style.display = 'flex';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      const PEAKS = {
+        'office-kit/card-pop_1': 0.038,
+        'office-kit/card-pop_2': 0.035,
+        'office-kit/error-slam_1': 0.013,
+        'office-kit/mouse-click_1': 0.013,
+        'office-kit/mouse-click_2': 0.021,
+        'office-kit/mouse-click_3': 0.014,
+        'office-kit/menu-open_1': 0.038,
+        'office-kit/menu-open_2': 0.039,
+        'office-kit/success-chime': 0.041,
+        'office-kit/broll-whoosh_1': 0.041,
+      };
+      function sfxAt(targetSec, name, vol = 0.22) {
+        const off = PEAKS[name] || 0.02;
+        dir.addSfx(Math.max(0, Number((targetSec - off).toFixed(3))), name, vol);
+      }
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 30.20s, DURATION = 30.50s)
+      // =========================================================================
+
+      // 0.00 - 5.95s: ANTI-DROP HOOK (ACTION + SFX AT 0.15s!)
+      // "Masukkan foto tanda tangan ke Word (0.00-1.50), malah muncul kotak abu-abu dan teksnya bubar? (1.90-4.27) Nggak perlu aplikasi tambahan! (4.27-5.78)"
+      dir.addCameraFocus(0.00, 560, 820, 1.12, 520, 740);
+      dir.addCameraFocus(5.85, 560, 820, 1.12, 520, 740);
+      sfxAt(0.18, 'office-kit/card-pop_1', 0.22);
+      sfxAt(1.92, 'office-kit/error-slam_1', 0.26);
+
+      // 6.25 - 13.75s: STEP 1 — "Klik gambarnya (6.30-6.92), buka tab Picture Format (7.38-8.60), pilih Wrap Text (8.96-9.98), lalu In Front of Text (10.30-11.76). Teksnya langsung balik rapi! (11.76-13.66)"
+      dir.addClickZoomHold(6.48, ptSigBox.cx, ptSigBox.cy, {
+        scale: 1.32, hold: 0.45, targetX: 520, targetY: 740,
+        fromX: ptSigBox.cx + 75, fromY: ptSigBox.cy + 65, moveDur: 0.24,
+        vol: 0, ringDur: 0.60,
+      });
+      sfxAt(6.48, 'office-kit/mouse-click_1', 0.22);
+
+      dir.addClickZoomHold(7.85, ptTabPicFmt.cx, ptTabPicFmt.cy, {
+        scale: 1.85, hold: 0.55, targetX: 500, targetY: 500,
+        fromX: ptTabPicFmt.cx - 80, fromY: ptTabPicFmt.cy + 80, moveDur: 0.26,
+        vol: 0, ringDur: 0.65,
+      });
+      sfxAt(7.85, 'office-kit/mouse-click_2', 0.22);
+
+      dir.addClickZoomHold(9.32, ptBtnWrap.cx, ptBtnWrap.cy, {
+        scale: 1.90, hold: 0.45, targetX: 500, targetY: 540,
+        fromX: ptTabPicFmt.cx, fromY: ptTabPicFmt.cy, moveDur: 0.24,
+        vol: 0, ringDur: 0.62,
+      });
+      sfxAt(9.32, 'office-kit/menu-open_1', 0.22);
+
+      // Move cleanly into dropdown -> click "In Front of Text" at 10.95s!
+      dir.addCursorMove(9.95, 10.42, ptBtnWrap.cx, ptBtnWrap.cy, ptItemInFront.cx, ptItemInFront.cy);
+      dir.addCameraFocus(10.10, ptItemInFront.cx, ptItemInFront.cy, 1.90, 490, 740);
+      dir.addCameraFocus(11.65, ptItemInFront.cx, ptItemInFront.cy, 1.90, 490, 740);
+      dir.addClick(10.95, ptItemInFront.cx, ptItemInFront.cy, { sfx: '', vol: 0, dur: 0.72 });
+      sfxAt(10.95, 'office-kit/mouse-click_3', 0.24);
+
+      // Show text snapping cleanly back! (11.78 - 13.75s)
+      dir.addCameraFocus(11.95, 560, 820, 1.18, 520, 740);
+      dir.addCameraFocus(13.70, 560, 820, 1.18, 520, 740);
+      sfxAt(12.05, 'office-kit/card-pop_2', 0.22);
+
+      // 14.05 - 19.10s: STEP 2 — "Lanjut klik Corrections (14.08-15.10), pilih yang paling terang di pojok kanan bawah (15.62-17.62) biar abu-abunya jadi putih (17.62-19.00)."
+      dir.addClickZoomHold(14.65, ptBtnCorr.cx, ptBtnCorr.cy, {
+        scale: 1.90, hold: 0.50, targetX: 380, targetY: 500,
+        fromX: ptBtnCorr.cx + 90, fromY: ptBtnCorr.cy + 90, moveDur: 0.28,
+        vol: 0, ringDur: 0.65,
+      });
+      sfxAt(14.65, 'office-kit/menu-open_2', 0.22);
+
+      dir.addCursorMove(15.55, 16.25, ptBtnCorr.cx, ptBtnCorr.cy, ptCorrTarget.cx, ptCorrTarget.cy);
+      dir.addCameraFocus(15.75, ptCorrTarget.cx - 50, ptCorrTarget.cy - 20, 1.88, 490, 700);
+      dir.addCameraFocus(17.55, ptCorrTarget.cx - 50, ptCorrTarget.cy - 20, 1.88, 490, 700);
+      dir.addClick(16.95, ptCorrTarget.cx, ptCorrTarget.cy, { sfx: '', vol: 0, dur: 0.72 });
+      sfxAt(16.95, 'office-kit/mouse-click_1', 0.24);
+
+      // Reveal grey box turning pure crisp white! (17.65 - 19.15s)
+      dir.addCameraFocus(17.80, 580, 820, 1.24, 520, 740);
+      dir.addCameraFocus(19.10, 580, 820, 1.24, 520, 740);
+      sfxAt(17.95, 'office-kit/card-pop_1', 0.22);
+
+      // 19.35 - 24.85s: STEP 3 — "Terakhir klik Color (19.40-20.42), Set Transparent Color (20.80-21.90), lalu klik bagian putihnya (22.28-23.56). Langsung bening! (23.92-24.70)"
+      dir.addClickZoomHold(19.95, ptBtnColor.cx, ptBtnColor.cy, {
+        scale: 1.90, hold: 0.45, targetX: 420, targetY: 500,
+        fromX: ptBtnColor.cx + 80, fromY: ptBtnColor.cy + 80, moveDur: 0.24,
+        vol: 0, ringDur: 0.62,
+      });
+      sfxAt(19.95, 'office-kit/menu-open_1', 0.22);
+
+      dir.addCursorMove(20.55, 20.92, ptBtnColor.cx, ptBtnColor.cy, ptItemTransp.cx, ptItemTransp.cy);
+      dir.addCameraFocus(20.65, ptItemTransp.cx, ptItemTransp.cy, 1.92, 480, 710);
+      dir.addCameraFocus(21.95, ptItemTransp.cx, ptItemTransp.cy, 1.92, 480, 710);
+      dir.addClick(21.25, ptItemTransp.cx, ptItemTransp.cy, { sfx: '', vol: 0, dur: 0.68 });
+      sfxAt(21.25, 'office-kit/mouse-click_2', 0.24);
+
+      // Drop down to signature white area & click at 23.10s -> 100% TRANSPARENT!
+      dir.addCameraFocus(22.30, ptSigBox.cx, ptSigBox.cy + 20, 1.42, 520, 740);
+      dir.addCameraFocus(24.75, ptSigBox.cx, ptSigBox.cy + 20, 1.42, 520, 740);
+      dir.addCursorMove(22.20, 22.85, ptSigBox.cx + 95, ptSigBox.cy - 65, ptSigBox.cx - 88, ptSigBox.cy - 12);
+      dir.addClick(23.10, ptSigBox.cx - 88, ptSigBox.cy - 12, { sfx: '', vol: 0, dur: 0.72 });
+      sfxAt(23.10, 'office-kit/mouse-click_3', 0.24);
+      sfxAt(23.45, 'office-kit/success-chime', 0.26);
+
+      // 25.00 - 27.55s: LIVE PROOF — "Geser menimpa nama pun tetap rapi dan menyatu! (25.16-27.56)"
+      dir.addCameraFocus(25.10, ptSigBox.cx, ptSigBox.cy + 45, 1.32, 520, 760);
+      dir.addCameraFocus(27.50, ptSigBox.cx, ptSigBox.cy + 45, 1.32, 520, 760);
+      dir.addCursorMove(25.15, 26.25, ptSigBox.cx, ptSigBox.cy, ptSigBox.cx, ptSigBox.cy + 34);
+      sfxAt(25.30, 'office-kit/broll-whoosh_1', 0.20);
+      sfxAt(26.35, 'office-kit/card-pop_2', 0.24);
+
+      // 27.56 - 30.50s: 0% B-ROLL FULL-SCREEN CTA CARD! ("Mau file latihannya? Komen LATIHAN, ya!")
+      dir.addCameraReset(27.60);
+      dir.addCameraReset(DURATION);
+      sfxAt(27.58, 'office-kit/broll-whoosh_1', 0.22);
+      sfxAt(27.85, 'office-kit/card-pop_1', 0.24);
+
+      // Safe-Zone Instruction Step Banners (100% Mute-Proof & Bahasa Indonesia Sehari-Hari!)
+      dir.addBanner(0.05, 5.95, 'Foto TTD masuk Word → <span class="hl">KOTAK ABU-ABU &amp; BUBAR!</span> ❌');
+      dir.addBanner(6.00, 11.75, '1. <span class="hl">Picture Format</span> → <span class="hl">Wrap Text</span> → <span class="hl">In Front of Text</span>');
+      dir.addBanner(11.80, 13.95, 'Teks nama langsung <span class="hl">BALIK RAPI!</span> ✅');
+      dir.addBanner(14.00, 19.25, '2. <span class="hl">Corrections</span> → pilih <span class="hl">pojok kanan bawah</span> (+40%)');
+      dir.addBanner(19.30, 23.40, '3. <span class="hl">Color</span> → <span class="hl">Set Transparent Color</span> → klik putihnya');
+      dir.addBanner(23.45, 25.05, 'Kotak putih lenyap — <span class="hl">LANGSUNG BENING!</span> ✨');
+      dir.addBanner(25.10, 27.50, 'Geser menimpa nama → <span class="hl">TETAP RAPI &amp; MENYATU!</span> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 6.10 || (t >= 11.85 && t < 14.20) || (t >= 17.65 && t < 19.55) || t >= 26.85)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // 1. Hook micro-shake on red X slam (1.92 - 2.42s)
+        if (t >= 1.92 && t <= 2.42) {
+          const decay = 1 - E.prog(t, 1.92, 2.42);
+          const sx = Math.sin(t * 72) * 13 * decay;
+          const sy = Math.cos(t * 58) * 8 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // 2. Signature photo entrance (0.15 -> 0.70s) & Live Proof drag over name (25.15 -> 26.25s)
+        const enterP = E.easeOutBack(E.prog(t, 0.14, 0.65));
+        const dragOverP = E.easeInOutCubic(E.prog(t, 25.15, 26.25));
+        const sigY = E.lerp(-40, 0, Math.min(1, enterP)) + E.lerp(0, 34, dragOverP);
+        sigPhotoWrap.style.opacity = E.prog(t, 0.12, 0.35).toFixed(3);
+        sigPhotoWrap.style.transform = `translateX(-50%) translateY(${sigY.toFixed(1)}px) scale(${E.lerp(0.86, 1.0, Math.min(1, enterP)).toFixed(3)})`;
+
+        // 3. Name text gets pushed down & scrambled during Hook (0.50 -> 11.75s), snaps cleanly back after In Front of Text!
+        let textOffsetX = 0, textOffsetY = 0, textRot = 0;
+        if (t < 11.75) {
+          const pushP = E.easeOutCubic(E.prog(t, 0.55, 1.85));
+          textOffsetY = E.lerp(0, 72, pushP);
+          textOffsetX = E.lerp(0, 42, pushP);
+          textRot = E.lerp(0, -2.6, pushP);
+        } else if (t < 12.25) {
+          const fixP = E.easeOutCubic(E.prog(t, 11.75, 12.25));
+          textOffsetY = E.lerp(72, 0, fixP);
+          textOffsetX = E.lerp(42, 0, fixP);
+          textRot = E.lerp(-2.6, 0, fixP);
+        }
+        sigNameBlock.style.transform = `translate(${textOffsetX.toFixed(1)}px, ${textOffsetY.toFixed(1)}px) rotate(${textRot.toFixed(2)}deg)`;
+        sigNameBlock.classList.toggle('broken-text', t >= 1.55 && t < 11.75);
+
+        // Hook Red X Stamp (1.92 - 5.85s)
+        if (t >= 1.92 && t <= 5.85) {
+          const pX = E.easeOutBack(E.prog(t, 1.92, 2.20));
+          const fadeOut = 1 - E.prog(t, 5.50, 5.85);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${E.lerp(1.45, 1.0, Math.min(1, pX)).toFixed(3)}) rotate(-6deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // 4. Image selection handles & Picture Format contextual tab (visible from 6.48s until 26.60s)
+        const selected = t >= 6.48 && t < 26.60;
+        sigHandles.style.opacity = selected ? '1' : '0';
+        tabPicFmt.classList.toggle('visible', selected);
+        const onPicFmtTab = t >= 7.85 && t < 26.60;
+        tabPicFmt.classList.toggle('active', onPicFmtTab);
+        if (tabHome) tabHome.classList.toggle('active', !onPicFmtTab);
+        ribHome.style.display = onPicFmtTab ? 'none' : 'flex';
+        ribPicFmt.style.display = onPicFmtTab ? 'flex' : 'none';
+
+        // Ribbon button highlights
+        btnWrapText.classList.toggle('wd-rib-btn-lit', t >= 9.25 && t < 11.35);
+        btnCorrections.classList.toggle('wd-rib-btn-lit', t >= 14.55 && t < 17.35);
+        btnColor.classList.toggle('wd-rib-btn-lit', t >= 19.85 && t < 21.65);
+
+        // 5. Three Authentic Dropdown Popups
+        const showWrap = t >= 9.32 && t <= 11.25;
+        ddWrap.style.opacity = showWrap ? '1' : '0';
+        ddItemInFront.classList.toggle('active', t >= 10.35 && showWrap);
+
+        const showCorr = t >= 14.65 && t <= 17.30;
+        ddCorr.style.opacity = showCorr ? '1' : '0';
+
+        const showColor = t >= 19.95 && t <= 21.60;
+        ddColor.style.opacity = showColor ? '1' : '0';
+        ddItemTransparent.classList.toggle('active', t >= 20.80 && showColor);
+
+        // 6. Signature Visual Stages:
+        //    0.00 - 17.05s: Dull grey box
+        //   17.05 - 23.15s: Crisp pure white box (after Corrections +40%!)
+        //   23.15 - 30.50s: 100% Transparent crystal clear (after Set Transparent Color!)
+        sigPhotoWrap.classList.toggle('stage-white', t >= 17.05 && t < 23.15);
+        sigPhotoWrap.classList.toggle('stage-transparent', t >= 23.15);
+
+        // 7. Live Proof Green Badge (25.60 - 27.55s)
+        if (t >= 25.60 && t < 27.55) {
+          const bIn = E.easeOutBack(E.prog(t, 25.60, 25.92));
+          const bOut = 1 - E.prog(t, 27.25, 27.55);
+          proofBadge.style.opacity = Math.max(0, Math.min(1, bIn * bOut)).toFixed(3);
+        } else {
+          proofBadge.style.opacity = '0';
+        }
+
+        // 8. 0% B-Roll Full-Screen CTA Card (27.56 - 30.50s)
+        if (t >= 27.56) {
+          const cIn = E.easeOutCubic(E.prog(t, 27.56, 27.88));
+          ctaBackdrop.style.opacity = cIn.toFixed(3);
+          ctaCard.style.opacity = cIn.toFixed(3);
+          ctaCard.style.transform = `translateY(${E.lerp(28, 0, cIn).toFixed(1)}px) scale(${E.lerp(0.95, 1.0, cIn).toFixed(3)})`;
+        } else {
+          ctaBackdrop.style.opacity = '0';
+          ctaCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

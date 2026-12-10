@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 50 — Hapus Halaman Kosong Membandel di Word (0% B-Roll v0.6.7)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Workspace overrides for crisp 2-page Word vertical scroll view */
+    .wd-canvas {
+      background: #E2E8F0 !important;
+      padding: 20px 44px 120px !important;
+      overflow: hidden !important;
+    }
+
+    #pages-track {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    /* Authentic A4 Sheet Page 1 & Page 2 */
+    .wd-sheet {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      padding: 28px 42px 20px;
+      font-family: "Times New Roman", Georgia, serif;
+      color: #1E293B;
+      position: relative;
+    }
+
+    #page-1 {
+      min-height: 675px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #page-2 {
+      min-height: 520px;
+      padding: 36px 42px;
+      transform-origin: top center;
+      overflow: hidden;
+      transition: background 0.12s;
+    }
+    #page-2.fail-flash {
+      background: #FEF2F2;
+      outline: 4px dashed #DC2626;
+    }
+
+    /* Ribbon active & highlighted states */
+    .wd-rib-btn-lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+      font-weight: 900 !important;
+    }
+    #wd-font-size {
+      width: 56px;
+      justify-content: space-between;
+      font-weight: 700;
+      position: relative;
+    }
+    #wd-font-size.editing {
+      background: #FFFFFF !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #0F172A !important;
+    }
+    #wd-font-size-val.sel-blue {
+      background: #2563EB;
+      color: #FFFFFF;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+
+    /* Page 1: Official Berita Acara & Full-Height Table */
+    .doc-kop {
+      text-align: center;
+      border-bottom: 3.5px double #185ABD;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .doc-kop h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0F2E6D;
+      letter-spacing: 0.5px;
+      margin: 0;
+    }
+    .doc-kop p {
+      font-family: var(--font-office);
+      font-size: 13px;
+      color: #475569;
+      margin: 3px 0 0;
+    }
+    .doc-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      color: #0F172A;
+    }
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-office);
+      font-size: 15.5px;
+      position: relative;
+    }
+    .inv-table th {
+      background: #185ABD;
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 9px 10px;
+      border: 1.5px solid #1E40AF;
+      text-align: left;
+    }
+    .inv-table td {
+      padding: 8.5px 10px;
+      border: 1.5px solid #CBD5E1;
+      color: #1E293B;
+    }
+    .inv-table tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+    .inv-table.highlight-bottom {
+      outline: 4px solid #F59E0B;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Hidden pilcrow markers shown when ¶ is ON */
+    .p-mark {
+      font-family: var(--font-office);
+      color: #2563EB;
+      font-weight: 700;
+      margin-left: 5px;
+      opacity: 0;
+      font-size: 15px;
+    }
+    .show-pilcrow .p-mark {
+      opacity: 0.72;
+    }
+
+    /* Page separator badge */
+    .page-badge {
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      font-family: var(--font-office);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1.5px solid #CBD5E1;
+    }
+    .page-badge.blank-warn {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+
+    /* Stubborn Page 2 Caret & Culprit Pilcrow */
+    .p2-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      position: relative;
+    }
+    #p2-caret {
+      width: 3px;
+      height: 30px;
+      background: #0F172A;
+      display: inline-block;
+    }
+    #p2-pilcrow {
+      font-family: var(--font-office);
+      font-size: 36px;
+      font-weight: 900;
+      color: #DC2626;
+      padding: 2px 10px;
+      border-radius: 6px;
+      opacity: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.1s;
+    }
+    #p2-pilcrow.selected {
+      background: #2563EB !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Culprit arrow pill next to Page 2 ¶ */
+    #culprit-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 20px;
+      font-weight: 900;
+      padding: 7px 18px;
+      border-radius: 999px;
+      margin-left: 14px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+      opacity: 0;
+    }
+
+    /* Reason callout pill between Table bottom & Page 2 */
+    #table-reason-pill {
+      position: absolute;
+      left: 50%;
+      bottom: -22px;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: #FEF3C7;
+      border: 3px solid #D97706;
+      color: #92400E;
+      font-family: var(--font-office);
+      font-size: 19px;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.28);
+      opacity: 0;
+    }
+
+    /* Empty page ghost watermark */
+    .p2-ghost {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-office);
+      font-size: 40px;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.28);
+      letter-spacing: 3px;
+      pointer-events: none;
+    }
+
+    /* 3D Keycap Overlay (← Hapus & ↵ Enter — 100% Bahasa Indonesia!) */
+    .keycap-box {
+      position: absolute;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .keycap-3d {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      border: 3.5px solid #334155;
+      border-bottom-width: 10px;
+      border-radius: 18px;
+      padding: 16px 32px;
+      font-family: var(--font-office);
+      font-size: 32px;
+      font-weight: 900;
+      color: #0F172A;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .keycap-3d.pressed {
+      transform: translateY(6px) scale(0.96);
+      border-bottom-width: 4px;
+      background: linear-gradient(180deg, #FEE2E2 0%, #FECACA 100%);
+      border-color: #DC2626;
+      color: #991B1B;
+    }
+    .keycap-3d.enter-key.pressed {
+      background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%);
+      border-color: #15803D;
+      color: #14532D;
+    }
+    .keycap-sub {
+      background: rgba(15, 23, 42, 0.88);
+      color: #FDE047;
+      font-family: var(--font-office);
+      font-size: 18px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    /* Big Red X Stamp on Hook Failure (cleanly in upper Page 2, ZERO overlap with bottom step banner!) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 34%;
+      top: 28%;
+      transform: translate(-50%, -50%) scale(0.6) rotate(-7deg);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.96);
+      border: 5px solid #FFFFFF;
+      box-shadow: 0 16px 36px rgba(220, 38, 38, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 46px;
+      font-weight: 900;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 21px;
+      font-weight: 900;
+      padding: 6px 20px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.42);
+    }
+
+    /* Live Proof Green Stamp (sits cleanly between Page 1 bottom & step banner — ZERO overlap!) */
+    #proof-badge {
+      position: absolute;
+      left: 50%;
+      top: 805px;
+      transform: translateX(-50%);
+      z-index: 42;
+      background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      border-radius: 20px;
+      padding: 14px 28px;
+      font-family: var(--font-office);
+      font-size: 25px;
+      font-weight: 900;
+      box-shadow: 0 16px 36px rgba(21, 128, 61, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    /* Status bar page counter highlight */
+    #wd-status-pages {
+      transition: all 0.15s;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+    #wd-status-pages.ok-flash {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    /* Phase C: 0% B-Roll Full-Screen CTA Card Overlay (27.56 - 30.50s) */
+    #cta-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cta-card {
+      position: absolute;
+      left: 76px;
+      right: 150px; /* Strict Safe Zone x <= 930! */
+      top: 470px;
+      z-index: 65;
+      background: linear-gradient(160deg, #FFFFFF 0%, #EFF6FF 100%);
+      border: 5px solid #185ABD;
+      border-radius: 30px;
+      padding: 36px 32px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.48);
+      font-family: var(--font-office);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cta-top-pill {
+      display: inline-block;
+      background: #185ABD;
+      color: #FDE047;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 8px 22px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      margin-bottom: 18px;
+    }
+    .cta-title {
+      font-size: 38px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.18;
+      margin-bottom: 20px;
+    }
+    .cta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 26px;
+    }
+    .cta-item {
+      background: #FFFFFF;
+      border: 2px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cta-item span.num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #185ABD;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .cta-btn {
+      background: linear-gradient(135deg, #FACC15 0%, #F59E0B 100%);
+      color: #0F172A;
+      border: 4px solid #0F172A;
+      border-radius: 20px;
+      padding: 18px 24px;
+      font-size: 34px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <!-- Safe-Zone Fixed Overlays (Outside #office-camera zoom!) -->
+  <div id="cta-backdrop" data-qa-ignore="1"></div>
+  <div id="cta-card">
+    <div class="cta-top-pill">📄 GRATIS FILE LATIHAN WORD (.DOCX)</div>
+    <div class="cta-title">3 Kasus Halaman Kosong Membandel Siap Praktik!</div>
+    <div class="cta-list">
+      <div class="cta-item"><span class="num">1</span>Halaman kosong akibat Enter berlebih</div>
+      <div class="cta-item"><span class="num">2</span>Halaman kosong akibat Page Break</div>
+      <div class="cta-item"><span class="num">3</span>Bawah Tabel Membandel (Trik Font 1 pt)</div>
+    </div>
+    <div class="cta-btn">💬 Komen "LATIHAN" 👇</div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV50() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 30.50;
+
+      // Build authentic 2-page Word document (Page 1 full table + Stubborn Blank Page 2!)
+      const pageHtml = `
+        <div id="pages-track">
+          <div class="wd-sheet" id="page-1">
+            <span class="page-badge">Halaman 1</span>
+            <div class="doc-kop">
+              <h1>PT. ONE PIECE INDONESIA<span class="p-mark">¶</span></h1>
+              <p>Jl. Grand Line Raya No. 14, Surabaya • Divisi Umum &amp; Administrasi<span class="p-mark">¶</span></p>
+            </div>
+            <div class="doc-title">BERITA ACARA SERAH TERIMA INVENTARIS<span class="p-mark">¶</span></div>
+            <table class="inv-table" id="inv-table">
+              <thead>
+                <tr>
+                  <th style="width:8%">No</th>
+                  <th style="width:48%">Nama Barang Inventaris</th>
+                  <th style="width:24%">Kode Aset</th>
+                  <th style="width:20%">Kondisi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>Komputer Kerja Desktop Admin</td><td>OP-PC-001</td><td>Baik</td></tr>
+                <tr><td>2</td><td>Monitor IPS 24 Inch Kantor</td><td>OP-MN-002</td><td>Baik</td></tr>
+                <tr><td>3</td><td>Printer LaserJet Dokumen</td><td>OP-PR-003</td><td>Baik</td></tr>
+                <tr><td>4</td><td>Scanner Arsip Surat Jalan</td><td>OP-SC-004</td><td>Baik</td></tr>
+                <tr><td>5</td><td>Meja Kerja Operasional</td><td>OP-MJ-005</td><td>Baik</td></tr>
+                <tr><td>6</td><td>Kursi Ergonomis Staf Admin</td><td>OP-KR-006</td><td>Baik</td></tr>
+                <tr><td>7</td><td>Lemari Arsip Besi 4 Laci</td><td>OP-LM-007</td><td>Baik</td></tr>
+                <tr><td>8</td><td>UPS Cadangan Listrik 1200VA</td><td>OP-UP-008</td><td>Baik</td></tr>
+                <tr><td>9</td><td>Router WiFi Kantor Utama</td><td>OP-RT-009</td><td>Baik</td></tr>
+                <tr><td>10</td><td>Stempel &amp; Bantalan Resmi</td><td>OP-ST-010</td><td>Baik</td></tr>
+              </tbody>
+            </table>
+            <div id="table-reason-pill">⚠️ Tabel penuh sampai bawah → Word wajib taruh 1 ¶ di halaman 2</div>
+          </div>
+
+          <div class="wd-sheet" id="page-2">
+            <span class="page-badge blank-warn">Halaman 2 • KOSONG</span>
+            <div class="p2-ghost">HALAMAN KOSONG</div>
+            <div class="p2-line">
+              <span id="p2-caret"></span>
+              <span id="p2-pilcrow">¶</span>
+              <span id="culprit-tag">← BIANG KEROKNYA!</span>
+            </div>
+            <div id="hook-x-stamp">
+              <div class="x-circle">✕</div>
+              <div class="x-pill">NGGAK BISA DIHAPUS!</div>
+            </div>
+            <div class="keycap-box" id="key-hapus-box" style="right: 54px; top: 52px;">
+              <div class="keycap-3d" id="key-hapus">⌫ <span>Hapus</span></div>
+              <div class="keycap-sub">Ditekan berkali-kali...</div>
+            </div>
+          </div>
+        </div>
+        <div class="keycap-box" id="key-enter-box" style="left: 50%; top: 590px; transform: translateX(-50%);">
+          <div class="keycap-3d enter-key" id="key-enter">↵ <span>Enter</span></div>
+          <div class="keycap-sub">Ubah ukuran ke 1 → Enter!</div>
+        </div>
+        <div id="proof-badge">✅ BERSIH 1 HALAMAN • SIAP PRINT / PDF!</div>
+      `;
+
+      const stage = document.getElementById('stage');
+      window.OfficeWord.mountWord(stage, {
+        filename: 'Berita_Acara_Inventaris_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml,
+      });
+
+      // Replace default single `.wd-page` wrapper with our 2-sheet canvas directly
+      const wdCanvas = stage.querySelector('.wd-canvas');
+      const wdPageOld = stage.querySelector('.wd-page');
+      if (wdCanvas && wdPageOld) {
+        wdCanvas.innerHTML = pageHtml;
+      }
+
+      // Wire Font Name & Font Size chips cleanly (prevent Times New Roman wrapping)
+      const fontChips = stage.querySelectorAll('#wd-ribbon-home .xl-btn-chip');
+      if (fontChips[0]) {
+        fontChips[0].style.whiteSpace = 'nowrap';
+        fontChips[0].style.fontSize = '13.5px';
+      }
+      const fontSizeChip = fontChips[1]; // second chip is `12`
+      if (fontSizeChip) {
+        fontSizeChip.id = 'wd-font-size';
+        fontSizeChip.innerHTML = '<span id="wd-font-size-val">12</span><small>▾</small>';
+      }
+
+      // Wire status bar page counter (`Page 1 of 2` -> `Page 1 of 1`)
+      const statusItems = stage.querySelectorAll('.xl-statusbar div, .xl-statusbar span');
+      let statusPageEl = null;
+      statusItems.forEach((el) => {
+        if (!statusPageEl && el.children.length === 0 && /page\s+1\s+of/i.test(el.textContent)) {
+          el.id = 'wd-status-pages';
+          el.textContent = el.textContent.replace(/Page 1 of \d+/i, 'Page 1 of 2');
+          statusPageEl = el;
+        }
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const pagesTrack = document.getElementById('pages-track');
+      const page1 = document.getElementById('page-1');
+      const page2 = document.getElementById('page-2');
+      const invTable = document.getElementById('inv-table');
+      const btnPilcrow = document.getElementById('wd-btn-pilcrow');
+      const fontSizeVal = document.getElementById('wd-font-size-val');
+      const p2Caret = document.getElementById('p2-caret');
+      const p2Pilcrow = document.getElementById('p2-pilcrow');
+      const culpritTag = document.getElementById('culprit-tag');
+      const tableReasonPill = document.getElementById('table-reason-pill');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const keyHapusBox = document.getElementById('key-hapus-box');
+      const keyHapus = document.getElementById('key-hapus');
+      const keyEnterBox = document.getElementById('key-enter-box');
+      const keyEnter = document.getElementById('key-enter');
+      const proofBadge = document.getElementById('proof-badge');
+      const ctaBackdrop = document.getElementById('cta-backdrop');
+      const ctaCard = document.getElementById('cta-card');
+
+      // Measure exact DOM coordinates at camera 1.0x for razor-sharp cursor & zoom targeting!
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+      const ptPilcrow = centerOf(btnPilcrow);
+      const ptFontSize = centerOf(fontSizeChip);
+      const ptP2Pilcrow = centerOf(p2Pilcrow);
+      const ptPage2Center = centerOf(page2);
+
+      // OfficeDirector with amber-bold-card Safe-Zone Step Banner
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      // Helper for calibrated office-kit SFX with syncOffsetSec compensation!
+      const PEAKS = {
+        'office-kit/key-tap_1': 0.034,
+        'office-kit/key-tap_2': 0.019,
+        'office-kit/key-tap_3': 0.034,
+        'office-kit/error-slam_1': 0.013,
+        'office-kit/mouse-click_1': 0.013,
+        'office-kit/mouse-click_2': 0.021,
+        'office-kit/mouse-click_3': 0.014,
+        'office-kit/card-pop_1': 0.038,
+        'office-kit/card-pop_2': 0.035,
+        'office-kit/delete-snip': 0.035,
+        'office-kit/success-chime': 0.041,
+        'office-kit/broll-whoosh_1': 0.041,
+      };
+      function sfxAt(targetSec, name, vol = 0.72) {
+        const off = PEAKS[name] || 0.02;
+        dir.addSfx(Math.max(0, Number((targetSec - off).toFixed(3))), name, vol);
+      }
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 30.22s, DURATION = 30.50s)
+      // =========================================================================
+
+      // 0.00 - 6.10s: ANTI-DROP HOOK (ACTION + SFX IMMEDIATELY AT 0.16s!)
+      // "Halaman kosong di akhir dokumen Word nggak mau hilang (0.00-2.46), padahal sudah tekan tombol hapus berkali-kali? (2.74-4.82) Jangan bingung! (5.34-5.98)"
+      dir.addCameraFocus(0.00, 540, 1020, 1.06, 540, 820);
+      dir.addCameraFocus(5.85, 540, 1020, 1.06, 540, 820);
+
+      // Immediate repeated Delete/Hapus key taps starting at 0.18s (Zero consecutive repeats!)
+      sfxAt(0.18, 'office-kit/key-tap_1', 0.72);
+      sfxAt(0.62, 'office-kit/key-tap_2', 0.72);
+      sfxAt(1.06, 'office-kit/key-tap_3', 0.72);
+      sfxAt(1.70, 'office-kit/error-slam_1', 0.80);
+      sfxAt(3.48, 'office-kit/key-tap_1', 0.74);
+      sfxAt(3.90, 'office-kit/key-tap_2', 0.74);
+      sfxAt(4.32, 'office-kit/key-tap_3', 0.74);
+
+      // 6.45 - 9.05s: STEP 1 — "Di tab Home (6.50-7.02), klik ikon simbol paragraf ini (7.44-8.86)."
+      // Zoom-Hold Kritis 1.92x right on `¶` button in Home Ribbon (targetX=490!)
+      dir.addClickZoomHold(7.55, ptPilcrow.cx, ptPilcrow.cy, {
+        scale: 1.92, hold: 1.05, targetX: 490, targetY: 540,
+        fromX: ptPilcrow.cx + 85, fromY: ptPilcrow.cy + 110, moveDur: 0.30,
+        vol: 0, ringDur: 0.78, // Mute default click so our calibrated office-kit click shines cleanly!
+      });
+      sfxAt(7.55, 'office-kit/mouse-click_1', 0.76);
+
+      // 9.15 - 15.10s: REVEAL BIANG KEROK + ALASAN BAWAH TABEL
+      // "Nah (9.28), langsung kelihatan biang keroknya di halaman dua (9.82-11.78). Karena tepat di bawah tabel (12.22-13.62), makanya nggak bisa dihapus (13.80-14.92)."
+      dir.addCameraFocus(9.25, 500, 990, 1.18, 510, 810);
+      dir.addCameraFocus(15.05, 500, 990, 1.18, 510, 810);
+      sfxAt(9.35, 'office-kit/card-pop_1', 0.72);
+      sfxAt(12.35, 'office-kit/card-pop_2', 0.70);
+
+      // 15.35 - 16.75s: STEP 2a — "Cukup blok simbol itu (15.48-16.54),"
+      dir.addCameraFocus(15.45, ptP2Pilcrow.cx + 120, ptP2Pilcrow.cy, 1.48, 440, 740);
+      dir.addCameraFocus(16.65, ptP2Pilcrow.cx + 120, ptP2Pilcrow.cy, 1.48, 440, 740);
+      dir.addCursorMove(15.35, 15.68, ptP2Pilcrow.cx + 95, ptP2Pilcrow.cy + 50, ptP2Pilcrow.cx - 16, ptP2Pilcrow.cy);
+      dir.addCursorMove(15.72, 16.25, ptP2Pilcrow.cx - 16, ptP2Pilcrow.cy, ptP2Pilcrow.cx + 26, ptP2Pilcrow.cy);
+      sfxAt(15.72, 'office-kit/mouse-click_2', 0.74);
+
+      // 16.90 - 20.85s: STEP 2b — "klik kotak ukuran huruf (16.98-18.20), ganti jadi angka satu (18.52-19.56), lalu tekan Enter (19.92-20.74)."
+      // Zoom-Hold Kritis 1.92x on Home -> Font Size (`12` -> `1`)!
+      dir.addClickZoomHold(17.18, ptFontSize.cx, ptFontSize.cy, {
+        scale: 1.92, hold: 1.15, targetX: 485, targetY: 540,
+        fromX: ptFontSize.cx + 90, fromY: ptFontSize.cy + 95, moveDur: 0.28,
+        vol: 0, ringDur: 0.78,
+      });
+      dir.addCameraFocus(18.50, ptFontSize.cx, ptFontSize.cy, 1.92, 485, 540);
+      dir.addCameraFocus(20.55, ptFontSize.cx, ptFontSize.cy, 1.92, 485, 540);
+      sfxAt(17.18, 'office-kit/mouse-click_3', 0.76);
+      sfxAt(18.75, 'office-kit/key-tap_1', 0.78);
+      sfxAt(20.30, 'office-kit/key-tap_2', 0.80);
+
+      // 20.95 - 21.95s: MAGIC! "Langsung lenyap! (21.14-21.76)"
+      dir.addCameraReset(21.05);
+      dir.addCameraReset(21.85);
+      sfxAt(21.12, 'office-kit/delete-snip', 0.76);
+      sfxAt(21.35, 'office-kit/success-chime', 0.74);
+
+      // 22.00 - 27.55s: LIVE PROOF — "Matikan lagi simbolnya (22.00-23.20), sekarang dokumenmu bersih satu halaman (23.52-25.60), siap cetak tanpa buang kertas! (26.10-27.56)"
+      dir.addClickZoomHold(22.25, ptPilcrow.cx, ptPilcrow.cy, {
+        scale: 1.65, hold: 0.55, targetX: 490, targetY: 540,
+        fromX: ptPilcrow.cx + 60, fromY: ptPilcrow.cy + 75, moveDur: 0.24,
+        vol: 0, ringDur: 0.65,
+      });
+      sfxAt(22.25, 'office-kit/mouse-click_1', 0.74);
+      dir.addCameraReset(23.45);
+      dir.addCameraReset(DURATION);
+      sfxAt(24.05, 'office-kit/card-pop_1', 0.72);
+
+      // 27.56 - 30.50s: 0% B-ROLL FULL-SCREEN CTA CARD! ("Mau file latihannya? Komen LATIHAN, ya!")
+      sfxAt(27.58, 'office-kit/broll-whoosh_1', 0.70);
+      sfxAt(27.85, 'office-kit/card-pop_2', 0.72);
+
+      // Safe-Zone Instruction Step Banners (100% Mute-Proof & Bahasa Indonesia Sehari-Hari!)
+      dir.addBanner(0.05, 5.25, 'Tekan <span class="hl">tombol hapus</span> berkali-kali tetap GAGAL! ❌');
+      dir.addBanner(5.30, 9.15, '1. Tab <span class="hl">Home</span> → klik ikon <span class="hl">¶</span> (simbol paragraf)');
+      dir.addBanner(9.20, 12.15, 'Langsung kelihatan <span class="hl">simbol ¶</span> di halaman 2!');
+      dir.addBanner(12.20, 15.25, 'Tepat di <span class="hl">bawah tabel</span> → makanya nggak bisa dihapus');
+      dir.addBanner(15.30, 16.85, '2. <span class="hl">Blok simbol ¶</span> di halaman kosong');
+      dir.addBanner(16.90, 20.95, '3. Kotak <span class="hl">Ukuran Huruf</span> → ketik <span class="hl">1</span> → <span class="hl">Enter</span>');
+      dir.addBanner(21.00, 23.40, 'Halaman kosong <span class="hl">LANGSUNG LENYAP!</span> Matikan <span class="hl">¶</span> ✨');
+      dir.addBanner(23.45, 27.50, 'Bersih <span class="hl">1 HALAMAN UTUH</span> — siap cetak anti buang kertas! ✅');
+      // End banner cleanly at 27.50s so the 0% B-Roll Full-Screen CTA Card takes center stage!
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 6.90 || (t >= 9.00 && t < 15.30) || (t >= 18.45 && t < 21.85) || t >= 23.30)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // 1. Hook micro-shake on red X slam (1.70 - 2.20s)
+        if (t >= 1.70 && t <= 2.20) {
+          const decay = 1 - E.prog(t, 1.70, 2.20);
+          const sx = Math.sin(t * 74) * 13 * decay;
+          const sy = Math.cos(t * 60) * 8 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // 2. Hook 3D Keycap "← Hapus" pressed repeatedly (0.12 - 5.10s)
+        const showKeyHapus = t >= 0.10 && t <= 5.20;
+        if (showKeyHapus) {
+          const kIn = E.easeOutBack(E.prog(t, 0.10, 0.28));
+          const kOut = 1 - E.prog(t, 4.85, 5.20);
+          keyHapusBox.style.opacity = Math.max(0, Math.min(1, kIn * kOut)).toFixed(3);
+          const taps = [0.18, 0.62, 1.06, 3.48, 3.90, 4.32];
+          const isPressed = taps.some((tp) => t >= tp && t <= tp + 0.22);
+          keyHapus.classList.toggle('pressed', isPressed);
+          page2.classList.toggle('fail-flash', isPressed || (t >= 1.68 && t <= 4.85));
+        } else {
+          keyHapusBox.style.opacity = '0';
+          page2.classList.remove('fail-flash');
+        }
+
+        // Blinking caret in Page 2 during hook
+        p2Caret.style.opacity = (t < 7.55) ? (Math.floor(t * 6) % 2 === 0 ? '1' : '0.15') : '0';
+
+        // 3. Hook Red X Stamp (1.70 - 5.05s)
+        if (t >= 1.70 && t <= 5.05) {
+          const pX = E.easeOutBack(E.prog(t, 1.70, 1.98));
+          const fadeOut = 1 - E.prog(t, 4.70, 5.05);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+          const sc = E.lerp(1.45, 1.0, Math.min(1, pX));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-6deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // 4. Pilcrow (¶) ON between 7.55s and 22.25s!
+        const pilcrowOn = t >= 7.55 && t < 22.25;
+        btnPilcrow.classList.toggle('wd-rib-btn-lit', pilcrowOn || (t >= 7.15 && t < 8.85));
+        page1.classList.toggle('show-pilcrow', pilcrowOn);
+
+        // Culprit ¶ at Page 2 visible when pilcrowOn & before Page 2 vanishes (21.10s)
+        const page2Gone = t >= 21.10;
+        p2Pilcrow.style.opacity = (pilcrowOn && !page2Gone) ? '1' : '0';
+        p2Pilcrow.classList.toggle('selected', t >= 15.85 && !page2Gone);
+        if (t >= 20.30 && !page2Gone) {
+          // Visual shrink of ¶ font size to 1pt right on Enter!
+          const shrink = E.prog(t, 20.30, 20.95);
+          p2Pilcrow.style.fontSize = `${E.lerp(36, 7, shrink).toFixed(1)}px`;
+        } else {
+          p2Pilcrow.style.fontSize = '36px';
+        }
+
+        // Culprit tag ("← BIANG KEROKNYA!") (9.35 - 15.25s)
+        if (t >= 9.35 && t <= 15.25) {
+          const cIn = E.easeOutBack(E.prog(t, 9.35, 9.65));
+          const cOut = 1 - E.prog(t, 14.95, 15.25);
+          culpritTag.style.opacity = Math.max(0, Math.min(1, cIn * cOut)).toFixed(3);
+        } else {
+          culpritTag.style.opacity = '0';
+        }
+
+        // Table bottom highlight + reason pill (12.25 - 15.25s)
+        const showReason = t >= 12.25 && t <= 15.25;
+        invTable.classList.toggle('highlight-bottom', showReason);
+        if (showReason) {
+          const rIn = E.easeOutBack(E.prog(t, 12.25, 12.55));
+          const rOut = 1 - E.prog(t, 14.95, 15.25);
+          tableReasonPill.style.opacity = Math.max(0, Math.min(1, rIn * rOut)).toFixed(3);
+        } else {
+          tableReasonPill.style.opacity = '0';
+        }
+
+        // 5. Font Size Box editing (`12` -> `1`) (17.18 - 20.85s)
+        const editingFont = t >= 17.18 && t < 20.85;
+        fontSizeChip.classList.toggle('editing', editingFont);
+        if (t < 18.75) {
+          fontSizeVal.textContent = '12';
+          fontSizeVal.classList.toggle('sel-blue', editingFont);
+        } else {
+          fontSizeVal.textContent = '1';
+          fontSizeVal.classList.remove('sel-blue');
+        }
+
+        // 3D Enter Keycap (19.85 - 20.95s)
+        if (t >= 19.85 && t <= 20.95) {
+          const eIn = E.easeOutBack(E.prog(t, 19.85, 20.12));
+          const eOut = 1 - E.prog(t, 20.68, 20.95);
+          keyEnterBox.style.opacity = Math.max(0, Math.min(1, eIn * eOut)).toFixed(3);
+          keyEnter.classList.toggle('pressed', t >= 20.30 && t <= 20.68);
+        } else {
+          keyEnterBox.style.opacity = '0';
+        }
+
+        // 6. PAGE 2 VANISHES SMOOTHLY AT 21.10s!
+        if (t < 21.10) {
+          page2.style.display = 'block';
+          page2.style.opacity = '1';
+          page2.style.transform = 'scaleY(1)';
+          page2.style.maxHeight = '540px';
+          if (statusPageEl) {
+            statusPageEl.textContent = statusPageEl.textContent.replace(/Page 1 of \d+/i, 'Page 1 of 2');
+            statusPageEl.classList.remove('ok-flash');
+          }
+        } else if (t < 21.65) {
+          const vp = E.easeInOutCubic(E.prog(t, 21.10, 21.65));
+          page2.style.display = 'block';
+          page2.style.opacity = (1 - vp).toFixed(3);
+          page2.style.transform = `scaleY(${(1 - vp).toFixed(3)})`;
+          page2.style.maxHeight = `${Math.round(540 * (1 - vp))}px`;
+          if (statusPageEl) {
+            statusPageEl.textContent = statusPageEl.textContent.replace(/Page 1 of \d+/i, 'Page 1 of 1');
+            statusPageEl.classList.add('ok-flash');
+          }
+        } else {
+          page2.style.display = 'none';
+          if (statusPageEl) {
+            statusPageEl.textContent = statusPageEl.textContent.replace(/Page 1 of \d+/i, 'Page 1 of 1');
+            statusPageEl.classList.toggle('ok-flash', t < 27.55);
+          }
+        }
+
+        // 7. Live Proof Clean Single-Page Framing (23.50 - 27.55s)
+        if (t >= 23.50 && t < 27.55) {
+          const zIn = E.easeOutCubic(E.prog(t, 23.50, 24.05));
+          pagesTrack.style.transform = `translateY(${E.lerp(0, 72, zIn).toFixed(1)}px) scale(${E.lerp(1.0, 0.94, zIn).toFixed(3)})`;
+          const bIn = E.easeOutBack(E.prog(t, 23.95, 24.28));
+          const bOut = 1 - E.prog(t, 27.25, 27.55);
+          proofBadge.style.opacity = Math.max(0, Math.min(1, bIn * bOut)).toFixed(3);
+        } else {
+          pagesTrack.style.transform = 'none';
+          proofBadge.style.opacity = '0';
+        }
+
+        // 8. 0% B-ROLL FULL-SCREEN CTA CARD (27.56 - 30.50s)
+        if (t >= 27.56) {
+          const cIn = E.easeOutCubic(E.prog(t, 27.56, 27.88));
+          ctaBackdrop.style.opacity = cIn.toFixed(3);
+          ctaCard.style.opacity = cIn.toFixed(3);
+          ctaCard.style.transform = `translateY(${E.lerp(28, 0, cIn).toFixed(1)}px) scale(${E.lerp(0.95, 1.0, cIn).toFixed(3)})`;
+        } else {
+          ctaBackdrop.style.opacity = '0';
+          ctaCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

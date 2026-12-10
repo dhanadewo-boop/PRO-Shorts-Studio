@@ -346,6 +346,7 @@ function defaultProject(channel, slug, epDir) {
     slug,
     title: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     scenePath: '',
+    bannerTheme: '',
     renderDuration: 23.0,
     videoPath: '',
     useVideoAudio: false,
@@ -1798,6 +1799,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         return res.status(400).json({ error: 'Pilih file HTML Scene terlebih dahulu.' });
       }
       const dur = Number(req.body?.duration || project.renderDuration || state.wordsData?.audio_duration || 23.0);
+      const bannerTheme = String(req.body?.bannerTheme ?? project.bannerTheme ?? '').trim();
       const outFile = path.join(outDir, `${slug}_Clean_9x16.mp4`);
       const args = [
         path.join(STUDIO_ROOT, 'render.mjs'),
@@ -1806,6 +1808,9 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--duration', String(dur),
         '--out', outFile,
       ];
+      if (bannerTheme) {
+        args.push('--banner-theme', bannerTheme);
+      }
       const job = createJob('render-clean', channel, slug, process.execPath, args, (code) => {
         if (code === 0 && fs.existsSync(outFile)) {
           const fresh = readProjectState(channel, slug);

@@ -210,8 +210,17 @@
     const elBannerText = resolveEl(bannerTextEl);
     let elRowCounter = document.getElementById('office-row-counter');
 
-    if (elBannerBox && bannerTheme && bannerTheme !== 'classic-navy') {
-      elBannerBox.classList.add(`banner-theme-${bannerTheme}`);
+    let urlBannerTheme = '';
+    try {
+      if (typeof window !== 'undefined' && window.location && window.location.search) {
+        urlBannerTheme = new URLSearchParams(window.location.search).get('bannerTheme') || '';
+      }
+    } catch {
+      // ignore invalid URL search
+    }
+    const resolvedTheme = String(urlBannerTheme || global.__bannerThemeOverride || bannerTheme || '').trim();
+    if (elBannerBox && resolvedTheme && resolvedTheme !== 'classic-navy') {
+      elBannerBox.classList.add(`banner-theme-${resolvedTheme}`);
     }
 
     const camKeyframes = [];
