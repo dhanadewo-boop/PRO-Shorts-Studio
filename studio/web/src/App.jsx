@@ -1608,6 +1608,8 @@ export default function App() {
                 <ThumbnailPanel
                   project={project}
                   thumbnailFile={episodeState?.thumbnailFile}
+                  outputs={episodeState?.outputs}
+                  mainVideoReady={episodeState?.mainVideoReady}
                   currentTime={currentTime}
                   isBusy={Boolean(busyJob)}
                   onChangeProject={(next) => {
@@ -1616,6 +1618,7 @@ export default function App() {
                   }}
                   onUploadThumbBg={(f) => handleUpload('thumbBg', f)}
                   onGenerateThumbnail={() => runJob('thumbnail')}
+                  onRenderScene={() => runJob('render')}
                 />
               )}
 

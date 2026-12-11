@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 52 — Pas Foto Bulat Rapi di CV Word Anti-Geser (v0.6.8)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Keep cursor & click ring ALWAYS on top of Word dropdowns & flyouts! */
+    #office-cursor, .office-click-ring {
+      z-index: 55 !important;
+    }
+
+    /* Authentic Microsoft Word A4 CV Workspace (Full-Bleed 9:16) */
+    .wd-page {
+      font-family: "Segoe UI", "Calibri", var(--font-office);
+      padding: 0;
+      min-height: 1360px;
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .wd-rib-btn-lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+    }
+
+    /* Contextual Tab "Picture Format" (Authentic Word Blue Highlight) */
+    .xl-tab-item.ctx-pic {
+      display: none;
+      color: #185ABD;
+      font-weight: 800;
+      background: #EFF6FF;
+      border-top: 3px solid #185ABD;
+      border-radius: 6px 6px 0 0;
+      padding: 6px 14px 4px;
+      margin-top: -3px;
+    }
+    .xl-tab-item.ctx-pic.visible { display: flex; }
+    .xl-tab-item.ctx-pic.active {
+      background: #FFFFFF;
+      color: #185ABD;
+      border-bottom: 3px solid #185ABD;
+    }
+
+    /* Custom Picture Format Ribbon Icons & Split Crop Button */
+    .pf-ico-box {
+      width: 34px;
+      height: 30px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .crop-split-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 6px;
+      overflow: hidden;
+      min-width: 68px;
+      cursor: default;
+    }
+    .crop-split-top {
+      width: 100%;
+      padding: 5px 10px 2px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .crop-split-bot {
+      width: 100%;
+      padding: 2px 8px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1B1A19;
+      line-height: 1.05;
+      border-top: 1px solid transparent;
+    }
+    .crop-split-bot.arrow-lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+      border-radius: 4px;
+    }
+
+    /* === CV DOCUMENT CONTENT INSIDE A4 PAGE === */
+    .cv-top-bar {
+      height: 16px;
+      background: linear-gradient(90deg, #1E3A5F 0%, #185ABD 100%);
+      width: 100%;
+    }
+    .cv-body {
+      padding: 34px 52px 44px;
+      position: relative;
+    }
+
+    /* CV Header Zone */
+    #cv-header-zone {
+      position: relative;
+      min-height: 204px;
+      padding-bottom: 20px;
+      border-bottom: 3.5px solid #1E3A5F;
+      margin-bottom: 22px;
+      transition: background 0.08s;
+    }
+    #cv-header-zone.chaos-box {
+      background: rgba(254, 226, 226, 0.62);
+      outline: 3.5px dashed #DC2626;
+      border-radius: 10px;
+      padding: 14px 16px 20px;
+      margin: -14px -16px 22px;
+      border-bottom-color: #DC2626;
+    }
+    .cv-name-line {
+      font-size: 40px;
+      font-weight: 900;
+      color: #1E3A5F;
+      letter-spacing: 0.6px;
+      line-height: 1.15;
+      will-change: transform;
+      display: inline-block;
+    }
+    .cv-name-suffix {
+      color: #185ABD;
+      font-weight: 900;
+    }
+    .cv-caret {
+      display: inline-block;
+      width: 3px;
+      height: 36px;
+      background: #185ABD;
+      vertical-align: middle;
+      margin-left: 2px;
+      opacity: 0;
+    }
+    .cv-role-line {
+      font-size: 21px;
+      font-weight: 700;
+      color: #2563EB;
+      margin-top: 6px;
+      will-change: transform;
+    }
+    .cv-contact-line {
+      font-size: 16.5px;
+      color: #475569;
+      margin-top: 10px;
+      line-height: 1.45;
+      will-change: transform;
+    }
+    .cv-broken-line {
+      color: #B91C1C !important;
+      background: rgba(254, 202, 202, 0.72);
+      border-radius: 5px;
+      padding: 0 6px;
+    }
+
+    /* Empty Corner Target Guide (shows gently when dragging circular photo!) */
+    #corner-guide {
+      position: absolute;
+      right: 12px;
+      top: 4px;
+      width: 166px;
+      height: 166px;
+      border-radius: 50%;
+      border: 3px dashed #16A34A;
+      background: rgba(220, 252, 231, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* CV Lower Sections (Authentic HRD CV!) */
+    .cv-section {
+      margin-bottom: 22px;
+      will-change: transform;
+    }
+    .cv-sec-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #1E3A5F;
+      letter-spacing: 0.8px;
+      border-bottom: 2px solid #CBD5E1;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .cv-summary {
+      font-size: 16.5px;
+      line-height: 1.5;
+      color: #334155;
+      text-align: justify;
+    }
+    .cv-exp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .cv-exp-role {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .cv-exp-co {
+      color: #2563EB;
+      font-weight: 700;
+    }
+    .cv-exp-date {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .cv-ul {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .cv-ul li { margin-bottom: 5px; }
+
+    /* === PAS FOTO OBJECT (Transitions: 3:4 Rect -> Vertical Oval -> Perfect 1:1 Circle!) === */
+    #pas-foto-wrap {
+      position: absolute;
+      left: 52px;
+      top: 52px;
+      width: 156px;
+      height: 208px;
+      z-index: 18;
+      will-change: transform, width, height, left, top;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+      background: #DCE8F7;
+    }
+    #pas-foto-clip {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 0%;
+      border: 3px solid #94A3B8;
+      box-sizing: border-box;
+      position: relative;
+      background: #DCE8F7;
+    }
+    #pas-foto-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+    /* Word 8-dot Picture Selection Handles */
+    #pic-handles {
+      position: absolute;
+      inset: -6px;
+      border: 2.5px solid #185ABD;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .pic-dot {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2.5px solid #185ABD;
+    }
+    .pic-dot.tl { top: -6px; left: -6px; }
+    .pic-dot.tr { top: -6px; right: -6px; }
+    .pic-dot.bl { bottom: -6px; left: -6px; }
+    .pic-dot.br { bottom: -6px; right: -6px; }
+    .pic-dot.tc { top: -6px; left: 50%; transform: translateX(-50%); }
+    .pic-dot.bc { bottom: -6px; left: 50%; transform: translateX(-50%); }
+    .pic-dot.ml { top: 50%; left: -6px; transform: translateY(-50%); }
+    .pic-dot.mr { top: 50%; right: -6px; transform: translateY(-50%); }
+
+    /* Authentic Word Black Crop Handles Flash (during 1:1 Aspect Ratio lock!) */
+    #crop-frame {
+      position: absolute;
+      inset: -4px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .crop-bar {
+      position: absolute;
+      background: #0F172A;
+    }
+    .crop-bar.t { top: -2px; left: 50%; width: 26px; height: 6px; transform: translateX(-50%); }
+    .crop-bar.b { bottom: -2px; left: 50%; width: 26px; height: 6px; transform: translateX(-50%); }
+    .crop-bar.l { left: -2px; top: 50%; width: 6px; height: 26px; transform: translateY(-50%); }
+    .crop-bar.r { right: -2px; top: 50%; width: 6px; height: 26px; transform: translateY(-50%); }
+
+    /* Big Red X Stamp (Hook Chaos) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 50%;
+      top: 430px;
+      transform: translate(-50%, -50%) scale(0.5) rotate(-7deg);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.96);
+      border: 6px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 56px;
+      font-weight: 900;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 23px;
+      font-weight: 900;
+      padding: 7px 22px;
+      border-radius: 999px;
+      letter-spacing: 0.7px;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.42);
+    }
+
+    /* Green Status Pills (Mounted on #stage safely above banner — never touches CV headings!) */
+    .status-pill {
+      position: absolute;
+      left: 50%;
+      top: 1138px;
+      transform: translateX(-50%);
+      background: #15803D;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 23px;
+      font-weight: 900;
+      padding: 11px 26px;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(21, 128, 61, 0.45);
+      white-space: nowrap;
+      opacity: 0;
+      z-index: 48;
+      pointer-events: none;
+    }
+
+    /* === AUTHENTIC MICROSOFT WORD DROPDOWNS & FLYOUTS (Inside Camera Layer, below Cursor!) === */
+    .om-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 32;
+    }
+    .om-panel {
+      position: absolute;
+      background: #FFFFFF;
+      border: 1.5px solid #C8C6C4;
+      border-radius: 8px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.25);
+      padding: 7px 0;
+      font-family: var(--font-office);
+      opacity: 0;
+    }
+    .om-item {
+      height: 38px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16.5px;
+      color: #1B1A19;
+      white-space: nowrap;
+    }
+    .om-item.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 800;
+    }
+    .om-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .om-divider {
+      height: 1px;
+      background: #E1DFDD;
+      margin: 5px 0;
+    }
+    .om-sec-hdr {
+      background: #F3F2F1;
+      color: #475569;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      margin: 3px 0;
+    }
+
+    /* Wrap Text Mini Icon */
+    .wt-ico {
+      width: 22px;
+      height: 20px;
+      border-radius: 3px;
+      border: 1.5px solid #94A3B8;
+      background: repeating-linear-gradient(180deg, #94A3B8 0 2px, transparent 2px 5px);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .wt-ico::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      left: 5px;
+      top: 4px;
+      background: #185ABD;
+      border-radius: 2px;
+    }
+    .wt-ico.in-front::after {
+      background: #2563EB;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
+
+    /* Crop to Shape Flyout Gallery (Authentic Word Basic Shapes Grid!) */
+    #fly-shape {
+      width: 234px;
+      padding: 6px 0 10px;
+    }
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 30px);
+      gap: 6px;
+      padding: 6px 11px;
+    }
+    .shp-cell {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid transparent;
+    }
+    .shp-cell.active {
+      background: #DBEAFE;
+      border-color: #185ABD;
+      box-shadow: 0 0 0 2px rgba(24, 90, 189, 0.25);
+    }
+    .shp-svg {
+      width: 21px;
+      height: 21px;
+      fill: #93C5FD;
+      stroke: #185ABD;
+      stroke-width: 2;
+    }
+
+    /* Aspect Ratio Flyout */
+    #fly-ratio {
+      width: 174px;
+      padding: 6px 0;
+    }
+
+    /* === FINAL FULL-SCREEN TEMPLATE CV SHOWCASE + CTA CARD (30.65 - 34.60s) === */
+    #tpl-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #tpl-showcase {
+      position: absolute;
+      left: 66px;
+      right: 66px;
+      top: 495px;
+      background: linear-gradient(160deg, #1E3A8A 0%, #0F2557 100%);
+      border: 3px solid rgba(147, 197, 253, 0.65);
+      border-radius: 28px;
+      padding: 30px 28px 28px;
+      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.58);
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      opacity: 0;
+      z-index: 65;
+      pointer-events: none;
+    }
+    .tpl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+    .tpl-kicker {
+      font-size: 17px;
+      font-weight: 800;
+      color: #FDE047;
+      letter-spacing: 0.7px;
+    }
+    .tpl-title {
+      font-size: 31px;
+      font-weight: 900;
+      margin-top: 3px;
+      line-height: 1.15;
+    }
+    .tpl-badge {
+      background: #FACC15;
+      color: #0F172A;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 8px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .tpl-card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+    .tpl-card-tag {
+      font-size: 16px;
+      font-weight: 900;
+      color: #185ABD;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .mini-cv {
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .mini-cv-bar { height: 10px; background: #1E3A5F; }
+    .mini-cv-bar.ats { height: 6px; background: #111827; }
+    .mini-cv-inner { padding: 12px 12px 14px; }
+    .mini-cv-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #1E3A5F;
+      margin-bottom: 10px;
+    }
+    .mini-cv-hdr.ats { border-bottom-color: #111827; }
+    .mini-cv-name { font-size: 14px; font-weight: 900; color: #1E3A5F; }
+    .mini-cv-name.ats { color: #111827; font-family: Georgia, serif; }
+    .mini-cv-sub { font-size: 10px; font-weight: 700; color: #64748B; margin-top: 2px; }
+    .mini-cv-pic {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2.5px solid #1E3A5F;
+      flex-shrink: 0;
+    }
+    .mini-cv-pic.ats { border-color: #374151; }
+    .mini-cv-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+    .mini-sk-line {
+      height: 7px;
+      border-radius: 4px;
+      background: #CBD5E1;
+      margin-bottom: 6px;
+    }
+    .mini-sk-line.hd { width: 48%; height: 8px; background: #1E3A5F; margin-top: 8px; }
+    .mini-sk-line.hd.ats { background: #111827; }
+    .mini-sk-line.s { width: 78%; }
+    .mini-sk-line.m { width: 92%; }
+    .tpl-cta-bar {
+      background: linear-gradient(90deg, #FACC15 0%, #FB923C 100%);
+      color: #0F172A;
+      border-radius: 18px;
+      padding: 18px 22px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.35);
+    }
+    .tpl-cta-sub {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #DBEAFE;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function initScene() {
+      const E = window.StudioEngine;
+      const DURATION = 34.60;
+
+      // 1. Mount Authentic Full-Screen Word Workspace
+      const cvPageHtml = `
+        <div class="cv-top-bar"></div>
+        <div class="cv-body">
+          <!-- Floating / Inline Pas Foto Object -->
+          <div id="pas-foto-wrap">
+            <div id="pas-foto-clip">
+              <img id="pas-foto-img" src="_assets/v52-pas-foto-dummy.png" alt="Pas Foto CV" />
+            </div>
+            <div id="pic-handles">
+              <div class="pic-dot tl"></div><div class="pic-dot tc"></div><div class="pic-dot tr"></div>
+              <div class="pic-dot ml"></div><div class="pic-dot mr"></div>
+              <div class="pic-dot bl"></div><div class="pic-dot bc"></div><div class="pic-dot br"></div>
+            </div>
+            <div id="crop-frame">
+              <div class="crop-bar t"></div><div class="crop-bar b"></div>
+              <div class="crop-bar l"></div><div class="crop-bar r"></div>
+            </div>
+          </div>
+
+          <!-- Header CV Block -->
+          <div id="cv-header-zone">
+            <div id="corner-guide"></div>
+            <div id="cv-name-wrap">
+              <span class="cv-name-line" id="cv-name-text">NICO ROBIN<span class="cv-name-suffix" id="cv-name-suffix"></span><span class="cv-caret" id="cv-caret"></span></span>
+            </div>
+            <div class="cv-role-line" id="cv-role-line">Staff Administrasi Senior &amp; Analis Operasional</div>
+            <div class="cv-contact-line" id="cv-contact-line">
+              Jakarta Selatan &nbsp;•&nbsp; 0812-3456-7890 &nbsp;•&nbsp; nico.robin@emailcontoh.com<br/>
+              linkedin.com/in/nicorobin-admin &nbsp;•&nbsp; PT. ONE PIECE INDONESIA
+            </div>
+          </div>
+
+          <!-- Ringkasan Profesional -->
+          <div class="cv-section" id="cv-sec-1">
+            <div class="cv-sec-title">RINGKASAN PROFESIONAL</div>
+            <div class="cv-summary">
+              Profesional Administrasi &amp; Operasional berpengalaman 5+ tahun dalam pengelolaan surat resmi,
+              rekonsiliasi laporan penjualan, administrasi piutang, serta pengarsipan digital lintas cabang
+              menggunakan Microsoft Word, Excel, dan PowerPoint.
+            </div>
+          </div>
+
+          <!-- Pengalaman Kerja -->
+          <div class="cv-section" id="cv-sec-2">
+            <div class="cv-sec-title">PENGALAMAN KERJA</div>
+            <div class="cv-exp-head">
+              <div class="cv-exp-role">Staff Administrasi Senior <span class="cv-exp-co">— PT. ONE PIECE INDONESIA</span></div>
+              <div class="cv-exp-date">Jan 2023 – Sekarang</div>
+            </div>
+            <ul class="cv-ul">
+              <li>Mengelola 150+ surat jalan, invoice &amp; faktur pajak lintas 5 cabang dengan akurasi 99,8%.</li>
+              <li>Menyusun template surat resmi &amp; laporan Word sehingga memangkas waktu kerja tim 40%.</li>
+            </ul>
+            <div class="cv-exp-head" style="margin-top: 14px;">
+              <div class="cv-exp-role">Admin Operasional <span class="cv-exp-co">— CV. GRAND LINE JAYA</span></div>
+              <div class="cv-exp-date">Mar 2020 – Des 2022</div>
+            </div>
+            <ul class="cv-ul">
+              <li>Menata sistem arsip digital 2.400+ dokumen transaksi tahunan di Google Drive kantor.</li>
+            </ul>
+          </div>
+
+          <!-- Pendidikan -->
+          <div class="cv-section" id="cv-sec-3">
+            <div class="cv-sec-title">PENDIDIKAN &amp; KEAHLIAN</div>
+            <div class="cv-exp-head">
+              <div class="cv-exp-role">Universitas Alabasta — S1 Manajemen Administrasi Bisnis</div>
+              <div class="cv-exp-date">IPK 3,78 / 4,00</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const wd = window.OfficeWord.mountWord('#stage', {
+        filename: 'CV_Nico_Robin_Profesional.docx',
+        avatar: 'DH',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: cvPageHtml,
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const elStage = document.getElementById('stage');
+      const tabBar = document.getElementById('wd-ribbon-tabs');
+      const ribHome = document.getElementById('wd-ribbon-home');
+      const tabHome = tabBar.querySelector('[data-tab="Home"]');
+
+      // 2. Inject Authentic Contextual Tab: "Picture Format"
+      const tabPicFmt = document.createElement('div');
+      tabPicFmt.className = 'xl-tab-item ctx-pic';
+      tabPicFmt.dataset.tab = 'Picture Format';
+      tabPicFmt.textContent = 'Picture Format';
+      tabBar.appendChild(tabPicFmt);
+
+      // 3. Inject Authentic "Picture Format" Ribbon Toolbar (Adjust | Picture Styles | Arrange -> Wrap Text | Size -> Crop v)
+      const ribPicFmt = document.createElement('div');
+      ribPicFmt.className = 'xl-ribbon-bar';
+      ribPicFmt.id = 'wd-ribbon-picfmt';
+      ribPicFmt.style.display = 'none';
+      ribPicFmt.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap: 8px;">
+            <div class="xl-btn-big" style="min-width: 70px;">
+              <div class="pf-ico-box" style="background:#EFF6FF; color:#185ABD;">☀</div>
+              <span>Corrections<small> ▾</small></span>
+            </div>
+            <div class="xl-btn-big" style="min-width: 62px;">
+              <div class="pf-ico-box" style="background:#FEF3C7; color:#B45309;">🎨</div>
+              <span>Color<small> ▾</small></span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Adjust</div>
+        </div>
+
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap: 8px;">
+            <div style="width:52px; height:42px; border:2px solid #94A3B8; background:#F8FAFC; border-radius:4px;"></div>
+            <div style="width:52px; height:42px; border:2px solid #185ABD; background:#DBEAFE; border-radius:50%;"></div>
+          </div>
+          <div class="xl-rib-label">Picture Styles</div>
+        </div>
+
+        <div class="xl-rib-group" style="min-width: 214px;">
+          <div class="xl-rib-controls" style="gap: 8px;">
+            <div class="xl-btn-big" style="min-width: 72px;">
+              <div class="pf-ico-box" style="background:#F1F5F9; color:#334155;">⊞</div>
+              <span>Position<small> ▾</small></span>
+            </div>
+            <div class="xl-btn-big" id="btn-wrap-text" style="min-width: 96px; padding: 4px 8px;">
+              <div class="pf-ico-box" style="background:#EFF6FF; color:#185ABD;">
+                <svg viewBox="0 0 28 24" width="26" height="22">
+                  <path d="M2 4 H26 M2 9 H9 M19 9 H26 M2 14 H9 M19 14 H26 M2 19 H26" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M11 16 C11 10 17 10 17 16 Z" fill="#185ABD"/>
+                </svg>
+              </div>
+              <span>Wrap Text<small> ▾</small></span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Arrange</div>
+        </div>
+
+        <div class="xl-rib-group" style="min-width: 196px; border-right: none;">
+          <div class="xl-rib-controls" style="gap: 10px;">
+            <div class="crop-split-btn" id="btn-crop-wrap">
+              <div class="crop-split-top">
+                <svg viewBox="0 0 28 28" width="28" height="28">
+                  <path d="M7 2 V21 H26 M2 7 H21 V26" fill="none" stroke="#1B1A19" stroke-width="2.6" stroke-linecap="square"/>
+                </svg>
+              </div>
+              <div class="crop-split-bot" id="btn-crop-arrow">
+                <span>Crop</span>
+                <span style="font-size: 13px; margin-top: -1px;">▾</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:5px; font-size:13.5px; color:#475569;">
+              <div style="display:flex; align-items:center; gap:6px;"><span>↕</span><span style="border:1px solid #C8C6C4; padding:2px 8px; background:#FFF; border-radius:3px; color:#1B1A19; font-weight:700;">4 cm</span></div>
+              <div style="display:flex; align-items:center; gap:6px;"><span>↔</span><span style="border:1px solid #C8C6C4; padding:2px 8px; background:#FFF; border-radius:3px; color:#1B1A19; font-weight:700;">3 cm</span></div>
+            </div>
+          </div>
+          <div class="xl-rib-label">Size</div>
+        </div>
+      `;
+      ribHome.parentNode.insertBefore(ribPicFmt, ribHome.nextSibling);
+
+      // 4. Inject Authentic Word Dropdowns & Flyouts Layer inside #office-camera
+      const omLayer = document.createElement('div');
+      omLayer.className = 'om-layer';
+      omLayer.innerHTML = `
+        <!-- Dropdown L1: Wrap Text -->
+        <div class="om-panel" id="dd-wrap" style="width: 244px;">
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>In Line with Text</span></div></div>
+          <div class="om-divider"></div>
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>Square</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>Tight</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>Through</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>Top and Bottom</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span class="wt-ico"></span><span>Behind Text</span></div></div>
+          <div class="om-item" id="dd-item-infront"><div class="om-item-left"><span class="wt-ico in-front"></span><span>In Front of Text</span></div></div>
+        </div>
+
+        <!-- Dropdown L1: Crop -->
+        <div class="om-panel" id="dd-crop" style="width: 204px;">
+          <div class="om-item"><div class="om-item-left"><span>◰</span><span>Crop</span></div></div>
+          <div class="om-divider"></div>
+          <div class="om-item" id="dd-item-croptoshape"><div class="om-item-left"><span>◈</span><span>Crop to Shape</span></div><span>▸</span></div>
+          <div class="om-item" id="dd-item-aspectratio"><div class="om-item-left"><span>⊞</span><span>Aspect Ratio</span></div><span>▸</span></div>
+          <div class="om-divider"></div>
+          <div class="om-item"><div class="om-item-left"><span>▣</span><span>Fill</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span>▢</span><span>Fit</span></div></div>
+        </div>
+
+        <!-- Flyout L2: Crop to Shape (Authentic Word Shapes Gallery — Oval is 1st in Basic Shapes!) -->
+        <div class="om-panel" id="fly-shape">
+          <div class="om-sec-hdr">Rectangles</div>
+          <div class="shape-grid">
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="3,5 17,5 21,9 21,19 3,19"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="7,5 17,5 21,9 21,19 3,19 3,9"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="3,5 17,5 21,9 21,19 7,19 3,15"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></div>
+          </div>
+          <div class="om-sec-hdr">Basic Shapes</div>
+          <div class="shape-grid">
+            <div class="shp-cell" id="fly-item-oval" title="Oval">
+              <svg class="shp-svg" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7.5"/></svg>
+            </div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="12,3 21,20 3,20"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="4,4 20,20 4,20"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="6,5 21,5 18,19 3,19"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="12,3 21,12 12,21 3,12"/></svg></div>
+            <div class="shp-cell"><svg class="shp-svg" viewBox="0 0 24 24"><polygon points="12,3 21,9 18,20 6,20 3,9"/></svg></div>
+          </div>
+          <div style="padding: 4px 12px 0; font-size: 13px; font-weight: 800; color: #185ABD;" id="oval-tooltip">Oval</div>
+        </div>
+
+        <!-- Flyout L2: Aspect Ratio (Square -> 1:1!) -->
+        <div class="om-panel" id="fly-ratio">
+          <div class="om-sec-hdr">Square</div>
+          <div class="om-item" id="fly-item-1x1"><div class="om-item-left"><span style="font-weight:900;">□</span><span>1:1</span></div></div>
+          <div class="om-sec-hdr">Portrait</div>
+          <div class="om-item"><div class="om-item-left"><span>▯</span><span>2:3</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span>▯</span><span>3:4</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span>▯</span><span>4:5</span></div></div>
+          <div class="om-sec-hdr">Landscape</div>
+          <div class="om-item"><div class="om-item-left"><span>▭</span><span>4:3</span></div></div>
+          <div class="om-item"><div class="om-item-left"><span>▭</span><span>16:9</span></div></div>
+        </div>
+
+        <!-- Hook Red X Stamp -->
+        <div id="hook-x-stamp">
+          <div class="x-circle">✕</div>
+          <div class="x-pill">TEKS LONCAT BUBAR!</div>
+        </div>
+      `;
+      elCam.appendChild(omLayer);
+
+      // Mount Status Pills directly on #stage so they never overlap CV headings or zoom off-screen
+      const pillRapiEl = document.createElement('div');
+      pillRapiEl.className = 'status-pill';
+      pillRapiEl.id = 'pill-rapi';
+      pillRapiEl.innerHTML = '✅ TEKS CV LANGSUNG BALIK RAPI!';
+      elStage.appendChild(pillRapiEl);
+
+      const pillProofEl = document.createElement('div');
+      pillProofEl.className = 'status-pill';
+      pillProofEl.id = 'pill-proof';
+      pillProofEl.innerHTML = '✅ GESER &amp; GANTI NAMA ANTI-GESER!';
+      elStage.appendChild(pillProofEl);
+
+      // 5. Inject Final Template CV Showcase + CTA Card (on #stage outside camera zoom!)
+      const tplBackdrop = document.createElement('div');
+      tplBackdrop.id = 'tpl-backdrop';
+      elStage.appendChild(tplBackdrop);
+
+      const tplShowcase = document.createElement('div');
+      tplShowcase.id = 'tpl-showcase';
+      tplShowcase.innerHTML = `
+        <div class="tpl-top">
+          <div>
+            <div class="tpl-kicker">GRATIS • FILE WORD (.DOCX) SIAP PAKAI</div>
+            <div class="tpl-title">2 Varian Template CV Profesional</div>
+          </div>
+          <div class="tpl-badge">PAS FOTO BULAT</div>
+        </div>
+        <div class="tpl-grid">
+          <div class="tpl-card">
+            <div class="tpl-card-tag">Varian 1 • Modern Navy</div>
+            <div class="mini-cv">
+              <div class="mini-cv-bar"></div>
+              <div class="mini-cv-inner">
+                <div class="mini-cv-hdr">
+                  <div>
+                    <div class="mini-cv-name">NICO ROBIN, S.E.</div>
+                    <div class="mini-cv-sub">Staff Administrasi Senior</div>
+                  </div>
+                  <div class="mini-cv-pic"><img src="_assets/v52-pas-foto-dummy.png" /></div>
+                </div>
+                <div class="mini-sk-line hd"></div>
+                <div class="mini-sk-line m"></div>
+                <div class="mini-sk-line s"></div>
+                <div class="mini-sk-line hd"></div>
+                <div class="mini-sk-line m"></div>
+                <div class="mini-sk-line s"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tpl-card">
+            <div class="tpl-card-tag">Varian 2 • Minimalis ATS</div>
+            <div class="mini-cv">
+              <div class="mini-cv-bar ats"></div>
+              <div class="mini-cv-inner">
+                <div class="mini-cv-hdr ats">
+                  <div>
+                    <div class="mini-cv-name ats">NICO ROBIN, S.E.</div>
+                    <div class="mini-cv-sub">Staff Administrasi Senior</div>
+                  </div>
+                  <div class="mini-cv-pic ats"><img src="_assets/v52-pas-foto-dummy.png" /></div>
+                </div>
+                <div class="mini-sk-line hd ats"></div>
+                <div class="mini-sk-line m"></div>
+                <div class="mini-sk-line s"></div>
+                <div class="mini-sk-line hd ats"></div>
+                <div class="mini-sk-line m"></div>
+                <div class="mini-sk-line s"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tpl-cta-bar">KOMEN "MAU" DI BAWAH 👇</div>
+        <div class="tpl-cta-sub">Langsung kirim gratis • Tinggal ganti foto &amp; nama di PC kantor!</div>
+      `;
+      elStage.appendChild(tplShowcase);
+
+      // 6. DOM References & Exact 1.0x Coordinate Measurements
+      const pasFotoWrap = document.getElementById('pas-foto-wrap');
+      const pasFotoClip = document.getElementById('pas-foto-clip');
+      const picHandles = document.getElementById('pic-handles');
+      const cropFrame = document.getElementById('crop-frame');
+      const cvHeaderZone = document.getElementById('cv-header-zone');
+      const cornerGuide = document.getElementById('corner-guide');
+      const cvNameText = document.getElementById('cv-name-text');
+      const cvNameSuffix = document.getElementById('cv-name-suffix');
+      const cvCaret = document.getElementById('cv-caret');
+      const cvRoleLine = document.getElementById('cv-role-line');
+      const cvContactLine = document.getElementById('cv-contact-line');
+      const cvSec1 = document.getElementById('cv-sec-1');
+      const cvSec2 = document.getElementById('cv-sec-2');
+      const cvSec3 = document.getElementById('cv-sec-3');
+
+      const btnWrapText = document.getElementById('btn-wrap-text');
+      const btnCropArrow = document.getElementById('btn-crop-arrow');
+      const ddWrap = document.getElementById('dd-wrap');
+      const ddItemInFront = document.getElementById('dd-item-infront');
+      const ddCrop = document.getElementById('dd-crop');
+      const ddItemCropToShape = document.getElementById('dd-item-croptoshape');
+      const ddItemAspectRatio = document.getElementById('dd-item-aspectratio');
+      const flyShape = document.getElementById('fly-shape');
+      const flyItemOval = document.getElementById('fly-item-oval');
+      const flyRatio = document.getElementById('fly-ratio');
+      const flyItem1x1 = document.getElementById('fly-item-1x1');
+
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const pillRapi = document.getElementById('pill-rapi');
+      const pillProof = document.getElementById('pill-proof');
+
+      // Show Picture Format & menus temporarily to position & measure 100% accurately!
+      tabPicFmt.classList.add('visible');
+      ribHome.style.display = 'none';
+      ribPicFmt.style.display = 'flex';
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      const ptTabPicFmt = centerOf(tabPicFmt);
+      const ptBtnWrap = centerOf(btnWrapText);
+      const ptBtnCropArrow = centerOf(btnCropArrow);
+
+      // Anchor Wrap Text dropdown directly under Wrap Text button
+      ddWrap.style.left = `${Math.round(ptBtnWrap.rect.left - 24)}px`;
+      ddWrap.style.top = `${Math.round(ptBtnWrap.rect.bottom + 5)}px`;
+
+      // Anchor Crop dropdown directly under Crop button (keep cleanly inside Safe Zone!)
+      const cropDdLeft = Math.min(696, Math.round(ptBtnCropArrow.rect.left - 80));
+      ddCrop.style.left = `${cropDdLeft}px`;
+      ddCrop.style.top = `${Math.round(ptBtnCropArrow.rect.bottom + 5)}px`;
+
+      // Measure items inside ddWrap & ddCrop
+      ddWrap.style.opacity = '1';
+      const ptItemInFront = centerOf(ddItemInFront);
+      ddWrap.style.opacity = '0';
+
+      ddCrop.style.opacity = '1';
+      const ptItemCropShape = centerOf(ddItemCropToShape);
+      const ptItemAspect = centerOf(ddItemAspectRatio);
+      const cropDdRect = ddCrop.getBoundingClientRect();
+
+      // Anchor Flyouts cleanly to the LEFT of ddCrop so BOTH panels fit inside Safe Zone!
+      flyShape.style.left = `${Math.round(cropDdRect.left - 238)}px`;
+      flyShape.style.top = `${Math.round(ptItemCropShape.rect.top - 10)}px`;
+      flyRatio.style.left = `${Math.round(cropDdRect.left - 178)}px`;
+      flyRatio.style.top = `${Math.round(ptItemAspect.rect.top - 10)}px`;
+
+      flyShape.style.opacity = '1';
+      const ptItemOval = centerOf(flyItemOval);
+      flyShape.style.opacity = '0';
+
+      flyRatio.style.opacity = '1';
+      const ptItem1x1 = centerOf(flyItem1x1);
+      flyRatio.style.opacity = '0';
+      ddCrop.style.opacity = '0';
+
+      // Measure photo & page header positions
+      const ptPhotoInitial = centerOf(pasFotoWrap);
+      const ptHeaderCenter = centerOf(cvHeaderZone);
+
+      // Restore initial state
+      tabPicFmt.classList.remove('visible');
+      ribPicFmt.style.display = 'none';
+      ribHome.style.display = 'flex';
+
+      // Target corner coordinates inside .cv-body (top-right empty corner!)
+      const CORNER_LEFT = 716;
+      const CORNER_TOP = 38;
+      // Screen delta from initial (52, 52) to corner (716, 38)
+      const pageRect = document.getElementById('wd-page').getBoundingClientRect();
+      const ptCornerCenter = {
+        cx: Math.round(pageRect.left + CORNER_LEFT + 82),
+        cy: Math.round(pageRect.top + 16 + CORNER_TOP + 82),
+      };
+      const ptPhotoFloating = {
+        cx: Math.round(pageRect.left + 128 + 78),
+        cy: Math.round(pageRect.top + 16 + 70 + 104),
+      };
+
+      // 7. Create Office Director (v0.6.8 — Calibrated office-kit/ SFX + Amber Bold Card Banner!)
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      const PEAKS = {
+        'office-kit/card-pop_1': 0.038,
+        'office-kit/card-pop_2': 0.035,
+        'office-kit/error-slam_1': 0.013,
+        'office-kit/mouse-click_1': 0.013,
+        'office-kit/mouse-click_2': 0.021,
+        'office-kit/mouse-click_3': 0.014,
+        'office-kit/menu-open_1': 0.038,
+        'office-kit/menu-open_2': 0.039,
+        'office-kit/key-tap_1': 0.034,
+        'office-kit/key-tap_2': 0.019,
+        'office-kit/key-tap_3': 0.034,
+        'office-kit/success-chime': 0.041,
+        'office-kit/broll-whoosh_1': 0.041,
+        'office-kit/broll-whoosh_2': 0.045,
+      };
+      function sfxAt(targetSec, name, vol = 0.22) {
+        const off = PEAKS[name] || 0.02;
+        dir.addSfx(Math.max(0, Number((targetSec - off).toFixed(3))), name, vol);
+      }
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 34.40s, DURATION = 34.60s)
+      // HOOK DNA: V49 Kop Surat (INSTANT MOTION AT 0.15s, ZERO STATIC TEXT!)
+      // =========================================================================
+
+      // 0.00 - 5.95s: INSTANT MOTION HOOK ("Masukin pas foto ke CV di Word (0.00-1.76), eh teksnya malah loncat berantakan? (2.20-3.94) Jangan geser paksa! (4.50-5.56)")
+      dir.addCameraFocus(0.00, ptHeaderCenter.cx, ptHeaderCenter.cy + 55, 1.14, 540, 650);
+      dir.addCameraFocus(2.20, ptHeaderCenter.cx, ptHeaderCenter.cy + 85, 1.18, 540, 660);
+      dir.addCameraFocus(4.40, ptHeaderCenter.cx, ptHeaderCenter.cy + 85, 1.18, 540, 660);
+      dir.addCameraFocus(5.85, ptHeaderCenter.cx, ptHeaderCenter.cy + 60, 1.12, 540, 650);
+
+      // Immediate cursor grab & forced drag starting at 0.15s (exact V49 winning hook!)
+      dir.addCursorMove(0.02, 0.15, ptPhotoInitial.cx + 35, ptPhotoInitial.cy + 40, ptPhotoInitial.cx, ptPhotoInitial.cy);
+      dir.addClick(0.15, ptPhotoInitial.cx, ptPhotoInitial.cy, { sfx: '', vol: 0, dur: 0.45 });
+      sfxAt(0.15, 'office-kit/mouse-click_1', 0.22);
+
+      // First forced drag (0.18 -> 1.35s) pushing CV text down immediately in Sec 0-1!
+      dir.addCursorMove(0.18, 1.35, ptPhotoInitial.cx, ptPhotoInitial.cy, ptPhotoInitial.cx + 150, ptPhotoInitial.cy + 26);
+      sfxAt(0.45, 'office-kit/broll-whoosh_1', 0.20);
+      sfxAt(1.32, 'office-kit/card-pop_2', 0.22);
+
+      // Second desperate forced drag (2.15 -> 2.85s) -> texts scatter + big RED X slam!
+      dir.addCursorMove(2.15, 2.85, ptPhotoInitial.cx + 150, ptPhotoInitial.cy + 26, ptPhotoInitial.cx + 76, ptPhotoInitial.cy + 18);
+      sfxAt(2.22, 'office-kit/broll-whoosh_2', 0.20);
+      sfxAt(2.85, 'office-kit/error-slam_1', 0.26);
+
+      // 6.05 - 12.10s: STEP 1 — "Klik fotonya (6.10-6.74), buka tab Picture Format (7.12-8.40), klik Wrap Text (8.88-9.82), lalu pilih In Front of Text... (10.04-11.96)"
+      dir.addClickZoomHold(6.35, ptPhotoFloating.cx, ptPhotoFloating.cy, {
+        scale: 1.30, hold: 0.42, targetX: 490, targetY: 670,
+        fromX: ptPhotoFloating.cx + 70, fromY: ptPhotoFloating.cy + 65, moveDur: 0.24,
+        vol: 0, ringDur: 0.62,
+      });
+      sfxAt(6.35, 'office-kit/mouse-click_2', 0.22);
+
+      dir.addClickZoomHold(7.68, ptTabPicFmt.cx, ptTabPicFmt.cy, {
+        scale: 1.88, hold: 0.56, targetX: 490, targetY: 500,
+        fromX: ptTabPicFmt.cx - 80, fromY: ptTabPicFmt.cy + 85, moveDur: 0.26,
+        vol: 0, ringDur: 0.66,
+      });
+      sfxAt(7.68, 'office-kit/mouse-click_3', 0.22);
+
+      dir.addClickZoomHold(9.22, ptBtnWrap.cx, ptBtnWrap.cy, {
+        scale: 1.92, hold: 0.48, targetX: 490, targetY: 530,
+        fromX: ptTabPicFmt.cx, fromY: ptTabPicFmt.cy, moveDur: 0.24,
+        vol: 0, ringDur: 0.64,
+      });
+      sfxAt(9.22, 'office-kit/menu-open_1', 0.22);
+
+      // Move inside Wrap Text dropdown -> click "In Front of Text" at 11.08s!
+      dir.addCursorMove(9.95, 10.55, ptBtnWrap.cx, ptBtnWrap.cy, ptItemInFront.cx, ptItemInFront.cy);
+      dir.addCameraFocus(10.10, ptItemInFront.cx, ptItemInFront.cy, 1.92, 490, 740);
+      dir.addCameraFocus(11.88, ptItemInFront.cx, ptItemInFront.cy, 1.92, 490, 740);
+      dir.addClick(11.08, ptItemInFront.cx, ptItemInFront.cy, { sfx: '', vol: 0, dur: 0.74 });
+      sfxAt(11.08, 'office-kit/mouse-click_1', 0.24);
+
+      // 12.15 - 15.85s: RESULT SNAP — "Teks CV langsung balik rapi! (12.40-14.08) Biar fotonya bulat rapi, (14.62-15.78)"
+      dir.addCameraFocus(12.20, ptHeaderCenter.cx, ptHeaderCenter.cy + 55, 1.15, 540, 650);
+      dir.addCameraFocus(15.85, ptHeaderCenter.cx, ptHeaderCenter.cy + 55, 1.15, 540, 650);
+      sfxAt(12.42, 'office-kit/card-pop_1', 0.22);
+
+      // 16.15 - 20.15s: STEP 2 — "klik panah bawah Crop (16.30-17.24), pilih Crop to Shape (17.74-18.62), lalu klik Oval (19.08-19.84)."
+      dir.addClickZoomHold(16.72, ptBtnCropArrow.cx, ptBtnCropArrow.cy, {
+        scale: 1.92, hold: 0.46, targetX: 520, targetY: 500,
+        fromX: ptBtnCropArrow.cx - 80, fromY: ptBtnCropArrow.cy + 80, moveDur: 0.26,
+        vol: 0, ringDur: 0.65,
+      });
+      sfxAt(16.72, 'office-kit/menu-open_2', 0.22);
+
+      // Hover Crop to Shape -> Flyout L2 opens -> glide to Oval -> Click at 19.48s!
+      // Center camera between flyShape & ddCrop at 1.54x so BOTH menus stay 100% inside Safe Zone (0 QA warnings)!
+      const dualShapeMidX = Math.round((ptItemOval.cx + ptItemCropShape.cx) / 2 + 25);
+      const dualShapeMidY = Math.round((ptItemOval.cy + ptItemCropShape.cy) / 2);
+      dir.addCursorMove(17.45, 17.88, ptBtnCropArrow.cx, ptBtnCropArrow.cy, ptItemCropShape.cx, ptItemCropShape.cy);
+      dir.addCameraFocus(17.60, dualShapeMidX, dualShapeMidY, 1.52, 515, 620);
+      sfxAt(17.95, 'office-kit/menu-open_1', 0.20);
+
+      dir.addCursorMove(18.55, 19.12, ptItemCropShape.cx, ptItemCropShape.cy, ptItemOval.cx, ptItemOval.cy);
+      dir.addCameraFocus(18.85, dualShapeMidX, dualShapeMidY, 1.54, 515, 635);
+      dir.addCameraFocus(19.95, dualShapeMidX, dualShapeMidY, 1.54, 515, 635);
+      dir.addClick(19.48, ptItemOval.cx, ptItemOval.cy, { sfx: '', vol: 0, dur: 0.72 });
+      sfxAt(19.48, 'office-kit/mouse-click_2', 0.24);
+
+      // Brief peek at vertical oval photo (20.00-20.45s) before 1:1 crop!
+      dir.addCameraFocus(20.15, ptPhotoFloating.cx + 120, ptPhotoFloating.cy - 40, 1.35, 520, 620);
+
+      // 20.50 - 24.75s: STEP 3 — "Lanjut klik Crop lagi (20.42-21.68), Aspect Ratio (22.16-22.90), pilih satu banding satu (23.34-24.54)."
+      dir.addClickZoomHold(21.02, ptBtnCropArrow.cx, ptBtnCropArrow.cy, {
+        scale: 1.85, hold: 0.45, targetX: 520, targetY: 500,
+        fromX: ptBtnCropArrow.cx - 70, fromY: ptBtnCropArrow.cy + 70, moveDur: 0.26,
+        vol: 0, ringDur: 0.62,
+      });
+      sfxAt(21.02, 'office-kit/menu-open_2', 0.22);
+
+      // Hover Aspect Ratio -> Flyout L2 opens -> glide to 1:1 -> Click at 23.82s!
+      const dualRatioMidX = Math.round((ptItem1x1.cx + ptItemAspect.cx) / 2 + 12);
+      const dualRatioMidY = Math.round((ptItem1x1.cy + ptItemAspect.cy) / 2 + 18);
+      dir.addCursorMove(21.78, 22.22, ptBtnCropArrow.cx, ptBtnCropArrow.cy, ptItemAspect.cx, ptItemAspect.cy);
+      dir.addCameraFocus(21.95, dualRatioMidX, dualRatioMidY, 1.62, 510, 650);
+      sfxAt(22.28, 'office-kit/menu-open_1', 0.20);
+
+      dir.addCursorMove(22.88, 23.42, ptItemAspect.cx, ptItemAspect.cy, ptItem1x1.cx, ptItem1x1.cy);
+      dir.addCameraFocus(23.10, dualRatioMidX, dualRatioMidY, 1.64, 510, 660);
+      dir.addCameraFocus(24.48, dualRatioMidX, dualRatioMidY, 1.64, 510, 660);
+      dir.addClick(23.82, ptItem1x1.cx, ptItem1x1.cy, { sfx: '', vol: 0, dur: 0.74 });
+      sfxAt(23.82, 'office-kit/mouse-click_3', 0.24);
+      sfxAt(24.22, 'office-kit/card-pop_2', 0.22);
+
+      // 24.85 - 26.64s: DRAG TO EMPTY CORNER — "Lalu taruh di pojok yang kosong! (25.06-26.64)"
+      dir.addCameraFocus(24.90, ptHeaderCenter.cx, ptHeaderCenter.cy + 35, 1.15, 540, 640);
+      dir.addCameraFocus(26.60, ptHeaderCenter.cx, ptHeaderCenter.cy + 35, 1.15, 540, 640);
+      dir.addCursorMove(24.92, 25.18, ptPhotoFloating.cx + 40, ptPhotoFloating.cy + 40, ptPhotoFloating.cx, ptPhotoFloating.cy - 18);
+      dir.addCursorMove(25.22, 26.32, ptPhotoFloating.cx, ptPhotoFloating.cy - 18, ptCornerCenter.cx, ptCornerCenter.cy);
+      sfxAt(25.28, 'office-kit/broll-whoosh_1', 0.20);
+      sfxAt(26.35, 'office-kit/card-pop_1', 0.22);
+
+      // 26.64 - 30.55s: LIVE PROOF 2-in-1 — "Geser atau ganti nama panjang pun, teksnya nggak bakal geser. (26.64-30.42)"
+      dir.addCameraFocus(26.75, ptHeaderCenter.cx, ptHeaderCenter.cy + 35, 1.18, 540, 640);
+      dir.addCameraFocus(30.48, ptHeaderCenter.cx, ptHeaderCenter.cy + 35, 1.18, 540, 640);
+
+      // Proof 1: Nudge photo slightly & return (26.70 -> 27.62s)
+      dir.addCursorMove(26.70, 27.12, ptCornerCenter.cx, ptCornerCenter.cy, ptCornerCenter.cx - 26, ptCornerCenter.cy + 16);
+      dir.addCursorMove(27.15, 27.58, ptCornerCenter.cx - 26, ptCornerCenter.cy + 16, ptCornerCenter.cx, ptCornerCenter.cy);
+      sfxAt(26.75, 'office-kit/broll-whoosh_2', 0.18);
+
+      // Proof 2: Type long title ", S.E., M.M." (27.78 -> 28.88s) with rotated key-taps!
+      sfxAt(27.82, 'office-kit/key-tap_1', 0.20);
+      sfxAt(28.00, 'office-kit/key-tap_2', 0.20);
+      sfxAt(28.18, 'office-kit/key-tap_3', 0.20);
+      sfxAt(28.36, 'office-kit/key-tap_1', 0.20);
+      sfxAt(28.54, 'office-kit/key-tap_2', 0.20);
+      sfxAt(28.72, 'office-kit/key-tap_3', 0.20);
+      sfxAt(29.15, 'office-kit/success-chime', 0.26);
+
+      // 30.65 - 34.60s: TEMPLATE CV SHOWCASE + CTA ("Mau template CV profesional siap pakai? Komen MAU!")
+      dir.addCameraReset(30.70);
+      dir.addCameraReset(DURATION);
+      sfxAt(30.68, 'office-kit/broll-whoosh_1', 0.20);
+      sfxAt(30.92, 'office-kit/card-pop_1', 0.24);
+
+      // 8. Safe-Zone Instruction Step Banners (Active Hook Banner ala V49 + 100% Mute-Proof!)
+      dir.addBanner(0.05, 2.15, 'Geser pas foto dikit → <span class="hl">LIAT TEKS CV-NYA!</span>');
+      dir.addBanner(2.18, 4.45, 'Teks CV langsung <span class="hl">LONCAT BERANTAKAN!</span> ❌');
+      dir.addBanner(4.48, 6.02, 'STOP geser paksa! Pakai <span class="hl">3 KLIK WORD</span>');
+      dir.addBanner(6.05, 11.95, '1. <span class="hl">Picture Format</span> → <span class="hl">Wrap Text</span> → <span class="hl">In Front of Text</span>');
+      dir.addBanner(12.00, 16.05, 'Teks CV langsung <span class="hl">BALIK RAPI!</span> ✅');
+      dir.addBanner(16.10, 20.30, '2. <span class="hl">Crop ▾</span> → <span class="hl">Crop to Shape</span> → <span class="hl">Oval</span>');
+      dir.addBanner(20.35, 24.75, '3. <span class="hl">Crop ▾</span> → <span class="hl">Aspect Ratio</span> → <span class="hl">1:1</span> (Bulat Sempurna!)');
+      dir.addBanner(24.80, 26.62, 'Geser foto bulat ke <span class="hl">POJOK YANG KOSONG</span> ✨');
+      dir.addBanner(26.65, 30.58, 'Geser &amp; tambah nama panjang → <span class="hl">ANTI GESER!</span> ✅');
+
+      dir.commitSfx();
+
+      const FULL_SUFFIX = ', S.E., M.M.';
+
+      // =========================================================================
+      // DETERMINISTIC FRAME RENDERER: window.renderFrame(t)
+      // =========================================================================
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && ((t >= 3.30 && t < 6.05) || (t >= 11.95 && t < 16.35) || (t >= 27.65 && t < 34.70))) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // 1. Micro-shake on Hook Chaos Red X Slam (2.85 - 3.32s)
+        if (t >= 2.85 && t <= 3.32) {
+          const decay = 1 - E.prog(t, 2.85, 3.32);
+          const sx = Math.sin(t * 76) * 14 * decay;
+          const sy = Math.cos(t * 62) * 8 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // 2. Pas Foto Position, Size & Shape Evolution!
+        //    - 0.00..1.35s: Dragged across CV header (52,52) -> (202,78)
+        //    - 2.15..2.85s: Desperately dragged back -> (128,70)
+        //    - 19.55..23.85s: Cropped to Oval (vertical oval 156x208, border-radius 50%)
+        //    - 23.85..24.45s: Cropped to 1:1 Perfect Circle (164x164, border-radius 50%!)
+        //    - 25.22..26.32s: Smoothly placed into empty top-right corner (716, 38)
+        //    - 26.70..27.58s: Live Proof nudge left/down (-26, +16) and back!
+        const drag1 = E.easeInOutCubic(E.prog(t, 0.18, 1.35));
+        const drag2 = E.easeInOutCubic(E.prog(t, 2.15, 2.85));
+        const toCorner = E.easeInOutCubic(E.prog(t, 25.22, 26.32));
+        const nudgeOut = E.easeInOutCubic(E.prog(t, 26.70, 27.12));
+        const nudgeBack = E.easeInOutCubic(E.prog(t, 27.15, 27.58));
+
+        let fx = 52 + 150 * drag1 - 74 * drag2;
+        let fy = 52 + 26 * drag1 - 8 * drag2;
+        if (t >= 25.22) {
+          fx = E.lerp(128, CORNER_LEFT, toCorner) - 26 * nudgeOut + 26 * nudgeBack;
+          fy = E.lerp(70, CORNER_TOP, toCorner) + 16 * nudgeOut - 16 * nudgeBack;
+        }
+
+        // Aspect Ratio 1:1 morph (23.85 -> 24.30s): 156x208 -> 164x164
+        const sqP = E.easeOutCubic(E.prog(t, 23.85, 24.30));
+        const fw = E.lerp(156, 164, sqP);
+        const fh = E.lerp(208, 164, sqP);
+        // Keep center roughly steady when morphing height
+        const fyAdj = fy + E.lerp(0, 14, sqP) * (1 - toCorner);
+
+        pasFotoWrap.style.left = `${fx.toFixed(1)}px`;
+        pasFotoWrap.style.top = `${fyAdj.toFixed(1)}px`;
+        pasFotoWrap.style.width = `${fw.toFixed(1)}px`;
+        pasFotoWrap.style.height = `${fh.toFixed(1)}px`;
+
+        // Shape: Rect (0..19.52s) -> Oval/Circle (19.52s+)
+        const isOval = t >= 19.52;
+        const ovalP = E.easeOutCubic(E.prog(t, 19.52, 19.85));
+        pasFotoClip.style.borderRadius = isOval ? `${(50 * ovalP).toFixed(1)}%` : '0%';
+        pasFotoWrap.style.borderRadius = isOval ? `${(50 * ovalP).toFixed(1)}%` : '0%';
+        pasFotoClip.style.borderColor = t >= 23.90 ? '#1E3A5F' : '#94A3B8';
+        pasFotoClip.style.borderWidth = t >= 23.90 ? '4px' : '3px';
+
+        // Crop black handles flash right after 1:1 click (23.85 -> 24.65s)
+        cropFrame.style.opacity = (t >= 23.85 && t <= 24.65) ? '1' : '0';
+
+        // 3. CV TEXT CHAOS REACTION (INSTANT VISIBLE JUMP IN 0.18-0.95s -> SNAPS BACK AT 11.75s!)
+        let chaos = 0;
+        if (t < 11.75) {
+          // Breaks DRAMATICALLY right inside Sec 0 -> 1 so mute viewers stop scrolling immediately!
+          const c1 = E.easeOutCubic(E.prog(t, 0.18, 0.92)) * 0.78;
+          const c2 = E.easeOutCubic(E.prog(t, 2.15, 2.85)) * 0.22;
+          chaos = c1 + c2;
+        } else if (t < 12.35) {
+          chaos = 1 - E.easeOutCubic(E.prog(t, 11.75, 12.35));
+        }
+
+        // Name jumps awkwardly right & down; Role & Contact shatter downward; Sections get pushed down!
+        cvNameText.style.transform = `translate(${(chaos * 215).toFixed(1)}px, ${(chaos * 145).toFixed(1)}px) rotate(${(chaos * -2.2).toFixed(2)}deg)`;
+        cvRoleLine.style.transform = `translate(${(chaos * -20).toFixed(1)}px, ${(chaos * 158).toFixed(1)}px) rotate(${(chaos * 1.4).toFixed(2)}deg)`;
+        cvContactLine.style.transform = `translate(${(chaos * 26).toFixed(1)}px, ${(chaos * 168).toFixed(1)}px)`;
+        cvSec1.style.transform = `translateY(${(chaos * 172).toFixed(1)}px)`;
+        cvSec2.style.transform = `translateY(${(chaos * 172).toFixed(1)}px)`;
+        cvSec3.style.transform = `translateY(${(chaos * 172).toFixed(1)}px)`;
+
+        const showChaosStyle = t >= 0.42 && t < 11.80;
+        cvHeaderZone.classList.toggle('chaos-box', t >= 0.52 && t < 11.80);
+        cvNameText.classList.toggle('cv-broken-line', showChaosStyle);
+        cvRoleLine.classList.toggle('cv-broken-line', t >= 0.52 && t < 11.80);
+
+        // 4. Hook Red X Stamp (2.85 - 5.85s)
+        if (t >= 2.85 && t <= 5.85) {
+          const pX = E.easeOutBack(E.prog(t, 2.85, 3.16));
+          const fadeOut = 1 - E.prog(t, 5.45, 5.85);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${E.lerp(1.42, 1.0, Math.min(1, pX)).toFixed(3)}) rotate(-6deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // 5. Image Selection Handles & Contextual Tab "Picture Format"
+        const selected = (t >= 0.15 && t < 3.40) || (t >= 6.35 && t < 27.68);
+        picHandles.style.opacity = (selected && !(t >= 23.85 && t <= 24.65)) ? '1' : '0';
+
+        const showPicTab = t >= 6.35 && t < 30.65;
+        tabPicFmt.classList.toggle('visible', showPicTab);
+        const onPicTab = t >= 7.68 && t < 30.65;
+        tabPicFmt.classList.toggle('active', onPicTab);
+        if (tabHome) tabHome.classList.toggle('active', !onPicTab);
+        ribHome.style.display = onPicTab ? 'none' : 'flex';
+        ribPicFmt.style.display = onPicTab ? 'flex' : 'none';
+
+        // Ribbon Button Highlights
+        btnWrapText.classList.toggle('wd-rib-btn-lit', t >= 9.15 && t < 11.55);
+        const cropLit = (t >= 16.65 && t < 19.85) || (t >= 20.95 && t < 24.25);
+        btnCropArrow.classList.toggle('arrow-lit', cropLit);
+
+        // 6. Authentic Dropdowns & Flyouts
+        const showDdWrap = t >= 9.22 && t <= 11.45;
+        ddWrap.style.opacity = showDdWrap ? '1' : '0';
+        ddItemInFront.classList.toggle('active', showDdWrap && t >= 10.40);
+
+        const showDdCrop1 = t >= 16.72 && t <= 19.72;
+        const showDdCrop2 = t >= 21.02 && t <= 24.08;
+        ddCrop.style.opacity = (showDdCrop1 || showDdCrop2) ? '1' : '0';
+        ddItemCropToShape.classList.toggle('active', showDdCrop1 && t >= 17.75);
+        ddItemAspectRatio.classList.toggle('active', showDdCrop2 && t >= 22.10);
+
+        const showFlyShape = showDdCrop1 && t >= 17.88;
+        flyShape.style.opacity = showFlyShape ? '1' : '0';
+        flyItemOval.classList.toggle('active', showFlyShape && t >= 19.00);
+
+        const showFlyRatio = showDdCrop2 && t >= 22.22;
+        flyRatio.style.opacity = showFlyRatio ? '1' : '0';
+        flyItem1x1.classList.toggle('active', showFlyRatio && t >= 23.30);
+
+        // 7. Green "BALIK RAPI" Pill (12.40 - 15.60s)
+        if (t >= 12.40 && t <= 15.60) {
+          const pIn = E.easeOutBack(E.prog(t, 12.40, 12.74));
+          const pOut = 1 - E.prog(t, 15.20, 15.60);
+          pillRapi.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          pillRapi.style.opacity = '0';
+        }
+
+        // 8. Corner Target Guide during drag (24.95 - 26.35s)
+        if (t >= 24.95 && t <= 26.35) {
+          const gIn = E.prog(t, 24.95, 25.25);
+          const gOut = 1 - E.prog(t, 26.10, 26.35);
+          cornerGuide.style.opacity = Math.max(0, Math.min(1, gIn * gOut)).toFixed(3);
+        } else {
+          cornerGuide.style.opacity = '0';
+        }
+
+        // 9. Live Proof Typing ", S.E., M.M." (27.75 - 28.90s) + Anti-Geser Pill
+        if (t >= 27.75) {
+          const chars = Math.min(FULL_SUFFIX.length, Math.floor(E.prog(t, 27.75, 28.85) * FULL_SUFFIX.length + 0.01));
+          cvNameSuffix.textContent = FULL_SUFFIX.slice(0, chars);
+          cvCaret.style.opacity = (t < 29.25 && Math.floor(t * 6) % 2 === 0) ? '1' : '0';
+        } else {
+          cvNameSuffix.textContent = '';
+          cvCaret.style.opacity = '0';
+        }
+
+        if (t >= 29.05 && t <= 30.60) {
+          const pIn = E.easeOutBack(E.prog(t, 29.05, 29.38));
+          const pOut = 1 - E.prog(t, 30.35, 30.60);
+          pillProof.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          pillProof.style.opacity = '0';
+        }
+
+        // 10. Final Template CV Showcase + CTA Card (30.65 - 34.60s)
+        if (t >= 30.65) {
+          const cIn = E.easeOutCubic(E.prog(t, 30.65, 31.02));
+          tplBackdrop.style.opacity = cIn.toFixed(3);
+          tplShowcase.style.opacity = cIn.toFixed(3);
+          tplShowcase.style.transform = `translateY(${E.lerp(42, 0, cIn).toFixed(1)}px) scale(${E.lerp(0.94, 1.0, cIn).toFixed(3)})`;
+        } else {
+          tplBackdrop.style.opacity = '0';
+          tplShowcase.style.opacity = '0';
+        }
+      };
+
+      window.__DURATION = DURATION;
+      window.renderFrame(0);
+    })();
+  </script>
+</body>
+</html>

@@ -545,6 +545,18 @@ function readProjectState(channel, slug) {
     }
   }
 
+  const mainVideoReady = Boolean(
+    project.videoPath &&
+      fs.existsSync(project.videoPath) &&
+      (() => {
+        try {
+          return fs.statSync(project.videoPath).size > 1024;
+        } catch {
+          return false;
+        }
+      })()
+  );
+
   return {
     project,
     script,
@@ -553,6 +565,7 @@ function readProjectState(channel, slug) {
     clips: listEpisodeStockClips(epDir),
     curated,
     outputs,
+    mainVideoReady,
     thumbnailFile,
     publishPack,
     preProdHeader,
@@ -2054,6 +2067,24 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         }
       }
 
+      const hasValidBg = Boolean(
+        bgSrc &&
+          fs.existsSync(bgSrc) &&
+          (() => {
+            try {
+              return fs.statSync(bgSrc).size > 1024;
+            } catch {
+              return false;
+            }
+          })()
+      );
+      if (!hasValidBg) {
+        return res.status(400).json({
+          error:
+            'Video utama (Clean MP4) belum selesai dirender sehingga frame tidak bisa diambil. Jalankan "Render HTML" terlebih dahulu atau upload foto background manual.',
+        });
+      }
+
       const args = [
         path.join(STUDIO_ROOT, 'engine', 'thumbnail.mjs'),
         '--out', outFile,
@@ -2062,7 +2093,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
         '--zoom', String(t.zoom ?? 1.0),
         '--align', t.align || 'left',
       ];
-      if (bgSrc && fs.existsSync(bgSrc)) args.push('--bg', bgSrc);
+      args.push('--bg', bgSrc);
       if (t.line1) args.push('--line1', t.line1);
       if (t.line2) args.push('--line2', t.line2);
       if (t.line3) args.push('--line3', t.line3);

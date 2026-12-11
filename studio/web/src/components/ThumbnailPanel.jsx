@@ -1,19 +1,50 @@
 import { useRef } from 'react';
-import { Image, Upload, Sparkles, Crosshair } from 'lucide-react';
+import { Image, Upload, Sparkles, Crosshair, AlertTriangle, Play } from 'lucide-react';
 import { mediaUrl } from '../api.js';
 
 export default function ThumbnailPanel({
   project,
   thumbnailFile,
+  outputs = [],
+  mainVideoReady,
   currentTime,
   isBusy,
   onChangeProject,
   onUploadThumbBg,
   onGenerateThumbnail,
+  onRenderScene,
 }) {
   const fileRef = useRef(null);
   const t = project?.thumbnail || {};
   const isDailyPsych = project?.channel === 'daily-psychology';
+  const reqFrameTime = Number(t.frameTime ?? 4.0);
+
+  const hasCustomBg = Boolean(t.bgPath);
+  const hitsClipSlot =
+    (Array.isArray(project?.replaces) &&
+      project.replaces.some(
+        (r) => r?.clip && reqFrameTime >= Number(r.start || 0) && reqFrameTime <= Number(r.end || 0)
+      )) ||
+    (Array.isArray(project?.beats) &&
+      project.beats.some(
+        (b) => b?.clip && reqFrameTime >= Number(b.start || 0) && reqFrameTime <= Number(b.end || 0)
+      ));
+  const hasMainVideo =
+    typeof mainVideoReady === 'boolean'
+      ? mainVideoReady
+      : Boolean(
+          project?.videoPath &&
+            Array.isArray(outputs) &&
+            outputs.some(
+              (o) =>
+                o?.path &&
+                o.path.toLowerCase() === String(project.videoPath).toLowerCase() &&
+                Number(o.size || 0) > 1024
+            )
+        );
+  const missingVideoBg = !hasCustomBg && !hitsClipSlot && !hasMainVideo;
+  const blockedTooltip =
+    'Video HTML (Clean MP4) belum dirender — klik "Render HTML" dulu agar frame video bisa diambil, atau Upload Foto manual.';
 
   const updateThumb = (patch) => {
     onChangeProject({
@@ -120,6 +151,28 @@ export default function ThumbnailPanel({
             </div>
           </div>
 
+          {missingVideoBg && (
+            <div className="flex items-start justify-between gap-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 px-2.5 py-2 text-[11px] text-amber-200">
+              <div className="flex items-start gap-2 leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-amber-300">Belum bisa ambil frame video:</span>{' '}
+                  Clean MP4 belum dirender. Jalankan <span className="font-semibold text-white">Render HTML</span> dulu{' '}
+                  <span className="text-amber-300/80">(atau klik Upload Foto di atas untuk pakai gambar manual)</span>.
+                </div>
+              </div>
+              {project?.scenePath && onRenderScene && (
+                <button
+                  onClick={onRenderScene}
+                  disabled={isBusy}
+                  className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] disabled:opacity-50"
+                >
+                  <Play className="w-3 h-3 fill-current" /> Render HTML
+                </button>
+              )}
+            </div>
+          )}
+
           {!t.bgPath && (
             <div className="flex items-center gap-2">
               <label className="flex-1 text-[11px] text-slate-400">
@@ -135,7 +188,9 @@ export default function ThumbnailPanel({
               </label>
               <button
                 onClick={() => updateThumb({ frameTime: Number(currentTime.toFixed(1)) })}
-                className="mt-4 flex items-center gap-1 px-2.5 py-1.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[11px] font-semibold border border-sky-500/35"
+                disabled={missingVideoBg}
+                title={missingVideoBg ? blockedTooltip : `Set frame thumbnail ke detik ${currentTime.toFixed(1)}s`}
+                className="mt-4 flex items-center gap-1 px-2.5 py-1.5 rounded bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-[11px] font-semibold border border-sky-500/35 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Crosshair className="w-3.5 h-3.5" /> Ambil {currentTime.toFixed(1)}s
               </button>
@@ -153,14 +208,21 @@ export default function ThumbnailPanel({
               Tampilkan Ilustrasi Otak Neural + Panah
             </label>
 
-            <button
-              onClick={onGenerateThumbnail}
-              disabled={isBusy}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs shadow disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              {isBusy ? 'Merender...' : 'Generate Thumbnail 9:16'}
-            </button>
+            <div className="relative group" title={missingVideoBg ? blockedTooltip : ''}>
+              <button
+                onClick={onGenerateThumbnail}
+                disabled={isBusy || missingVideoBg}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs shadow disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {isBusy ? 'Merender...' : 'Generate Thumbnail 9:16'}
+              </button>
+              {missingVideoBg && !isBusy && (
+                <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute bottom-full right-0 mb-2 w-64 rounded-lg bg-slate-950 border border-amber-400/50 px-3 py-2 text-[11px] leading-snug text-amber-200 shadow-2xl z-30">
+                  {blockedTooltip}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

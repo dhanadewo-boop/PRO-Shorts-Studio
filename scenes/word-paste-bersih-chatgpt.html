@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 53 — Copy-Paste ChatGPT / Website ke Word Bebas Kotak Abu-Abu (v0.6.8)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Keep cursor & click ring ALWAYS on top of Word Context Menus & Popups! */
+    #office-cursor, .office-click-ring {
+      z-index: 58 !important;
+    }
+
+    /* Authentic Microsoft Word A4 Report Page */
+    .wd-page {
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      padding: 0;
+      min-height: 1360px;
+      position: relative;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    /* Report Top Header Banner */
+    .rep-banner {
+      background: linear-gradient(90deg, #1E3A5F 0%, #185ABD 100%);
+      padding: 24px 48px 20px;
+      color: #FFFFFF;
+      border-bottom: 5px solid #FACC15;
+    }
+    .rep-co {
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .rep-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: #FDE047;
+      margin-top: 3px;
+      letter-spacing: 0.4px;
+    }
+    .rep-meta {
+      background: #F8FAFC;
+      border-bottom: 2px solid #E2E8F0;
+      padding: 12px 48px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .rep-meta b { color: #0F172A; }
+
+    .rep-body {
+      padding: 26px 48px 40px;
+      position: relative;
+    }
+    .rep-sec-hdr {
+      font-size: 19px;
+      font-weight: 900;
+      color: #1E3A5F;
+      letter-spacing: 0.6px;
+      border-bottom: 2.5px solid #1E3A5F;
+      padding-bottom: 5px;
+      margin-bottom: 14px;
+    }
+
+    /* === PARAGRAPH 1 STAGE (Hook Ugly Paste -> Clean Keep Text Only) === */
+    .para-slot {
+      position: relative;
+      min-height: 196px;
+      margin-bottom: 24px;
+    }
+    .word-caret {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #185ABD;
+      vertical-align: middle;
+      opacity: 0;
+    }
+
+    /* Ugly ChatGPT / Website Pasted Block */
+    .ugly-paste {
+      background: #E5E7EB;
+      border: 2px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 14px 16px;
+      line-height: 1.55;
+      color: #1F2937;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      opacity: 0;
+      transform-origin: top left;
+    }
+    .ugly-paste.chaos-alert {
+      outline: 3.5px dashed #DC2626;
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.22);
+    }
+    .ug-mono {
+      font-family: "Courier New", monospace;
+      font-size: 21px;
+      font-weight: 900;
+      background: #D1D5DB;
+      padding: 2px 5px;
+      color: #111827;
+    }
+    .ug-arial {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      color: #374151;
+      background: #E5E7EB;
+    }
+    .ug-link {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      color: #2563EB;
+      text-decoration: underline;
+      background: #DBEAFE;
+      padding: 0 3px;
+    }
+    .ug-loud {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: #B91C1C;
+      background: #FEF08A;
+      padding: 1px 6px;
+    }
+    .ug-serif {
+      font-family: Georgia, serif;
+      font-size: 17px;
+      font-style: italic;
+      background: #D1D5DB;
+      color: #1F2937;
+      padding: 1px 4px;
+    }
+
+    /* Futile Manual Selection Overlay during "Jangan ganti format satu-satu!" */
+    .ugly-sel-sweep {
+      position: absolute;
+      inset: 0;
+      background: rgba(59, 130, 246, 0.22);
+      width: 0%;
+      pointer-events: none;
+      border-radius: 5px;
+    }
+
+    /* Clean Uniform Report Paragraph */
+    .clean-paste {
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      font-size: 18.5px;
+      line-height: 1.56;
+      color: #1E293B;
+      text-align: justify;
+      background: #FFFFFF;
+      padding: 6px 2px;
+      opacity: 0;
+      position: absolute;
+      inset: 0;
+    }
+    .clean-paste.flash-ok {
+      background: rgba(220, 252, 231, 0.55);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* === PARAGRAPH 2 STAGE (Already Pasted -> Bottom-Right (Ctrl) Icon -> A!) === */
+    #para2-slot {
+      position: relative;
+      min-height: 158px;
+      margin-bottom: 24px;
+    }
+    /* Authentic Microsoft Word Bottom-Right Floating Paste Options "(Ctrl)" Button! */
+    #ctrl-float-btn {
+      position: absolute;
+      right: 12px;
+      bottom: -14px;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 6px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+      font-family: var(--font-office);
+      font-size: 14px;
+      font-weight: 800;
+      color: #1E293B;
+      opacity: 0;
+      z-index: 22;
+    }
+    #ctrl-float-btn.lit {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.28), 0 8px 20px rgba(15, 23, 42, 0.22);
+    }
+
+    /* Mini Report Table below Paragraphs (grounds the document as a real office report!) */
+    .rep-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15.5px;
+      margin-top: 6px;
+    }
+    .rep-table th {
+      background: #1E3A5F;
+      color: #FFFFFF;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 800;
+    }
+    .rep-table td {
+      padding: 9px 12px;
+      border-bottom: 1.5px solid #E2E8F0;
+      color: #1E293B;
+    }
+    .rep-table tr:nth-child(even) td { background: #F8FAFC; }
+    .rep-ok { color: #15803D; font-weight: 800; }
+
+    /* === AUTHENTIC WORD RIGHT-CLICK CONTEXT MENU & MINI PASTE FLYOUT (Inside Camera, below Cursor!) === */
+    .om-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 34;
+    }
+    .ctx-menu {
+      position: absolute;
+      width: 248px;
+      background: #FFFFFF;
+      border: 1.5px solid #C8C6C4;
+      border-radius: 8px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+      padding: 7px 0;
+      font-family: var(--font-office);
+      opacity: 0;
+    }
+    .ctx-row {
+      height: 36px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15.5px;
+      color: #1B1A19;
+    }
+    .ctx-row.dim { color: #94A3B8; }
+    .ctx-sep { height: 1px; background: #E1DFDD; margin: 5px 0; }
+    .ctx-label {
+      padding: 3px 14px 5px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #605E5C;
+    }
+    .paste-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 14px 8px;
+    }
+    .po-tile {
+      width: 52px;
+      height: 52px;
+      border-radius: 7px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .po-tile.active {
+      background: #DBEAFE;
+      border-color: #185ABD;
+      box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.25);
+    }
+    .po-badge-a {
+      position: absolute;
+      right: 4px;
+      bottom: 3px;
+      background: #185ABD;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .po-tooltip {
+      position: absolute;
+      left: 50%;
+      top: 56px;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #FDE047;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+    }
+
+    /* Mini Floating Paste Options Panel (Opens from bottom-right Ctrl button!) */
+    #ctrl-flyout {
+      position: absolute;
+      width: 214px;
+      background: #FFFFFF;
+      border: 1.5px solid #C8C6C4;
+      border-radius: 8px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      padding: 8px 12px 12px;
+      font-family: var(--font-office);
+      opacity: 0;
+    }
+
+    /* 3D Keycap Flash for Hook Ctrl + V & Right-Click Tag */
+    #keycap-ctrlv {
+      position: absolute;
+      left: 50%;
+      top: 410px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      z-index: 44;
+      pointer-events: none;
+    }
+    .key-3d {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      color: #0F172A;
+      border: 2.5px solid #94A3B8;
+      border-bottom-width: 7px;
+      border-radius: 14px;
+      padding: 10px 24px;
+      font-family: var(--font-office);
+      font-size: 30px;
+      font-weight: 900;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.26);
+    }
+    .key-3d.lit {
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #CA8A04;
+      transform: translateY(3px);
+      border-bottom-width: 4px;
+    }
+    .key-plus { font-size: 28px; font-weight: 900; color: #185ABD; }
+
+    #rclick-pill {
+      position: absolute;
+      background: #1E293B;
+      color: #FDE047;
+      font-family: var(--font-office);
+      font-size: 16px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+      opacity: 0;
+      z-index: 45;
+      white-space: nowrap;
+    }
+
+    /* Big Red X Stamp (Hook Chaos) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 50%;
+      top: 560px;
+      transform: translate(-50%, -50%) scale(0.5) rotate(-6deg);
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .x-circle {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.96);
+      border: 6px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 54px;
+      font-weight: 900;
+    }
+    .x-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 23px;
+      font-weight: 900;
+      padding: 7px 22px;
+      border-radius: 999px;
+      letter-spacing: 0.7px;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.42);
+    }
+
+    /* Live Proof Source Badges Strip (Mounted on #stage!) */
+    #source-badges {
+      position: absolute;
+      left: 50%;
+      top: 1068px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      opacity: 0;
+      z-index: 48;
+      pointer-events: none;
+    }
+    .src-chip {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 2px solid #22C55E;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: var(--font-office);
+      font-size: 18px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.32);
+    }
+    .src-chip b { color: #4ADE80; }
+
+    /* Green Status Pills (Mounted on #stage safely above banner!) */
+    .status-pill {
+      position: absolute;
+      left: 50%;
+      top: 1138px;
+      transform: translateX(-50%);
+      background: #15803D;
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      font-size: 23px;
+      font-weight: 900;
+      padding: 11px 26px;
+      border-radius: 999px;
+      box-shadow: 0 14px 32px rgba(21, 128, 61, 0.45);
+      white-space: nowrap;
+      opacity: 0;
+      z-index: 48;
+      pointer-events: none;
+    }
+
+    /* === FINAL FULL-SCREEN TEMPLATE LAPORAN SHOWCASE + CTA CARD (27.95 - 31.40s) === */
+    #tpl-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #tpl-showcase {
+      position: absolute;
+      left: 66px;
+      right: 66px;
+      top: 495px;
+      background: linear-gradient(160deg, #1E3A8A 0%, #0F2557 100%);
+      border: 3px solid rgba(147, 197, 253, 0.65);
+      border-radius: 28px;
+      padding: 30px 28px 28px;
+      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.58);
+      color: #FFFFFF;
+      font-family: var(--font-office);
+      opacity: 0;
+      z-index: 65;
+      pointer-events: none;
+    }
+    .tpl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .tpl-kicker { font-size: 17px; font-weight: 800; color: #FDE047; letter-spacing: 0.7px; }
+    .tpl-title { font-size: 30px; font-weight: 900; margin-top: 3px; line-height: 1.15; }
+    .tpl-badge {
+      background: #FACC15; color: #0F172A; font-size: 16px; font-weight: 900;
+      padding: 8px 16px; border-radius: 999px; white-space: nowrap;
+    }
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .tpl-card {
+      background: #FFFFFF; color: #0F172A; border-radius: 18px; padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    }
+    .tpl-card-tag {
+      font-size: 16px; font-weight: 900; color: #185ABD; margin-bottom: 10px; text-align: center;
+    }
+    .mini-doc {
+      border: 1.5px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFFFFF;
+    }
+    .mini-doc-hdr {
+      background: #1E3A5F; color: #FFFFFF; padding: 8px 10px; font-size: 11px; font-weight: 900;
+      border-bottom: 3px solid #FACC15;
+    }
+    .mini-doc-hdr.lat { background: #DC2626; border-bottom-color: #FCA5A5; }
+    .mini-doc-in { padding: 10px; }
+    .mini-line { height: 7px; border-radius: 4px; background: #CBD5E1; margin-bottom: 6px; }
+    .mini-line.hd { width: 55%; height: 8px; background: #1E3A5F; }
+    .mini-line.m { width: 92%; }
+    .mini-line.s { width: 76%; }
+    .mini-grey-box {
+      background: #E5E7EB; border: 1.5px dashed #DC2626; border-radius: 6px;
+      padding: 7px 8px; margin-bottom: 8px;
+      font-family: "Courier New", monospace; font-size: 10.5px; color: #B91C1C; font-weight: 800;
+    }
+    .tpl-cta-bar {
+      background: linear-gradient(90deg, #FACC15 0%, #FB923C 100%);
+      color: #0F172A; border-radius: 18px; padding: 18px 22px; text-align: center;
+      font-size: 32px; font-weight: 900; letter-spacing: 0.5px;
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.35);
+    }
+    .tpl-cta-sub {
+      text-align: center; font-size: 18px; font-weight: 700; color: #DBEAFE; margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function initScene() {
+      const E = window.StudioEngine;
+      const DURATION = 31.40;
+
+      const CLIPBOARD_SVG = (badge) => `
+        <svg viewBox="0 0 36 36" width="32" height="32">
+          <rect x="6" y="7" width="20" height="25" rx="3" fill="#FFFFFF" stroke="#475569" stroke-width="2.2"/>
+          <rect x="11" y="4" width="10" height="5" rx="2" fill="#94A3B8"/>
+          <path d="M10 15 H22 M10 20 H20 M10 25 H17" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        ${badge}
+      `;
+
+      const pageHtml = `
+        <div class="rep-banner">
+          <div class="rep-co">PT. ONE PIECE INDONESIA</div>
+          <div class="rep-sub">LAPORAN REKAP OPERASIONAL &amp; PENJUALAN BULANAN</div>
+        </div>
+        <div class="rep-meta">
+          <div>Periode: <b>Desember 2026</b></div>
+          <div>Disusun: <b>Nico Robin, S.E.</b></div>
+        </div>
+        <div class="rep-body">
+          <div class="rep-sec-hdr">1. RINGKASAN EKSEKUTIF</div>
+          <div class="para-slot" id="para1-slot">
+            <span class="word-caret" id="caret-1"></span>
+
+            <!-- Ugly ChatGPT / Website Block (Hook 0.22s -> 8.35s) -->
+            <div class="ugly-paste" id="ugly-1">
+              <div class="ugly-sel-sweep" id="sel-sweep-1"></div>
+              <span class="ug-mono">Evaluasi Kinerja:</span>
+              <span class="ug-arial"> Berdasarkan data dari </span>
+              <span class="ug-link">portal.internal-contoh.id</span>
+              <span class="ug-arial">, efisiensi dokumen naik </span>
+              <span class="ug-loud">42,5%</span>
+              <span class="ug-serif"> setelah penerapan arsip digital terpusat di lima cabang utama perusahaan.</span>
+            </div>
+
+            <!-- Clean Uniform Result after Keep Text Only (13.70s+) -->
+            <div class="clean-paste" id="clean-1">
+              Evaluasi Kinerja: Berdasarkan data dari portal.internal-contoh.id, efisiensi dokumen naik 42,5% setelah penerapan arsip digital terpusat di lima cabang utama perusahaan. Seluruh laporan kini tersusun seragam mengikuti format resmi dokumen.
+            </div>
+          </div>
+
+          <div class="rep-sec-hdr">2. CATATAN EVALUASI &amp; TINDAK LANJUT</div>
+          <div id="para2-slot">
+            <!-- Already-Pasted Ugly Block (Cara 2: 18.25s -> 23.58s) -->
+            <div class="ugly-paste" id="ugly-2">
+              <span class="ug-mono" style="color:#0F766E;">Rekomendasi AI:</span>
+              <span class="ug-arial"> Standarisasi seluruh </span>
+              <span class="ug-loud" style="font-size:21px;">template laporan</span>
+              <span class="ug-arial"> dan cek </span>
+              <span class="ug-link">rekap.onepiece.co.id</span>
+              <span class="ug-serif"> sebelum tutup buku akhir bulan.</span>
+            </div>
+
+            <!-- Authentic Word Bottom-Right Floating Paste Options Button "(Ctrl)" -->
+            <div id="ctrl-float-btn">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <rect x="4" y="5" width="14" height="17" rx="2" fill="#EFF6FF" stroke="#185ABD" stroke-width="2"/>
+                <rect x="8" y="2" width="6" height="4" rx="1" fill="#185ABD"/>
+              </svg>
+              <span>(Ctrl)</span>
+            </div>
+
+            <!-- Clean Uniform Result after Ctrl -> A (23.58s+) -->
+            <div class="clean-paste" id="clean-2">
+              Rekomendasi AI: Standarisasi seluruh template laporan dan cek rekap.onepiece.co.id sebelum tutup buku akhir bulan agar seluruh dokumen cabang siap cetak tanpa edit berulang.
+            </div>
+          </div>
+
+          <div class="rep-sec-hdr" style="margin-top: 8px;">3. REKAP REALISASI PER AREA</div>
+          <table class="rep-table">
+            <thead>
+              <tr><th>Area Operasional</th><th>Order</th><th>Realisasi</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>East Blue (EBL)</td><td>42 SO</td><td>Rp 184.500.000</td><td class="rep-ok">Tercapai</td></tr>
+              <tr><td>Grand Line (GRL)</td><td>38 SO</td><td>Rp 212.000.000</td><td class="rep-ok">Tercapai</td></tr>
+              <tr><td>Wano (WNO)</td><td>29 SO</td><td>Rp 168.200.000</td><td class="rep-ok">Tercapai</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Laporan_Bulanan_OnePiece.docx',
+        avatar: 'DH',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml,
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const elStage = document.getElementById('stage');
+
+      // Inject Authentic Context Menus & Floating Popups inside #office-camera
+      const omLayer = document.createElement('div');
+      omLayer.className = 'om-layer';
+      omLayer.innerHTML = `
+        <!-- Authentic Word Right-Click Context Menu (Cara 1!) -->
+        <div class="ctx-menu" id="ctx-menu">
+          <div class="ctx-row dim"><span>✂️ &nbsp; Cut</span></div>
+          <div class="ctx-row dim"><span>📄 &nbsp; Copy</span></div>
+          <div class="ctx-sep"></div>
+          <div class="ctx-label">Paste Options:</div>
+          <div class="paste-opt-row">
+            <div class="po-tile" title="Keep Source Formatting">
+              ${CLIPBOARD_SVG('<span style="position:absolute;right:4px;bottom:3px;font-size:13px;">🖌️</span>')}
+            </div>
+            <div class="po-tile" title="Merge Formatting">
+              ${CLIPBOARD_SVG('<span style="position:absolute;right:4px;bottom:3px;font-size:13px;">🔀</span>')}
+            </div>
+            <div class="po-tile" id="ctx-btn-keep-a">
+              ${CLIPBOARD_SVG('<span class="po-badge-a">A</span>')}
+              <div class="po-tooltip" id="ctx-tip-a">Keep Text Only (T)</div>
+            </div>
+          </div>
+          <div class="ctx-sep"></div>
+          <div class="ctx-row"><span>Font...</span></div>
+          <div class="ctx-row"><span>Paragraph...</span></div>
+          <div class="ctx-row"><span>Styles</span><span>▸</span></div>
+        </div>
+
+        <!-- Authentic Mini Paste Options Flyout from Bottom-Right (Ctrl) Icon (Cara 2!) -->
+        <div id="ctrl-flyout">
+          <div style="font-size:13px; font-weight:800; color:#605E5C; margin-bottom:7px;">Paste Options:</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="po-tile">${CLIPBOARD_SVG('<span style="position:absolute;right:4px;bottom:3px;font-size:13px;">🖌️</span>')}</div>
+            <div class="po-tile">${CLIPBOARD_SVG('<span style="position:absolute;right:4px;bottom:3px;font-size:13px;">🔀</span>')}</div>
+            <div class="po-tile" id="ctrl-btn-keep-a">
+              ${CLIPBOARD_SVG('<span class="po-badge-a">A</span>')}
+              <div class="po-tooltip" id="ctrl-tip-a">Keep Text Only</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keycap Ctrl+V Flash & Right-Click Tag -->
+        <div id="keycap-ctrlv">
+          <div class="key-3d" id="k-ctrl">Ctrl</div>
+          <div class="key-plus">+</div>
+          <div class="key-3d" id="k-v">V</div>
+        </div>
+        <div id="rclick-pill">🖱️ KLIK KANAN</div>
+
+        <!-- Hook Red X Stamp -->
+        <div id="hook-x-stamp">
+          <div class="x-circle">✕</div>
+          <div class="x-pill">KOTAK ABU-ABU &amp; BELANG!</div>
+        </div>
+      `;
+      elCam.appendChild(omLayer);
+
+      // Stage-mounted Pills & Live Proof Source Chips (always inside Safe Zone!)
+      const pillClean1 = document.createElement('div');
+      pillClean1.className = 'status-pill';
+      pillClean1.id = 'pill-clean-1';
+      pillClean1.innerHTML = '✅ PUTIH BERSIH NGIKUTIN FORMAT!';
+      elStage.appendChild(pillClean1);
+
+      const pillClean2 = document.createElement('div');
+      pillClean2.className = 'status-pill';
+      pillClean2.id = 'pill-clean-2';
+      pillClean2.innerHTML = '✅ BEBAS KOTAK ABU-ABU &amp; BELANG!';
+      elStage.appendChild(pillClean2);
+
+      const sourceBadges = document.createElement('div');
+      sourceBadges.id = 'source-badges';
+      sourceBadges.innerHTML = `
+        <div class="src-chip">ChatGPT <b>✓ Rapi</b></div>
+        <div class="src-chip">Website <b>✓ Rapi</b></div>
+        <div class="src-chip">PDF / WA <b>✓ Rapi</b></div>
+      `;
+      elStage.appendChild(sourceBadges);
+
+      // Final Template Laporan Showcase + CTA Card (27.95 - 31.40s)
+      const tplBackdrop = document.createElement('div');
+      tplBackdrop.id = 'tpl-backdrop';
+      elStage.appendChild(tplBackdrop);
+
+      const tplShowcase = document.createElement('div');
+      tplShowcase.id = 'tpl-showcase';
+      tplShowcase.innerHTML = `
+        <div class="tpl-top">
+          <div>
+            <div class="tpl-kicker">GRATIS • FILE WORD (.DOCX) SIAP PAKAI</div>
+            <div class="tpl-title">Template Laporan + Latihan Paste</div>
+          </div>
+          <div class="tpl-badge">2 HALAMAN</div>
+        </div>
+        <div class="tpl-grid">
+          <div class="tpl-card">
+            <div class="tpl-card-tag">Hal. 1 • Template Laporan Resmi</div>
+            <div class="mini-doc">
+              <div class="mini-doc-hdr">PT. ONE PIECE INDONESIA</div>
+              <div class="mini-doc-in">
+                <div class="mini-line hd"></div>
+                <div class="mini-line m"></div>
+                <div class="mini-line s"></div>
+                <div class="mini-line hd" style="margin-top:10px;"></div>
+                <div class="mini-line m"></div>
+                <div class="mini-line m"></div>
+                <div class="mini-line s"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tpl-card">
+            <div class="tpl-card-tag">Hal. 2 • Latihan Paste Bersih</div>
+            <div class="mini-doc">
+              <div class="mini-doc-hdr lat">SIMULASI TEKS CHATGPT / WEB</div>
+              <div class="mini-doc-in">
+                <div class="mini-grey-box">Kotak abu-abu &amp; belang → klik A!</div>
+                <div class="mini-line hd" style="background:#16A34A;"></div>
+                <div class="mini-line m"></div>
+                <div class="mini-line s"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tpl-cta-bar">KOMEN "MAU" DI BAWAH 👇</div>
+        <div class="tpl-cta-sub">Langsung kirim gratis • Siap edit di PC kantor!</div>
+      `;
+      elStage.appendChild(tplShowcase);
+
+      // Measure Exact Centers at scale=1.0
+      const para1Slot = document.getElementById('para1-slot');
+      const caret1 = document.getElementById('caret-1');
+      const ugly1 = document.getElementById('ugly-1');
+      const selSweep1 = document.getElementById('sel-sweep-1');
+      const clean1 = document.getElementById('clean-1');
+
+      const para2Slot = document.getElementById('para2-slot');
+      const ugly2 = document.getElementById('ugly-2');
+      const clean2 = document.getElementById('clean-2');
+      const ctrlFloatBtn = document.getElementById('ctrl-float-btn');
+
+      const ctxMenu = document.getElementById('ctx-menu');
+      const ctxBtnKeepA = document.getElementById('ctx-btn-keep-a');
+      const ctxTipA = document.getElementById('ctx-tip-a');
+
+      const ctrlFlyout = document.getElementById('ctrl-flyout');
+      const ctrlBtnKeepA = document.getElementById('ctrl-btn-keep-a');
+      const ctrlTipA = document.getElementById('ctrl-tip-a');
+
+      const keycapCtrlV = document.getElementById('keycap-ctrlv');
+      const kCtrl = document.getElementById('k-ctrl');
+      const kV = document.getElementById('k-v');
+      const rclickPill = document.getElementById('rclick-pill');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      const ptPara1 = centerOf(para1Slot);
+      const ptPara2 = centerOf(para2Slot);
+      const ptRightClick = { cx: Math.round(ptPara1.rect.left + 145), cy: Math.round(ptPara1.rect.top + 38) };
+
+      // Anchor Right-Click Context Menu right beside ptRightClick (cleanly inside Safe Zone!)
+      ctxMenu.style.left = `${ptRightClick.cx + 10}px`;
+      ctxMenu.style.top = `${ptRightClick.cy + 6}px`;
+      rclickPill.style.left = `${ptRightClick.cx - 58}px`;
+      rclickPill.style.top = `${ptRightClick.cy - 48}px`;
+
+      ctxMenu.style.opacity = '1';
+      const ptCtxKeepA = centerOf(ctxBtnKeepA);
+      ctxMenu.style.opacity = '0';
+
+      // Measure bottom-right (Ctrl) floating button & anchor its mini flyout to its LEFT/BELOW (inside Safe Zone!)
+      ctrlFloatBtn.style.opacity = '1';
+      const ptCtrlBtn = centerOf(ctrlFloatBtn);
+      ctrlFloatBtn.style.opacity = '0';
+
+      ctrlFlyout.style.left = `${Math.round(ptCtrlBtn.rect.left - 142)}px`;
+      ctrlFlyout.style.top = `${Math.round(ptCtrlBtn.rect.bottom + 8)}px`;
+      ctrlFlyout.style.opacity = '1';
+      const ptCtrlKeepA = centerOf(ctrlBtnKeepA);
+      ctrlFlyout.style.opacity = '0';
+
+      // Create Office Director (v0.6.8 — Calibrated office-kit/ SFX + Amber Bold Card!)
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      const PEAKS = {
+        'office-kit/card-pop_1': 0.038,
+        'office-kit/card-pop_2': 0.035,
+        'office-kit/error-slam_1': 0.013,
+        'office-kit/mouse-click_1': 0.013,
+        'office-kit/mouse-click_2': 0.021,
+        'office-kit/mouse-click_3': 0.014,
+        'office-kit/menu-open_1': 0.038,
+        'office-kit/menu-open_2': 0.039,
+        'office-kit/key-tap_1': 0.034,
+        'office-kit/key-tap_2': 0.019,
+        'office-kit/success-chime': 0.041,
+        'office-kit/broll-whoosh_1': 0.041,
+        'office-kit/broll-whoosh_2': 0.045,
+      };
+      function sfxAt(targetSec, name, vol = 0.22) {
+        const off = PEAKS[name] || 0.02;
+        dir.addSfx(Math.max(0, Number((targetSec - off).toFixed(3))), name, vol);
+      }
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 31.22s, DURATION = 31.40s)
+      // HOOK DNA: V49 Kop Surat (INSTANT PASTE CHAOS AT 0.15s — ZERO STATIC FRAMES!)
+      // =========================================================================
+
+      // 0.00 - 8.50s: INSTANT MOTION HOOK
+      // "Copy-paste teks dari ChatGPT atau website ke Word (0.00-2.88), eh malah muncul kotak abu-abu dan hurufnya belang? (3.32-6.06) Jangan ganti format satu-satu! (6.70-8.20)"
+      dir.addCameraFocus(0.00, ptPara1.cx, ptPara1.cy + 40, 1.12, 540, 650);
+      dir.addCameraFocus(3.60, ptPara1.cx, ptPara1.cy + 30, 1.18, 540, 650);
+      dir.addCameraFocus(8.25, ptPara1.cx, ptPara1.cy + 30, 1.18, 540, 650);
+
+      // Immediate Ctrl+V press at 0.15s -> Ugly grey-shaded block slams onto page at 0.28s!
+      sfxAt(0.15, 'office-kit/key-tap_1', 0.22);
+      sfxAt(0.32, 'office-kit/card-pop_2', 0.22);
+      sfxAt(3.92, 'office-kit/error-slam_1', 0.26);
+      // Futile sweep at 6.75s
+      dir.addCursorMove(6.55, 7.55, ptPara1.rect.left + 40, ptPara1.cy, ptPara1.rect.right - 60, ptPara1.cy + 20);
+      sfxAt(6.75, 'office-kit/broll-whoosh_1', 0.18);
+
+      // 8.70 - 14.70s: CARA 1 — "Klik kanan di kertas Word (8.86-10.12), di Paste Options (10.58-11.38), pilih ikon huruf A (11.92-13.06), Keep Text Only... (13.60-14.50)"
+      dir.addClickZoomHold(9.25, ptRightClick.cx, ptRightClick.cy, {
+        scale: 1.48, hold: 0.55, targetX: 380, targetY: 560,
+        fromX: ptRightClick.cx + 90, fromY: ptRightClick.cy + 80, moveDur: 0.28,
+        vol: 0, ringDur: 0.64,
+      });
+      sfxAt(9.25, 'office-kit/menu-open_1', 0.22);
+
+      // Zoom-Hold Kritis 1.88x onto Paste Options -> Keep Text Only (A)
+      dir.addCursorMove(10.85, 12.15, ptRightClick.cx, ptRightClick.cy, ptCtxKeepA.cx, ptCtxKeepA.cy);
+      dir.addCameraFocus(10.65, ptCtxKeepA.cx - 25, ptCtxKeepA.cy + 15, 1.88, 495, 650);
+      dir.addCameraFocus(14.35, ptCtxKeepA.cx - 25, ptCtxKeepA.cy + 15, 1.88, 495, 650);
+      dir.addClick(13.55, ptCtxKeepA.cx, ptCtxKeepA.cy, { sfx: '', vol: 0, dur: 0.74 });
+      sfxAt(13.55, 'office-kit/mouse-click_2', 0.24);
+
+      // 14.85 - 17.95s: RESULT CARA 1 — "Langsung bersih putih ngikutin format dokumenmu! (15.08-17.70)"
+      dir.addCameraFocus(14.95, ptPara1.cx, ptPara1.cy + 40, 1.14, 540, 640);
+      dir.addCameraFocus(17.90, ptPara1.cx, ptPara1.cy + 40, 1.14, 540, 640);
+      sfxAt(15.05, 'office-kit/card-pop_1', 0.24);
+
+      // 18.10 - 24.15s: CARA 2 — "Sudah terlanjur tempel? (18.24-19.26) Klik aja ikon kotak kecil di pojok kanan bawah teks (19.74-22.44), lalu klik huruf A ini. (22.80-24.04)"
+      dir.addCameraFocus(18.25, ptPara2.cx, ptPara2.cy + 20, 1.15, 540, 680);
+      sfxAt(18.28, 'office-kit/broll-whoosh_2', 0.20);
+
+      // Zoom-Hold Kritis 1.88x onto bottom-right (Ctrl) icon!
+      dir.addClickZoomHold(20.85, ptCtrlBtn.cx, ptCtrlBtn.cy, {
+        scale: 1.84, hold: 0.60, targetX: 610, targetY: 620,
+        fromX: ptCtrlBtn.cx - 85, fromY: ptCtrlBtn.cy - 65, moveDur: 0.30,
+        vol: 0, ringDur: 0.68,
+      });
+      sfxAt(20.85, 'office-kit/menu-open_2', 0.22);
+
+      // Move inside mini flyout -> click Keep Text Only (A) at 23.38s!
+      dir.addCursorMove(22.15, 22.88, ptCtrlBtn.cx, ptCtrlBtn.cy, ptCtrlKeepA.cx, ptCtrlKeepA.cy);
+      dir.addCameraFocus(22.30, ptCtrlKeepA.cx - 35, ptCtrlKeepA.cy - 10, 1.86, 515, 670);
+      dir.addCameraFocus(23.85, ptCtrlKeepA.cx - 35, ptCtrlKeepA.cy - 10, 1.86, 515, 670);
+      dir.addClick(23.38, ptCtrlKeepA.cx, ptCtrlKeepA.cy, { sfx: '', vol: 0, dur: 0.72 });
+      sfxAt(23.38, 'office-kit/mouse-click_3', 0.24);
+
+      // 24.00 - 27.90s: LIVE PROOF — "Copy dari mana pun, langsung rapi tanpa kotak abu-abu! (24.04-27.76)"
+      dir.addCameraFocus(24.15, ptPara1.cx, ptPara1.cy + 150, 1.10, 540, 680);
+      dir.addCameraFocus(27.85, ptPara1.cx, ptPara1.cy + 150, 1.10, 540, 680);
+      sfxAt(24.08, 'office-kit/success-chime', 0.26);
+      sfxAt(25.35, 'office-kit/card-pop_2', 0.20);
+
+      // 27.95 - 31.40s: TEMPLATE LAPORAN SHOWCASE + CTA ("Mau template laporan Word siap pakai? Komen MAU!")
+      dir.addCameraReset(28.00);
+      dir.addCameraReset(DURATION);
+      sfxAt(27.96, 'office-kit/broll-whoosh_1', 0.20);
+      sfxAt(28.22, 'office-kit/card-pop_1', 0.24);
+
+      // Safe-Zone Instruction Step Banners (Active Hook Banner ala V49 + 100% Mute-Proof!)
+      dir.addBanner(0.05, 3.25, 'Paste dari ChatGPT / Web → <span class="hl">LIAT HASILNYA!</span>');
+      dir.addBanner(3.30, 6.55, 'Muncul <span class="hl">KOTAK ABU-ABU &amp; BELANG!</span> ❌');
+      dir.addBanner(6.60, 8.70, 'STOP ganti format satu-satu! Pakai <span class="hl">IKON A</span>');
+      dir.addBanner(8.75, 14.70, '1. <span class="hl">Klik Kanan</span> → <span class="hl">Paste Options</span> → Ikon <span class="hl">A</span>');
+      dir.addBanner(14.75, 18.05, 'Langsung <span class="hl">PUTIH BERSIH</span> ngikutin dokumenmu! ✅');
+      dir.addBanner(18.10, 23.85, '2. Terlanjur tempel? Klik <span class="hl">(Ctrl)</span> pojok bawah → <span class="hl">A</span>');
+      dir.addBanner(23.90, 27.90, 'Copy dari mana pun → <span class="hl">RAPI TANPA ABU-ABU!</span> ✨');
+
+      dir.commitSfx();
+
+      // =========================================================================
+      // DETERMINISTIC FRAME RENDERER: window.renderFrame(t)
+      // =========================================================================
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 6.45 || (t >= 7.75 && t < 8.85) || (t >= 14.40 && t < 20.30) || t >= 23.95)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // 1. Hook Micro-shake on Red X Slam (3.92 - 4.40s)
+        if (t >= 3.92 && t <= 4.40) {
+          const decay = 1 - E.prog(t, 3.92, 4.40);
+          const sx = Math.sin(t * 76) * 14 * decay;
+          const sy = Math.cos(t * 62) * 8 * decay;
+          elCam.style.transform = `${elCam.style.transform} translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px)`;
+        }
+
+        // 2. Hook 3D Keycap Ctrl+V Flash (0.05 -> 1.10s)
+        if (t >= 0.05 && t <= 1.15) {
+          const kIn = E.easeOutBack(E.prog(t, 0.05, 0.22));
+          const kOut = 1 - E.prog(t, 0.85, 1.15);
+          keycapCtrlV.style.opacity = Math.max(0, Math.min(1, kIn * kOut)).toFixed(3);
+          const pressed = t >= 0.14 && t <= 0.42;
+          kCtrl.classList.toggle('lit', pressed);
+          kV.classList.toggle('lit', pressed);
+        } else {
+          keycapCtrlV.style.opacity = '0';
+        }
+
+        // Blinking caret before paste (0.00-0.28s) and right before Cara 1 (8.35-13.60s)
+        const showCaret = (t < 0.28) || (t >= 8.35 && t < 13.65);
+        caret1.style.opacity = (showCaret && Math.floor(t * 4) % 2 === 0) ? '1' : '0';
+
+        // 3. Paragraph 1 Ugly Block (0.28 -> 8.30s) -> Disappears -> Clean Paste appears at 13.68s!
+        if (t >= 0.28 && t < 8.35) {
+          const uIn = E.easeOutBack(E.prog(t, 0.28, 0.62));
+          const uOut = 1 - E.prog(t, 8.05, 8.35);
+          ugly1.style.opacity = Math.max(0, Math.min(1, uIn * uOut)).toFixed(3);
+          ugly1.style.transform = `scale(${E.lerp(0.92, 1.0, Math.min(1, uIn)).toFixed(3)})`;
+          ugly1.classList.toggle('chaos-alert', t >= 0.80 && t < 8.05);
+          const sweepP = E.easeInOutCubic(E.prog(t, 6.65, 7.55));
+          selSweep1.style.width = `${(sweepP * 100).toFixed(1)}%`;
+        } else {
+          ugly1.style.opacity = '0';
+          selSweep1.style.width = '0%';
+        }
+
+        // Clean Paragraph 1 (13.68s+)
+        if (t >= 13.68) {
+          const cIn = E.easeOutCubic(E.prog(t, 13.68, 14.08));
+          clean1.style.opacity = cIn.toFixed(3);
+          clean1.classList.toggle('flash-ok', t >= 13.68 && t < 15.65);
+        } else {
+          clean1.style.opacity = '0';
+        }
+
+        // 4. Hook Red X Stamp (3.92 - 6.50s)
+        if (t >= 3.92 && t <= 6.50) {
+          const pX = E.easeOutBack(E.prog(t, 3.92, 4.22));
+          const fadeOut = 1 - E.prog(t, 6.15, 6.50);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pX * fadeOut)).toFixed(3);
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${E.lerp(1.42, 1.0, Math.min(1, pX)).toFixed(3)}) rotate(-6deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // 5. Right-Click Pill & Authentic Word Context Menu (Cara 1: 9.25 -> 13.85s)
+        const showRClick = t >= 9.05 && t <= 10.65;
+        rclickPill.style.opacity = showRClick ? '1' : '0';
+
+        const showCtx = t >= 9.25 && t <= 13.82;
+        ctxMenu.style.opacity = showCtx ? '1' : '0';
+        const hiCtxA = showCtx && t >= 11.90;
+        ctxBtnKeepA.classList.toggle('active', hiCtxA);
+        ctxTipA.style.opacity = hiCtxA ? '1' : '0';
+
+        // 6. Green Status Pill #1 (15.05 - 17.90s)
+        if (t >= 15.05 && t <= 17.90) {
+          const pIn = E.easeOutBack(E.prog(t, 15.05, 15.38));
+          const pOut = 1 - E.prog(t, 17.55, 17.90);
+          pillClean1.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          pillClean1.style.opacity = '0';
+        }
+
+        // 7. Paragraph 2 Already-Pasted Ugly Block (18.22 -> 23.58s) -> Instant Clean Wipe at 23.58s!
+        if (t >= 18.22 && t < 23.58) {
+          const u2In = E.easeOutCubic(E.prog(t, 18.22, 18.60));
+          ugly2.style.opacity = u2In.toFixed(3);
+          ugly2.classList.toggle('chaos-alert', t >= 18.55 && t < 23.58);
+        } else {
+          ugly2.style.opacity = '0';
+        }
+
+        // Bottom-Right Floating Paste Options (Ctrl) Button (18.55 -> 23.62s)
+        const showCtrlBtn = t >= 18.55 && t <= 23.62;
+        ctrlFloatBtn.style.opacity = showCtrlBtn ? '1' : '0';
+        ctrlFloatBtn.classList.toggle('lit', showCtrlBtn && t >= 20.55);
+
+        // Mini Paste Options Flyout from (Ctrl) (20.85 -> 23.62s)
+        const showCtrlFly = t >= 20.85 && t <= 23.62;
+        ctrlFlyout.style.opacity = showCtrlFly ? '1' : '0';
+        const hiCtrlA = showCtrlFly && t >= 22.70;
+        ctrlBtnKeepA.classList.toggle('active', hiCtrlA);
+        ctrlTipA.style.opacity = hiCtrlA ? '1' : '0';
+
+        // Clean Paragraph 2 (23.58s+)
+        if (t >= 23.58) {
+          const c2In = E.easeOutCubic(E.prog(t, 23.58, 23.95));
+          clean2.style.opacity = c2In.toFixed(3);
+          clean2.classList.toggle('flash-ok', t >= 23.58 && t < 25.35);
+        } else {
+          clean2.style.opacity = '0';
+        }
+
+        // 8. Live Proof Source Badges + Pill #2 (24.30 - 27.90s)
+        if (t >= 24.30 && t <= 27.90) {
+          const bIn = E.easeOutBack(E.prog(t, 24.30, 24.65));
+          const bOut = 1 - E.prog(t, 27.60, 27.90);
+          const op = Math.max(0, Math.min(1, bIn * bOut));
+          pillClean2.style.opacity = op.toFixed(3);
+          sourceBadges.style.opacity = op.toFixed(3);
+        } else {
+          pillClean2.style.opacity = '0';
+          sourceBadges.style.opacity = '0';
+        }
+
+        // 9. Final Template Laporan Showcase + CTA Card (27.95 - 31.40s)
+        if (t >= 27.95) {
+          const cIn = E.easeOutCubic(E.prog(t, 27.95, 28.32));
+          tplBackdrop.style.opacity = cIn.toFixed(3);
+          tplShowcase.style.opacity = cIn.toFixed(3);
+          tplShowcase.style.transform = `translateY(${E.lerp(42, 0, cIn).toFixed(1)}px) scale(${E.lerp(0.94, 1.0, cIn).toFixed(3)})`;
+        } else {
+          tplBackdrop.style.opacity = '0';
+          tplShowcase.style.opacity = '0';
+        }
+      };
+
+      window.__DURATION = DURATION;
+      window.renderFrame(0);
+    })();
+  </script>
+</body>
+</html>
