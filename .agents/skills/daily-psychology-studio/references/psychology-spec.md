@@ -94,6 +94,7 @@ Canvas standar: **`1080 × 1920`** (9:16), **`30 fps`**, margin aman kiri-kanan 
 * **Glow:** Kuning hangat `#FACC15` (ASS BGR `&H5815CCFA`), outline `11`, `\blur14`.
 * **Outline & Shadow:** Outline hitam `4.5`, shadow `1.5`.
 * **Animasi Pop:** skala `106%` dalam `65ms` → kembali `100%` di `140ms`.
+* **Tanda Baca Mengikuti Nada VO (`v0.8.7`, mulai `V62+`):** Kata di Word Editor (`words.json`) wajib mempertahankan tanda baca ekspresif (`,`, `?`, `!`, `?!`, `:`, `.`, `...`) lewat flag `--keep-punct` pada `engine/align.py` (aktif otomatis di `tools/gen-short-vo.mjs` & `studio/server.mjs` khusus `daily-psychology`).
 * **Smoothing jeda:** jeda mikro antar-kata `<0.22s` dijembatani halus agar caption tidak berkedip.
 
 ### Peta Posisi Caption (`--cap-pos`)
@@ -239,6 +240,7 @@ $MPT    = "D:\PROYEK\MoneyPrinterTurbo-Test\MoneyPrinterTurbo\storage\tasks\Vide
   --script "$MPT\script.json" `
   --model base `
   --lang id `
+  --keep-punct `
   --out "$EP_DIR\words.json"
 ```
 

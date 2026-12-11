@@ -195,8 +195,9 @@ async function callElevenLabs(text, outMp3, cfg) {
   fs.writeFileSync(outMp3, buf);
 }
 
-function alignVo(mp3Path, scriptPath, outJson, lang) {
+function alignVo(mp3Path, scriptPath, outJson, lang, keepPunct = false) {
   const args = [path.join(STUDIO_ROOT, 'engine', 'align.py'), '--audio', mp3Path, '--script', scriptPath, '--model', 'base', '--lang', lang, '--out', outJson];
+  if (keepPunct) args.push('--keep-punct');
   const r = spawnSync(PYTHON, args, { encoding: 'utf8', cwd: STUDIO_ROOT });
   if (r.status !== 0) {
     throw new Error(`align.py failed:\n${(r.stderr || r.stdout || '').slice(-600)}`);
@@ -261,8 +262,9 @@ async function main() {
 
     if (!opts.skipAlign) {
       const wordsOut = path.join(epDir, 'words.json');
-      console.log('  -> Running Whisper forced alignment (align.py)...');
-      alignVo(outMp3, scriptPath, wordsOut, opts.lang);
+      const keepPunct = String(epDir || '').toLowerCase().replace(/\\/g, '/').includes('daily-psychology');
+      console.log(`  -> Running Whisper forced alignment (align.py${keepPunct ? ' --keep-punct' : ''})...`);
+      alignVo(outMp3, scriptPath, wordsOut, opts.lang, keepPunct);
       const dur = probeDuration(outMp3);
       console.log(`  -> Aligned words.json OK (VO dur=${dur.toFixed(2)}s)`);
     }

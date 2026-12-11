@@ -129,7 +129,28 @@ def load_reference_script(script_arg: str) -> str:
     return script_arg
 
 
-def clean_script_tokens(script_text: str):
+def clean_script_tokens(script_text: str, keep_punct: bool = False):
+    if keep_punct:
+        # Preserve natural expressive punctuation (, ? ! ?! : ; . ...) attached to words for Word Editor & Auto-Caption
+        text = (
+            script_text.replace("*", "")
+            .replace("…", "...")
+            .replace("—", " ")
+            .replace("–", " ")
+        )
+        text = re.sub(r'["“”‘’()\[\]]', "", text)
+        raw_tokens = re.findall(r"[A-Za-z0-9À-ÿ'-]+(?:\.\.\.|[?!.,:;]+)?", text)
+        cleaned = []
+        for t in raw_tokens:
+            m = re.match(r"^([A-Za-z0-9À-ÿ'-]+?)(\.\.\.|[?!.,:;]+)?$", t)
+            if not m:
+                continue
+            core = m.group(1).strip("-'")
+            punct = m.group(2) or ""
+            if core:
+                cleaned.append(core + punct)
+        return cleaned
+
     # Strip markdown emphasis (*word*) and ellipsis punctuation artifacts while preserving clean display words
     text = script_text.replace("*", "").replace("…", " ").replace("...", " ").replace("—", " ")
     raw_tokens = re.findall(r"[A-Za-z0-9À-ÿ'-]+", text)
@@ -164,7 +185,7 @@ def align_to_reference(whisper_words, ref_tokens):
             t_start = whisper_words[i1]["start"]
             t_end = whisper_words[i2 - 1]["end"]
             seg_refs = ref_tokens[j1:j2]
-            weights = [max(1, len(r)) for r in seg_refs]
+            weights = [max(1, len(norm(r))) for r in seg_refs]
             total_w = sum(weights)
             cur = t_start
             for r_tok, wt in zip(seg_refs, weights):
@@ -214,6 +235,7 @@ def main():
     parser.add_argument("--model", default=_CFG_WHISPER.get("defaultModel", "base"), help="Whisper model size (base/small/medium)")
     parser.add_argument("--lang", default=_CFG_WHISPER.get("defaultLang", "id"), help="Language code (default: id)")
     parser.add_argument("--trim-silence", action="store_true", help="Auto-trim leading & trailing silence tightly for 0.00s start & seamless loop")
+    parser.add_argument("--keep-punct", action="store_true", help="Preserve natural trailing punctuation (, ? ! : . ...) on words for Word Editor & Auto-Caption")
     args = parser.parse_args()
 
     ext_in = os.path.splitext(args.audio)[1].lower()
@@ -222,7 +244,7 @@ def main():
 
     audio_dur = get_audio_duration(args.audio)
     ref_text = load_reference_script(args.script)
-    ref_tokens = clean_script_tokens(ref_text) if ref_text else []
+    ref_tokens = clean_script_tokens(ref_text, keep_punct=args.keep_punct) if ref_text else []
 
     # If input is a video file (.mp4/.mov/.mkv/.webm), extract clean 16kHz mono wav via FFmpeg first
     transcribe_src = args.audio
@@ -272,8 +294,12 @@ def main():
                 continue
             for w in seg.words:
                 tok = w.word.strip()
-                tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$", "", tok)
-                if not tok_clean:
+                if args.keep_punct:
+                    tok = tok.replace("…", "...")
+                    tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ.,?!:;]+$", "", tok)
+                else:
+                    tok_clean = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ]+$", "", tok)
+                if not tok_clean or not norm(tok_clean):
                     continue
                 whisper_words.append({
                     "word": tok_clean,

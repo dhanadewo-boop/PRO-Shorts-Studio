@@ -35,8 +35,8 @@ description: >-
 * **Identitas & Positioning Channel (Pola Tangga 90/10 — Word-First):** **Dhana · Admin 14 Tahun & Solo Builder** — *"Bantu kerjaan admin kantor makin satset: mulai dari trik praktis Word, PDF, PPT & Excel sampai bangun sistem otomasi sendiri."*
   * **90% — Tutorial Admin Lintas Aplikasi Prioritas Word (`Word 40% · PDF & Word-PDF 20% · PPT 15% · Excel 15%`):** Mesin *reach, Save, Share, & Trust* lewat solusi masalah meja kerja nyata + file latihan gratis di `lynk.id/dhana_mulya`.
   * **10% (disisipkan natural) — `Solo Builder` (*Versi Naik Kelas / Behind the Scenes*):** Pembeda utama (*unfair advantage*) & pintu authority/jasa UMKM — menunjukkan bahwa Dhana bukan sekadar guru rumus, tapi admin 14 tahun yang beneran membangun sistem otomasi sendiri (`PRO-System` / Bot WA) untuk skala kerja yang sudah tak cukup ditangani manual.
-* **Tujuan Utama Fase Ini (Pertumbuhan Organik & Trust):**
-  * **Fokus berbagi ilmu, bukan hard-sell.** Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"MAU"`**.
+* **Tujuan Utama Fase Ini (Pertumbuhan Organik & First Milestone `5.000 Followers` — Update 10 Des 2026):**
+  * **Fokus 100% jaring audiens & jaga momentum Word yang sedang meledak — TAHAN promosi/produk berbayar sampai melewati First Milestone `5.000 followers`** *(posisi 9 Des: `4.004 followers`, 415K views 90 hari, Top 3 Word = 406K+ views)*. Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"TEMPLATE"`** (bungkus file gratis sebagai template profesional/siap pakai semaksimal mungkin).
   * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`** → dikonversi ke link Direct Download → dipasang di `lynk.id/dhana_mulya`).
 * **Audiens Inti:** **Admin kantoran, staf HR/keuangan/gudang, pemula Excel/Office, mahasiswa/pencari kerja admin, dan staf operasional** — **BUKAN programmer**.
 * **Aturan Bahasa "Bilingual Cerdas" & Tanda Baca Script VO Wajib (`v0.6.6`):**
@@ -71,9 +71,15 @@ description: >-
    * **Bentuk Kursor Akurat:** Gunakan kursor **Cross (`╋`)** saat berada di dalam sel/grid Excel, dan ubah otomatis menjadi kursor **Panah (`↖`)** saat mengarah ke Ribbon, Dropdown Menu, Flyout, atau Dialog Popup.
    * **Akurasi Target Klik:** Koordinat klik kursor + lingkaran kuning wajib tepat di tengah tombol/menu target (terverifikasi visual di preview GATE 2 — dilarang meleset ke tombol sebelah seperti `Cancel`).
 
-## Porsi Konten Mingguan (`v0.6.6` — Scale Word-First `5:2` Pasca V43 `144K` & V47 `104K`)
+## Porsi Konten Mingguan & Strategi Prime Time (`v0.6.9` — Update 10 Des 2026: Word Momentum Scale + Prime Time Filter)
 
-> **Strategi Momentum & Positioning:** **5× Microsoft Word (~70%)** sebagai mesin viral utama + **2× Pembanding (~30%: Excel / PPT / PDF universal)** agar personal brand *"Admin Kantor Serba Bisa"* tetap kuat sekaligus menguji peluang viral lintas aplikasi. Saat momentum Word sedang panas, pasang Word beruntun di awal pekan (Senin–Rabu) dan taruh pembanding Excel/PPT di tengah minggu (Rabu/Kamis).
+> **Strategi Momentum & Slot Weekday vs Prime Time:** Selama momentum Word masih panas (menuju milestone `5.000 followers`), jaga dominasi **Word 85–100%** (maksimal 1×/minggu pembanding Excel/PDF universal di hari Rabu; **DILARANG** membuang slot Prime Time Sabtu–Minggu untuk Excel/PPT atau topik ribet ala skripsi).
+> - **Weekday (Senin–Jumat — Utility Harian):** Trik praktis Word/Office harian (mis. Hapus Halaman Kosong, Tanda Tangan Transparan, Nomor Halaman Beda, Daftar Isi Otomatis, Header Tabel, atau maks 1× Excel/PDF universal).
+> - **Prime Time (Sabtu–Minggu — Wajib Lulus 4 Filter "Formula 150K+"):**
+>   1. **Dosa Kolektif (*"Loh, Selama Ini Aku Salah?!"*):** Masalah yang hampir semua pegawai/mahasiswa/pelamar kerja pernah lakukan secara manual/capek.
+>   2. **Visual Kontras 0,3 Detik (*Oddly Satisfying* saat Mute):** Layar awal berantakan bikin gatal → berubah simetris bersih memuaskan.
+>   3. **1–3 Klik "Sihir" (Zero Menu Skripsi):** Tanpa *Section Break* atau langkah berlapis rumit yang melelahkan penonton santai akhir pekan.
+>   4. **Hadiah Instan CTA `"TEMPLATE"` Profesional:** File `.docx` siap pakai bernilai tinggi (mis. **Template CV Profesional**, Template Surat/Laporan Resmi) yang langsung dipakai hari Senin.
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |

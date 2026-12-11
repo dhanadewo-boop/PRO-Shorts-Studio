@@ -1784,6 +1784,9 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (!project.useVideoAudio) {
         args.push('--trim-silence');
       }
+      if (channel === 'daily-psychology') {
+        args.push('--keep-punct');
+      }
       const job = createJob('align', channel, slug, liveCfg.paths.python, args, (code) => {
         if (code === 0 && fs.existsSync(wordsOut)) {
           const wData = JSON.parse(fs.readFileSync(wordsOut, 'utf8'));
