@@ -2,21 +2,23 @@
 name: shorts-visual-studio
 description: >-
   Workflow produksi video pendek vertikal (Facebook Reels, 9:16) khusus channel
-  Solo Builder (Dhana) v0.6.7: Tutorial Admin Kantor Praktis Word-First (rasio
-  5 Word : 2 Pembanding Excel/PPT/PDF) 100% Motion Graphic HTML Full-Screen
-  Office 9:16 deterministik (0% kamera HP, 0% OBS), dengan standar Zero-Skip
-  Beginner-Proof, Formula Word 24-32 detik (Hook Gerak Gagal + SFX wajib jalan
-  0.15-1.00s + Teks Konflik Besar 70-76px + Zoom-Hold + Live Proof + Bilingual
-  Cerdas + CTA Padat <=2.5s), 4 Gerbang ACC Hard Stop (GATE 0 -> GATE 1 ->
-  GATE 2 -> GATE 3), file latihan/template gratis auto-sync ke GDrive ->
-  Lynk.id, dan auto-push Publish Pack (DM dengan Judul di Baris 1) ke Notion HP.
-  Gunakan saat user ingin brainstorm, merancang, atau merender video pendek di
+  Solo Builder (Dhana) v0.6.10: Tutorial Admin Kantor Praktis 100% Microsoft
+  Word Momentum (sementara stop Excel/PPT) 100% Motion Graphic HTML Full-Screen
+  Office 9:16 deterministik + B-Roll Wajah Dhana di CTA Akhir (2,5-3,5s dari
+  stok _broll/, 0% B-Roll di awal 0-3s), dengan standar Zero-Skip
+  Beginner-Proof, Formula Word 30-32 detik (Hook Gerak Gagal + SFX wajib jalan
+  0.15-1.00s + Teks Konflik Besar 70-76px + Pangkas Kalimat Jembatan -> Klik
+  Pertama <=4.5-5.0s + Zoom-Hold + Live Proof + Bilingual Cerdas + CTA Padat),
+  4 Gerbang ACC Hard Stop (GATE 0 -> GATE 1 -> GATE 2 -> GATE 3), file
+  latihan/template gratis auto-sync ke GDrive -> Lynk.id, dan auto-push Publish
+  Pack (DM dengan Judul di Baris 1) ke Notion HP. Gunakan saat user ingin
+  brainstorm, merancang, atau merender video pendek di
   D:\PROYEK\PRO-Shorts-Studio.
 ---
 
-# Shorts Visual Studio — Living Workflow (`v0.6.8` — Calibrated Audio Mix, Anti-Drop 0–1s & Scale Word-First 5:2)
+# Shorts Visual Studio — Living Workflow (`v0.6.10` — 100% Word Momentum, Klik Pertama ≤4,5s & B-Roll CTA Akhir Default)
 
-> **Status:** Aktif `v0.6.8` (10 Des 2026 — **Kalibrasi Mix Audio Pasca-`loudnorm` & Wajib Rekomendasi BGM/SFX:** angka default `sfx/office-kit/` diturunkan ke **`0.18–0.26`** dan `bgmVol` ke **`0.08–0.10`** agar hasil akhir setelah `loudnorm -14 LUFS` tidak terasa berlebihan, serta agent **WAJIB** memberikan blok **Rekomendasi Volume BGM & SFX** sebelum Render Final supaya user tidak perlu menebak loudness sendiri). Tetap menjaga kunci `v0.6.7` (**aksi gerak gagal + SFX WAJIB mulai `0.15–1.00s`**, **teks hook konflik besar `70–76px` di frame `0.00`**, **CTA akhir padat `≤2,5 detik`**), **4 Gerbang ACC Hard Stop**, & **Auto-Sync GDrive → Lynk.id → Notion HP**.
+> **Status:** Aktif `v0.6.10` (14 Des 2026 — **Keputusan Audit 14 Des TERKUNCI:** (1) **100% Microsoft Word** sementara selama momentum Word panas — stop Excel/PPT setelah `V46` Excel kembali mencatat AVD terendah `4,63s` / completion `2,71%`; (2) **Pangkas Kalimat Jembatan → Klik Solusi Pertama WAJIB `≤ 4,5–5,0s`** (maks keras `<5,5s`, hindari pola `V53` yang baru klik pertama di `8,86s`); (3) **B-Roll Wajah Dhana di CTA Akhir (`2,5–3,5s` dari stok `_broll/`) menjadi DEFAULT UTAMA** (0% B-Roll di awal `0–3s`) karena **3 dari 3 mega-hit 100K+** (`V43` 173,8K, `V47` 170,9K, `V49` 116,9K) seluruhnya memakai B-Roll CTA akhir; (4) **Pertahankan Foto Pagi** ringan untuk menjaga streak 58+ hari & pemanasan komentar sebelum Reel jam `19:00 WIB`). Tetap menjaga kalibrasi mix audio `v0.6.8` (`sfx/office-kit/` `0.18–0.26`, `bgmVol` `0.08–0.10`), **aksi gerak gagal + SFX WAJIB `0.15–1.00s`**, **teks hook besar `70–76px` di frame `0.00`**, **4 Gerbang ACC Hard Stop**, & **Auto-Sync GDrive → Lynk.id → Notion HP**.
 > **Penanda status:** ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Aturan Dokumen Hidup
@@ -36,7 +38,7 @@ description: >-
   * **90% — Tutorial Admin Lintas Aplikasi Prioritas Word (`Word 40% · PDF & Word-PDF 20% · PPT 15% · Excel 15%`):** Mesin *reach, Save, Share, & Trust* lewat solusi masalah meja kerja nyata + file latihan gratis di `lynk.id/dhana_mulya`.
   * **10% (disisipkan natural) — `Solo Builder` (*Versi Naik Kelas / Behind the Scenes*):** Pembeda utama (*unfair advantage*) & pintu authority/jasa UMKM — menunjukkan bahwa Dhana bukan sekadar guru rumus, tapi admin 14 tahun yang beneran membangun sistem otomasi sendiri (`PRO-System` / Bot WA) untuk skala kerja yang sudah tak cukup ditangani manual.
 * **Tujuan Utama Fase Ini (Pertumbuhan Organik & First Milestone `5.000 Followers` — Update 10 Des 2026):**
-  * **Fokus 100% jaring audiens & jaga momentum Word yang sedang meledak — TAHAN promosi/produk berbayar sampai melewati First Milestone `5.000 followers`** *(posisi 9 Des: `4.004 followers`, 415K views 90 hari, Top 3 Word = 406K+ views)*. Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen `"TEMPLATE"`** (bungkus file gratis sebagai template profesional/siap pakai semaksimal mungkin).
+  * **Fokus 100% jaring audiens & jaga momentum Word yang sedang meledak — TAHAN promosi/produk berbayar sampai melewati First Milestone `5.000 followers`** *(posisi 9 Des: `4.004 followers`, 415K views 90 hari, Top 3 Word = 406K+ views)*. Mesin pertumbuhan utama adalah **Save, Share ke rekan kantor, dan Komen kata kunci pendek `"MAU"` / `"CEK"`** (bungkus file gratis sebagai template profesional/siap pakai semaksimal mungkin, dengan kata pemicu 3–4 huruf agar zero-friction di HP).
   * **Folder File Latihan Gratis Terpusat (`channels/solo-builder/_shared-files/` → Auto-Sync ke `G:\My Drive\File Latihan Admin - Dhana\`):** Setiap episode tutorial **WAJIB** menghasilkan file asli siap praktik (`.xlsx` dengan 3 tab `Latihan | Jawaban | Langkah`, `.docx`, `.pptx`, atau `.pdf`) di `_shared-files/` lalu **otomatis disalin** ke `G:\My Drive\File Latihan Admin - Dhana\` (`config.json` → `paths.soloBuilderSharedDriveDir`, folder tetap **`Restricted`**, **share per-file** dengan izin **`Anyone with the link = Viewer`** → dikonversi ke link Direct Download → dipasang di `lynk.id/dhana_mulya`).
 * **Audiens Inti:** **Admin kantoran, staf HR/keuangan/gudang, pemula Excel/Office, mahasiswa/pencari kerja admin, dan staf operasional** — **BUKAN programmer**.
 * **Aturan Bahasa "Bilingual Cerdas" & Tanda Baca Script VO Wajib (`v0.6.6`):**
@@ -54,10 +56,10 @@ description: >-
 * **Durasi Target, Formula Word 100K+ & Aturan 1 Reel = 1 Masalah (`v0.6.6` — Audit 7 Des 2026):**
   * **Durasi Sweet Spot:** **`24–32 detik`** *(tervalidasi `V43` 32s = 144K views, AVD 9,6s; `V47` 32s = 104K views, AVD 11,5s, completion 11,08%)*. Target performa pantauan: **AVD `9–11 dtk`**, **completion `>6%`**, sinyal awal **`save ÷ views > 1%`**.
   * **1 Reel = 1 Masalah Surat/Dokumen Spesifik:** Jangan menggabungkan 2 fitur besar sekaligus. Utamakan ≤3 langkah jelas, **namun** bila sebuah trik nyata membutuhkan 4–5 klik di Word, **tetap Zero-Skip (dilarang melompati klik penting)** agar pemula tidak gagal praktik.
-  * **Hook `0.00–1.00s` Anti-Drop 37% — 0 Detik Layar Diam (`v0.6.7`):** Buka detik `0.00` dengan dokumen berantakan **full-screen** + **teks konflik/pertanyaan tajam ukuran besar (`hookSize: 70–76`, DILARANG label judul datar seperti *"TITIK-TITIK FORMULIR RAPI"*)** + **aksi gerak gagal nyata + SFX pertama WAJIB mulai di detik `0.15–1.00`** paralel dengan kata pertama VO (dilarang layar diam 2+ detik menunggu kalimat pertama selesai!) sehingga 100% langsung kebaca & menahan scroll meski ditonton *mute*.
+  * **Hook `0.00–1.00s` & Klik Pertama `≤ 4,5–5,0s` — Pangkas Kalimat Jembatan (`v0.6.10`):** Buka detik `0.00` dengan dokumen berantakan **full-screen** + **teks konflik/pertanyaan tajam ukuran besar (`hookSize: 70–76`, DILARANG label judul datar)** + **aksi gerak gagal nyata + SFX pertama WAJIB mulai di detik `0.15–1.00`** paralel dengan kata pertama VO. **Pangkas kalimat jembatan** (maks 3–4 kata atau buang sekalian — larang narasi intro 6–8 detik seperti `V53` yang baru klik pertama di `8,86s`) agar **klik solusi pertama WAJIB terjadi di `≤ 4,5–5,0 detik` (maks keras `< 5,5s`)** demi mengejar AVD `8–10+ detik` & completion `>7–10%`.
   * **Live Proof (`20–26 dtk`) Sebelum CTA:** Wajib tunjukkan bukti hidup (*ketik ulang / edit teks*) bahwa hasilnya tetap rapi & anti-geser sebelum masuk CTA akhir (terbukti menggandakan completion `V47` ke **11,08%**).
-  * **CTA 1 Kata Fleksibel, Jujur & Padat (`≤2,5 detik`):** Tidak harus seragam 1 kata — sesuaikan secara jujur dengan isi file (`"TEMPLATE"` bila file siap pakai, `"LATIHAN"` bila file praktik, `"MAU"` bila umum/campuran). **Jaga durasi CTA akhir maksimal `2,0–2,5 detik`** agar tidak terjadi drop tajam di detik 27–30.
-* **0% Beban Footage (100% Motion Graphic HTML):** Tidak perlu kamera HP dan tidak perlu OBS (B-Roll `0–3s` bersifat opsional sesuai keinginan user per episode).
+  * **CTA 1 Kata Super Pendek (`3–4 Huruf`, Zero-Friction) + B-Roll Wajah Dhana di Akhir (`2,5–3,5 detik`, Default `v0.6.10`):** **HINDARI kata panjang seperti `"TEMPLATE"` / `"LATIHAN"`** yang bikin penonton malas ngetik di HP — wajib pakai kata pemicu super pendek 3–4 huruf (**`"MAU"`** atau **`"CEK"`**, opsi lain `"FILE"`/`"GAS"`). **Default Utama:** pasang **B-Roll wajah Dhana (`replaces` di `2,5–3,5s` terakhir)** dari stok `channels/solo-builder/_broll/` (0% beban rekam baru, 0% B-Roll di awal `0–3s`!) — terbukti dipakai oleh **100% (3/3) video 100K+** (`V43` 173,8K, `V47` 170,9K, `V49` 116,9K) untuk memicu trust, komen & Follow.
+* **0% Beban Rekam Baru (100% Motion Graphic HTML + Rotasi Stok `_broll/` di CTA Akhir):** Tidak perlu OBS dan tidak perlu rekam B-roll baru tiap hari — rotasi stok klip meja kerja di `channels/solo-builder/_broll/` khusus di segmen CTA akhir (`2,5–3,5s`).
 * **Data Privasi:** 100% data dummy merujuk ke **`PT. ONE PIECE INDONESIA`** (`production-spec.md` §3.5) atau nama/angka fiktif umum.
 
 ## Aturan Keras "Zero-Skip & Akurasi Menu Office Asli" (`v0.6.2`)
@@ -71,21 +73,22 @@ description: >-
    * **Bentuk Kursor Akurat:** Gunakan kursor **Cross (`╋`)** saat berada di dalam sel/grid Excel, dan ubah otomatis menjadi kursor **Panah (`↖`)** saat mengarah ke Ribbon, Dropdown Menu, Flyout, atau Dialog Popup.
    * **Akurasi Target Klik:** Koordinat klik kursor + lingkaran kuning wajib tepat di tengah tombol/menu target (terverifikasi visual di preview GATE 2 — dilarang meleset ke tombol sebelah seperti `Cancel`).
 
-## Porsi Konten Mingguan & Strategi Prime Time (`v0.6.9` — Update 10 Des 2026: Word Momentum Scale + Prime Time Filter)
+## Porsi Konten Mingguan & Strategi Prime Time (`v0.6.10` — Update 14 Des 2026: 100% Word Momentum + Foto Pagi Streak)
 
-> **Strategi Momentum & Slot Weekday vs Prime Time:** Selama momentum Word masih panas (menuju milestone `5.000 followers`), jaga dominasi **Word 85–100%** (maksimal 1×/minggu pembanding Excel/PDF universal di hari Rabu; **DILARANG** membuang slot Prime Time Sabtu–Minggu untuk Excel/PPT atau topik ribet ala skripsi).
-> - **Weekday (Senin–Jumat — Utility Harian):** Trik praktis Word/Office harian (mis. Hapus Halaman Kosong, Tanda Tangan Transparan, Nomor Halaman Beda, Daftar Isi Otomatis, Header Tabel, atau maks 1× Excel/PDF universal).
+> **Keputusan Terkunci 14 Des 2026:** Selama momentum Microsoft Word masih panas (507K+ views dalam 13 hari Des; 3 hit `100K+` seluruhnya Word, sedangkan Excel kembali terendah di `AVD 4,63s` / `comp 2,71%`), kunci porsi Reel malam (`19:00 WIB`) menjadi **100% Microsoft Word (`7/7` Word)** — tahan dulu konten Excel/PPT hingga ada keputusan baru. **Foto Pagi** tetap jalan ringan untuk menjaga *streak* 58+ hari & pemanasan komentar sebelum Reel malam.
+> - **Weekday (Senin–Kamis — Utility Word Harian):** Trik visual error Word kantor harian (kop surat, tanda tangan, formulir, tabel, halaman kosong, nomor halaman, dll.) dengan durasi ketat `30–32 detik`.
+> - **Jumat (Slot Save-Magnet — Rekap Shortcut / Cheat Sheet Word):** Format rekap cepat bernilai simpan tinggi (mis. **Top 5 Shortcut Word Wajib Admin** + bonus PDF/DOCX Cheat Sheet gratis) sebagai jembatan menuju akhir pekan.
 > - **Prime Time (Sabtu–Minggu — Wajib Lulus 4 Filter "Formula 150K+"):**
->   1. **Dosa Kolektif (*"Loh, Selama Ini Aku Salah?!"*):** Masalah yang hampir semua pegawai/mahasiswa/pelamar kerja pernah lakukan secara manual/capek.
+>   1. **Dosa Kolektif (*"Loh, Selama Ini Aku Salah?!"*):** Masalah Word yang hampir semua pegawai/mahasiswa/pelamar kerja pernah lakukan secara manual/capek.
 >   2. **Visual Kontras 0,3 Detik (*Oddly Satisfying* saat Mute):** Layar awal berantakan bikin gatal → berubah simetris bersih memuaskan.
 >   3. **1–3 Klik "Sihir" (Zero Menu Skripsi):** Tanpa *Section Break* atau langkah berlapis rumit yang melelahkan penonton santai akhir pekan.
->   4. **Hadiah Instan CTA `"TEMPLATE"` Profesional:** File `.docx` siap pakai bernilai tinggi (mis. **Template CV Profesional**, Template Surat/Laporan Resmi) yang langsung dipakai hari Senin.
+>   4. **Hadiah Instan CTA Pendek (`"MAU"` / `"CEK"`):** File `.docx` siap pakai bernilai tinggi yang langsung dipakai hari Senin.
 
 | Pilar | Porsi | Fokus Topik & Jenis File Output (`_shared-files/`) | Fungsi Pertumbuhan |
 | :--- | :---: | :--- | :--- |
-| **1. Microsoft Word (Surat, Laporan & Dokumen Kantor) ⭐ MESIN VIRAL UTAMA** | **~70%** *(5×/mgg)* | Masalah surat & dokumen universal semua kantor/kampus/instansi: Nomor halaman beda (Cover + Romawi + Angka), Daftar Isi otomatis 1 klik, Kop surat + logo anti-geser (tabel Header + garis ganda), Titik-titik formulir lurus (`Tab Leader`), Bersihkan kotak abu-abu tanda tangan foto, Header tabel otomatis halaman 2 (`Repeat Header Rows`), Hapus halaman kosong membandel. *(Mail Merge / Label tetap di-skip sampai ada keputusan baru.)* Output: **`.docx`**. | **Mesin Utama Reach 100K+, Save Rate >1,6%, Share & Lead Magnet** |
-| **2. Pembanding Lintas Aplikasi (PDF, PPT & Excel Universal)** | **~30%** *(2×/mgg)* | Hanya topik yang benar-benar universal & punya *Before→After* kontras tinggi (mis. Print Excel lebar tidak kepotong ke PDF, Tarik tabel PDF ke Excel, Dropdown anti-typo, Rapikan slide/grafik link PPT). Output: **`.pdf` / `.pptx` / `.xlsx`**. | **Positioning *"Bisa Semua Aplikasi Kantor"*, diferensiasi & uji pembanding** |
-| **3. `Solo Builder` — Versi Naik Kelas (Opsional/Sisipan)** | **Insidental** | Disisipkan natural bila relevan dengan keluhan audiens (*"Kalau data sudah ribuan & bos minta cek via WA..."*) sebagai pintu authority/jasa UMKM. | **Unfair Advantage & Pintu Jasa UMKM** |
+| **1. Microsoft Word (Surat, Laporan & Dokumen Kantor) ⭐ 100% FOKUS UTAMA** | **100%** *(7×/mgg)* | Masalah surat, formulir, CV & dokumen Word universal semua kantor/kampus/instansi dengan konflik visual instan (bubar, mencong, kotak abu-abu, halaman kosong, header tabel, nomor halaman, daftar isi). *(Mail Merge / Label tetap di-skip.)* Output: **`.docx`**. | **Mesin Utama Reach 100K+, Save Rate >1%, Share, Follow & Lead Magnet** |
+| **2. Pembanding Lintas Aplikasi (Excel / PPT / PDF)** | **0%** *(DITAHAN)* | Ditahan sementara pasca audit 14 Des (`V46` Excel AVD `4,63s` / comp `2,71%`) sampai momentum Word mencapai milestone `5.000+ followers`. | **Cadangan diferensiasi pasca milestone** |
+| **3. `Solo Builder` — Versi Naik Kelas (Opsional/Sisipan)** | **Insidental** | Disisipkan natural bila relevan dengan keluhan audiens sebagai pintu authority/jasa UMKM. | **Unfair Advantage & Pintu Jasa UMKM** |
 
 ## Standar Visual Full-Screen Office `9:16` (`scenes/_lib/office/`) — Aturan Tetap `v0.6.5`
 
@@ -161,10 +164,11 @@ description: >-
 3. **Standar Funnel Komentar → DM FB Reels (WAJIB — DILARANG menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik Komentar!):**
    * **Caption FB Reels Singkat (3 Paragraf Pendek — JANGAN bocorkan langkah rumus di caption):**
      * **Baris 1 (WAJIB Hook Pain-Point / Hasil Nyata):** 1 kalimat singkat masalah meja kerja + hasil instan yang langsung terbaca di feed FB (dilarang membuka baris ke-1 dengan *"Ketik MAU/TEMPLATE..."* agar tidak terasa seperti iklan/bot).
-     * **Baris 2 (CTA File Latihan):** Ajakan komen kata kunci pemicu — variasikan antar episode antara **`"MAU"`**, **`"LATIHAN"`**, atau **`"TEMPLATE"`** (harus selaras dengan CTA video & Pinned Comment).
+     * **Baris 2 (CTA File Latihan — Kata Pendek 3–4 Huruf):** Ajakan komen kata kunci super pendek — utamakan **`"MAU"`** atau **`"CEK"`** (opsi lain `"FILE"`/`"GAS"`; hindari kata panjang `"TEMPLATE"`/`"LATIHAN"` agar zero-friction di HP; harus selaras dengan CTA video & Pinned Comment).
      * **Baris 3:** CTA Follow singkat + maksimal 5 hashtag inti.
-   * **Pinned Comment FB Reels (TANPA LINK):** Hanya berisi ajakan komen kata kunci pemicu (`"MAU"` / `"LATIHAN"` / `"TEMPLATE"`) supaya file dikirim lewat DM + pancingan request topik.
-   * **Balasan Publik Komentar (TANPA LINK):** Saat penonton mulai komen, balas publik secara singkat & natural — misal `"Silakan kak, file sudah saya kirim lewat DM ya! 🙌"` atau `"Paket filenya sudah dikirim ke DM ya kak! 🙌"` (menjaga engagement & aman dari filter spam FB).
+   * **Pinned Comment FB Reels (TANPA LINK):** Hanya berisi ajakan komen kata kunci pendek (`"MAU"` / `"CEK"`) supaya file dikirim lewat DM + pancingan request topik.
+   * **Balasan Publik Komentar (TANPA LINK — WAJIB Ingatkan Cek Permintaan Pesan):** Saat penonton mulai komen, balas publik secara singkat & natural **dan wajib sertakan arahan cek Permintaan Pesan** (karena 85–96% penonton Reels non-teman di FB Profile, DM sering masuk *Message Requests*) — template baku:
+     `"Sudah saya kirim lewat DM ya kak! 🙌 Kalau belum muncul di inbox utama, coba cek folder Permintaan Pesan (Message Requests) ya 😊"`
    * **Pesan DM (BERISI LINK `lynk.id/dhana_mulya/...` — WAJIB Judul di Baris 1 agar anti-tertukar di clipboard HP/PC!):**
      ```text
      📄 <Judul Singkat File / Video, mis. Template Word — Tanda Tangan Rapi (V47)>
@@ -204,3 +208,4 @@ description: >-
 * **v0.6.6 (2026-12-07):** **Scale Word-First `5:2`, Formula 100K+, Bilingual Cerdas & DM Judul Baris 1:** Pasca lolos Scale Gate (`V43` **144K views / 2.383 saves** & `V47` **104K views / 1.971 saves / completion 11,08%** vs Excel `383–645` & PPT `1.327`), kunci: (1) porsi mingguan **5 Word : 2 Pembanding** (geser Excel/PPT ke tengah minggu saat momentum Word panas); (2) Formula Word **24–32 dtk** (Hook `0–1s` gerak gagal nyata + Zoom-Hold + **Live Proof** sebelum CTA + pantauan AVD `9–11s`, completion `>6%`, `save/views > 1%`); (3) **Bilingual Cerdas** (VO/hook 100% bahasa Indonesia sederhana, tombol layar Office tetap asli Inggris + penjelasan Indonesia); (4) **CTA 1 kata fleksibel & jujur** (`TEMPLATE` / `LATIHAN` / `MAU`); (5) **Pesan DM wajib Judul di Baris 1** (`📄 ...`) di `publish-pack.md`, `PublishPackPanel.jsx`, dan Notion HP agar anti-tertukar saat balas ratusan DM.
 * **v0.6.7 (2026-12-08):** **Aturan Keras Hook `0.00–1.00s` Anti-Drop 37% & CTA Padat (`≤2,5s`) — Audit `V48` (12,5 Jam):** Data `V48` (`2.380 views / 12× tipikal / 91% non-follower / save rate 1,18% / tengah 3s→20s stabil 14–15%`) membuktikan isi tutorial kuat, namun drop `-37%` di `0→1s` karena animasi gagal & SFX baru mulai di `2.45s` + overlay judul datar (`60px`). Mulai `V49`: (1) aksi gerak gagal + SFX pertama WAJIB mulai `0.15–1.00s` (0 detik layar diam); (2) teks hook konflik/pertanyaan besar `70–76px` langsung di frame `0.00` (larang judul label datar); (3) kalimat VO pertama langsung menusuk tanpa jeda kosong + CTA akhir padat maksimal `2,0–2,5 detik`.
 * **v0.6.8 (2026-12-10):** **Kalibrasi Mix Audio Pasca-`loudnorm` & Wajib Rekomendasi Volume BGM/SFX:** Hapus angka lama yang terlalu keras (`0.55–0.80` / `0.30–0.42`) setelah audit hasil akhir `V50–V51`; kunci default `project.json` di **`bgmVol: 0.08–0.10` (`bgmDuck: true`)** & **`sfxCues[].vol: 0.18–0.26`** untuk `sfx/office-kit/` terkalibrasi, serta wajibkan agent selalu memberikan **Rekomendasi Volume BGM & SFX** sebelum Render Final agar user tidak perlu menebak loudness sendiri di produk akhir.
+* **v0.6.10 (2026-12-14):** **Audit 14 Des — 100% Word Momentum, Klik Pertama `≤4,5–5,0s` & B-Roll CTA Akhir Default:** (1) Kunci porsi Reel malam `19:00 WIB` ke **100% Microsoft Word** sementara (stop Excel/PPT setelah `V46` Excel kembali terendah `AVD 4,63s` / `comp 2,71%`, sementara Word Kop Surat `V49` tembus `116,9K` & TTD `V51` `19,5K`); (2) **Pangkas kalimat jembatan** agar klik solusi pertama WAJIB muncul `≤ 4,5–5,0s` (mencegah pola `V53` yang baru klik di `8,86s` → AVD `5,06s`); (3) **B-Roll Wajah Dhana di CTA Akhir (`2,5–3,5s` dari stok `_broll/`, 0% B-Roll di awal)** dikembalikan sebagai default karena 3/3 mega-hit `100K+` (`V43/V47/V49`) semuanya memakai B-Roll CTA akhir; (4) Pertahankan **Foto Pagi** ringan untuk jaga streak 58+ hari & pemanasan komentar.

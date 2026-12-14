@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 54 — Tabel Word Melebar Keluar Margin / Kepotong Kanan (AutoFit to Window, v0.6.10)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    /* Always keep cursor & click ring above Word Context Menus & Popups */
+    #office-cursor, #office-click-ring {
+      z-index: 68 !important;
+    }
+
+    /* Word Gray Desk Workspace — A4 Paper offset cleanly left so overflowing table visibly sticks out right! */
+    .wd-workspace {
+      justify-content: flex-start !important;
+      padding: 20px 0 36px 46px !important;
+      background: #E5E7EB !important;
+      position: relative;
+    }
+
+    .wd-page {
+      width: 816px !important;
+      min-width: 816px !important;
+      max-width: 816px !important;
+      min-height: 1320px;
+      padding: 36px 38px 40px !important;
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      position: relative;
+      overflow: visible !important; /* Allow table to visibly spill past right paper edge! */
+      background: #FFFFFF;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
+      border: 1px solid #CBD5E1;
+    }
+
+    /* Consistent Corporate Report Header (matches .docx & cover 1:1!) */
+    .doc-hdr {
+      background: linear-gradient(90deg, #1E3A5F 0%, #185ABD 100%);
+      color: #FFFFFF;
+      padding: 18px 24px 16px;
+      border-radius: 6px 6px 0 0;
+      border-bottom: 4px solid #FACC15;
+    }
+    .doc-co {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+    }
+    .doc-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #FDE047;
+      margin-top: 3px;
+      letter-spacing: 0.5px;
+    }
+    .doc-meta {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-top: none;
+      padding: 9px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 24px;
+      border-radius: 0 0 6px 6px;
+    }
+    .doc-meta b { color: #0F172A; }
+
+    .doc-sec-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #1E3A5F;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .doc-sec-pill {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #EFF6FF;
+      color: #185ABD;
+      border: 1px solid #BFDBFE;
+    }
+
+    /* Right Margin Boundary Guide (Red during overflow -> Green locked after AutoFit!) */
+    #margin-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 38px; /* Exact right printable margin inside 816px A4 paper (x = 816 - 38 = 778 inside page, canvas x = 824) */
+      width: 0;
+      border-right: 4px dashed #DC2626;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 1;
+    }
+    #margin-line.ok {
+      border-right: 4px solid #16A34A;
+    }
+    #margin-badge {
+      position: absolute;
+      top: 176px;
+      right: 46px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 7px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+      z-index: 26;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    #margin-badge.ok {
+      background: #16A34A;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.32);
+    }
+
+    /* Paper Right Edge Visual Marker */
+    #paper-edge-tag {
+      position: absolute;
+      top: 585px;
+      left: 786px;
+      width: 215px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 28;
+      pointer-events: none;
+    }
+    .cut-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.42);
+      border: 2px solid #FFFFFF;
+      letter-spacing: 0.4px;
+    }
+
+    /* Table Container — ZERO left indent (left: 0 inside printable padding 38px!) */
+    .tbl-stage {
+      position: relative;
+      width: 740px; /* Printable A4 width = 816 - 38*2 = 740px */
+      margin-left: 0; /* Explicit ZERO indent */
+    }
+
+    /* Authentic Word Table Move Handle (✥) at Top-Left Corner of Table */
+    #tbl-handle {
+      position: absolute;
+      left: -30px;
+      top: -30px;
+      width: 30px;
+      height: 30px;
+      background: #FFFFFF;
+      border: 2px solid #64748B;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #1E293B;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.22);
+      z-index: 30;
+      line-height: 1;
+    }
+    #tbl-handle.lit {
+      background: #185ABD;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.35), 0 6px 14px rgba(24, 90, 189, 0.4);
+    }
+
+    /* Translucent Red Overflow Danger Box covering columns spilling past A4 right margin */
+    #overflow-wash {
+      position: absolute;
+      top: -6px;
+      left: 740px; /* Starts EXACTLY at right printable margin! */
+      width: 248px;
+      height: 318px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 3px dashed #DC2626;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      z-index: 24;
+      pointer-events: none;
+    }
+
+    /* The Authentic Microsoft Word Table (Fixed Column Widths -> Overflows naturally past 740px!) */
+    table.wd-tbl {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 980px; /* Overflows 740px printable area AND 778px paper right edge! */
+      background: #FFFFFF;
+      position: relative;
+      z-index: 12;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+    }
+    table.wd-tbl th {
+      background: #185ABD;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 11px 9px;
+      border: 1.5px solid #1E40AF;
+      text-align: left;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    table.wd-tbl td {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #0F172A;
+      padding: 11px 9px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      vertical-align: middle;
+      line-height: 1.32;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    table.wd-tbl tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+    table.wd-tbl.selected td {
+      background: #DBEAFE !important;
+      border-color: #60A5FA !important;
+    }
+    table.wd-tbl.selected th {
+      background: #1D4ED8 !important;
+      outline: 2px solid #93C5FD;
+    }
+    table.wd-tbl.squish-fail td.col-prod {
+      background: #FEF2F2 !important;
+    }
+    .st-ok { color: #15803D; font-weight: 800; text-align: center; }
+    .st-pr { color: #B45309; font-weight: 800; text-align: center; }
+    .c-ctr { text-align: center; }
+
+    /* Column Drag Handle Visual Line during 1.0-2.5s failed manual drag */
+    #drag-col-guide {
+      position: absolute;
+      top: -12px;
+      height: 332px;
+      width: 0;
+      border-left: 3px dashed #185ABD;
+      z-index: 32;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Red X Fail Stamp (1.70 - 2.65s) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 520px;
+      top: 156px;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      background: rgba(220, 38, 38, 0.96);
+      color: #FFFFFF;
+      font-size: 32px;
+      font-weight: 900;
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.45);
+      z-index: 40;
+      opacity: 0;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    /* Word Typing Caret inside Live Proof Cell */
+    .live-caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 18px;
+      background: #185ABD;
+      vertical-align: middle;
+      margin-left: 1px;
+      opacity: 0;
+    }
+    td.live-active {
+      outline: 3px solid #185ABD !important;
+      background: #EFF6FF !important;
+    }
+
+    /* Live Proof Cards below table (strictly inside safe zone!) */
+    #proof-card {
+      margin-top: 28px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: #F0FDF4;
+      border: 2.5px solid #22C55E;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .pc-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pc-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pc-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #14532D;
+    }
+    .pc-sub {
+      font-size: 15px;
+      font-weight: 700;
+      color: #166534;
+      margin-top: 2px;
+    }
+    .pc-badge {
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Subtle Filler Paragraph below table so A4 page looks authentically complete */
+    .doc-note-block {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: #F8FAFC;
+      border-left: 4px solid #185ABD;
+      border-radius: 0 8px 8px 0;
+      font-size: 15px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .doc-note-block b { color: #0F172A; }
+
+    /* Floating Bonus Showcase Overlay (22.30 - 27.60s — matches header & table 1:1!) */
+    #cta-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 48;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #cta-card {
+      position: absolute;
+      left: 84px;
+      right: 148px; /* Keep x <= 932 safe from right FB buttons! */
+      top: 470px;
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 4px solid #FACC15;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+      padding: 26px 28px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .cc-pill {
+      display: inline-block;
+      background: linear-gradient(90deg, #FDE047, #F59E0B);
+      color: #0F172A;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .cc-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+    .cc-mini-doc {
+      border: 2px solid #22C55E;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #FFFFFF;
+    }
+    .cc-mini-hdr {
+      background: #185ABD;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .cc-mini-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .cc-mini-tbl th {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1.5px solid #BFDBFE;
+      font-weight: 800;
+    }
+    .cc-mini-tbl td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #E2E8F0;
+      color: #334155;
+      font-weight: 600;
+    }
+    .cc-cta-bar {
+      background: #185ABD;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 23px;
+      font-weight: 900;
+    }
+    .cc-kw {
+      background: #FDE047;
+      color: #0F172A;
+      padding: 5px 16px;
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    /* Authentic Word Context Menu Item Polish */
+    .om-panel {
+      font-family: "Segoe UI", var(--font-office) !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28) !important;
+      border: 1.5px solid #CBD5E1 !important;
+    }
+    .om-item.active {
+      background: #185ABD !important;
+      color: #FFFFFF !important;
+    }
+    .om-item.active .om-ico,
+    .om-item.active .om-chevron {
+      color: #FFFFFF !important;
+      background: rgba(255, 255, 255, 0.2) !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script src="_lib/office/office-menus.js"></script>
+  <script>
+    (function bootV54() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 27.60;
+
+      const PAGE_HTML = `
+        <div id="margin-line"></div>
+        <div id="margin-badge">⚠ BATAS KERTAS A4</div>
+
+        <div class="doc-hdr">
+          <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+          <div class="doc-sub">REKAP PENGIRIMAN BARANG BULANAN — DIVISI OPERASIONAL</div>
+        </div>
+        <div class="doc-meta">
+          <span>Periode: <b>Desember 2026</b></span>
+          <span>Format: <b>A4 (Portrait)</b></span>
+          <span>Admin: <b>Dhana</b></span>
+        </div>
+
+        <div class="doc-sec-title">
+          <span>1. Tabel Rekap Pengiriman Area</span>
+        </div>
+
+        <div class="tbl-stage" id="tbl-stage">
+          <div id="tbl-handle" title="Select Table">✥</div>
+          <div id="drag-col-guide"></div>
+          <div id="overflow-wash"></div>
+          <div id="hook-x-stamp">✕ MASIH KEPOTONG!</div>
+
+          <table class="wd-tbl" id="main-tbl">
+            <colgroup>
+              <col id="c0" style="width: 56px;" />
+              <col id="c1" style="width: 84px;" />
+              <col id="c2" style="width: 245px;" />
+              <col id="c3" style="width: 270px;" />
+              <col id="c4" style="width: 145px;" />
+              <col id="c5" style="width: 180px;" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="c-ctr">No</th>
+                <th class="c-ctr">Kode</th>
+                <th>Nama Pelanggan</th>
+                <th>Produk</th>
+                <th class="c-ctr">Qty</th>
+                <th class="c-ctr">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="c-ctr"><b>1</b></td>
+                <td class="c-ctr">GRL</td>
+                <td>CV. Grand Line Jaya</td>
+                <td class="col-prod" id="live-cell"><span id="live-text">Gomu Agro Plus 1L</span><span class="live-caret" id="live-caret"></span></td>
+                <td class="c-ctr">40 Dus</td>
+                <td class="st-ok">Terkirim</td>
+              </tr>
+              <tr>
+                <td class="c-ctr"><b>2</b></td>
+                <td class="c-ctr">ALB</td>
+                <td>UD. Alabasta Makmur</td>
+                <td class="col-prod">Mera Nutrisi 500ml</td>
+                <td class="c-ctr">25 Dus</td>
+                <td class="st-ok">Terkirim</td>
+              </tr>
+              <tr>
+                <td class="c-ctr"><b>3</b></td>
+                <td class="c-ctr">WNO</td>
+                <td>PT. Wano Sejahtera</td>
+                <td class="col-prod">Haki Booster 25kg</td>
+                <td class="c-ctr">60 Sak</td>
+                <td class="st-pr">Proses</td>
+              </tr>
+              <tr>
+                <td class="c-ctr"><b>4</b></td>
+                <td class="c-ctr">W7N</td>
+                <td>Toko Water Seven</td>
+                <td class="col-prod">Sunny Grow 1L</td>
+                <td class="c-ctr">18 Dus</td>
+                <td class="st-ok">Terkirim</td>
+              </tr>
+              <tr>
+                <td class="c-ctr"><b>5</b></td>
+                <td class="c-ctr">EBL</td>
+                <td>CV. Dressrosa Sentosa</td>
+                <td class="col-prod">Log Pose Module Kit</td>
+                <td class="c-ctr">30 Unit</td>
+                <td class="st-pr">Proses</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="paper-edge-tag"><span class="cut-pill">✂ KEPOTONG KANAN!</span></div>
+
+        <div id="proof-card">
+          <div class="pc-left">
+            <div class="pc-ico">✓</div>
+            <div>
+              <div class="pc-title">Lebar Tabel Terkunci Rapi!</div>
+              <div class="pc-sub">Teks panjang otomatis turun baris • 100% pas kertas A4</div>
+            </div>
+          </div>
+          <div class="pc-badge">🖨 SIAP CETAK</div>
+        </div>
+
+        <div class="doc-note-block">
+          <b>Catatan Pengiriman:</b> Seluruh bukti surat jalan wajib dicocokkan dengan nomor DO sebelum tutup buku bulanan oleh tim administrasi <b>PT. ONE PIECE INDONESIA</b>.
+        </div>
+      `;
+
+      // Mount Authentic Full-Screen Word Workspace
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Rekap_Pengiriman_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Mount Floating CTA Card outside camera zoom (directly inside #stage)
+      const stageEl = document.getElementById('stage');
+      const ctaOverlay = document.createElement('div');
+      ctaOverlay.setAttribute('data-qa-ignore', '1');
+      ctaOverlay.innerHTML = `
+        <div id="cta-backdrop"></div>
+        <div id="cta-card">
+          <div class="cc-pill">GRATIS • FILE LATIHAN &amp; TEMPLATE WORD (.DOCX)</div>
+          <div class="cc-title">Latihan Tabel Meluber + Template Laporan Siap Cetak!</div>
+          <div class="cc-mini-doc">
+            <div class="cc-mini-hdr">
+              <span>PT. ONE PIECE INDONESIA</span>
+              <span style="color:#FDE047;">✓ AutoFit to Window</span>
+            </div>
+            <table class="cc-mini-tbl">
+              <thead><tr><th>No</th><th>Kode</th><th>Pelanggan</th><th>Produk</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>GRL</td><td>CV. Grand Line Jaya</td><td>Gomu Agro Plus 1L</td><td style="color:#15803D;font-weight:800;">Terkirim</td></tr>
+                <tr><td>2</td><td>ALB</td><td>UD. Alabasta Makmur</td><td>Mera Nutrisi 500ml</td><td style="color:#15803D;font-weight:800;">Terkirim</td></tr>
+                <tr><td>3</td><td>WNO</td><td>PT. Wano Sejahtera</td><td>Haki Booster 25kg</td><td style="color:#B45309;font-weight:800;">Proses</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cc-cta-bar">
+            <span>Mau file-nya? Komen:</span>
+            <span class="cc-kw">MAU 👇</span>
+          </div>
+        </div>
+      `;
+      stageEl.appendChild(ctaOverlay);
+
+      // Mount Authentic Word Cascading Context Menu inside #office-camera so zoom tracks it 1:1!
+      const elCam = document.getElementById('office-camera');
+      const menus = window.OfficeMenus.mountMenuSystem(elCam);
+
+      // Authentic Microsoft Word Table Right-Click Context Menu (Level 1) + AutoFit Flyout (Level 2)
+      const WORD_TBL_CONTEXT = {
+        width: 274,
+        items: [
+          { id: 'cut',         label: 'Cut',                 icon: 'plain' },
+          { id: 'copy',        label: 'Copy',                icon: 'plain' },
+          { id: 'paste',       label: 'Paste Options',       icon: 'plain' },
+          { divider: true },
+          { id: 'insert',      label: 'Insert',              icon: 'newRule', hasSub: true },
+          { id: 'deleteTbl',   label: 'Delete Table',        icon: 'clear' },
+          { id: 'borders',     label: 'Border Styles',       icon: 'manage' },
+          { id: 'autoFit',     label: 'AutoFit',             icon: 'between', hasSub: true },
+          { divider: true },
+          { id: 'tblProps',    label: 'Table Properties...', icon: 'manage' },
+        ],
+      };
+
+      const WORD_AUTOFIT_FLYOUT = {
+        width: 276,
+        items: [
+          { id: 'fitContents', label: 'AutoFit to Contents', icon: 'between' },
+          { id: 'fitWindow',   label: 'AutoFit to Window',   icon: 'eq' },
+          { id: 'fixedWidth',  label: 'Fixed Column Width',  icon: 'manage' },
+        ],
+      };
+
+      // DOM Refs
+      const tblHandle = document.getElementById('tbl-handle');
+      const mainTbl = document.getElementById('main-tbl');
+      const cols = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById(`c${i}`));
+      const marginLine = document.getElementById('margin-line');
+      const marginBadge = document.getElementById('margin-badge');
+      const paperEdgeTag = document.getElementById('paper-edge-tag');
+      const overflowWash = document.getElementById('overflow-wash');
+      const dragColGuide = document.getElementById('drag-col-guide');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const liveCell = document.getElementById('live-cell');
+      const liveText = document.getElementById('live-text');
+      const liveCaret = document.getElementById('live-caret');
+      const proofCard = document.getElementById('proof-card');
+      const ctaBackdrop = document.getElementById('cta-backdrop');
+      const ctaCard = document.getElementById('cta-card');
+
+      // Measure exact canvas pixel coordinates at scale=1
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      const ptHandle = centerOf(tblHandle);
+      const tblRect = mainTbl.getBoundingClientRect();
+      // Right border of column 2 ("Nama Pelanggan") for failed manual drag at 1.0-2.5s
+      const dragStartX = Math.round(tblRect.left + 56 + 84 + 245);
+      const dragEndX = dragStartX - 88;
+      const dragY = Math.round(tblRect.top + 115);
+
+      // Anchor Context Menu right next to the ✥ handle so BOTH Level 1 & Level 2 stay cleanly inside x <= 930!
+      const menuAnchorX = Math.max(76, ptHandle.cx + 12);
+      const menuAnchorY = ptHandle.cy + 14;
+
+      const ptAutoFitL1 = menus.getItemCenter({
+        level: 1, itemId: 'autoFit',
+        anchorX: menuAnchorX, anchorY: menuAnchorY,
+        menu1: WORD_TBL_CONTEXT, menu2: WORD_AUTOFIT_FLYOUT,
+        parentItemId: 'autoFit', flyoutSide: 'right',
+      });
+      const ptAutoFitWindowL2 = menus.getItemCenter({
+        level: 2, itemId: 'fitWindow',
+        anchorX: menuAnchorX, anchorY: menuAnchorY,
+        menu1: WORD_TBL_CONTEXT, menu2: WORD_AUTOFIT_FLYOUT,
+        parentItemId: 'autoFit', flyoutSide: 'right',
+      });
+
+      const ptLiveCell = centerOf(liveCell);
+
+      // Column widths:
+      // Initial overflow (sum = 980px > 740px printable width, ZERO left indent!)
+      const W_OVERFLOW = [56, 84, 245, 270, 145, 180];
+      // After failed manual drag on col 2 (squishes col 2 -> 157px, col 3 stays huge, sum still 892px > 740px!)
+      const W_DRAGFAIL = [56, 84, 157, 270, 145, 180];
+      // After AutoFit to Window (sum = 740px EXACTLY = 100% printable A4 width!)
+      const W_FIT      = [46, 66, 198, 224, 96, 110];
+
+      // Create OfficeDirector
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 27.27s, total = 27.60s)
+      // SFX calibrated to sfx/office-kit/ (0.18-0.26) with syncOffsetSec!
+      // =========================================================================
+
+      // 0.00-1.00s: HOOK PART 1 — Table visibly overflowing right margin + flashing red line + SFX!
+      // "Tabel Word kepotong keluar kertas kayak gini?" (0.00-2.08s)
+      dir.addCameraFocus(0.0, 560, 620, 1.0, 540, 620);
+      dir.addSfx(0.17, 'office-kit/error-slam_1', 0.25); // 0.18 - 0.013
+
+      // 1.00-2.55s: HOOK PART 2 — Cursor tries dragging column border manually -> squished & STILL cut off ❌!
+      dir.addCursorMove(0.85, 1.05, dragStartX + 40, dragY + 45, dragStartX, dragY);
+      dir.addClick(1.06, dragStartX, dragY, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addCursorMove(1.10, 1.85, dragStartX, dragY, dragEndX, dragY);
+      dir.addSfx(1.69, 'office-kit/error-slam_2', 0.25); // 1.70 - 0.013
+      dir.addCameraFocus(2.45, 560, 620, 1.0, 540, 620);
+
+      // 2.60-5.56s: STEP 1 — "Klik ikon panah empat arah di pojok kiri atas tabel..."
+      // FIRST CLICK UNDER 3 SECONDS (2.92s) + Zoom-Hold Kritis 1.92x!
+      dir.addClickZoomHold(2.92, ptHandle.cx, ptHandle.cy, {
+        scale: 1.92, hold: 1.05, targetX: 400, targetY: 560,
+        fromX: dragEndX, fromY: dragY, moveDur: 0.30,
+        sfx: 'office-kit/mouse-click_2', vol: 0.24, ringDur: 0.78,
+      });
+      // Keep zoomed comfortably around top-left handle & upcoming menu area until right-click!
+      dir.addCameraFocus(5.65, ptHandle.cx + 150, ptHandle.cy + 140, 1.62, 460, 620);
+
+      // 6.02-7.10s: STEP 2 — "...lalu klik kanan,"
+      dir.addCursorMove(5.70, 6.25, ptHandle.cx, ptHandle.cy, ptHandle.cx + 2, ptHandle.cy + 2);
+      dir.addClick(6.55, ptHandle.cx + 2, ptHandle.cy + 2, { sfx: 'office-kit/menu-open_1', vol: 0.22, dur: 0.65 });
+      dir.addCameraFocus(6.55, menuAnchorX + 215, menuAnchorY + 190, 1.52, 470, 690);
+
+      // 7.54-8.34s: STEP 3 — "pilih AutoFit,"
+      dir.addCursorMove(7.20, 7.62, ptHandle.cx + 2, ptHandle.cy + 2, ptAutoFitL1.cx, ptAutoFitL1.cy);
+      dir.addSfx(7.61, 'office-kit/menu-open_2', 0.22); // 7.65 - 0.039
+      dir.addCameraFocus(7.85, ptAutoFitWindowL2.cx - 95, ptAutoFitWindowL2.cy, 1.54, 485, 740);
+
+      // 8.78-10.32s: STEP 4 — "dan klik AutoFit to Window!" (Zoom-Hold Kritis showing BOTH AutoFit ▸ & AutoFit to Window!)
+      dir.addClickZoomHold(9.25, ptAutoFitWindowL2.cx, ptAutoFitWindowL2.cy, {
+        scale: 1.56, hold: 0.90, targetX: 540, targetY: 750,
+        fromX: ptAutoFitL1.cx, fromY: ptAutoFitL1.cy, moveDur: 0.32,
+        sfx: 'office-kit/mouse-click_3', vol: 0.24, ringDur: 0.78,
+      });
+
+      // 10.35-14.50s: PAYOFF — "Seluruh kolom langsung masuk rapi, pas dengan batas kertas."
+      dir.addCameraReset(10.55);
+      dir.addCameraReset(14.60);
+      dir.addSfx(10.91, 'office-kit/success-chime', 0.26); // 10.95 - 0.041
+
+      // 14.86-21.85s: LIVE PROOF — "Mau kamu ketik teks panjang di dalam kolomnya, lebar tabel tetap terkunci rapi, nggak bakalan keluar kertas lagi saat dicetak!"
+      dir.addCursorMove(14.70, 15.05, ptAutoFitWindowL2.cx, ptAutoFitWindowL2.cy, ptLiveCell.cx - 45, ptLiveCell.cy);
+      dir.addClick(15.08, ptLiveCell.cx - 45, ptLiveCell.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.45 });
+      dir.addCameraFocus(15.25, 490, 610, 1.18, 500, 620);
+      dir.addCameraFocus(18.60, 490, 610, 1.18, 500, 620);
+      dir.addCameraReset(19.35);
+      dir.addCameraReset(DURATION);
+
+      // Rotated calibrated key-taps during Live Proof typing (zero consecutive repeats!)
+      const tapTimes = [15.32, 15.62, 15.92, 16.22, 16.52, 16.82, 17.12, 17.42];
+      const tapNames = ['office-kit/key-tap_1', 'office-kit/key-tap_2', 'office-kit/key-tap_3'];
+      const tapOffsets = [0.034, 0.019, 0.034];
+      tapTimes.forEach((tt, idx) => {
+        const pick = idx % 3;
+        dir.addSfx(Number((tt - tapOffsets[pick]).toFixed(3)), tapNames[pick], 0.19);
+      });
+      dir.addSfx(19.66, 'office-kit/card-pop_1', 0.22); // 19.70 - 0.038
+
+      // 22.30-27.60s: CTA — "Mau file latihan dan template tabel rapi siap pakai? Komen MAU, sekarang ya!"
+      dir.addSfx(22.28, 'office-kit/card-pop_2', 0.22); // 22.32 - 0.035
+      dir.addSfx(24.06, 'office-kit/broll-whoosh_1', 0.20); // 24.10 - 0.041 (B-Roll Dhana CTA Akhir = 24.10..27.60 = 3.50s!)
+
+      // Safe-Zone Instruction Step Banners (Bilingual Cerdas & Akurat!)
+      dir.addBanner(0.05, 1.00, 'Tabel Word <span class="hl">KELUAR KERTAS!</span> ⚠');
+      dir.addBanner(1.02, 2.58, 'Tarik manual malah <span class="hl">MAKIN PENYOK!</span> ✕');
+      dir.addBanner(2.60, 5.85, '1. Klik ikon <span class="hl">✥</span> di pojok kiri atas tabel');
+      dir.addBanner(5.90, 7.48, '2. <span class="hl">Klik Kanan</span> pada ikon <span class="hl">✥</span>');
+      dir.addBanner(7.52, 10.35, '3. Pilih <span class="hl">AutoFit ▸ AutoFit to Window</span>');
+      dir.addBanner(10.40, 14.70, 'Langsung <span class="hl">PAS BATAS KERTAS A4!</span> ✅');
+      dir.addBanner(14.75, 22.15, 'Live Proof: Teks panjang <span class="hl">TETAP TERKUNCI!</span> 🔒');
+      dir.addBanner(22.20, 27.55, 'Mau file latihan + template? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      const BASE_PROD_TEXT = 'Gomu Agro Plus 1L';
+      const EXTRA_LIVE_TEXT = ' — Kemasan Ekspor Khusus';
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // Hide pointer cleanly during non-cursor showcase / B-Roll CTA
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.85 || (t >= 10.50 && t < 14.70) || t >= 15.65)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on overflow slam (0.18-0.55s) and failed drag slam (1.70-2.12s)
+        if (t >= 0.18 && t <= 0.52) {
+          const d = 1 - E.prog(t, 0.18, 0.52);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 75) * 9 * d).toFixed(1)}px, ${(Math.cos(t * 60) * 6 * d).toFixed(1)}px)`;
+        } else if (t >= 1.70 && t <= 2.12) {
+          const d = 1 - E.prog(t, 1.70, 2.12);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 80) * 13 * d).toFixed(1)}px, ${(Math.cos(t * 62) * 8 * d).toFixed(1)}px)`;
+        }
+
+        // Compute deterministic table column widths across all phases
+        let curWidths;
+        if (t < 1.10) {
+          curWidths = W_OVERFLOW;
+        } else if (t < 2.65) {
+          // Failed manual drag squishes col 2 while table STILL overflows right edge!
+          const pDrag = E.easeOutCubic(E.prog(t, 1.10, 1.85));
+          curWidths = W_OVERFLOW.map((w0, i) => E.lerp(w0, W_DRAGFAIL[i], pDrag));
+        } else if (t < 10.35) {
+          // Table stays overflowing until AutoFit to Window is clicked!
+          const pBack = E.easeOutCubic(E.prog(t, 2.65, 2.90));
+          curWidths = W_DRAGFAIL.map((w0, i) => E.lerp(w0, W_OVERFLOW[i], pBack));
+        } else {
+          // Snap cleanly into 740px printable A4 width!
+          const pFit = E.easeOutCubic(E.prog(t, 10.35, 11.10));
+          curWidths = W_OVERFLOW.map((w0, i) => E.lerp(w0, W_FIT[i], pFit));
+        }
+        const totalW = curWidths.reduce((s, x) => s + x, 0);
+        mainTbl.style.width = `${totalW.toFixed(1)}px`;
+        curWidths.forEach((w, i) => {
+          cols[i].style.width = `${w.toFixed(1)}px`;
+        });
+
+        // Failed manual drag visual guide (1.05 - 2.05s)
+        const showDragGuide = t >= 1.05 && t <= 2.05;
+        dragColGuide.style.opacity = showDragGuide ? '0.9' : '0';
+        const col2Edge = curWidths[0] + curWidths[1] + curWidths[2];
+        dragColGuide.style.left = `${col2Edge.toFixed(1)}px`;
+        mainTbl.classList.toggle('squish-fail', t >= 1.55 && t < 2.65);
+
+        // Red X stamp during Hook Part 2 (1.70 - 2.62s)
+        if (t >= 1.70 && t < 2.62) {
+          const pIn = E.easeOutBack(E.prog(t, 1.70, 1.94));
+          const pOut = 1 - E.prog(t, 2.40, 2.62);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          const sc = E.lerp(1.45, 1.0, Math.min(1, pIn));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-5deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Right Margin Line, Overflow Wash & Badges
+        const isFitted = t >= 10.85;
+        marginLine.classList.toggle('ok', isFitted);
+        marginBadge.classList.toggle('ok', isFitted);
+        if (isFitted) {
+          marginLine.style.opacity = '0.95';
+          marginBadge.textContent = '✓ PAS BATAS KERTAS A4';
+          overflowWash.style.opacity = '0';
+          paperEdgeTag.style.opacity = '0';
+        } else {
+          // Subtle pulse on red margin line during 0-1s hook
+          const pulse = t < 2.60 ? (0.72 + 0.28 * Math.abs(Math.sin(t * 10))) : 0.92;
+          marginLine.style.opacity = pulse.toFixed(3);
+          marginBadge.textContent = '⚠ BATAS KERTAS A4';
+          const washFade = 1 - E.prog(t, 10.35, 10.80);
+          overflowWash.style.opacity = washFade.toFixed(3);
+          overflowWash.style.width = `${Math.max(0, totalW - 740 + 8).toFixed(1)}px`;
+          paperEdgeTag.style.opacity = (t < 6.40 ? 1 : 0) * washFade;
+        }
+
+        // Table Handle (✥) & Blue Table Selection (2.92 - 10.35s)
+        const isSelected = t >= 2.92 && t < 10.35;
+        tblHandle.classList.toggle('lit', isSelected);
+        mainTbl.classList.toggle('selected', isSelected);
+
+        // Authentic Cascading Context Menu (Level 1: 6.55 - 9.45s, Level 2 Flyout: 7.65 - 9.45s)
+        const showMenu1 = t >= 6.55 && t <= 9.50;
+        const showMenu2 = t >= 7.65 && t <= 9.50;
+        const activeL1 = t >= 7.50 ? 'autoFit' : '';
+        const activeL2 = t >= 8.85 ? 'fitWindow' : '';
+        menus.showCascade({
+          visible: showMenu1,
+          anchorX: menuAnchorX,
+          anchorY: menuAnchorY,
+          menu1: WORD_TBL_CONTEXT,
+          activeL1,
+          showL2: showMenu2,
+          menu2: WORD_AUTOFIT_FLYOUT,
+          activeL2,
+          flyoutSide: 'right',
+        });
+
+        // LIVE PROOF TYPING (15.10 - 19.20s): text wraps cleanly inside cell, right margin stays 100% locked!
+        const inLiveEdit = t >= 15.08 && t < 19.25;
+        liveCell.classList.toggle('live-active', inLiveEdit);
+        liveCaret.style.opacity = inLiveEdit ? (Math.floor(t * 8) % 2 === 0 ? '1' : '0.15') : '0';
+        if (t < 15.25) {
+          liveText.textContent = BASE_PROD_TEXT;
+        } else {
+          const pType = E.prog(t, 15.25, 17.65);
+          const chars = Math.round(EXTRA_LIVE_TEXT.length * pType);
+          liveText.textContent = BASE_PROD_TEXT + EXTRA_LIVE_TEXT.slice(0, chars);
+        }
+
+        // Live Proof Confirmation Card (19.70 - 22.25s)
+        if (t >= 19.70 && t < 22.35) {
+          const pIn = E.easeOutBack(E.prog(t, 19.70, 20.05));
+          const pOut = 1 - E.prog(t, 22.10, 22.35);
+          proofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          proofCard.style.transform = `translateY(${E.lerp(18, 0, Math.min(1, pIn)).toFixed(1)}px)`;
+        } else {
+          proofCard.style.opacity = '0';
+        }
+
+        // Floating CTA Bonus Card (22.32 - 27.60s)
+        if (t >= 22.32) {
+          const cIn = E.easeOutCubic(E.prog(t, 22.32, 22.65));
+          ctaBackdrop.style.opacity = cIn.toFixed(3);
+          ctaCard.style.opacity = cIn.toFixed(3);
+          ctaCard.style.transform = `translateY(${E.lerp(24, 0, cIn).toFixed(1)}px)`;
+        } else {
+          ctaBackdrop.style.opacity = '0';
+          ctaCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
