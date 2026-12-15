@@ -113,10 +113,10 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 ## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.10`) ✅
 
 ### Durasi & Struktur Segmen
-* **Durasi Target:** Sweet spot **`24–32 detik`** (`v0.6.6`), target Formula Word Weekday **`30–32 detik`** (`v0.6.10`). **`[PERLU KEPUTUSAN]`:** konfirmasi apakah target baku dikunci ketat ke `30–32 detik` atau tetap rentang `24–32 detik`. *(Catatan historis `v0.6.3/v0.6.5`: sebelumnya 20–26 detik, maks ≤ 30s.)*
+* **Durasi Target:** **`30–32 detik`** (maks keras **`32 detik`** — dikunci pada `v0.6.11`; lihat riwayat nilai lama di `changelog.md`).
 * **Hook (`0.00–1.00s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** paralel dengan kata pertama VO.
 * **Klik Solusi Pertama:** pangkas kalimat jembatan (maks 3–4 kata atau buang) agar klik pertama terjadi **`≤ 4,5–5,0 detik`** (maks keras `< 5,5s`).
-* **Live Proof (`20–26 dtk`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
+* **Live Proof (detik `20–26` dalam video `30–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
 * **CTA Akhir B-Roll (`2,5–3,5 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,5s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
 
 ### Porsi Mingguan & Prime Time (`v0.6.10`)
@@ -201,4 +201,4 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 * **v0.2 (2026-11-20):** safe zone dan hero zone distandarkan (margin 70px, kolom kanan); ditambah standar data dummy `PT. ONE PIECE INDONESIA` (§3.5), standar encode CapCut-safe (§5), pita caption, daftar flag rencana; penanda ✅/🛠.
 * **v0.3 (2026-12-01):** ditambahkan §3.2 **Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode)** (Excel, AI Chat, WA Terang, Kertas & Stabilo) serta aturan wajib kontras Caption Pill di latar terang.
 * **v0.4 (2026-12-05):** pemisahan resmi **2-Layer Layout** (§2 Full-Bleed Data vs Strict Safe Zone `x 70–930, y 250–1520`), standar `targetX = 490`, Zoom-Hold Anti-Drop (`1.85–2.0×`, hold `0.9–1.0s` / `0.5–0.6s`), dan Row Counter Safe Zone (`x 72, y 274`) di `scenes/_lib/office/office-core.js`.
-* **v0.6.11 (2026-12-15):** Sinkronisasi spesifikasi aktif (`sfx/office-kit/` & kalibrasi pasca-`loudnorm`, Formula Word & B-Roll CTA akhir + `bonus-card-overlay.png`, template funnel DM/Notion HP, serta perintah `gen-short-vo.mjs`) ke dalam `production-spec.md`.
+* **v0.6.11 (2026-12-15):** Sinkronisasi spesifikasi aktif (`sfx/office-kit/` & kalibrasi pasca-`loudnorm`, Formula Word & B-Roll CTA akhir + `bonus-card-overlay.png`, template funnel DM/Notion HP, serta perintah `gen-short-vo.mjs`) ke dalam `production-spec.md`, dan penguncian durasi target `30–32 detik` (maks keras `32 detik`).

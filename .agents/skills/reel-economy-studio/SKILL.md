@@ -51,12 +51,12 @@ Lihat status performa episode, hold period, dan tanggal gate aktif di `reference
 
 ## Gerbang Produksi
 
-| Gerbang | Fokus | Bisa di Chat? | Butuh Agent? |
-| :--- | :--- | :--- | :--- |
-| **GATE 0** | Ide Blue-Ocean + Validasi Title & 1 Thumbnail (`168×94px`) | **Ya** (riset web & konsep packaging) | Opsional (jika butuh generate gambar) |
-| **GATE 1** | Script Lengkap (Mode Ramping 8–10 mnt), Fact-Check & Peta Aset/Acts | **Ya** (susun paket teks & sumber lengkap) | Untuk menulis `vo-scripts/*.txt` |
-| **GATE 2** | VO, Contact-Sheet QA, Render Bab, Tabel dB & Screening Revisi | Tidak | **Ya** (CLI TTS/align, Wikimedia fetch, `assemble-reel.mjs`, `qa-grid.mjs`) |
-| **GATE 3** | Master Stitch, Audio QA (`ebur128`), Thumbnail 16:9 & Publish Pack | Parsial (susun teks Publish Pack) | Ya (`stitch-reel.mjs`, audit audio master, cek `.srt`/`chapters.txt`) |
+| Gerbang | Jenis | Fokus | Bisa di Chat? | Butuh Agent? |
+| :--- | :--- | :--- | :--- | :--- |
+| **GATE 0** | **TITIK SERAH-TERIMA** *(lanjut kecuali user minta berhenti)* | Ide Blue-Ocean + Validasi Title & 1 Thumbnail (`168×94px`) | **Ya** (riset web & konsep packaging) | Opsional (jika butuh generate gambar) |
+| **GATE 1** | **TITIK SERAH-TERIMA** *(lanjut kecuali user minta berhenti)* | Script Lengkap (Mode Ramping 8–10 mnt), Fact-Check & Peta Aset/Acts | **Ya** (susun paket teks & sumber lengkap) | Untuk menulis `vo-scripts/*.txt` |
+| **GATE 2** | **HARD STOP** *(Screening Room: tunggu `Approved ✓` / `review-notes.json` sebelum Master Render; bersyarat `--engine elevenlabs`: dry-run lalu `--run` setelah ACC)* | VO, Contact-Sheet QA, Render Bab, Tabel dB & Screening Revisi | Tidak | **Ya** (CLI TTS/align, Wikimedia fetch, `assemble-reel.mjs`, `qa-grid.mjs`) |
+| **GATE 3** | **TITIK SERAH-TERIMA** *(lanjut kecuali user minta berhenti)* | Master Stitch, Audio QA (`ebur128`), Thumbnail 16:9 & Publish Pack | Parsial (susun teks Publish Pack) | Ya (`stitch-reel.mjs`, audit audio master, cek `.srt`/`chapters.txt`) |
 
 ### Format Serah-Terima GATE 1
 

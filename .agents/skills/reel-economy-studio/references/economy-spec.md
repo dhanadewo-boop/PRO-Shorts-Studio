@@ -62,7 +62,7 @@
 ## 4. Proteksi CPU, Encoding & Fast-Path CLI
 
 * **CPU & Encoding Defaults (`assemble-reel.mjs` & `stitch-reel.mjs`):** `-threads` dibatasi setengah core CPU (`2..4`), `-profile:v high -preset veryfast -crf 23 -maxrate 2400k -bufsize 4800k -g 120`, grain halus `noise=alls=2:allf=t`.
-* **Target Ukuran Output:** **`[PERLU KEPUTUSAN]`** — nilai lama `180–250 MB` dihitung untuk durasi **15–16 menit** 1080p pada setting `-crf 23 -maxrate 2400k`; belum ditetapkan target MB khusus untuk Mode Ramping **8–10 menit** (secara alami lebih kecil di bawah 180–250 MB dengan flag encoding yang sama).
+* **Target Ukuran Output:** **`89,3 MB` (`93.641.205` bytes)** — ukuran aktual terukur dari master Mode Ramping Ep. 02 (`channels/reel-economy/ep02-fico-credit-score/output/ep02-final-opt2-1080p-youtube.mp4`), dijadikan acuan Mode Ramping **8–10 menit** pada flag `-crf 23 -maxrate 2400k`. *(Catatan historis Ep. 01 `15–16 menit`: `180–250 MB`.)*
 
 ### Perintah CLI Siap Pakai (PowerShell)
 ```powershell

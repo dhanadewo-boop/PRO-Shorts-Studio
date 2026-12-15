@@ -52,12 +52,12 @@ Lihat kondisi metrik, keputusan gate aktif, dan status implementasi di `referenc
 
 ## Gerbang Produksi
 
-| Gerbang | Fokus | Bisa di Chat? | Butuh Agent? |
-| :--- | :--- | :--- | :--- |
-| **GATE 0** | Pilih 1 ide & cek anti-duplikat | Parsial (cek katalog manual) | Ya (*live-scan* folder episode & catat katalog) |
-| **GATE 1** | ACC Script 4 Beat, Peta Visual & Draf `publish-pack.md` | **Ya** (susun paket teks lengkap) | Untuk tulis file, `gather-stock.mjs`, & auto-push Notion |
-| **GATE 2** | VO, Alignment, Auto-SFX, Rekomendasi Mix & Audit Video Final | Tidak | **Ya** (CLI audio/align, Rakit Shot, `finish.mjs`, audit MP4) |
-| **GATE 3** | Thumbnail 9:16, Verifikasi Notion HP & Upload | Parsial (teks siap-tempel) | Ya (`thumbnail.mjs` & verifikasi/push Notion HP) |
+| Gerbang | Jenis | Fokus | Bisa di Chat? | Butuh Agent? |
+| :--- | :--- | :--- | :--- | :--- |
+| **GATE 0** | **HARD STOP** *(tunggu ide disetujui user sebelum catat katalog & buat folder episode)* | Pilih 1 ide & cek anti-duplikat | Parsial (cek katalog manual) | Ya (*live-scan* folder episode & catat katalog) |
+| **GATE 1** | **TITIK SERAH-TERIMA** *(lanjut kecuali user minta berhenti)* | Paket Pra-Produksi: Script 4 Beat, Peta Visual & Draf `publish-pack.md` | **Ya** (susun paket teks lengkap) | Untuk tulis file, `gather-stock.mjs`, & auto-push Notion |
+| **GATE 2** | **HARD STOP** *(bersyarat: berhenti bila API ElevenLabs default gagal; wajib audit video final bersama agent sebelum upload; tampilan Rekomendasi Mix sebelum Render Final adalah serah-terima)* | VO, Alignment, Auto-SFX, Rakit Video & Audit Video Final | Tidak | **Ya** (CLI audio/align, Rakit Shot, `finish.mjs`, audit MP4) |
+| **GATE 3** | **TITIK SERAH-TERIMA** *(lanjut kecuali user minta berhenti)* | Thumbnail 9:16, Verifikasi Notion HP & Upload | Parsial (teks siap-tempel) | Ya (`thumbnail.mjs` & verifikasi/push Notion HP) |
 
 ### Format Serah-Terima GATE 1
 
