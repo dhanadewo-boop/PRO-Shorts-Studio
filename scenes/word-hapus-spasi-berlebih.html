@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 55 — Hapus Semua Spasi Berlebih di Word (Find &amp; Replace ^w, v0.6.10)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 90 !important;
+    }
+
+    /* Make Home Ribbon fit authentic Editing -> Replace group cleanly on right! */
+    #wd-ribbon-home {
+      gap: 0 !important;
+      padding: 6px 10px !important;
+    }
+    #wd-ribbon-home .xl-rib-group {
+      padding: 0 9px !important;
+    }
+    .wd-rib-editing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-left: 1px solid #D2D0CE;
+      min-width: 118px;
+    }
+    .wd-edit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+    }
+    .wd-edit-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1B1A19;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .wd-edit-btn.lit {
+      background: #DBEAFE !important;
+      outline: 2.5px solid #185ABD !important;
+      color: #185ABD !important;
+    }
+
+    /* Authentic Microsoft Word A4 Memo Page (Left-Aligned, ZERO Tabs!) */
+    .wd-page {
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      padding: 36px 46px 40px !important;
+      min-height: 1320px;
+      position: relative;
+      background: #FFFFFF;
+    }
+    .doc-hdr {
+      background: linear-gradient(90deg, #1E3A5F 0%, #185ABD 100%);
+      color: #FFFFFF;
+      padding: 18px 24px 16px;
+      border-radius: 6px 6px 0 0;
+      border-bottom: 4px solid #FACC15;
+    }
+    .doc-co { font-size: 25px; font-weight: 900; letter-spacing: 0.6px; }
+    .doc-sub { font-size: 14px; font-weight: 700; color: #FDE047; margin-top: 3px; letter-spacing: 0.4px; }
+    .doc-meta {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-top: none;
+      padding: 9px 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 22px;
+      border-radius: 0 0 6px 6px;
+    }
+    .doc-meta b { color: #0F172A; }
+
+    .memo-sec {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: none;
+      position: relative;
+    }
+    .memo-sec.proof-hi {
+      background: #F0FDF4;
+      border-color: #22C55E;
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.14);
+    }
+    .memo-h {
+      font-size: 17px;
+      font-weight: 900;
+      color: #1E3A5F;
+      margin-bottom: 6px;
+    }
+    /* STRICTLY LEFT-ALIGNED (NOT Justify!) so excessive multi-space gaps are unmistakable */
+    .memo-p {
+      font-size: 17.5px;
+      line-height: 1.56;
+      color: #0F172A;
+      text-align: left !important;
+      font-weight: 500;
+    }
+    /* Excessive Space Token: smoothly animates width from multi-space -> clean 1 single space! */
+    .sp-gap {
+      display: inline-block;
+      vertical-align: baseline;
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-weight: 900;
+      font-size: 15px;
+      line-height: 1.1;
+      border-radius: 4px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .sp-gap.bad {
+      background: rgba(254, 202, 202, 0.85);
+      border-bottom: 3px solid #DC2626;
+      color: #DC2626;
+    }
+    .sp-gap.clean {
+      background: transparent;
+      border-bottom: none;
+      color: transparent;
+    }
+
+    /* Fail Stamp (1.70 - 2.65s) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 440px;
+      top: 410px;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      background: rgba(220, 38, 38, 0.96);
+      color: #FFFFFF;
+      font-size: 31px;
+      font-weight: 900;
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.45);
+      z-index: 42;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* Authentic Microsoft Word "Find and Replace" Dialog (strictly inside safe zone!) */
+    #fr-dialog {
+      position: absolute;
+      left: 112px;
+      top: 290px;
+      width: 636px;
+      background: #F3F3F3;
+      border: 2px solid #94A3B8;
+      border-radius: 10px;
+      box-shadow: 0 24px 58px rgba(15, 23, 42, 0.38);
+      font-family: "Segoe UI", var(--font-office);
+      z-index: 52;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .fr-titlebar {
+      background: #FFFFFF;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .fr-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 12px 18px 0;
+      border-bottom: 1.5px solid #CBD5E1;
+      background: #F3F3F3;
+    }
+    .fr-tab {
+      padding: 8px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #475569;
+      background: #E2E8F0;
+      border-radius: 6px 6px 0 0;
+      border: 1px solid #CBD5E1;
+      border-bottom: none;
+    }
+    .fr-tab.active {
+      background: #FFFFFF;
+      color: #185ABD;
+      font-weight: 800;
+      border-top: 3px solid #185ABD;
+      margin-bottom: -1.5px;
+      padding-bottom: 9.5px;
+    }
+    .fr-body {
+      background: #FFFFFF;
+      padding: 20px 22px 22px;
+    }
+    .fr-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .fr-lbl {
+      width: 122px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1E293B;
+      flex-shrink: 0;
+    }
+    .fr-input {
+      flex: 1;
+      height: 46px;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 6px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 24px;
+      font-weight: 900;
+      color: #0F172A;
+      position: relative;
+    }
+    .fr-input.focused {
+      border-color: #185ABD;
+      box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.22);
+      background: #F8FAFC;
+    }
+    .fr-caret {
+      display: inline-block;
+      width: 3px;
+      height: 26px;
+      background: #185ABD;
+      opacity: 0;
+    }
+    .sp-pill-vis {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FEF08A;
+      border: 2px solid #EAB308;
+      color: #0F172A;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 6px;
+      opacity: 0;
+    }
+    .fr-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #E2E8F0;
+    }
+    .fr-btn {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 1.5px solid #94A3B8;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .fr-btn.primary {
+      background: #185ABD;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(24, 90, 189, 0.35);
+    }
+
+    /* 3D Keycap Hint Strip right beneath the Find & Replace dialog */
+    #keycap-strip {
+      position: absolute;
+      left: 112px;
+      top: 622px;
+      width: 636px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 54;
+      opacity: 0;
+    }
+    .kcap {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 100%);
+      border: 2.5px solid #334155;
+      border-bottom-width: 6px;
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-family: Consolas, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F172A;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+    }
+    .kcap.pressed {
+      background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%);
+      border-color: #0F172A;
+      transform: translateY(3px);
+      border-bottom-width: 3px;
+    }
+    .kplus { font-size: 22px; font-weight: 900; color: #FFFFFF; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+
+    /* Clean Result & Live Proof Card below paragraphs (strictly inside safe zone!) */
+    #proof-card {
+      margin-top: 12px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: #F0FDF4;
+      border: 2.5px solid #22C55E;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.16);
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .pc-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pc-left { display: flex; align-items: center; gap: 14px; }
+    .pc-ico {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #16A34A; color: #FFFFFF; font-size: 26px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pc-title { font-size: 20px; font-weight: 900; color: #14532D; }
+    .pc-sub { font-size: 15px; font-weight: 700; color: #166534; margin-top: 2px; }
+    .pc-badge {
+      background: #16A34A; color: #FFFFFF;
+      font-size: 14px; font-weight: 900; padding: 7px 14px; border-radius: 8px; white-space: nowrap;
+    }
+    .pc-tab-note {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #FFFBEB;
+      border: 1.5px solid #FCD34D;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #92400E;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV55() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 27.90;
+
+      // Helper to mark excessive multi-space gaps cleanly (left-aligned, ZERO Tabs!)
+      let gapIdx = 0;
+      function g(count) {
+        const id = `gap-${gapIdx++}`;
+        const dots = '·'.repeat(count);
+        const badW = count * 11;
+        return `<span class="sp-gap bad" id="${id}" data-badw="${badW}" data-dots="${dots}">${dots}</span>`;
+      }
+
+      const PAGE_HTML = `
+        <div class="doc-hdr">
+          <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+          <div class="doc-sub">MEMO OPERASIONAL BULANAN — DIVISI ADMINISTRASI</div>
+        </div>
+        <div class="doc-meta">
+          <span>Periode: <b>Desember 2026</b></span>
+          <span>Rata: <b>Kiri (Bebas Tab)</b></span>
+          <span>Admin: <b>Dhana</b></span>
+        </div>
+
+        <div id="hook-x-stamp">✕ PENUH SPASI GANDA!</div>
+
+        <div class="memo-sec" id="sec-1">
+          <div class="memo-h">1. Ketentuan Penutupan Buku Bulanan</div>
+          <div class="memo-p">
+            Sehubungan${g(3)}dengan${g(4)}penutupan${g(3)}buku operasional${g(5)}bulan Desember${g(2)}2026,
+            seluruh${g(3)}tim administrasi${g(4)}area PT. ONE PIECE INDONESIA${g(4)}diminta segera${g(3)}mengumpulkan
+            rekap${g(3)}surat jalan, bukti${g(4)}serah terima barang,${g(3)}serta laporan${g(5)}stok gudang harian
+            paling${g(3)}lambat hari Jumat${g(2)}pukul 15.00 WIB${g(4)}agar proses audit${g(3)}internal dan rekonsiliasi
+            keuangan${g(3)}berjalan lancar.
+          </div>
+        </div>
+
+        <div class="memo-sec" id="sec-2">
+          <div class="memo-h">2. Pemeriksaan Dokumen Pelanggan</div>
+          <div class="memo-p">
+            Setiap${g(4)}dokumen pengiriman${g(3)}dari CV. Grand Line Jaya,${g(5)}UD. Alabasta Makmur,
+            Toko${g(3)}Water Seven, dan${g(4)}PT. Wano Sejahtera${g(4)}wajib diperiksa${g(3)}ulang kesesuaian
+            nomor${g(3)}faktur, tanggal terima,${g(5)}jumlah dus, serta${g(3)}tanda tangan penerima${g(4)}sebelum
+            diunggah${g(3)}ke folder arsip${g(3)}bulanan dan diserahkan${g(4)}ke bagian keuangan.
+          </div>
+        </div>
+
+        <div class="memo-sec" id="sec-3">
+          <div class="memo-h">3. Koordinasi Revisi &amp; Selisih Stok</div>
+          <div class="memo-p">
+            Apabila${g(3)}terdapat selisih${g(5)}stok gudang, kerusakan${g(3)}kemasan, atau revisi${g(4)}alamat
+            pengiriman${g(3)}pelanggan, mohon${g(4)}segera koordinasi${g(3)}dengan kepala gudang${g(4)}dan tim
+            sales${g(3)}area masing-masing${g(5)}disertai foto bukti${g(3)}lapangan supaya laporan${g(4)}tutup tahun
+            perusahaan${g(3)}selesai tepat waktu${g(3)}tanpa revisi berulang.
+          </div>
+        </div>
+
+        <div id="proof-card">
+          <div class="pc-top">
+            <div class="pc-left">
+              <div class="pc-ico">✓</div>
+              <div>
+                <div class="pc-title">Semua Spasi Berlebih Langsung Rapat!</div>
+                <div class="pc-sub">Spasi 2×, 3× sampai 5× bersih seragam dalam 1 klik</div>
+              </div>
+            </div>
+            <div class="pc-badge">Ctrl+H Cepat</div>
+          </div>
+          <div class="pc-tab-note">ℹ Tips: <b>^w</b> cocok untuk paragraf teks murni (tanpa Tab). Jika ada Tab, pakai 2 spasi → 1 spasi.</div>
+        </div>
+
+        <!-- Authentic Microsoft Word Find and Replace Dialog -->
+        <div id="fr-dialog" data-qa-ignore="1">
+          <div class="fr-titlebar">
+            <span>Find and Replace</span>
+            <span style="color:#64748B;font-weight:400;">✕</span>
+          </div>
+          <div class="fr-tabs">
+            <div class="fr-tab">Find</div>
+            <div class="fr-tab active">Replace</div>
+            <div class="fr-tab">Go To</div>
+          </div>
+          <div class="fr-body">
+            <div class="fr-row">
+              <div class="fr-lbl">Find what:</div>
+              <div class="fr-input" id="fr-find-box">
+                <span id="fr-find-val"></span><span class="fr-caret" id="fr-find-caret"></span>
+              </div>
+            </div>
+            <div class="fr-row">
+              <div class="fr-lbl">Replace with:</div>
+              <div class="fr-input" id="fr-rep-box">
+                <span class="sp-pill-vis" id="sp-pill-vis">␣ 1× SPASI</span><span class="fr-caret" id="fr-rep-caret"></span>
+              </div>
+            </div>
+            <div class="fr-actions">
+              <div class="fr-btn">Replace</div>
+              <div class="fr-btn primary" id="fr-btn-all">Replace All</div>
+              <div class="fr-btn">Find Next</div>
+              <div class="fr-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="keycap-strip" data-qa-ignore="1"></div>
+      `;
+
+      // Mount Authentic Full-Screen Word Workspace
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Memo_Operasional_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Inject Authentic Word Home -> Editing (Find / Replace / Select) group at right edge of Home Ribbon!
+      const ribHome = document.getElementById('wd-ribbon-home');
+      const editGroup = document.createElement('div');
+      editGroup.className = 'wd-rib-editing';
+      editGroup.innerHTML = `
+        <div class="wd-edit-stack">
+          <div class="wd-edit-btn">🔍 <span>Find</span></div>
+          <div class="wd-edit-btn" id="wd-btn-replace">⇄ <span>Replace</span></div>
+          <div class="wd-edit-btn">↖ <span>Select ▾</span></div>
+        </div>
+        <div class="xl-rib-label">Editing</div>
+      `;
+      ribHome.appendChild(editGroup);
+
+      // DOM Refs
+      const elCam = document.getElementById('office-camera');
+      const btnReplace = document.getElementById('wd-btn-replace');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const frDialog = document.getElementById('fr-dialog');
+      const frFindBox = document.getElementById('fr-find-box');
+      const frFindVal = document.getElementById('fr-find-val');
+      const frFindCaret = document.getElementById('fr-find-caret');
+      const frRepBox = document.getElementById('fr-rep-box');
+      const spPillVis = document.getElementById('sp-pill-vis');
+      const frRepCaret = document.getElementById('fr-rep-caret');
+      const frBtnAll = document.getElementById('fr-btn-all');
+      const keycapStrip = document.getElementById('keycap-strip');
+      const proofCard = document.getElementById('proof-card');
+      const sec2 = document.getElementById('sec-2');
+      const sec3 = document.getElementById('sec-3');
+      const allGaps = Array.from(document.querySelectorAll('.sp-gap'));
+      const firstGap = allGaps[0];
+      const secondGap = allGaps[1] || allGaps[0];
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Measure button centers while dialog is briefly laid out
+      frDialog.style.opacity = '1';
+      const ptBtnReplace = centerOf(btnReplace);
+      const ptFirstGap = centerOf(firstGap);
+      const ptSecondGap = centerOf(secondGap);
+      const ptFindBox = centerOf(frFindBox);
+      const ptRepBox = centerOf(frRepBox);
+      const ptBtnAll = centerOf(frBtnAll);
+      frDialog.style.opacity = '0';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'amber-bold-card',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 27.61s, total = 27.90s)
+      // Calibrated office-kit/ SFX (0.18-0.26) with syncOffsetSec!
+      // =========================================================================
+
+      // 0.00-1.00s: HOOK PART 1 — Gentle 1.14x focus (V49 116.9K pattern) + cursor moves immediately at 0.15s!
+      dir.addCameraFocus(0.0, 535, 680, 1.14, 540, 650);
+      dir.addSfx(0.17, 'office-kit/error-slam_1', 0.25);
+      dir.addCursorMove(0.02, 0.28, ptFirstGap.cx + 75, ptFirstGap.cy + 60, ptFirstGap.cx, ptFirstGap.cy);
+      dir.addClick(0.42, ptFirstGap.cx, ptFirstGap.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addSfx(0.70, 'office-kit/key-tap_1', 0.19);
+
+      // 1.00-2.60s: HOOK PART 2 — Tries deleting 2nd gap manually too -> still full of gaps ❌!
+      dir.addCursorMove(0.88, 1.16, ptFirstGap.cx, ptFirstGap.cy, ptSecondGap.cx, ptSecondGap.cy);
+      dir.addClick(1.20, ptSecondGap.cx, ptSecondGap.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addSfx(1.42, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(1.69, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraFocus(2.55, 535, 680, 1.14, 540, 650);
+
+      // 2.72-5.37s: STEP 1 — "Di tab Home, klik Replace di pojok kanan,"
+      // Zoom-Hold Kritis 1.88x directly on Home -> Editing -> Replace!
+      dir.addClickZoomHold(3.82, ptBtnReplace.cx, ptBtnReplace.cy, {
+        scale: 1.88, hold: 0.95, targetX: 540, targetY: 460,
+        fromX: ptSecondGap.cx, fromY: ptSecondGap.cy, moveDur: 0.36,
+        sfx: 'office-kit/mouse-click_2', vol: 0.24, ringDur: 0.78,
+      });
+      dir.addSfx(5.16, 'office-kit/menu-open_1', 0.22); // 5.20 - 0.038
+
+      // 5.37-9.31s: STEP 2 — "di kotak Find what, ketik tanda pangkat lalu huruf w kecil."
+      dir.addCameraFocus(5.45, 480, 560, 1.32, 505, 620);
+      dir.addCursorMove(5.30, 5.75, ptBtnReplace.cx, ptBtnReplace.cy, ptFindBox.cx - 80, ptFindBox.cy);
+      dir.addClick(5.82, ptFindBox.cx - 80, ptFindBox.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.21, dur: 0.45 });
+      dir.addSfx(7.09, 'office-kit/key-tap_2', 0.21); // "^" (Shift+6)
+      dir.addSfx(8.47, 'office-kit/key-tap_3', 0.21); // "w"
+
+      // 9.31-14.18s: STEP 3 — "Di kotak Replace with, tekan spasi satu kali, lalu klik Replace All!"
+      dir.addCursorMove(9.55, 9.95, ptFindBox.cx - 80, ptFindBox.cy, ptRepBox.cx - 80, ptRepBox.cy);
+      dir.addClick(10.02, ptRepBox.cx - 80, ptRepBox.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.45 });
+      dir.addSfx(11.35, 'office-kit/key-tap_1', 0.22); // 1x SPACE!
+      dir.addCameraFocus(12.20, 480, 560, 1.32, 505, 620);
+
+      // Zoom-Hold on Replace All!
+      dir.addClickZoomHold(13.30, ptBtnAll.cx, ptBtnAll.cy, {
+        scale: 1.42, hold: 0.78, targetX: 525, targetY: 700,
+        fromX: ptRepBox.cx - 80, fromY: ptRepBox.cy, moveDur: 0.34,
+        sfx: 'office-kit/mouse-click_2', vol: 0.24, ringDur: 0.76,
+      });
+
+      // 14.20-18.00s: PAYOFF — "Semua spasi berlebih langsung rapat rapi dalam satu klik."
+      dir.addCameraReset(14.35);
+      dir.addCameraReset(18.10);
+      dir.addSfx(14.66, 'office-kit/success-chime', 0.26); // 14.70 - 0.041
+
+      // 18.26-23.60s: LIVE PROOF — "Bahkan spasi rangkap tiga sampai lima sekaligus langsung beres bersih tanpa hapus satu-satu!"
+      dir.addCameraFocus(18.55, 510, 740, 1.15, 520, 720);
+      dir.addCameraFocus(21.60, 510, 740, 1.15, 520, 720);
+      dir.addCameraReset(22.40);
+      dir.addCameraReset(DURATION);
+      dir.addSfx(18.56, 'office-kit/card-pop_1', 0.22);
+
+      // 23.82-27.90s: CTA — B-Roll Wajah Dhana + Floating bonus-card-overlay.png (24.40-27.90 = 3.50s!)
+      dir.addSfx(24.36, 'office-kit/broll-whoosh_1', 0.20); // 24.40 - 0.041
+
+      // Safe-Zone Instruction Banners (Clear even when muted!)
+      dir.addBanner(0.05, 1.05, 'Ketikan Word <span class="hl">PENUH SPASI GANDA!</span> ⚠');
+      dir.addBanner(1.08, 2.68, 'Hapus satu-satu? <span class="hl">BIKIN PEGAL!</span> ✕');
+      dir.addBanner(2.72, 5.35, '1. Tab <span class="hl">Home → Replace</span> (pojok kanan)');
+      dir.addBanner(5.38, 9.35, '2. Di <span class="hl">Find what</span> ketik <span class="hl">^w</span> (Shift+6 lalu w)');
+      dir.addBanner(9.40, 14.15, '3. Di <span class="hl">Replace with</span> tekan <span class="hl">1× SPASI → Replace All</span>');
+      dir.addBanner(14.20, 18.15, 'Semua spasi berlebih <span class="hl">LANGSUNG RAPAT!</span> ✅');
+      dir.addBanner(18.20, 23.75, 'Spasi 3× sampai 5× <span class="hl">IKUT BERSIH 1 KLIK!</span> ✨');
+      dir.addBanner(23.80, 27.85, 'Mau file latihan + panduan? Komen <span class="hl">"CEK"</span> 👇');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // Hide pointer cleanly when not needed
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 14.20)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on hook slams
+        if (t >= 0.18 && t <= 0.50) {
+          const d = 1 - E.prog(t, 0.18, 0.50);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 74) * 8 * d).toFixed(1)}px, ${(Math.cos(t * 58) * 5 * d).toFixed(1)}px)`;
+        } else if (t >= 1.70 && t <= 2.08) {
+          const d = 1 - E.prog(t, 1.70, 2.08);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 80) * 12 * d).toFixed(1)}px, ${(Math.cos(t * 64) * 7 * d).toFixed(1)}px)`;
+        }
+
+        // Ribbon Replace button highlight (3.40 - 5.20s)
+        btnReplace.classList.toggle('lit', t >= 3.40 && t < 5.25);
+
+        // Hook X Fail Stamp (1.70 - 2.68s)
+        if (t >= 1.70 && t < 2.68) {
+          const pIn = E.easeOutBack(E.prog(t, 1.70, 1.94));
+          const pOut = 1 - E.prog(t, 2.45, 2.68);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          const sc = E.lerp(1.45, 1.0, Math.min(1, pIn));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-5deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Multi-space gaps animation:
+        // - gap-0 & gap-1 slightly shrink during 2 failed manual deletes (0.72s & 1.44s)
+        // - ALL gaps snap cleanly to 5.5px (1 crisp single space!) at 14.20-14.95s!
+        const pClean = E.easeOutCubic(E.prog(t, 14.20, 14.95));
+        const isClean = t >= 14.85;
+        allGaps.forEach((el, idx) => {
+          const badW = Number(el.dataset.badw || 33);
+          let startW = badW;
+          if (idx === 0 && t >= 0.72 && t < 14.20) {
+            startW = Math.max(18, badW - 11);
+          } else if (idx === 1 && t >= 1.44 && t < 14.20) {
+            startW = Math.max(18, badW - 11);
+          }
+          const w = E.lerp(startW, 5.5, pClean);
+          el.style.width = `${w.toFixed(1)}px`;
+          el.classList.toggle('bad', !isClean);
+          el.classList.toggle('clean', isClean);
+          if (isClean) {
+            el.textContent = ' ';
+          } else {
+            el.textContent = el.dataset.dots || '···';
+          }
+        });
+
+        // Authentic Find & Replace Dialog (5.20 - 14.15s)
+        const showDialog = t >= 5.20 && t <= 14.15;
+        frDialog.style.opacity = showDialog ? '1' : '0';
+        if (showDialog) {
+          const inFind = t >= 5.82 && t < 10.02;
+          const inRep = t >= 10.02 && t < 13.30;
+          frFindBox.classList.toggle('focused', inFind);
+          frRepBox.classList.toggle('focused', inRep);
+
+          const blink = Math.floor(t * 7) % 2 === 0 ? '1' : '0.15';
+          frFindCaret.style.opacity = inFind ? blink : '0';
+          frRepCaret.style.opacity = inRep ? blink : '0';
+
+          // Typing ^ then w in Find what!
+          if (t < 7.10) {
+            frFindVal.textContent = '';
+          } else if (t < 8.48) {
+            frFindVal.textContent = '^';
+          } else {
+            frFindVal.textContent = '^w';
+          }
+
+          // Visible 1x SPACE pill inside Replace with box (starts at 11.38s!)
+          spPillVis.style.opacity = t >= 11.38 ? '1' : '0';
+
+          // Keycap Helper Strip (6.80 - 12.75s)
+          if (t >= 6.80 && t < 9.45) {
+            keycapStrip.style.opacity = '1';
+            const shiftLit = t >= 7.05 && t < 8.15;
+            const wLit = t >= 8.42 && t < 9.30;
+            keycapStrip.innerHTML = `
+              <div class="kcap${shiftLit ? ' pressed' : ''}">Shift</div>
+              <span class="kplus">+</span>
+              <div class="kcap${shiftLit ? ' pressed' : ''}">6 (^)</div>
+              <span class="kplus">→</span>
+              <div class="kcap${wLit ? ' pressed' : ''}">w</div>
+            `;
+          } else if (t >= 11.05 && t < 12.85) {
+            keycapStrip.style.opacity = '1';
+            const spLit = t >= 11.32 && t < 12.45;
+            keycapStrip.innerHTML = `<div class="kcap${spLit ? ' pressed' : ''}" style="min-width:260px;text-align:center;">␣ SPACE (1×)</div>`;
+          } else {
+            keycapStrip.style.opacity = '0';
+          }
+        } else {
+          keycapStrip.style.opacity = '0';
+        }
+
+        // Live Proof highlight on Paragraphs 2 & 3 (18.40 - 23.60s)
+        const inProof = t >= 18.40 && t < 23.80;
+        sec2.classList.toggle('proof-hi', inProof);
+        sec3.classList.toggle('proof-hi', inProof);
+
+        // Clean Confirmation + Tab Note Card (15.05 - 24.30s)
+        if (t >= 15.05 && t < 24.35) {
+          const pIn = E.easeOutBack(E.prog(t, 15.05, 15.40));
+          const pOut = 1 - E.prog(t, 24.05, 24.35);
+          proofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          proofCard.style.transform = `translateY(${E.lerp(16, 0, Math.min(1, pIn)).toFixed(1)}px)`;
+        } else {
+          proofCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

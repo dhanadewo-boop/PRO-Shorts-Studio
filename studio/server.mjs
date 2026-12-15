@@ -1797,7 +1797,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       if (!project.useVideoAudio) {
         args.push('--trim-silence');
       }
-      if (channel === 'daily-psychology') {
+      if (channel === 'daily-psychology' || channel === 'solo-builder') {
         args.push('--keep-punct');
       }
       const job = createJob('align', channel, slug, liveCfg.paths.python, args, (code) => {

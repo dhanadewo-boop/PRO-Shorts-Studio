@@ -262,7 +262,8 @@ async function main() {
 
     if (!opts.skipAlign) {
       const wordsOut = path.join(epDir, 'words.json');
-      const keepPunct = String(epDir || '').toLowerCase().replace(/\\/g, '/').includes('daily-psychology');
+      const normEp = String(epDir || '').toLowerCase().replace(/\\/g, '/');
+      const keepPunct = normEp.includes('daily-psychology') || normEp.includes('solo-builder');
       console.log(`  -> Running Whisper forced alignment (align.py${keepPunct ? ' --keep-punct' : ''})...`);
       alignVo(outMp3, scriptPath, wordsOut, opts.lang, keepPunct);
       const dur = probeDuration(outMp3);
