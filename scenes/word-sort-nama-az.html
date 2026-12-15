@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 56 — Urutkan Daftar Nama A–Z &amp; Z–A di Word (Home → Sort, v0.6.11)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 90 !important;
+    }
+
+    /* Authentic Word Home -> Paragraph -> Sort (A↓Z) button styling */
+    .wd-sort-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-family: "Segoe UI", var(--font-office);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #185ABD;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .wd-sort-btn .az-stack {
+      display: inline-flex;
+      flex-direction: column;
+      font-size: 11px;
+      line-height: 1.02;
+      font-weight: 900;
+      color: #185ABD;
+    }
+    .wd-sort-btn .az-arr {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-left: 1px;
+    }
+    .wd-sort-btn.lit {
+      background: #DBEAFE !important;
+      border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.22);
+    }
+
+    /* Authentic Microsoft Word A4 Document Page */
+    .wd-page {
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      padding: 32px 46px 36px !important;
+      min-height: 1320px;
+      position: relative;
+      background: #FFFFFF;
+    }
+    .doc-hdr {
+      background: linear-gradient(90deg, #1E3A5F 0%, #185ABD 100%);
+      color: #FFFFFF;
+      padding: 16px 24px 14px;
+      border-radius: 6px 6px 0 0;
+      border-bottom: 4px solid #FACC15;
+    }
+    .doc-co { font-size: 25px; font-weight: 900; letter-spacing: 0.6px; }
+    .doc-sub { font-size: 14px; font-weight: 700; color: #FDE047; margin-top: 3px; letter-spacing: 0.4px; }
+    .doc-meta {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-top: none;
+      padding: 8px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 16px;
+      border-radius: 0 0 6px 6px;
+    }
+    .doc-meta b { color: #0F172A; }
+    .status-chip {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .status-chip.bad { background: #FEE2E2; color: #B91C1C; border: 1.5px solid #FCA5A5; }
+    .status-chip.az  { background: #DCFCE7; color: #15803D; border: 1.5px solid #4ADE80; }
+    .status-chip.za  { background: #DBEAFE; color: #1D4ED8; border: 1.5px solid #60A5FA; }
+
+    .list-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .list-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0F172A;
+      letter-spacing: 0.2px;
+    }
+    .list-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    /* Name List Container (10 rows, absolute positioning for buttery FLIP sort animation!) */
+    #name-list-wrap {
+      position: relative;
+      height: 550px;
+      width: 100%;
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+    .name-item {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      font-size: 21px;
+      font-weight: 700;
+      color: #0F172A;
+      box-sizing: border-box;
+    }
+    .name-item.alt { background: #F8FAFC; }
+    .name-item.selected {
+      background: #DBEAFE !important;
+      border-color: #3B82F6 !important;
+      box-shadow: inset 4px 0 0 #185ABD;
+    }
+    .name-item.drag-bad {
+      background: #FEE2E2 !important;
+      border: 2.5px dashed #DC2626 !important;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28);
+      z-index: 25;
+    }
+    .name-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .init-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Consolas, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .init-pill.bad { background: #FEE2E2; color: #B91C1C; border: 1.5px solid #FCA5A5; }
+    .init-pill.az  { background: #DCFCE7; color: #15803D; border: 1.5px solid #4ADE80; }
+    .init-pill.za  { background: #DBEAFE; color: #1D4ED8; border: 1.5px solid #60A5FA; }
+
+    .name-role {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    /* Fail Stamp (1.42 - 2.58s) */
+    #hook-x-stamp {
+      position: absolute;
+      left: 440px;
+      top: 390px;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      background: rgba(220, 38, 38, 0.96);
+      color: #FFFFFF;
+      font-size: 30px;
+      font-weight: 900;
+      padding: 12px 26px;
+      border-radius: 14px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.45);
+      z-index: 42;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* Authentic Microsoft Word "Sort Text" Dialog (strictly inside safe zone!) */
+    #sort-dialog {
+      position: absolute;
+      left: 112px;
+      top: 258px;
+      width: 636px;
+      background: #F3F3F3;
+      border: 2px solid #94A3B8;
+      border-radius: 10px;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.42);
+      font-family: "Segoe UI", var(--font-office);
+      z-index: 55;
+      opacity: 0;
+      overflow: hidden;
+    }
+    .sd-titlebar {
+      background: #FFFFFF;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .sd-body {
+      background: #F8FAFC;
+      padding: 18px 22px 20px;
+    }
+    .sd-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #185ABD;
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #CBD5E1;
+    }
+    .sd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 176px;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .sd-field-lbl {
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .sd-select {
+      height: 42px;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 6px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .sd-select.lit {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.24);
+      color: #185ABD;
+    }
+    .sd-radios {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 2px;
+    }
+    .sd-radio-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 2px solid transparent;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .sd-radio-row.lit-az {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+    }
+    .sd-radio-row.lit-za {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1E3A8A;
+    }
+    .sd-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid #64748B;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sd-dot.checked {
+      border-color: #185ABD;
+    }
+    .sd-dot.checked::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #185ABD;
+    }
+    .sd-mylist {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .sd-mylist .hl-chip {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .sd-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid #CBD5E1;
+    }
+    .sd-btn-group {
+      display: flex;
+      gap: 10px;
+    }
+    .sd-btn {
+      padding: 9px 22px;
+      border-radius: 6px;
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .sd-btn.primary {
+      background: #185ABD;
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+      font-weight: 800;
+      min-width: 104px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(24, 90, 189, 0.35);
+    }
+    .sd-btn.primary.lit {
+      background: #1D4ED8;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.30);
+    }
+
+    /* Clean Result & Live Proof Card below name list (strictly inside safe zone!) */
+    #proof-card {
+      margin-top: 14px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: #F0FDF4;
+      border: 2.5px solid #22C55E;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.16);
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    #proof-card.za-mode {
+      background: #EFF6FF;
+      border-color: #2563EB;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.18);
+    }
+    .pc-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pc-left { display: flex; align-items: center; gap: 14px; }
+    .pc-ico {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: #16A34A; color: #FFFFFF; font-size: 25px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    #proof-card.za-mode .pc-ico { background: #2563EB; }
+    .pc-title { font-size: 20px; font-weight: 900; color: #14532D; }
+    #proof-card.za-mode .pc-title { color: #1E3A8A; }
+    .pc-sub { font-size: 14.5px; font-weight: 700; color: #166534; margin-top: 2px; }
+    #proof-card.za-mode .pc-sub { color: #1D4ED8; }
+    .pc-badge {
+      background: #16A34A; color: #FFFFFF;
+      font-size: 14.5px; font-weight: 900; padding: 7px 14px; border-radius: 8px; white-space: nowrap;
+    }
+    #proof-card.za-mode .pc-badge { background: #2563EB; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV56() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 30.94; // VO 30.64s + 0.30s padEnd
+
+      // 100% Dummy Data: PT. ONE PIECE INDONESIA (10 Staff Names)
+      const NAMES = [
+        { id: 'usopp',   name: 'Usopp',           role: 'Operasional Gudang • EBL' },
+        { id: 'nami',    name: 'Nami',            role: 'Keuangan & Pajak • GRL' },
+        { id: 'franky',  name: 'Franky',          role: 'Server & IT Kantor • W7N' },
+        { id: 'brook',   name: 'Brook',           role: 'Administrasi Umum • ALB' },
+        { id: 'zoro',    name: 'Roronoa Zoro',    role: 'Sales Lapangan • WNO' },
+        { id: 'chopper', name: 'Chopper',         role: 'Kesehatan & K3 • EBL' },
+        { id: 'sanji',   name: 'Vinsmoke Sanji',  role: 'Sales Lapangan • ALB' },
+        { id: 'robin',   name: 'Nico Robin',      role: 'Admin Analitik • GRL' },
+        { id: 'luffy',   name: 'Monkey D. Luffy', role: 'Area Manager • EBL' },
+        { id: 'jinbe',   name: 'Jinbe',           role: 'Logistik Distribusi • W7N' },
+      ];
+
+      // Precompute index maps for Random, A->Z, and Z->A
+      const ORDER_RANDOM = NAMES.map((n) => n.id);
+      const ORDER_AZ = [...NAMES].sort((a, b) => a.name.localeCompare(b.name)).map((n) => n.id);
+      const ORDER_ZA = [...ORDER_AZ].reverse();
+      const ROW_STEP = 55; // px per row
+
+      const ROWS_HTML = NAMES.map((item, idx) => `
+        <div class="name-item${idx % 2 === 1 ? ' alt' : ''}" id="row-${item.id}" style="top:${idx * ROW_STEP}px;">
+          <div class="name-left">
+            <span class="init-pill bad" id="pill-${item.id}">${item.name[0]}</span>
+            <span>${item.name}</span>
+          </div>
+          <span class="name-role">${item.role}</span>
+        </div>
+      `).join('');
+
+      const PAGE_HTML = `
+        <div class="doc-hdr">
+          <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+          <div class="doc-sub">DAFTAR PESERTA RAPAT KOORDINASI — DIVISI ADMINISTRASI</div>
+        </div>
+        <div class="doc-meta">
+          <span>Tanggal: <b>16 Des 2026</b></span>
+          <span>Total: <b>10 Karyawan</b></span>
+          <span class="status-chip bad" id="doc-status-chip">⚠ URUTAN ACAK</span>
+        </div>
+
+        <div id="hook-x-stamp">✕ JANGAN PINDAH MANUAL!</div>
+
+        <div class="list-title-row">
+          <div class="list-title">Daftar Nama Peserta:</div>
+          <div class="list-hint" id="list-hint">Belum urut abjad</div>
+        </div>
+
+        <div id="name-list-wrap">
+          ${ROWS_HTML}
+        </div>
+
+        <div id="proof-card">
+          <div class="pc-top">
+            <div class="pc-left">
+              <div class="pc-ico" id="pc-ico">✓</div>
+              <div>
+                <div class="pc-title" id="pc-title">Semua Nama Langsung Urut A → Z!</div>
+                <div class="pc-sub" id="pc-sub">1 klik di Word, tanpa repot pindah ke Excel</div>
+              </div>
+            </div>
+            <div class="pc-badge" id="pc-badge">URUT A–Z</div>
+          </div>
+        </div>
+
+        <!-- Authentic Microsoft Word "Sort Text" Dialog -->
+        <div id="sort-dialog" data-qa-ignore="1">
+          <div class="sd-titlebar">
+            <span>Sort Text</span>
+            <span style="color:#64748B;font-weight:400;">✕</span>
+          </div>
+          <div class="sd-body">
+            <div class="sd-section-title">Sort by</div>
+            <div class="sd-grid">
+              <div>
+                <div class="sd-field-lbl">Sort by:</div>
+                <div class="sd-select" id="sd-sel-by">
+                  <span>Paragraphs</span><small>▾</small>
+                </div>
+              </div>
+              <div>
+                <div class="sd-field-lbl">Type:</div>
+                <div class="sd-select" id="sd-sel-type">
+                  <span>Text</span><small>▾</small>
+                </div>
+              </div>
+              <div class="sd-radios">
+                <div class="sd-radio-row" id="sd-rad-asc">
+                  <span class="sd-dot checked" id="sd-dot-asc"></span>
+                  <span>Ascending</span>
+                </div>
+                <div class="sd-radio-row" id="sd-rad-desc">
+                  <span class="sd-dot" id="sd-dot-desc"></span>
+                  <span>Descending</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sd-mylist">
+              <span>My list has: &nbsp;○ Header row &nbsp;&nbsp;● <b>No header row</b></span>
+              <span class="hl-chip" id="sd-mode-chip">A → Z (Naik)</span>
+            </div>
+
+            <div class="sd-actions">
+              <div class="sd-btn">Options...</div>
+              <div class="sd-btn-group">
+                <div class="sd-btn primary" id="sd-btn-ok">OK</div>
+                <div class="sd-btn">Cancel</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Mount Authentic Full-Screen Word Workspace
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Daftar_Peserta_Rapat_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Inject Authentic Word "Sort (A↓Z)" button inside Home -> Paragraph group (right before ¶ Pilcrow!)
+      const btnPilcrow = document.getElementById('wd-btn-pilcrow');
+      const btnSort = document.createElement('span');
+      btnSort.className = 'wd-sort-btn';
+      btnSort.id = 'wd-btn-sort';
+      btnSort.innerHTML = `<span class="az-stack"><span>A</span><span>Z</span></span><span class="az-arr">↓</span>`;
+      btnPilcrow.parentNode.insertBefore(btnSort, btnPilcrow);
+
+      // DOM Refs
+      const elCam = document.getElementById('office-camera');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const docStatusChip = document.getElementById('doc-status-chip');
+      const listHint = document.getElementById('list-hint');
+      const sortDialog = document.getElementById('sort-dialog');
+      const sdSelBy = document.getElementById('sd-sel-by');
+      const sdSelType = document.getElementById('sd-sel-type');
+      const sdRadAsc = document.getElementById('sd-rad-asc');
+      const sdRadDesc = document.getElementById('sd-rad-desc');
+      const sdDotAsc = document.getElementById('sd-dot-asc');
+      const sdDotDesc = document.getElementById('sd-dot-desc');
+      const sdModeChip = document.getElementById('sd-mode-chip');
+      const sdBtnOk = document.getElementById('sd-btn-ok');
+      const proofCard = document.getElementById('proof-card');
+      const pcTitle = document.getElementById('pc-title');
+      const pcSub = document.getElementById('pc-sub');
+      const pcBadge = document.getElementById('pc-badge');
+
+      const rowEls = {};
+      const pillEls = {};
+      NAMES.forEach((n) => {
+        rowEls[n.id] = document.getElementById(`row-${n.id}`);
+        pillEls[n.id] = document.getElementById(`pill-${n.id}`);
+      });
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Measure button & row centers while dialog is briefly laid out
+      sortDialog.style.opacity = '1';
+      const ptBtnSort = centerOf(btnSort);
+      const ptRowUsopp = centerOf(rowEls.usopp);
+      const ptRowBrook = centerOf(rowEls.brook);
+      const ptRowJinbe = centerOf(rowEls.jinbe);
+      const ptRadAsc = centerOf(sdRadAsc);
+      const ptRadDesc = centerOf(sdRadDesc);
+      const ptBtnOk = centerOf(sdBtnOk);
+      sortDialog.style.opacity = '0';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED 100% TO words.json (VO = 30.64s, total = 30.94s)
+      // Calibrated office-kit/ SFX (0.18-0.26) with syncOffsetSec, 0 repeats!
+      // =========================================================================
+
+      // 0.00-2.55s: HOOK GAGAL (Pola V49 1.14x / 0.02s!) — "Daftar nama di Word masih acak kayak gini?"
+      dir.addCameraFocus(0.0, 515, 650, 1.14, 530, 620);
+      dir.addSfx(0.17, 'office-kit/error-slam_1', 0.25);
+      // Cursor grabs "Brook" (row 3) and clumsily drags it up to collide with "Usopp" (row 0) -> ❌!
+      dir.addCursorMove(0.02, 0.38, ptRowBrook.cx + 90, ptRowBrook.cy + 55, ptRowBrook.cx - 80, ptRowBrook.cy);
+      dir.addClick(0.42, ptRowBrook.cx - 80, ptRowBrook.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addCursorMove(0.45, 1.38, ptRowBrook.cx - 80, ptRowBrook.cy, ptRowUsopp.cx - 40, ptRowUsopp.cy + 16);
+      dir.addSfx(1.44, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraFocus(2.45, 515, 650, 1.14, 530, 620);
+
+      // 2.65-3.95s: STEP 1 — "Blok semua namanya," (First solution action starts at 2.74s!)
+      dir.addCameraReset(2.65);
+      dir.addCursorMove(2.40, 2.72, ptRowUsopp.cx - 40, ptRowUsopp.cy + 16, ptRowUsopp.cx - 170, ptRowUsopp.cy);
+      dir.addClick(2.74, ptRowUsopp.cx - 170, ptRowUsopp.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.21, dur: 0.35 });
+      dir.addCursorMove(2.78, 3.85, ptRowUsopp.cx - 170, ptRowUsopp.cy, ptRowJinbe.cx + 120, ptRowJinbe.cy);
+
+      // 4.14-7.00s: STEP 2 — "di tab Home klik ikon Sort berlambang A ke Z."
+      // Zoom-Hold Kritis 1.88x directly on Home -> Paragraph -> Sort (A↓Z)!
+      dir.addClickZoomHold(5.20, ptBtnSort.cx, ptBtnSort.cy, {
+        scale: 1.88, hold: 0.95, targetX: 490, targetY: 500,
+        fromX: ptRowJinbe.cx + 120, fromY: ptRowJinbe.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_3', vol: 0.24, ringDur: 0.78,
+      });
+      dir.addSfx(7.11, 'office-kit/menu-open_1', 0.22); // 7.15 - 0.038
+
+      // 7.54-15.32s: STEP 3 — "Di kotak Sort Text, pastikan tertulis Paragraphs, Text, pilih Ascending untuk urut A ke Z, lalu klik OK!"
+      dir.addCameraFocus(7.35, 470, 560, 1.26, 495, 610);
+      dir.addSfx(9.88, 'office-kit/card-pop_1', 0.19); // Paragraphs highlight
+      dir.addSfx(10.98, 'office-kit/card-pop_2', 0.19); // Text highlight
+      dir.addCursorMove(11.65, 12.10, ptBtnSort.cx, ptBtnSort.cy, ptRadAsc.cx - 25, ptRadAsc.cy);
+      dir.addClick(12.15, ptRadAsc.cx - 25, ptRadAsc.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.22, dur: 0.55 });
+      dir.addCameraFocus(13.95, 470, 560, 1.26, 495, 610);
+
+      // Click OK (14.95s) keeping full Sort Text dialog framed cleanly in safe zone!
+      dir.addCursorMove(14.55, 14.90, ptRadAsc.cx - 25, ptRadAsc.cy, ptBtnOk.cx, ptBtnOk.cy);
+      dir.addClick(14.95, ptBtnOk.cx, ptBtnOk.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.72 });
+      dir.addCameraFocus(15.35, 470, 560, 1.26, 495, 610);
+
+      // 15.45-19.80s: PAYOFF A -> Z — "Seketika semua nama langsung urut abjad tanpa pindah ke Excel."
+      dir.addCameraReset(15.65);
+      dir.addCameraReset(19.90);
+      dir.addSfx(15.96, 'office-kit/success-chime', 0.26); // 16.00 - 0.041
+
+      // 20.22-26.66s: LIVE PROOF Z -> A — "Mau dibalik Z ke A? Klik Sort lagi, pilih Descending, klik OK, langsung terbalik otomatis!"
+      dir.addClickZoomHold(22.00, ptBtnSort.cx, ptBtnSort.cy, {
+        scale: 1.65, hold: 0.38, targetX: 490, targetY: 430,
+        fromX: ptBtnOk.cx, fromY: ptBtnOk.cy, moveDur: 0.36,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, ringDur: 0.55,
+      });
+      dir.addSfx(22.36, 'office-kit/menu-open_2', 0.21); // 22.40 - 0.039
+
+      dir.addCameraFocus(22.55, 470, 560, 1.26, 495, 610);
+      dir.addCursorMove(22.70, 23.16, ptBtnSort.cx, ptBtnSort.cy, ptRadDesc.cx - 20, ptRadDesc.cy);
+      dir.addClick(23.22, ptRadDesc.cx - 20, ptRadDesc.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.22, dur: 0.50 });
+      dir.addCursorMove(23.95, 24.36, ptRadDesc.cx - 20, ptRadDesc.cy, ptBtnOk.cx, ptBtnOk.cy);
+      dir.addClick(24.42, ptBtnOk.cx, ptBtnOk.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.55 });
+      dir.addCameraFocus(24.65, 470, 560, 1.26, 495, 610);
+
+      // Back to full page: smooth FLIP animation Z -> A!
+      dir.addCameraReset(24.95);
+      dir.addCameraReset(DURATION);
+      dir.addSfx(25.18, 'office-kit/success-chime', 0.26); // 25.22 - 0.041
+
+      // 27.44-30.94s: CTA B-Roll Dhana (3.50s) + bonus-card-overlay.png
+      dir.addSfx(27.40, 'office-kit/broll-whoosh_1', 0.20); // 27.44 - 0.041
+
+      // Safe-Zone Instruction Banners (100% readable even on mute!)
+      dir.addBanner(0.05, 1.38, 'Daftar nama di Word <span class="hl">MASIH ACAK?!</span> ⚠');
+      dir.addBanner(1.42, 2.66, 'Pindah manual? <span class="hl">BIKIN PUSING!</span> ✕');
+      dir.addBanner(2.70, 4.10, '1. <span class="hl">Blok semua daftar nama</span> dulu');
+      dir.addBanner(4.14, 7.12, '2. Tab <span class="hl">Home → Klik Sort (A↓Z)</span>');
+      dir.addBanner(7.16, 15.40, '3. <span class="hl">Paragraphs • Text • Ascending → OK</span>');
+      dir.addBanner(15.45, 20.15, 'Semua nama <span class="hl">LANGSUNG URUT A–Z!</span> ✅');
+      dir.addBanner(20.20, 24.80, 'LIVE PROOF: Pilih <span class="hl">Descending → OK</span>');
+      dir.addBanner(24.85, 27.38, 'Langsung <span class="hl">TERBALIK Z–A OTOMATIS!</span> ✨');
+      dir.addBanner(27.42, 30.90, 'Mau file latihan + panduan? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // Hide cursor cleanly when resting on payoff / CTA
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || (t >= 15.45 && t < 21.55) || t >= 24.85)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on hook error slams
+        if (t >= 0.18 && t <= 0.50) {
+          const d = 1 - E.prog(t, 0.18, 0.50);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 74) * 8 * d).toFixed(1)}px, ${(Math.cos(t * 58) * 5 * d).toFixed(1)}px)`;
+        } else if (t >= 1.45 && t <= 1.85) {
+          const d = 1 - E.prog(t, 1.45, 1.85);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 82) * 12 * d).toFixed(1)}px, ${(Math.cos(t * 64) * 7 * d).toFixed(1)}px)`;
+        }
+
+        // Ribbon Sort button lit during both Sort clicks
+        const sortLit = (t >= 4.70 && t < 7.15) || (t >= 21.75 && t < 22.45);
+        btnSort.classList.toggle('lit', sortLit);
+
+        // Hook X Fail Stamp (1.45 - 2.58s)
+        if (t >= 1.45 && t < 2.58) {
+          const pIn = E.easeOutBack(E.prog(t, 1.45, 1.70));
+          const pOut = 1 - E.prog(t, 2.35, 2.58);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          const sc = E.lerp(1.45, 1.0, Math.min(1, pIn));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-5deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Row selection progress (2.78 - 3.85s progressive drag-select, stays selected until 15.55s, and again 21.55 - 24.85s)
+        const selProg = E.prog(t, 2.78, 3.82);
+        const selCount = (t >= 2.78 && t < 15.55)
+          ? Math.min(NAMES.length, Math.ceil(selProg * NAMES.length))
+          : (t >= 21.55 && t < 24.85 ? NAMES.length : 0);
+
+        // Smooth FLIP row positions:
+        // - 0.45-2.35s: Brook dragged awkwardly up to collide with Usopp (fail hook!)
+        // - 15.50-16.35s: Random -> A-Z
+        // - 24.85-25.60s: A-Z -> Z-A
+        const pAZ = E.easeInOutCubic(E.prog(t, 15.50, 16.35));
+        const pZA = E.easeInOutCubic(E.prog(t, 24.85, 25.60));
+        const pDragBad = E.easeInOutCubic(E.prog(t, 0.45, 1.38));
+        const pDragReturn = E.easeOutCubic(E.prog(t, 2.25, 2.58));
+
+        const stateAZ = t >= 15.95 && t < 25.15;
+        const stateZA = t >= 25.15;
+
+        NAMES.forEach((item) => {
+          const el = rowEls[item.id];
+          const pill = pillEls[item.id];
+          const iRand = ORDER_RANDOM.indexOf(item.id);
+          const iAZ = ORDER_AZ.indexOf(item.id);
+          const iZA = ORDER_ZA.indexOf(item.id);
+
+          let y = iRand * ROW_STEP;
+          let tx = 0;
+          let rot = 0;
+          let isDragBad = false;
+
+          if (item.id === 'brook' && t >= 0.45 && t < 2.58) {
+            const dragAmt = pDragBad * (1 - pDragReturn);
+            y = E.lerp(iRand * ROW_STEP, 18, dragAmt);
+            tx = 22 * dragAmt;
+            rot = -2.2 * dragAmt;
+            isDragBad = dragAmt > 0.08;
+          } else if (t >= 15.50 && t < 24.85) {
+            y = E.lerp(iRand * ROW_STEP, iAZ * ROW_STEP, pAZ);
+          } else if (t >= 24.85) {
+            y = E.lerp(iAZ * ROW_STEP, iZA * ROW_STEP, pZA);
+          }
+
+          el.style.top = `${y.toFixed(1)}px`;
+          el.style.transform = isDragBad ? `translateX(${tx.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)` : 'none';
+          el.classList.toggle('drag-bad', isDragBad);
+
+          const activeOrderIdx = t >= 21.55 ? iAZ : iRand;
+          el.classList.toggle('selected', selCount > 0 && activeOrderIdx < selCount);
+
+          pill.className = `init-pill ${stateZA ? 'za' : (stateAZ ? 'az' : 'bad')}`;
+        });
+
+        // Header Status Chip & Hint
+        if (stateZA) {
+          docStatusChip.className = 'status-chip za';
+          docStatusChip.textContent = '✓ URUT Z → A';
+          listHint.textContent = 'Terbalik Z ke A otomatis';
+        } else if (stateAZ) {
+          docStatusChip.className = 'status-chip az';
+          docStatusChip.textContent = '✓ URUT A → Z';
+          listHint.textContent = 'Rapi urut abjad A ke Z';
+        } else {
+          docStatusChip.className = 'status-chip bad';
+          docStatusChip.textContent = '⚠ URUTAN ACAK';
+          listHint.textContent = 'Belum urut abjad';
+        }
+
+        // Authentic "Sort Text" Dialog (1st pass: 7.15 - 15.42s | 2nd pass Live Proof: 22.40 - 24.82s)
+        const pass1 = t >= 7.15 && t <= 15.42;
+        const pass2 = t >= 22.40 && t <= 24.82;
+        sortDialog.style.opacity = (pass1 || pass2) ? '1' : '0';
+
+        if (pass1) {
+          sdSelBy.classList.toggle('lit', t >= 9.70 && t < 10.90);
+          sdSelType.classList.toggle('lit', t >= 10.90 && t < 11.95);
+          sdRadAsc.classList.toggle('lit-az', t >= 12.00 && t < 14.70);
+          sdRadDesc.classList.remove('lit-za');
+          sdDotAsc.classList.add('checked');
+          sdDotDesc.classList.remove('checked');
+          sdModeChip.textContent = 'A → Z (Ascending)';
+          sdBtnOk.classList.toggle('lit', t >= 14.55 && t <= 15.42);
+        } else if (pass2) {
+          sdSelBy.classList.remove('lit');
+          sdSelType.classList.remove('lit');
+          sdRadAsc.classList.remove('lit-az');
+          const pickedDesc = t >= 23.22;
+          sdRadDesc.classList.toggle('lit-za', t >= 23.00 && t < 24.35);
+          sdDotAsc.classList.toggle('checked', !pickedDesc);
+          sdDotDesc.classList.toggle('checked', pickedDesc);
+          sdModeChip.textContent = pickedDesc ? 'Z → A (Descending)' : 'A → Z (Ascending)';
+          sdBtnOk.classList.toggle('lit', t >= 24.15 && t <= 24.82);
+        }
+
+        // Proof Card (16.15 - 21.65s for A-Z, then 25.20 - 27.40s for Z-A!)
+        const showProofAZ = t >= 16.15 && t < 21.65;
+        const showProofZA = t >= 25.20 && t < 27.42;
+        if (showProofAZ || showProofZA) {
+          const tStart = showProofZA ? 25.20 : 16.15;
+          const tOutStart = showProofZA ? 27.18 : 21.40;
+          const tOutEnd = showProofZA ? 27.42 : 21.65;
+          const pIn = E.easeOutBack(E.prog(t, tStart, tStart + 0.35));
+          const pOut = 1 - E.prog(t, tOutStart, tOutEnd);
+          proofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          proofCard.style.transform = `translateY(${E.lerp(14, 0, Math.min(1, pIn)).toFixed(1)}px)`;
+          proofCard.classList.toggle('za-mode', showProofZA);
+          if (showProofZA) {
+            pcTitle.textContent = 'Langsung Terbalik Z → A Otomatis!';
+            pcSub.textContent = 'Cukup pilih Descending → OK, 1 detik beres';
+            pcBadge.textContent = 'URUT Z–A';
+          } else {
+            pcTitle.textContent = 'Semua Nama Langsung Urut A → Z!';
+            pcSub.textContent = '1 klik di Word, tanpa repot pindah ke Excel';
+            pcBadge.textContent = 'URUT A–Z';
+          }
+        } else {
+          proofCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
