@@ -1,6 +1,6 @@
-# Daily Psychology Technical Spec — PRO-Shorts-Studio (`v0.2`)
+# Daily Psychology Technical Spec — PRO-Shorts-Studio (`v0.8.9`)
 
-> Satu sumber kebenaran untuk angka, path, kalibrasi 18–24 dtk (`v0.7`), gaya ASS, Visual DNA Thumbnail 9:16, template deskripsi YT+FB, dan perintah CLI. Alur kerja ada di `SKILL.md`.
+> Satu sumber kebenaran untuk angka, path, kalibrasi 20–23 dtk (maks 24s), Stock Picker + 8 Micro-Shots, kalibrasi SFX/BGM pasca-`loudnorm`, gaya ASS, Visual DNA Thumbnail 9:16, template `publish-pack.md` YT Shorts Only + Notion HP, dan perintah CLI. Alur kerja ada di `SKILL.md`.
 > Penanda: ✅ = aktif dipakai sekarang, 🛠 = rencana peningkatan.
 
 ---
@@ -22,6 +22,22 @@
 
 > 🛠 **Catatan portabilitas:** FFmpeg, font, dan Python `.venv` saat ini menumpang di folder proyek `MoneyPrinterTurbo`. Rencana migrasi ke `PRO-Shorts-Studio\tools\` + `config.json`.
 
+### Setting Default Per Episode (`v0.8.8`)
+| Setting | Pilihan / Default |
+| :--- | :--- |
+| `visual_source` | **`stock-picker` (5 sumber: Pexels+Pixabay+Coverr+Wikimedia+Archive + Kurasi AI `stock-curated.json` + 0–1 Google Flow hemat kredit)** \| `flow-first` \| `mpt-fallback` |
+| `finishing_mode` | **`auto-engine` (`PSS-start.bat` Rakit Shot + `align.py` + `finish.mjs`)** \| `capcut-fast` (CapCut: cut/zoom 1,5–2,0 dtk + Auto-Caption + SFX) |
+| `duration_target` | **20–23 detik (maks keras 24 detik)**, target script **38–46 kata**, 1 paragraf padat tanpa baris kosong |
+| `vo_speed` | **`1.08x – 1.12x`** (0 detik jeda hening di awal & ujung rapat untuk seamless loop) |
+| `hook_dur` | **2.0–2.5 detik** di awal video (maks **3–5 kata** huruf besar kontras) |
+| `hook_y` | **250** (zona atas aman, center-aligned) |
+| `cap_mode` | **`single`** (1 kata aktif kuning menyala, `--keep-punct`) \| `group` (2–3 kata cepat) |
+| `cap_pos` | **`lower-mid`** (`y=1330`) \| opsional: `top` (`340`), `upper-mid` (`640`) |
+| `bgm` | **file MP3/WAV bebas klaim** (`bgmVol: 0.10–0.12`, `bgmDuck: true`, tanpa fade-out panjang agar loop mulus) \| `none` |
+| `sfx_palette` | **`sfx/psy-kit/`** + **`sfx/horror/`** (`sfxCues[].vol`: `0.28–0.38` accent, `0.38–0.50` hero maks `0.52`, `0.18–0.26` drone/bed; sync via `sfx/_sfx-peaks.json`) |
+| `thumbnail_9x16` | **wajib** (PNG 9:16 via `engine/thumbnail.mjs` atau `image-generator`) |
+| `platforms` | **YouTube Shorts Only** *(Daily FB STOP TOTAL per 30 Nov 2026)* |
+
 ### Struktur Folder Episode
 Simpan semua hasil kerja dan output tiap episode di:
 ```text
@@ -41,23 +57,26 @@ D:\PROYEK\PRO-Shorts-Studio\channels\daily-psychology\video-<NN>-<slug>\
 
 ---
 
-## 2. Standar Durasi, Tempo VO & Visual Flow-First (`v0.2`) ✅
+## 2. Standar Durasi, Tempo VO & Visual (`v0.8.8`) ✅
 
-### Kalibrasi Durasi & VO (Format Padat 18–24 Detik)
-* **Target durasi video final:** **18–24 detik** (zona ideal: **19–22 detik**).
-* **Voice default ElevenLabs:** `Mahaputra - Neutral, Calm and Gravelly` — **naikkan speed ke `1.08x – 1.12x`** (atau trimming jeda napas di CapCut) agar tempo sigap dan tidak mengantuk.
+### Kalibrasi Durasi & VO (Format Padat 20–23 Detik, Maks 24s)
+* **Target durasi video final:** **20–23 detik** (maks keras **24 detik**, target *The Replay Trap* `Stayed-to-Watch >70%`, `APV >120%`). *(Catatan historis `v0.7`: sebelumnya 18–24 detik / 40–50 kata.)*
+* **Voice default ElevenLabs:** `Mahaputra - Neutral, Calm and Gravelly` — **naikkan speed ke `1.08x – 1.12x`** agar tempo sigap dan tidak mengantuk.
 * **Aturan Paragraf:** Tulis **1 paragraf padat tanpa baris kosong** (baris kosong menambah jeda ~0,5–0,7 detik per jeda yang memicu *swipe*).
-* **Kalibrasi nyata:** Pada speed `1.08x–1.10x` tanpa baris kosong (~2,35–2,5 kata/detik), target **40–50 kata** jatuh presisi di **18–22 detik**.
+* **Kalibrasi nyata:** Pada speed `1.08x–1.10x` tanpa baris kosong (~2,35–2,5 kata/detik), target **38–46 kata** jatuh presisi di **20–23 detik** (maks 24s).
 * **Aturan Loop & Detik Awal:**
   * **Detik `0.00`:** suara VO harus langsung masuk (potong seluruh jeda hening awal >0,05 detik).
   * **Akhir video:** potong rapat tepat di akhir suku kata terakhir (`--pad-end 0.05` atau 0 dtk di CapCut) dan **tanpa fade-out BGM panjang** agar transisi *seamless loop* kembali ke detik `0.00` tidak terasa putus.
 
-### Standar Visual Utama: `flow-first` (Tanpa MPT)
-* **Jumlah klip per video (18–24 dtk):** **3–4 klip Google Flow** (masing-masing 6 detik), dipotong menjadi 4,5–6 detik sesuai beat VO.
-* **Aturan *Visual Shift* Tiap 2–3 Detik:** Jangan biarkan 1 klip berjalan polos 6 detik penuh. Terapkan **cut** atau **punch-in zoom `112%–118%`** di titik ~2,5–3 detik pada tiap klip agar mata tetap terikat.
-* **Klip Terkuat di Detik 0–3:** Klip dengan gerakan/ekspresi paling dramatis wajib ditaruh di **Beat 1 (0–3 dtk)** untuk mengangkat metrik *Stayed to Watch*.
-* **SFX Mikro Wajib (2–3 titik):** *whoosh/pop* tipis di detik `0.00` saat teks hook muncul, dan *ding/chime* ringan saat nama fenomena psikologi muncul di detik 3–7.
-* **Teks Hook Layar (0–2.5 dtk):** Maksimal **3–5 kata** kapital/kontras di zona atas (`y=250`), bukan kalimat pertanyaan panjang.
+### Standar Visual Utama: `stock-picker` (8 Micro-Shots + 0–1 Google Flow)
+* **Aturan Pacing Inti (`v0.8`):** **Stok = 1 Shot (`1.5–2.5 detik`)** · **Google Flow = 1 Pasang / 2 Shot (`5.0–6.0 detik`)**. Narasi 4 Beat dipecah menjadi **8 Micro-Shots berpasangan** `[S1·S2]` `[S3·S4]` `[S5·S6]` `[S7·S8]`.
+* **Shot 1 (`0.00s`):** gunakan visual *pattern-interrupt* paling dramatis/kontras sejak detik `0.00` (HTML visual/ilusi render `render.mjs` atau Google Flow tajam — hindari stok generik gelap di 0–3s).
+* **Alur `stock-picker` di `PSS-start.bat` (`http://127.0.0.1:4321`):**
+  1. Tulis `stock-queries.json` di folder episode, lalu jalankan `node engine/gather-stock.mjs --episode <epDir>` (mengumpulkan kandidat dari **5 sumber**: Pexels, Pixabay, Coverr, Wikimedia, Archive + contact sheet per beat).
+  2. Agent meninjau contact sheet tiap beat, menyaring Top 3–5 klip terbaik ke `stock-curated.json` (tampil di tab **Kurasi AI** dengan kutipan frasa skrip tiap shot, download paralel non-blocking + **`Ambil #1 AI (Sisa)`** 4 paralel + *smart skip*).
+  3. Bila 1 beat tidak memiliki stok pas, tandai `"recommendation": "flow-recommended"` dan siapkan prompt Google Flow 6 dtk (tombol `Copy Prompt Flow (6 dtk)` tersedia di semua pasang shot `S1+S2`, `S3+S4`, `S5+S6`, `S7+S8`).
+  4. Rakit di tab **`Rakit Shot`** (0% CapCut): klik **`Auto-Sync Urutan Skrip`** (sinkron ke `words.json`) → 1 klik **`Gabung`** pada baris awal pasang Flow 6 dtk bila ada → pilih Mode Transisi Video (default **`Random`** ala MPT, `0.25s`, via FFmpeg `xfade`) → klik **`Rakit Video Utama`**.
+* **Alternatif `capcut-fast` / `flow-first` (legacy `v0.7`):** susun klip mengikuti beat VO dengan cut atau **punch-in zoom `112%–118%`** tiap `1,5–2,0 detik` (sebelumnya `2–3 dtk`), hook 3–5 kata di `y=250`, Auto-Caption cepat, export `1080×1920`, `30 fps`. *(Jika `flow-first` legacy: 3–4 klip Google Flow 6 detik dipotong 4,5–6 detik).*
 
 ### Preset Cadangan MoneyPrinterTurbo (Opsional — Hanya Jika Diminta)
 Bila suatu saat user memilih mode `mpt-fallback`:
@@ -110,11 +129,20 @@ Canvas standar: **`1080 × 1920`** (9:16), **`30 fps`**, margin aman kiri-kanan 
 
 ## 4. Audio, BGM, Splice Google Flow & Encoding Output ✅
 
-### Audio & BGM
-* **Output audio:** `AAC-LC`, `44100 Hz`, stereo, `192k`.
-* **Padding akhir:** `--pad-end 0.4` detik setelah VO selesai agar tidak terpotong mendadak.
-* **BGM volume default:** `--bgm-vol 0.14` (rentang rekomendasi: `0.10–0.18` tergantung loudness track; loop otomatis jika BGM lebih pendek dari video).
-* **Fade out otomatis:** `--fade-out 2.0` detik di akhir video.
+### Audio, BGM & Auto-SFX Pasca-`loudnorm` (`v0.8.5`)
+* **Output audio:** `AAC-LC`, `44100 Hz`, stereo, `192k`, `loudnorm -14 LUFS`.
+* **Padding akhir:** `--pad-end 0.05` untuk seamless loop (`0.4` hanya bila non-loop).
+* **BGM terkalibrasi (`project.json`):** **`bgmVol: 0.10–0.12` (`10%–12%`, `bgmDuck: true`)**, tanpa fade-out panjang agar seamless loop mulus. *(Catatan legacy `v0.1`: CLI `finish.mjs` dulu memakai `--bgm-vol 0.14` dan `--fade-out 2.0`; pada CapCut tipis `0.12–0.14` tanpa fade-out panjang).*
+* **Palet SFX Terkalibrasi (`sfx/psy-kit/` & `sfx/horror/`):**
+  * `sfx/psy-kit/` berisi `sub-drop_1..2`, `eerie-swish_1..2`, `clock-tick_1..3`, `alert-knock_1..2`, `focus-snap_1..2`, `twist-sting`, `riser-dark`, `pulse-thump_1..2`, `glitch-cut` (semua dinormalisasi seragam `-15..-19 dB` via `tools/calibrate-sfx-kit.mjs`).
+  * Generate foley tema khusus via `python -m earshot make --spec` (film/foley/instrumen akustik: `whoosh/deep`, `boom/deep`, `switch/industrial`, `riser/dark`, `slam/title`, `sting/soft` felt piano, `laugh/person`; hindari SFX UI aplikasi garing seperti `studio/achievement`, `double-click`, atau `boom-sub` sintetik root) lalu jalankan `node tools/calibrate-sfx-kit.mjs`.
+  * **Zero-Consecutive-Repeat:** dilarang memakai file SFX yang sama persis 2× berurutan (rotasi `_1` → `_2` → `_3` atau ganti kategori foley sesuai visual).
+* **Sinkronisasi Peak Pre-Roll (`sfx/_sfx-peaks.json`):**
+  * `sfx.time = targetVisualAndVoSec - syncOffsetSec` (selaraskan ke gabungan pergantian scene `beats[].start` + aksi klip visual DAN kata kunci `words.json`; dead leading silence `<5ms` otomatis dipotong `calibrate-sfx-kit.mjs`: one-shot/foley = `min(peak, onset+0.03s)`, *whoosh/riser* = `peakSec`).
+* **Level `sfxCues[].vol` Pasca-`loudnorm` (`5–8` titik per episode):**
+  * Accent / tick / snap: **`0.28–0.38`**
+  * Hero drop / riser / twist: **`0.38–0.50`** (maks keras **`0.52`** — hindari `0.65–0.85` agar tidak berlebihan setelah `-14 LUFS`)
+  * Drone / bed: **`0.18–0.26`**
 
 ### Penggantian Klip Google Flow (`--replace`) & Standar Prompt Minimal 6 Detik
 * **Standar Prompt Google Flow (Minimal 6 Detik — Anti-Melenceng):**
@@ -164,31 +192,33 @@ Clean composition, high contrast, ultra crisp text spelling exact Indonesian wor
 
 ---
 
-## 6. Template Paket Publikasi (`publish-pack.md`) ✅
+## 6. Template Paket Publikasi (`publish-pack.md`) & Auto-Push Notion HP ✅
 
-> **Aturan Copywriting Deskripsi & Caption (Wajib):**
-> * **JANGAN mengulang isi script video secara mentah.** Penonton sudah mendengar narasinya di video.
-> * Buat **ringkas & memberi nilai tambah baru** yang tidak disebut di video: misalnya 1 konteks riset/peneliti singkat atau 1 trik praktis sehari-hari, lalu langsung pancing interaksi (pertanyaan ringan / ajakan tag teman).
+> **Aturan Copywriting Deskripsi & Caption:**
+> * Jangan mengulang isi script video secara mentah (penonton sudah mendengarnya di video).
+> * Buat ringkas & memberi nilai tambah baru (1 konteks riset/peneliti singkat atau 1 trik praktis sehari-hari) lalu pancing interaksi komentar.
+> * **YouTube Shorts Only:** bagian Facebook Reels dihapus karena `Daily FB` berhenti total per 30 Nov 2026 (`v0.8`).
 
-Setiap episode wajib memiliki file `channels/daily-psychology/video-<NN>-<slug>/publish-pack.md` dengan format standar berikut:
+Setiap episode memiliki file `channels/daily-psychology/video-<NN>-<slug>/publish-pack.md` dengan format standar berikut:
 
 ```markdown
 # Paket Publikasi — Video <NN>: <Judul Topik>
 
 ## Ringkasan Output
+- **Jadwal Publish:** 14:00 WIB (Rabu / Sabtu)
 - **Video Final:** `output/Video<NN>_Final_WithBGM_9x16.mp4`
 - **Thumbnail 9:16:** `thumbnail_9x16.png`
 - **Durasi / Spesifikasi:** `<XX.XX>s` | `1080×1920` | `30 fps` | H.264 + AAC 192k
-- **Teks Hook (0–3 dtk):** `<Teks Hook>`
-- **BGM:** `<Nama Track>` (vol `0.14`, fade out `2.0s`)
-- **Splice Google Flow:** `<daftar --replace atau "CapCut / Tidak ada">`
+- **Teks Hook (0–2.5 dtk):** `<Teks Hook>`
+- **BGM:** `<Nama Track>` (`bgmVol 0.10–0.12`, `bgmDuck: true`, tanpa fade-out panjang)
+- **Visual Source:** `<Stock Picker + 0–1 Google Flow / HTML render>`
 
 ---
 
 ## YouTube Shorts
 
 ### Opsi Judul (< 65 karakter)
-1. <Judul utama — curiosity gap + nama fenomena>
+1. <Judul utama — curiosity gap tanpa istilah ilmiah asing>
 2. <Judul alternatif — lebih relatable/emosional>
 3. <Judul alternatif — fokus cara kerja otak>
 
@@ -201,24 +231,21 @@ Setiap episode wajib memiliki file `channels/daily-psychology/video-<NN>-<slug>/
 
 #psikologi #dailypsychology #faktapsikologi #<namafenomena> #carakerjaotak #shorts
 
----
-
-## Facebook Reels
-
-### Caption & Deskripsi Facebook Reels
-<Baris 1: Pertanyaan/hook santai yang langsung terlihat sebelum "Lihat selengkapnya" — beda dari kalimat pembuka script>
-
-<Paragraf 2: 1–2 kalimat singkat berisi nama fenomena + 1 trik cepat / fakta bonus yang tidak disebut di video.>
-
-<Paragraf 3: Ajakan interaksi ringan (tag teman / cerita singkat di komentar 👇).>
-
-#psikologi #psikologiseharihari #faktapsikologi #<namafenomena> #reelsindonesia #dailypsychology
+## Tags YouTube
+<daftar tag dipisahkan koma, total < 500 karakter, siap 1-klik copy ke kolom Tags YouTube Studio>
 
 ---
 
-## Pinned Comment (YT Shorts & FB Reels)
+## Pinned Comment (YouTube Shorts)
 <1 pertanyaan ringan yang mudah dijawab singkat oleh penonton, mis. "Paling sering kejadian pas masuk kamar atau buka kulkas? Jujur di bawah 👇">
 ```
+
+### Auto-Push Kartu 1-Tap Copy ke Notion HP (`v0.8.1`)
+* **Target Page:** `42a5466f-b5d4-81cb-afdd-faddb03c7a5f` (`https://app.notion.com/p/42a5466fb5d481cbafddfaddb03c7a5f` — **🧠 Publish Pack & Pinned Comment — Daily Psychology (YT Shorts)** di bawah `Antigravity Hub`).
+* **Anchor:** panggil `notion-update-page` (`insert_content`, `after_content` pada `## Daftar Episode & Pinned Comment (Terbaru di Atas)`) untuk menambahkan **1 kartu `<toggle heading="h3">` 1-Tap Copy paling atas** segera setelah `publish-pack.md` dibuat atau direvisi final.
+* **Urutan Blok di Dalam Kartu:** taruh blok ````txt```` **Pinned Comment YT Shorts** di posisi **paling atas** (siap 1-tap Copy di HP jam `14:01 WIB`), diikuti blok Copy Opsi Judul, Deskripsi YT Shorts, dan Tags YouTube.
+
+*(Arsip Legacy `v0.1` — Format Facebook Reels sebelum dihentikan per 30 Nov 2026: Baris 1 pertanyaan/hook santai, Paragraf 2 nama fenomena + trik/fakta bonus, Paragraf 3 ajakan interaksi + hashtag `#psikologi #psikologiseharihari #faktapsikologi #<namafenomena> #reelsindonesia #dailypsychology`.)*
 
 ---
 
@@ -316,4 +343,5 @@ node "D:\PROYEK\PRO-Shorts-Studio\engine\thumbnail.mjs" `
 * **v0.1.1 (2026-11-20):** Ditambahkan standar prompt Google Flow minimal 6 detik (`6-second continuous single-take`, pembagian fase `0-2s` / `2-4s` / `4-6s`, pagar konsistensi anti-melenceng).
 * **v0.1.2 (2026-11-20):** Memperbarui standar `publish-pack.md` (§6) agar deskripsi YT Shorts & caption FB Reels bersifat ringkas, tidak mengulang script, serta memberi nilai tambah baru (fakta riset singkat atau trik praktis).
 * **v0.1.3 (2026-11-21):** Menambahkan aturan wajib format pemisah koma (`, `) satu baris untuk kolom `video_terms` di UI MPT (§2).
+* **v0.8.9 (2026-12-15):** Sinkronisasi angka teknis terbaru ke spec (durasi 20–23 dtk maks 24s, 38–46 kata, Stock Picker + 8 Micro-Shots, kalibrasi `bgmVol 0.10–0.12` & `sfx/psy-kit/` pasca-`loudnorm`, serta template `publish-pack.md` YouTube Shorts Only + Notion HP). Legacy `v0.1` dipertahankan sebagai arsip/fallback.
 
