@@ -19,6 +19,8 @@ stock-keys.local.json
 elevenlabs-key.local.json
 tools/*
 !tools/*.mjs
+!tools/pack-skills.ps1
+dist/
 sfx/
 reports/
 .studio-data/
