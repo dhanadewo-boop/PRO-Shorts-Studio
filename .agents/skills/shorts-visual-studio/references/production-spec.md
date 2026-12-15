@@ -1,6 +1,6 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.2`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.11`)
 
-> Angka, path, token, dan perintah. Aturan alur ada di `SKILL.md`.
+> Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
 
 ## 1. Path Toolchain Lokal ✅ (terpusat di `config.json`)
@@ -8,14 +8,17 @@
 * **Config Terpusat:** `...\config.json` (dibaca otomatis via `engine\config.mjs` dan `engine\align.py`)
 * **Renderer:** `...\render.mjs` (Node.js v24, CDP WebSocket + Headless Chrome + FFmpeg `image2pipe`, CapCut-safe H.264/BT.709/silent-AAC + `--guides`)
 * **Shared Library Scene:** `...\scenes\_lib\` (`tokens.css`, `components.css`, `engine.js` v2, `charts.js`, `dummy-data.js`)
-* **Bank SFX Mikro:** `...\sfx\` (18 SFX bawaan via `engine\gen-sfx.py`, extensible: drop `.wav`/`.mp3` baru langsung terbaca Studio)
+* **Bank SFX Mikro & Kalibrasi Kit:** `...\sfx\` (`sfx/office-kit/` terkalibrasi `-15..-19 dB` + `sfx/_sfx-peaks.json` ✅; legacy: 18 SFX bawaan via `engine\gen-sfx.py`), extensible: drop `.wav`/`.mp3` baru langsung terbaca Studio
 * **Scenes:** `...\scenes\`
 * **Output:** `...\channels\<channel>\<slug>\output\`
 * **Preview keyframe:** `...\channels\<channel>\<slug>\previews\`
 * **File Latihan Solo Builder (Lokal & Auto-Sync GDrive):** `...\channels\solo-builder\_shared-files\` → **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`) ✅
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
-* **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`.
+* **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence` + `--keep-punct`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`, `...\tools\gen-short-vo.mjs`.
+* **Stok B-Roll CTA Akhir:** `...\channels\solo-builder\_broll\` + overlay wajib `assets\bonus-card-overlay.png` (`project.json → overlays`).
+* **Cover Produk Lynk.id (`1080×1080`, `1:1`):** `...\channels\solo-builder\_brand\video-<NN>-product-cover.png`.
+* **Penamaan Folder Episode:** `...\channels\solo-builder\video-<NN>-<slug>\` dan file latihan `...\channels\solo-builder\_shared-files\video-<NN>_<Nama_File>.<ext>`.
 
 ## 2. Canvas & Zona (`1080 × 1920`, 9:16) — Standar 2-Layer (`v0.6.5`)
 
@@ -24,7 +27,8 @@
 | **Layer 1 — Full-Bleed Data** | `0–1080 × 0–1920` | Latar aplikasi Office, kertas Word, grid tabel Excel, dan area scroll data **boleh full-bleed** melewati garis guide Reel |
 | **Layer 2 — Strict Safe Zone** | `y 250 – 1520`, `x 70 – 930` | **WAJIB** untuk Hook, Caption, Banner Instruksi, Dialog Popup, Highlight/Zoom Target, Row Counter (`x 72, y 274`), dan Hasil Akhir |
 | **Camera Focus Center (`targetX`)** | `targetX = 490`, `targetY = 760` | Pusat zoom `OfficeDirector.addClickZoomHold` (digeser 50px ke kiri dari 540 agar tidak tertabrak tombol Like/Komen/Share di kolom kanan `x > 930`) |
-| **Zoom-Hold Anti-Drop (Detik 3–6)** | Klik kritis: `scale 1.85–2.0`, hold `0.9–1.0s`; Sekunder: `1.55`, hold `0.5–0.6s` | Mencegah penonton kabur akibat menu kekecilan/kursor terlalu cepat; ring klik kuning `0.72–0.78s` |
+* **Zoom-Hold Anti-Drop (Detik 3–6)** | Klik kritis: `scale 1.85–2.0`, hold `0.9–1.0s`; Sekunder: `1.55`, hold `0.5–0.6s` | Mencegah penonton kabur akibat menu kekecilan/kursor terlalu cepat; ring klik kuning `0.72–0.78s`; gerak kursor singkat `0.25–0.35s` |
+| **Office UI Library (`scenes/_lib/office/`)** | Excel `#107C41`, Word `#185ABD`, PPT `#C43E1C`, PDF `#DC2626`; kursor Cross `╋` ↔ Panah `↖`; `OfficeDirector.scrollShowcase` + `generateRows` + `setRowCounter` | Menu bertingkat asli (`office-menus.js`: Dropdown Level 1 + Flyout Level 2 + Dialog Popup) & kejujuran data |
 | Top bar | `y 0 – 250` | dibiarkan tenang (top bar platform / hook overlay) |
 | Bottom bar | `y 1520 – 1920` | area deskripsi/caption platform (hanya untuk full-bleed data/status bar) |
 | **Kolom kanan** | di bawah `y ≈ 1000`, batasi elemen penting ke `x ≤ 930` | tombol like/komentar/share platform FB Reels |
@@ -99,14 +103,69 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
   * Keyframe rapat & streaming-ready: `-g 30 -keyint_min 30 -sc_threshold 0 -bf 2 -movflags +faststart`.
   * Output **Clean** sudah otomatis menyertakan track audio AAC senyap (`anullsrc`, `44100 Hz`, stereo, `128k`) langsung di `render.mjs` ✅ agar editor seperti CapCut tidak menganggap file tanpa audio sebagai media rusak.
 * 🛠 Anti-banding pada gradient gelap: tambahkan grain/dither halus yang deterministik; uji `-crf 16–18`.
-* **Audio final (🛠):**
-  * VO sebagai jalur utama (`AAC-LC`, `44100 Hz`, stereo, `192k`).
-  * Backsound: file yang di-upload user, atau tanpa backsound.
-  * Fade out otomatis di akhir: usulan 1,5–2 detik *(sementara)*.
-  * Ducking opsional; normalisasi loudness dengan target yang diuji *(sementara)*.
-  * Lisensi track adalah tanggung jawab user.
+* **Audio final & Kalibrasi Pasca-`loudnorm` (`v0.6.8` ✅):**
+  * VO ElevenLabs (`Mahaputra`) sebagai jalur utama (`AAC-LC`, `44100 Hz`, stereo, `192k`, `loudnorm -14 LUFS`), speed default `--speed 1.04` via `tools/gen-short-vo.mjs`.
+  * **Palet SFX Terkalibrasi (`sfx/office-kit/` + `sfx/_sfx-peaks.json`):** `mouse-click_1..3`, `key-tap_1..3`, `error-slam_1..2` (Hook gagal `0.15–1.00s`), `menu-open_1..2`, `card-pop_1..2`, `success-chime` (Live Proof berhasil), `broll-whoosh_1..2`, `delete-snip`. Wajib rotasi take `_1/_2/_3` (Zero-Consecutive-Repeat) dan kompensasi `sfx.time = targetSec - syncOffsetSec`.
+  * **Volume Terkalibrasi `project.json`:** **`bgmVol: 0.08–0.10` (`8%–10%`, `bgmDuck: true`)** (atau **`NoBGM`** bila memakai Audio Trending FB `6–10%`, plus opsi cadangan `WithBGM` `minimal tech.MP3`); **`sfxCues[].vol: 0.18–0.26`** (klik/ketik/menu/pop `0.18–0.22`, hook `error-slam`/hero chime maks `0.24–0.26`). Jangan pakai nilai lama `0.55–0.80` karena file `office-kit/` sudah `-15..-19 dB` dan akan dipadatkan `loudnorm -14 LUFS`.
+  * **Project Thumbnail Auto-Fill:** `project.json → thumbnail` diisi otomatis (`line1` banner kuning, `line2` putih besar, `line3` banner merah, `badge` mis. `TRIK WORD`, dan `frameTime` detik frame konflik terbaik).
+  * *(Catatan awal 🛠: fade out akhir 1,5–2 detik bila memakai track panjang; lisensi track tanggung jawab user.)*
+
+## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.10`) ✅
+
+### Durasi & Struktur Segmen
+* **Durasi Target:** Sweet spot **`24–32 detik`** (`v0.6.6`), target Formula Word Weekday **`30–32 detik`** (`v0.6.10`). **`[PERLU KEPUTUSAN]`:** konfirmasi apakah target baku dikunci ketat ke `30–32 detik` atau tetap rentang `24–32 detik`. *(Catatan historis `v0.6.3/v0.6.5`: sebelumnya 20–26 detik, maks ≤ 30s.)*
+* **Hook (`0.00–1.00s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** paralel dengan kata pertama VO.
+* **Klik Solusi Pertama:** pangkas kalimat jembatan (maks 3–4 kata atau buang) agar klik pertama terjadi **`≤ 4,5–5,0 detik`** (maks keras `< 5,5s`).
+* **Live Proof (`20–26 dtk`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
+* **CTA Akhir B-Roll (`2,5–3,5 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,5s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
+
+### Porsi Mingguan & Prime Time (`v0.6.10`)
+* **100% Microsoft Word (`7×/mgg` selama fase Word Momentum menuju 5K followers; Excel/PPT `0%` ditahan; `Solo Builder` insidental).**
+  * **Weekday (Senin–Kamis):** Utility Word harian (`30–32 detik`).
+  * **Jumat (Slot Save-Magnet):** Rekap Shortcut / Cheat Sheet Word + bonus PDF/DOCX.
+  * **Prime Time (Sabtu–Minggu — 4 Filter "Formula 150K+"):** (1) Dosa Kolektif, (2) Visual Kontras 0,3 Detik, (3) 1–3 Klik "Sihir" (tanpa langkah skripsi), (4) Hadiah Instan `.docx` CTA pendek `"MAU"`/`"CEK"`.
+
+### Heading Baku `publish-pack.md` (Dibaca `PublishPackPanel.jsx`)
+* `## Jadwal Publish` → `Target Tayang: ...`
+* `## Paket Lynk.id (Siap Copy-Paste)` → `- **Link Produk Lynk.id Final:**`, `- **Link Direct Download GDrive:**`, `- **Cover Produk (\`1080×1080\`):**`, `- **Judul Produk:**`, `- **Deskripsi Produk:**` *(placeholder sebelum GATE 3: `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]`)*
+* `## Facebook Reels` → `### Caption Facebook Reels` *(teks langsung tanpa blok ` ```txt `)*
+* `## Pinned Comment (FB Reels — Tanpa Link)`
+* `## Balasan Publik Komentar (FB Reels — Tanpa Link)`
+* `## Pesan DM (Berisi Link Lynk.id — Kirim ke DM Penonton)`
+
+### Funnel Komentar → DM, Hashtag & Auto-Push Notion HP
+* **Caption FB Reels (3 Paragraf Pendek — tanpa membocorkan langkah rumus):**
+  1. Baris 1: Hook Pain-Point / Hasil Nyata di feed FB (jangan buka dengan *"Ketik MAU..."*).
+  2. Baris 2: CTA komen kata kunci pendek 3–4 huruf — **`"MAU"`** atau **`"CEK"`** (opsi `"FILE"`/`"GAS"`; hindari kata panjang `"TEMPLATE"`/`"LATIHAN"`).
+  3. Baris 3: CTA Follow singkat + 5 hashtag pemenang Word: **`#word #belajarword #tipsword #adminkantor #kerjaadmin`** (jangan ganti `#adminkantor #kerjaadmin` ke `#microsoftword #trikword`).
+* **Balasan Publik Komentar (Tanpa Link):**
+  `"Sudah saya kirim lewat DM ya kak! 🙌 Kalau belum muncul di inbox utama, coba cek folder Permintaan Pesan (Message Requests) ya 😊"`
+* **Template Pesan DM (Judul Wajib di Baris 1):**
+  ```text
+  📄 <Judul Singkat File / Video, mis. Template Word — Tanda Tangan Rapi (V47)>
+
+  Halo kak! 👋 Ini ya link file-nya:
+
+  <LINK_LYNK_ID>
+
+  File ini 100% gratis kak, cukup isi angka 0 di kolom harga lalu klik lanjut — kalau diminta isi email, boleh diisi bebas/asal saja ya kak (misal: aku@ganteng.com), link download tetap langsung kebuka kok! 😊
+
+  Kalau dirasa bermanfaat dan berkenan, boleh juga isi seikhlasnya untuk traktir kopi biar makin semangat bikin tutorial gratis lainnya ☕🙏
+
+  Semoga makin bantu kerjaan di PC kantor ya kak! 🙌
+  ```
+* **Auto-Push Notion HP:** upload cover `1080×1080` via `notion-create-file-upload` + tambahkan 1 kartu toggle 1-tap Copy paling atas di halaman Notion HP **`4295466f-b5d4-8177-9416-e96f710fc994`** (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
+* **Auto-Sync GDrive → Lynk.id:** simpan file di `_shared-files/` → otomatis tersalin ke `G:\My Drive\File Latihan Admin - Dhana\` (folder `Restricted`, share per-file `Anyone with the link = Viewer`) → konversi Direct Link di tab `Publish Pack` Studio → Duplicate blok produk di `lynk.id/dhana_mulya`.
 
 ## 6. Perintah CLI
+
+### ✅ Generate VO & Forced Alignment (`tools/gen-short-vo.mjs`)
+```powershell
+node "d:\PROYEK\PRO-Shorts-Studio\tools\gen-short-vo.mjs" `
+  --ep "d:\PROYEK\PRO-Shorts-Studio\channels\solo-builder\video-<NN>-<slug>" `
+  --speed 1.04 --run
+```
+> Jika VO dibuat manual (taruh MP3 di `assets/`), jalankan dengan `--trim-only --run` (mengaktifkan `--keep-punct` otomatis untuk `solo-builder`).
 
 ### ✅ Preview keyframe (dengan opsi `--guides` overlay safe zone & kolom kanan)
 ```powershell
@@ -142,3 +201,4 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 * **v0.2 (2026-11-20):** safe zone dan hero zone distandarkan (margin 70px, kolom kanan); ditambah standar data dummy `PT. ONE PIECE INDONESIA` (§3.5), standar encode CapCut-safe (§5), pita caption, daftar flag rencana; penanda ✅/🛠.
 * **v0.3 (2026-12-01):** ditambahkan §3.2 **Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode)** (Excel, AI Chat, WA Terang, Kertas & Stabilo) serta aturan wajib kontras Caption Pill di latar terang.
 * **v0.4 (2026-12-05):** pemisahan resmi **2-Layer Layout** (§2 Full-Bleed Data vs Strict Safe Zone `x 70–930, y 250–1520`), standar `targetX = 490`, Zoom-Hold Anti-Drop (`1.85–2.0×`, hold `0.9–1.0s` / `0.5–0.6s`), dan Row Counter Safe Zone (`x 72, y 274`) di `scenes/_lib/office/office-core.js`.
+* **v0.6.11 (2026-12-15):** Sinkronisasi spesifikasi aktif (`sfx/office-kit/` & kalibrasi pasca-`loudnorm`, Formula Word & B-Roll CTA akhir + `bonus-card-overlay.png`, template funnel DM/Notion HP, serta perintah `gen-short-vo.mjs`) ke dalam `production-spec.md`.
