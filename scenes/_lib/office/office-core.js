@@ -23,9 +23,9 @@
     xMin: 70,
     xMax: 930, // Strictly clear of FB Reels right-side action buttons (x > 930)
     yMin: 250,
-    yMax: 1520,
+    yMax: 1660, // Calibrated on real FB Reels Android app SS (v0.6.13: profile+caption starts y~1680)
     targetX: 490, // Safe camera focus center slightly left of 540
-    targetY: 760,
+    targetY: 820,
   };
 
   /**

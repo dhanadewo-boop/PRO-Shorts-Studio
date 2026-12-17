@@ -27,11 +27,11 @@
   },
   "safeZone": {
     "top": 250,
-    "bottom": 1520,
+    "bottom": 1660,
     "left": 70,
     "right": 1010,
     "heroTop": 270,
-    "heroBottom": 1510,
+    "heroBottom": 1640,
     "rightUiStartY": 1000,
     "rightUiSafeX": 930
   }

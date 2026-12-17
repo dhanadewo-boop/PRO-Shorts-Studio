@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Shorts Visual Studio (`v0.6.11`)
+# Shorts Visual Studio (`v0.6.13`)
 
 Workflow produksi Reels tutorial admin kantor (9:16, Full-Screen Office HTML) untuk **Solo Builder (`Dhana`)** di Facebook Reels.
 Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; angka teknis, template, dan CLI di `references/production-spec.md`.
@@ -23,7 +23,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 1. **4 Gerbang ACC Hard Stop (WAJIB):** Dilarang menjalankan produksi E2E sepihak meski user berkata *"gas"*; berhenti di `GATE 0`, `GATE 1`, `GATE 2`, dan `GATE 3`.
 2. **Zero-Skip & Akurasi Menu Office Asli (WAJIB):** Tunjukkan jalur penuh dari Tab Ribbon → Tombol → Dropdown Level 1 → Flyout Level 2 → Dialog Popup → OK (`office-menus.js`), tanpa melompati sub-menu atau menggantinya dengan shortcut 5 tombol rumit, dan pakai kursor Cross (`╋`) di sel vs Panah (`↖`) di menu agar pemula tidak tersesat.
 3. **Bilingual Cerdas & Hemat Kredit (DILARANG istilah kaku / kata "laptop"):** Narasi VO & hook memakai bahasa Indonesia sehari-hari tanpa menyebut *"laptop"* (selalu PC kantor/komputer), sementara tombol menu di layar tetap berbahasa Inggris Office asli dengan penjelasan maknanya; hindari elipsis `...` agar kredit ElevenLabs hemat dan `--keep-punct` rapi.
-4. **Hook Awal, Klik Pertama & Live Proof:** Buka frame `0.00` dengan dokumen berantakan full-screen, teks konflik besar, dan aksi gagal + SFX awal di rentang detik pembuka (`production-spec.md` §5.5); pangkas kalimat jembatan agar klik solusi pertama terjadi cepat, tutup solusi dengan Live Proof (*ketik ulang/edit*) dan B-Roll wajah Dhana + `bonus-card-overlay.png` di CTA akhir (`0%` B-Roll di awal).
+4. **Hook Konflik, Zona Emas Klik Pertama & Live Proof:** Buka frame `0.00` dengan dokumen berantakan full-screen, teks konflik besar, dan aksi gagal + SFX awal di rentang detik pembuka, lalu tuntaskan narasi agitasi konflik + 1 kalimat pemutus pendek (*"Stop..."*) sebelum klik solusi pertama masuk di zona emas (`production-spec.md` §5.5); tutup solusi dengan Live Proof (*ketik ulang/edit*) dan B-Roll wajah Dhana + `bonus-card-overlay.png` di CTA akhir (`0%` B-Roll di awal), serta **DILARANG** membocorkan langkah solusi di Caption FB.
 5. **100% Data Dummy & File Latihan Gratis:** Seluruh data visual wajib fiktif (`PT. ONE PIECE INDONESIA`, `production-spec.md` §3.5), dan setiap episode menghasilkan file latihan asli di `_shared-files/` (`.xlsx` 3 tab untuk Excel atau `.docx` untuk Word) yang tersinkron ke Google Drive.
 6. **Guard API ElevenLabs & Funnel Tanpa Link Publik (WAJIB):** Jika `tools/gen-short-vo.mjs` gagal pada akun default (`HTTP 402`/kuota habis), berhenti dan tanyakan user — **DILARANG** pindah ke `--account` lain sepihak. **DILARANG** menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik; kirim link hanya lewat Pesan DM dengan judul file di Baris 1 (`production-spec.md` §5.5).
 7. **VO-First, 2-Layer Layout & Frekuensi Upload:** Sinkronkan seluruh klik/animasi/SFX ke `words.json`, patuhi pemisahan Full-Bleed vs Strict Safe Zone + Zoom-Hold (`production-spec.md` §2), dan batasi upload maksimal 1 video per hari untuk mencegah kanibalisasi.
@@ -32,7 +32,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 
 ### Langkah 1 — Pilih Ide (`GATE 0`) → Paket Pra-Produksi (`GATE 1`)
 * Baca `references/episode-log.md` dan *live-scan* `scenes/` serta `channels/solo-builder/`.
-* **GATE 0:** Ajukan 3 kandidat ide 100% Microsoft Word (lulus Tes Universalitas Admin, non-Mail Merge/Label, 1 masalah spesifik) + rencana file `.docx` fiktifnya → tunggu user memilih 1 ide (lewati ke GATE 1 jika user sudah menunjuk ide).
+* **GATE 0:** Ajukan 3 kandidat ide 100% Microsoft Word (lulus Tes Universalitas Admin, prioritaskan klaster Dokumen/Surat/Laporan Resmi 3–4 langkah dengan kontras visual tinggi + hadiah Template siap pakai, non-Mail Merge/Label, hindari utility 1-klik kecil) + rencana file `.docx` fiktifnya → tunggu user memilih 1 ide (lewati ke GATE 1 jika user sudah menunjuk ide).
 * **GATE 1:** Susun paket teks lengkap sesuai format serah-terima di bawah, cek kesesuaian durasi & target (`production-spec.md` §5.5), lalu berhenti untuk ACC sebelum mencatat `episode-log.md`.
 
 ### Langkah 2 — File Latihan, Cover `1:1` & Draf `publish-pack.md`
@@ -70,7 +70,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: shorts-visual-studio v0.6.11
+Skill: shorts-visual-studio v0.6.13
 ## Topik, Pilar & Rencana File Latihan Gratis
 ## Rekomendasi B-Roll CTA Akhir
 ## Script VO 1 Paragraf
@@ -81,10 +81,10 @@ Skill: shorts-visual-studio v0.6.11
 ```
 
 Checklist wajib di akhir GATE 1 (diturunkan dari aturan di atas):
-- Topik 100% Microsoft Word (1 masalah spesifik, universal semua admin, non-Mail Merge/Label)? (`Ya/Tidak`)
-- Data contoh 100% dummy (`PT. ONE PIECE INDONESIA`) + ada rencana file latihan `.docx` siap praktik? (`Ya/Tidak`)
-- Hook pembuka memakai dokumen berantakan full-screen + teks konflik besar + rencana aksi gagal & SFX di rentang awal (`production-spec.md` §5.5)? (`Ya/Tidak`)
-- Kalimat jembatan dipangkas sehingga klik solusi pertama terjadi sesuai batas waktu di `production-spec.md` §5.5? (`Ya/Tidak`)
+- Topik 100% Microsoft Word (1 masalah spesifik, universal semua admin, klaster Dokumen/Surat/Laporan Resmi 3–4 langkah bernilai Template, bukan utility 1-klik kecil, non-Mail Merge/Label)? (`Ya/Tidak`)
+- Data contoh 100% dummy (`PT. ONE PIECE INDONESIA`) + ada rencana file latihan/template `.docx` siap pakai? (`Ya/Tidak`)
+- Hook pembuka memakai dokumen berantakan full-screen + teks konflik besar + aksi gagal & SFX di rentang awal (`production-spec.md` §5.5)? (`Ya/Tidak`)
+- Narasi hook menuntaskan agitasi konflik + 1 kalimat pemutus pendek (*"Stop..."*) sehingga klik solusi pertama masuk di zona emas (tidak terlalu cepat & tidak terlambat, `production-spec.md` §5.5) + Caption FB 0% bocorkan langkah? (`Ya/Tidak`)
 - Nama tombol menu layar persis bahasa Inggris Office asli & 0% sub-menu dilewati (Ribbon → Dropdown → Flyout → Dialog → OK)? (`Ya/Tidak`)
 - Bahasa VO 100% Indonesia sehari-hari (0 istilah teknis kaku, 0 kata *"laptop"*, 0 jargon developer, tanpa `...` hemat kredit)? (`Ya/Tidak`)
 - Ada Live Proof sebelum CTA + B-Roll wajah Dhana di CTA akhir (0% B-Roll di `0–3s`) + `bonus-card-overlay.png` + CTA pendek `"MAU"`/`"CEK"`? (`Ya/Tidak`)

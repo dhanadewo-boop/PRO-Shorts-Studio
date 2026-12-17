@@ -1,4 +1,4 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.6.11`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.13`)
 
 > Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
@@ -25,14 +25,14 @@
 | Zona | Koordinat | Fungsi |
 | :--- | :--- | :--- |
 | **Layer 1 — Full-Bleed Data** | `0–1080 × 0–1920` | Latar aplikasi Office, kertas Word, grid tabel Excel, dan area scroll data **boleh full-bleed** melewati garis guide Reel |
-| **Layer 2 — Strict Safe Zone** | `y 250 – 1520`, `x 70 – 930` | **WAJIB** untuk Hook, Caption, Banner Instruksi, Dialog Popup, Highlight/Zoom Target, Row Counter (`x 72, y 274`), dan Hasil Akhir |
-| **Camera Focus Center (`targetX`)** | `targetX = 490`, `targetY = 760` | Pusat zoom `OfficeDirector.addClickZoomHold` (digeser 50px ke kiri dari 540 agar tidak tertabrak tombol Like/Komen/Share di kolom kanan `x > 930`) |
+| **Layer 2 — Strict Safe Zone** | `y 250 – 1660`, `x 70 – 930` | **WAJIB** untuk Hook, Caption, Banner Instruksi (`#office-banner-layer` di `top: 1415px`), Dialog Popup, Highlight/Zoom Target, Row Counter (`x 72, y 274`), dan Hasil Akhir *(dikalibrasi dari tangkapan layar aplikasi FB Reels HP nyata — profil & caption FB baru mulai di `y ~1680`)* |
+| **Camera Focus Center (`targetX`)** | `targetX = 490`, `targetY = 820` | Pusat zoom `OfficeDirector.addClickZoomHold` (digeser 50px ke kiri dari 540 agar tidak tertabrak tombol Like/Komen/Share di kolom kanan `x > 930`) |
 * **Zoom-Hold Anti-Drop (Detik 3–6)** | Klik kritis: `scale 1.85–2.0`, hold `0.9–1.0s`; Sekunder: `1.55`, hold `0.5–0.6s` | Mencegah penonton kabur akibat menu kekecilan/kursor terlalu cepat; ring klik kuning `0.72–0.78s`; gerak kursor singkat `0.25–0.35s` |
 | **Office UI Library (`scenes/_lib/office/`)** | Excel `#107C41`, Word `#185ABD`, PPT `#C43E1C`, PDF `#DC2626`; kursor Cross `╋` ↔ Panah `↖`; `OfficeDirector.scrollShowcase` + `generateRows` + `setRowCounter` | Menu bertingkat asli (`office-menus.js`: Dropdown Level 1 + Flyout Level 2 + Dialog Popup) & kejujuran data |
 | Top bar | `y 0 – 250` | dibiarkan tenang (top bar platform / hook overlay) |
-| Bottom bar | `y 1520 – 1920` | area deskripsi/caption platform (hanya untuk full-bleed data/status bar) |
-| **Kolom kanan** | di bawah `y ≈ 1000`, batasi elemen penting ke `x ≤ 930` | tombol like/komentar/share platform FB Reels |
-| Face PiP (Mode E) | `x 680–1010, y 1220–1520` (atau sudut pilihan) | bebas dari teks/angka penting |
+| Bottom bar | `y 1660 – 1920` | area profil & deskripsi/caption platform FB Reels nyata (hanya untuk full-bleed data/status bar) |
+| **Kolom kanan** | di bawah `y ≈ 1000`, batasi elemen penting ke `x ≤ 930` | tombol like/komentar/share/save platform FB Reels |
+| Face PiP (Mode E) | `x 680–1010, y 1220–1640` (atau sudut pilihan) | bebas dari teks/angka penting |
 
 ### Pita posisi caption 🛠 *(sementara)*
 Semua pita berada di dalam safe zone. Angka final ditentukan lewat preview dengan overlay.
@@ -110,20 +110,20 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
   * **Project Thumbnail Auto-Fill:** `project.json → thumbnail` diisi otomatis (`line1` banner kuning, `line2` putih besar, `line3` banner merah, `badge` mis. `TRIK WORD`, dan `frameTime` detik frame konflik terbaik).
   * *(Catatan awal 🛠: fade out akhir 1,5–2 detik bila memakai track panjang; lisensi track tanggung jawab user.)*
 
-## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.10`) ✅
+## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.12`) ✅
 
 ### Durasi & Struktur Segmen
-* **Durasi Target:** **`30–32 detik`** (maks keras **`32 detik`** — dikunci pada `v0.6.11`; lihat riwayat nilai lama di `changelog.md`).
-* **Hook (`0.00–1.00s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** paralel dengan kata pertama VO.
-* **Klik Solusi Pertama:** pangkas kalimat jembatan (maks 3–4 kata atau buang) agar klik pertama terjadi **`≤ 4,5–5,0 detik`** (maks keras `< 5,5s`).
-* **Live Proof (detik `20–26` dalam video `30–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
-* **CTA Akhir B-Roll (`2,5–3,5 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,5s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
+* **Durasi Target:** **`31–32 detik`** (maks keras **`32 detik`**; jangan dipotong ke `27–28 detik` agar ritme tidak terburu-buru — seluruh pemenang `V43/V47/V49/V51` berada di `31–32 detik`).
+* **Hook & Agitasi Konflik (`0.00–4.60s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** (gerak konflik/bubar, **bukan** klik solusi) paralel dengan VO. Tuntaskan narasi **agitasi konsekuensi + 1 kalimat pemutus pendek** (*"bubar semua! Stop pakai spasi!"* / *"langsung bubar! Stop atur manual!"*) — **DILARANG** memotong hook menjadi 1 kalimat datar `< 2 detik` lalu langsung masuk instruksi menu.
+* **Klik Solusi Pertama (Zona Emas Pemenang `V47/V49`):** terjadi pada rentang **`4,8–5,8 detik`** (batas toleransi keras **`4,5–6,5 detik`**; dilarang terlalu cepat `< 3,5s` seperti `V54/V55` yang memutus agitasi hook, maupun terlalu lambat `> 7,0s` seperti `V53`).
+* **Struktur Isi & Klaster Topik (`v0.6.12`):** prioritaskan klaster **Dokumen / Surat / Laporan Resmi (`3–4 langkah` berurutan)** dengan kontras visual "berantakan → rapi total" + hadiah **Template siap pakai** (`.docx`); hindari topik *utility* 1-klik kecil yang selesai terlalu cepat.
+* **Live Proof (detik `20–26` dalam video `31–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
+* **CTA Akhir B-Roll (`2,5–3,6 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,6s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
 
-### Porsi Mingguan & Prime Time (`v0.6.10`)
+### Porsi Mingguan & Prime Time (`v0.6.12`)
 * **100% Microsoft Word (`7×/mgg` selama fase Word Momentum menuju 5K followers; Excel/PPT `0%` ditahan; `Solo Builder` insidental).**
-  * **Weekday (Senin–Kamis):** Utility Word harian (`30–32 detik`).
-  * **Jumat (Slot Save-Magnet):** Rekap Shortcut / Cheat Sheet Word + bonus PDF/DOCX.
-  * **Prime Time (Sabtu–Minggu — 4 Filter "Formula 150K+"):** (1) Dosa Kolektif, (2) Visual Kontras 0,3 Detik, (3) 1–3 Klik "Sihir" (tanpa langkah skripsi), (4) Hadiah Instan `.docx` CTA pendek `"MAU"`/`"CEK"`.
+  * **Weekday (Senin–Rabu):** Masalah dokumen/surat/formulir Word harian (`31–32 detik`, `3–4 langkah`, hadiah Template/File siap pakai).
+  * **Prime Time (Kamis–Minggu — 4 Filter "Formula 150K+"):** (1) Dosa Kolektif Dokumen/Surat Resmi, (2) Visual Kontras "Sulap" (bubar → rapi total), (3) `3–4` Langkah Jelas + Live Proof (bukan 1-klik sepele & bukan langkah skripsi), (4) Hadiah Instan **Template `.docx` siap pakai** + CTA pendek `"MAU"`/`"CEK"`.
 
 ### Heading Baku `publish-pack.md` (Dibaca `PublishPackPanel.jsx`)
 * `## Jadwal Publish` → `Target Tayang: ...`
@@ -202,3 +202,5 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 * **v0.3 (2026-12-01):** ditambahkan §3.2 **Token Tutorial Admin `v0.6` — 4 Set Visual Kerja Nyata (Light Mode)** (Excel, AI Chat, WA Terang, Kertas & Stabilo) serta aturan wajib kontras Caption Pill di latar terang.
 * **v0.4 (2026-12-05):** pemisahan resmi **2-Layer Layout** (§2 Full-Bleed Data vs Strict Safe Zone `x 70–930, y 250–1520`), standar `targetX = 490`, Zoom-Hold Anti-Drop (`1.85–2.0×`, hold `0.9–1.0s` / `0.5–0.6s`), dan Row Counter Safe Zone (`x 72, y 274`) di `scenes/_lib/office/office-core.js`.
 * **v0.6.11 (2026-12-15):** Sinkronisasi spesifikasi aktif (`sfx/office-kit/` & kalibrasi pasca-`loudnorm`, Formula Word & B-Roll CTA akhir + `bonus-card-overlay.png`, template funnel DM/Notion HP, serta perintah `gen-short-vo.mjs`) ke dalam `production-spec.md`, dan penguncian durasi target `30–32 detik` (maks keras `32 detik`).
+* **v0.6.12 (2026-12-16):** Koreksi *over-correction* `v0.6.10` pasca audit CSV `7–16 Des`: kembalikan Hook Agitasi + kalimat pemutus (`0.00–4.60s`) & Zona Emas Klik Solusi Pertama **`4,8–5,8s`** (`4,5–6,5s` toleransi), kunci durasi **`31–32s`**, prioritaskan topik Dokumen/Surat Resmi `3–4 langkah` bernilai Template, serta tegaskan larangan membocorkan langkah di Caption FB.
+* **v0.6.13 (2026-12-16):** Kalibrasi **Bottom Safe Zone** berdasarkan tangkapan layar nyata aplikasi FB Reels HP (`y 250–1660`, `heroBottom: 1640`, `#office-banner-layer` turun ke `top: 1415px`, `.wd-page min-height: 1520px`, `targetY: 820`) untuk menghilangkan ruang kosong berlebih di bawah banner dan memaksimalkan ruang tampilan dokumen (`+180px`).

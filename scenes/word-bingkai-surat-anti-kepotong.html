@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 57 — Bingkai Surat Word Anti-Kepotong Saat Print (Design → Page Borders, v0.6.13)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    /* Authentic Word Design Ribbon Toolbar */
+    #wd-ribbon-design { display: none; }
+    .wd-theme-mini {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 68px; height: 64px; border-radius: 6px; border: 1px solid #CBD5E1;
+      background: #FFFFFF; font-size: 11px; font-weight: 700; color: #334155; gap: 3px;
+    }
+    .wd-theme-mini .swatch {
+      width: 44px; height: 28px; border-radius: 4px;
+      border: 1.5px solid #94A3B8; background: linear-gradient(135deg, #1E3A5F 0 45%, #F8FAFC 45% 100%);
+    }
+    .wd-pb-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 82px; height: 74px; padding: 4px 10px; border-radius: 8px;
+      border: 1.5px solid transparent; background: transparent;
+      font-family: "Segoe UI", var(--font-office); font-size: 13px; font-weight: 700;
+      color: #1E293B; text-align: center; line-height: 1.12; gap: 4px;
+    }
+    .wd-pb-btn.hero { background: #F8FAFC; border-color: #CBD5E1; }
+    .wd-pb-btn.lit {
+      background: #DBEAFE !important; border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24); color: #185ABD !important;
+    }
+    .pb-ico {
+      width: 34px; height: 38px; border-radius: 4px; background: #FFFFFF;
+      border: 3px double #185ABD; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pb-ico::after {
+      content: ""; width: 16px; height: 18px;
+      border-top: 2px solid #94A3B8; border-bottom: 2px solid #94A3B8;
+    }
+    .xl-tab-item.lit {
+      background: #DBEAFE !important; color: #185ABD !important;
+      border-radius: 6px; outline: 2.5px solid #185ABD;
+    }
+    #wd-quick-print {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 6px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+      color: #FFFFFF; font-size: 13px; font-weight: 700;
+    }
+    #wd-quick-print.lit {
+      background: #FDE047; color: #0F172A; border-color: #FFFFFF;
+    }
+
+    /* Full-Screen A4 Letter Page in Normal Editor Mode (fills down behind v0.6.13 banner!) */
+    .wd-page {
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      padding: 28px 36px 32px !important;
+      min-height: 1520px;
+      position: relative;
+      background: #FFFFFF;
+    }
+    #editor-frame {
+      width: 100%;
+      min-height: 1090px;
+      padding: 28px 36px 34px;
+      background: #FFFFFF;
+      border: 7px double #1E3A5F;
+      border-radius: 2px;
+      position: relative;
+    }
+    .ltr-kop {
+      text-align: center; padding-bottom: 11px;
+      border-bottom: 4px double #1E3A5F; margin-bottom: 16px;
+    }
+    .ltr-co { font-size: 26px; font-weight: 900; color: #1E3A5F; letter-spacing: 0.5px; }
+    .ltr-div { font-size: 14.5px; font-weight: 800; color: #185ABD; margin-top: 2px; }
+    .ltr-addr { font-size: 12.5px; font-weight: 600; color: #475569; margin-top: 3px; }
+    .ltr-title {
+      text-align: center; font-size: 20px; font-weight: 900; color: #0F172A;
+      text-decoration: underline; margin-bottom: 3px;
+    }
+    .ltr-num { text-align: center; font-size: 14.5px; font-weight: 700; color: #475569; margin-bottom: 16px; }
+    .ltr-p { font-size: 16.5px; line-height: 1.5; color: #1E293B; margin-bottom: 12px; font-weight: 500; }
+    .ltr-grid { margin: 12px 0 16px 12px; font-size: 16.5px; line-height: 1.6; color: #0F172A; }
+    .ltr-row { display: grid; grid-template-columns: 146px 16px 1fr; }
+    .ltr-row b { font-weight: 800; }
+    .ltr-sig { margin-top: 22px; display: flex; justify-content: flex-end; }
+    .ltr-sig-box { width: 280px; text-align: center; font-size: 16px; line-height: 1.42; color: #0F172A; }
+    .ltr-sig-space { height: 52px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-style: italic; font-size: 13.5px; }
+    .ltr-sig-name { font-weight: 900; text-decoration: underline; font-size: 17px; }
+
+    /* =========================================================================
+       AUTHENTIC MICROSOFT WORD PRINT PREVIEW BACKSTAGE (File -> Print)
+       Shows ENTIRE floating white A4 sheet on dark-gray preview desk so ALL 4
+       paper edges are visible -> missing bottom border is 100% UNMISTAKABLE!
+       ========================================================================= */
+    #pp-screen {
+      position: absolute; inset: 0; z-index: 42;
+      background: #CBD5E1;
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none;
+    }
+    .pp-topbar {
+      height: 112px; background: #185ABD; color: #FFFFFF;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 0 32px 16px; flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+    .pp-tb-left { display: flex; align-items: center; gap: 16px; }
+    .pp-back-ico {
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.6);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900;
+    }
+    .pp-tb-title { font-size: 26px; font-weight: 900; letter-spacing: 0.2px; }
+    .pp-tb-sub { font-size: 14px; font-weight: 600; opacity: 0.88; }
+    .pp-status-pill {
+      padding: 7px 18px; border-radius: 999px; font-size: 16px; font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    .pp-status-pill.bad { background: #DC2626; color: #FFFFFF; }
+    .pp-status-pill.ok  { background: #16A34A; color: #FFFFFF; }
+
+    .pp-meta-strip {
+      height: 52px; background: #F1F5F9; border-bottom: 1.5px solid #94A3B8;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; font-size: 15.5px; font-weight: 700; color: #334155; flex-shrink: 0;
+    }
+    .pp-print-btn {
+      background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 6px;
+      padding: 5px 14px; font-weight: 800; color: #0F172A; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* Dark-gray Print Preview Workspace */
+    .pp-desk {
+      flex: 1; position: relative;
+      background: radial-gradient(circle at 50% 35%, #94A3B8 0%, #64748B 100%);
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 96px; /* Clears TOP BAR y=0..250 -> paper starts cleanly at y=260! */
+    }
+
+    /* Floating White A4 Paper Sheet (756 x 975px -> sits cleanly at y 260..1235!) */
+    #pp-sheet {
+      width: 756px; height: 975px;
+      background: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.52), 0 0 0 1px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden; /* Anything past bottom edge gets genuinely clipped like a real printer! */
+      padding: 20px 22px 0;
+    }
+    #pp-sheet.fixed-mode {
+      padding: 36px 38px 36px; /* Measure from: Text pulls border cleanly inward from paper edge! */
+    }
+
+    /* The Border Box inside Print Preview A4 Paper */
+    #pp-border-box {
+      width: 100%;
+      height: 965px; /* In Edge-of-page cut mode, extends past paper bottom so bottom border is GONE! */
+      border: 8px double #1E3A5F;
+      border-bottom: none; /* Physically cut off at printer non-printable bottom edge! */
+      padding: 22px 28px 18px;
+      position: relative;
+      background: #FFFFFF;
+    }
+    #pp-sheet.fixed-mode #pp-border-box {
+      height: 100%; /* Fits cleanly inside the A4 paper with clear white margin on ALL 4 SIDES! */
+      border: 8px double #15803D;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Compact crisp letter text inside floating A4 Print Preview */
+    .pp-kop { text-align: center; padding-bottom: 9px; border-bottom: 3px double #1E3A5F; margin-bottom: 13px; }
+    .pp-co { font-size: 22px; font-weight: 900; color: #1E3A5F; }
+    .pp-div { font-size: 12.5px; font-weight: 800; color: #185ABD; margin-top: 2px; }
+    .pp-addr { font-size: 11px; font-weight: 600; color: #64748B; margin-top: 2px; }
+    .pp-title { text-align: center; font-size: 17px; font-weight: 900; color: #0F172A; text-decoration: underline; margin-bottom: 2px; }
+    .pp-num { text-align: center; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 14px; }
+    .pp-p { font-size: 14.5px; line-height: 1.48; color: #1E293B; margin-bottom: 10px; font-weight: 500; }
+    .pp-grid { margin: 10px 0 13px 10px; font-size: 14.5px; line-height: 1.56; color: #0F172A; }
+    .pp-row { display: grid; grid-template-columns: 128px 14px 1fr; }
+    .pp-row b { font-weight: 800; }
+    .pp-sig { margin-top: 18px; display: flex; justify-content: flex-end; }
+    .pp-sig-box { width: 235px; text-align: center; font-size: 14px; line-height: 1.4; color: #0F172A; }
+    .pp-sig-sp { height: 48px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-style: italic; font-size: 12.5px; }
+    .pp-sig-nm { font-weight: 900; text-decoration: underline; font-size: 15px; }
+
+    /* Highlight zone at the very bottom edge of the floating A4 paper where border vanished! */
+    #pp-cut-highlight {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 42px;
+      background: linear-gradient(180deg, rgba(220,38,38,0) 0%, rgba(220,38,38,0.28) 100%);
+      border-bottom: 5px dashed #DC2626;
+      opacity: 0; pointer-events: none;
+    }
+    /* Margin drag attempt line inside Print Preview */
+    #pp-margin-drag {
+      position: absolute; left: 0; right: 0; bottom: 52px; height: 0;
+      border-top: 3.5px dashed #F59E0B; opacity: 0; z-index: 20;
+    }
+    #pp-margin-lbl {
+      position: absolute; right: 20px; top: -32px;
+      background: #FEF3C7; color: #92400E; border: 2px solid #F59E0B;
+      font-size: 13.5px; font-weight: 900; padding: 3px 10px; border-radius: 6px;
+    }
+
+    /* Callout badge sitting cleanly on the dark-gray desk RIGHT UNDER the cut-off paper edge (y ~1245..1330)! */
+    #pp-cut-callout {
+      margin-top: 16px;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: #DC2626; color: #FFFFFF;
+      font-size: 22px; font-weight: 900; letter-spacing: 0.3px;
+      padding: 12px 28px; border-radius: 14px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.55);
+      opacity: 0;
+    }
+
+    /* Green Intact Proof Card sitting cleanly on the dark-gray desk RIGHT UNDER the intact A4 paper (y ~1250..1360, strictly ABOVE banner at y=1415!) */
+    #pp-ok-card {
+      position: absolute; left: 96px; width: 816px; top: 1094px;
+      padding: 14px 22px; border-radius: 16px;
+      background: #F0FDF4; border: 3.5px solid #16A34A;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.36);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      opacity: 0; transform: translateY(14px);
+    }
+    .ok-left { display: flex; align-items: center; gap: 14px; }
+    .ok-ico {
+      width: 46px; height: 46px; border-radius: 12px; background: #16A34A; color: #FFFFFF;
+      font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ok-title { font-size: 21px; font-weight: 900; color: #14532D; }
+    .ok-sub { font-size: 14.5px; font-weight: 700; color: #166534; margin-top: 2px; }
+    .ok-badge {
+      background: #16A34A; color: #FFFFFF; font-size: 15px; font-weight: 900;
+      padding: 8px 16px; border-radius: 10px; white-space: nowrap;
+    }
+
+    /* Green pulse highlight around the restored bottom border */
+    #pp-bottom-ok-pill {
+      position: absolute; left: 50%; bottom: 48px; transform: translateX(-50%);
+      background: #16A34A; color: #FFFFFF; border: 2.5px solid #FFFFFF;
+      font-size: 16px; font-weight: 900; padding: 6px 18px; border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.45);
+      opacity: 0; white-space: nowrap;
+    }
+
+    /* Fail Stamp ("✕ STOP GESER MARGIN!") */
+    #hook-x-stamp {
+      position: absolute; left: 50%; top: 590px;
+      transform: translate(-50%, -50%) rotate(-5deg);
+      background: rgba(220, 38, 38, 0.96); color: #FFFFFF;
+      font-size: 34px; font-weight: 900; padding: 15px 30px;
+      border-radius: 16px; border: 4px solid #FFFFFF;
+      box-shadow: 0 16px 38px rgba(220, 38, 38, 0.52);
+      z-index: 48; opacity: 0; white-space: nowrap;
+    }
+
+    /* Authentic Dialog #1: Borders and Shading (Page Border tab) — Strict Safe Zone! */
+    #dlg-borders {
+      position: absolute; left: 78px; top: 230px; width: 734px;
+      background: #F3F3F3; border: 2px solid #94A3B8; border-radius: 10px;
+      box-shadow: 0 26px 60px rgba(15, 23, 42, 0.44);
+      font-family: "Segoe UI", var(--font-office); z-index: 55; opacity: 0; overflow: hidden;
+    }
+    .dlg-tb {
+      background: #FFFFFF; padding: 11px 18px; display: flex; justify-content: space-between;
+      align-items: center; border-bottom: 1px solid #E2E8F0; font-size: 18px; font-weight: 700; color: #0F172A;
+    }
+    .dlg-tabs {
+      display: flex; gap: 4px; padding: 10px 16px 0; background: #F1F5F9; border-bottom: 1px solid #CBD5E1;
+    }
+    .dlg-tab {
+      padding: 7px 16px; font-size: 15px; font-weight: 700; color: #475569;
+      background: #E2E8F0; border: 1px solid #CBD5E1; border-bottom: none; border-radius: 6px 6px 0 0;
+    }
+    .dlg-tab.active {
+      background: #FFFFFF; color: #185ABD; border-top: 3px solid #185ABD; margin-bottom: -1px;
+    }
+    .dlg-body { background: #FFFFFF; padding: 16px 18px 18px; }
+    .bs-cols { display: grid; grid-template-columns: 144px 1fr 204px; gap: 14px; }
+    .bs-lbl { font-size: 14px; font-weight: 800; color: #334155; margin-bottom: 8px; }
+
+    .bs-setting-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border-radius: 7px; border: 2px solid #E2E8F0; margin-bottom: 8px;
+      background: #F8FAFC; font-size: 15px; font-weight: 700; color: #1E293B;
+    }
+    .bs-setting-item.selected {
+      background: #DBEAFE; border-color: #185ABD; color: #185ABD;
+      box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.2);
+    }
+    .bs-mini-box { width: 28px; height: 32px; background: #FFFFFF; border: 1.5px dashed #94A3B8; flex-shrink: 0; }
+    .bs-mini-box.box { border: 2.5px solid #185ABD; }
+    .bs-mini-box.shd { border: 2px solid #475569; box-shadow: 3px 3px 0 #64748B; }
+
+    .bs-style-list {
+      border: 1.5px solid #CBD5E1; border-radius: 7px; background: #FFFFFF;
+      padding: 6px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bs-line-opt {
+      height: 36px; padding: 0 12px; border-radius: 5px; display: flex; align-items: center;
+      border: 2px solid transparent;
+    }
+    .bs-line-opt.selected { background: #DBEAFE; border-color: #185ABD; }
+    .bs-line-opt .bar { width: 100%; }
+    .bar.s1 { border-top: 2px solid #0F172A; }
+    .bar.s2 { border-top: 3px dashed #0F172A; }
+    .bar.s3 { height: 7px; border-top: 3px solid #1E3A5F; border-bottom: 1.5px solid #1E3A5F; }
+    .bar.s4 { height: 8px; border-top: 4px solid #0F172A; border-bottom: 2px solid #0F172A; }
+    .bar.s5 { border-top: 3px dotted #0F172A; }
+
+    .bs-preview-card {
+      background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px;
+      padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .bs-mini-page { width: 112px; height: 138px; background: #FFFFFF; border: 1px solid #94A3B8; padding: 10px; }
+    .bs-mini-page-inner {
+      width: 100%; height: 100%; border: 4px double #1E3A5F;
+      padding: 8px 6px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .bs-mini-page-inner.text-mode { border-color: #16A34A; transform: scale(0.88); }
+    .bs-mini-bar { height: 5px; background: #CBD5E1; border-radius: 3px; }
+    .bs-apply-box {
+      width: 100%; background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 5px;
+      padding: 5px 9px; font-size: 13.5px; font-weight: 700; color: #0F172A;
+      display: flex; justify-content: space-between;
+    }
+    .bs-opt-btn {
+      width: 100%; padding: 8px 12px; border-radius: 6px;
+      border: 2px solid #64748B; background: #FFFFFF; color: #0F172A;
+      font-size: 15.5px; font-weight: 800; text-align: center;
+    }
+    .bs-opt-btn.lit {
+      background: #FEF08A !important; border-color: #CA8A04 !important;
+      color: #0F172A !important; box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45);
+    }
+    .dlg-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding-top: 14px; margin-top: 14px; border-top: 1px solid #E2E8F0;
+    }
+    .dlg-btn {
+      padding: 8px 24px; border-radius: 6px; border: 1.5px solid #94A3B8;
+      background: #FFFFFF; color: #0F172A; font-size: 16px; font-weight: 700;
+    }
+    .dlg-btn.primary {
+      background: #185ABD; border-color: #1E3A8A; color: #FFFFFF; font-weight: 800; min-width: 102px; text-align: center;
+    }
+    .dlg-btn.primary.lit { background: #1D4ED8; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35); }
+
+    /* Authentic Sub-Dialog #2: Border and Shading Options */
+    #dlg-options {
+      position: absolute; left: 148px; top: 300px; width: 590px;
+      background: #F8FAFC; border: 2.5px solid #185ABD; border-radius: 11px;
+      box-shadow: 0 28px 68px rgba(15, 23, 42, 0.54);
+      font-family: "Segoe UI", var(--font-office); z-index: 68; opacity: 0; overflow: visible;
+    }
+    .opt-body { padding: 18px 22px 20px; }
+    .opt-margins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .opt-m-box { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 6px; padding: 7px 10px; }
+    .opt-m-box small { display: block; font-size: 12px; font-weight: 700; color: #64748B; }
+    .opt-m-box b { font-size: 16px; color: #0F172A; }
+
+    .opt-measure-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: #EFF6FF; border: 2px solid #93C5FD; border-radius: 9px;
+      padding: 12px 16px; margin-bottom: 16px; position: relative;
+    }
+    .opt-measure-lbl { font-size: 17px; font-weight: 800; color: #1E3A8A; }
+    #opt-measure-sel {
+      width: 260px; height: 44px; background: #FFFFFF;
+      border: 2.5px solid #185ABD; border-radius: 7px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 18px; font-weight: 800; color: #DC2626;
+    }
+    #opt-measure-sel.is-text {
+      border-color: #16A34A; background: #DCFCE7; color: #15803D;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25);
+    }
+    #opt-dropdown {
+      position: absolute; right: 16px; top: 58px; width: 260px;
+      background: #FFFFFF; border: 2px solid #185ABD; border-radius: 8px;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.34); z-index: 75;
+      overflow: hidden; opacity: 0;
+    }
+    .dd-item {
+      padding: 11px 16px; font-size: 17.5px; font-weight: 700; color: #1E293B;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dd-item.bad-old { color: #64748B; border-bottom: 1px solid #E2E8F0; }
+    .dd-item.pick-text { color: #15803D; font-weight: 900; }
+    .dd-item.pick-text.lit { background: #DCFCE7; color: #14532D; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV57() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 28.70; // VO 28.40s + 0.30s padEnd
+
+      const PAGE_HTML = `
+        <div id="editor-frame">
+          <div class="ltr-kop">
+            <div class="ltr-co">PT. ONE PIECE INDONESIA</div>
+            <div class="ltr-div">DIVISI OPERASIONAL &amp; ADMINISTRASI UMUM</div>
+            <div class="ltr-addr">Jl. Grand Line Raya No. 88, Kawasan Bisnis East Blue • Telp (021) 555-0199</div>
+          </div>
+          <div class="ltr-title">SURAT UNDANGAN RAPAT KOORDINASI</div>
+          <div class="ltr-num">Nomor: 057/UND-OPS/XII/2026/EBL</div>
+          <div class="ltr-p">Kepada Yth.<br/><b>Seluruh Kepala Divisi &amp; Koordinator Cabang</b><br/>PT. ONE PIECE INDONESIA — Di Tempat</div>
+          <div class="ltr-p">Dengan hormat,<br/>Sehubungan dengan finalisasi laporan kerja akhir tahun serta jadwal distribusi cabang East Blue dan Grand Line, kami mengundang Bapak/Ibu hadir pada:</div>
+          <div class="ltr-grid">
+            <div class="ltr-row"><b>Hari / Tanggal</b><span>:</span><span>Jumat, 18 Desember 2026</span></div>
+            <div class="ltr-row"><b>Waktu</b><span>:</span><span>09.00 – 11.30 WIB</span></div>
+            <div class="ltr-row"><b>Tempat</b><span>:</span><span>Ruang Rapat Thousand Sunny, Lt. 3</span></div>
+            <div class="ltr-row"><b>Agenda</b><span>:</span><span>Evaluasi Target &amp; Rencana Stok 2027</span></div>
+          </div>
+          <div class="ltr-p">Mengingat pentingnya agenda tersebut, dimohon kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</div>
+          <div class="ltr-sig">
+            <div class="ltr-sig-box">
+              <div>East Blue, 16 Desember 2026</div>
+              <div>Hormat kami,</div>
+              <div class="ltr-sig-space">( tanda tangan )</div>
+              <div class="ltr-sig-name">Monkey D. Luffy</div>
+              <div>Area Manager</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dialog #1: Authentic Word Borders and Shading (Page Border tab) -->
+        <div id="dlg-borders" data-qa-ignore="1">
+          <div class="dlg-tb">
+            <span>Borders and Shading</span>
+            <span style="color:#64748B;font-weight:400;">✕</span>
+          </div>
+          <div class="dlg-tabs">
+            <div class="dlg-tab">Borders</div>
+            <div class="dlg-tab active">Page Border</div>
+            <div class="dlg-tab">Shading</div>
+          </div>
+          <div class="dlg-body">
+            <div class="bs-cols">
+              <div>
+                <div class="bs-lbl">Setting:</div>
+                <div class="bs-setting-item" id="bs-set-none"><span class="bs-mini-box"></span>None</div>
+                <div class="bs-setting-item" id="bs-set-box"><span class="bs-mini-box box"></span>Box</div>
+                <div class="bs-setting-item"><span class="bs-mini-box shd"></span>Shadow</div>
+              </div>
+              <div>
+                <div class="bs-lbl">Style:</div>
+                <div class="bs-style-list">
+                  <div class="bs-line-opt"><span class="bar s1"></span></div>
+                  <div class="bs-line-opt"><span class="bar s2"></span></div>
+                  <div class="bs-line-opt" id="bs-style-official"><span class="bar s3"></span></div>
+                  <div class="bs-line-opt"><span class="bar s4"></span></div>
+                  <div class="bs-line-opt"><span class="bar s5"></span></div>
+                </div>
+              </div>
+              <div>
+                <div class="bs-lbl">Preview:</div>
+                <div class="bs-preview-card">
+                  <div class="bs-mini-page">
+                    <div class="bs-mini-page-inner" id="bs-mini-inner">
+                      <div class="bs-mini-bar" style="width:70%;margin:0 auto;"></div>
+                      <div class="bs-mini-bar"></div>
+                      <div class="bs-mini-bar" style="width:85%;"></div>
+                      <div class="bs-mini-bar"></div>
+                      <div class="bs-mini-bar" style="width:65%;"></div>
+                    </div>
+                  </div>
+                  <div class="bs-apply-box"><span>Whole document</span><small>▾</small></div>
+                  <div class="bs-opt-btn" id="bs-btn-options">Options...</div>
+                </div>
+              </div>
+            </div>
+            <div class="dlg-footer">
+              <div class="dlg-btn primary" id="bs-btn-ok">OK</div>
+              <div class="dlg-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dialog #2: Authentic Word Border and Shading Options -->
+        <div id="dlg-options" data-qa-ignore="1">
+          <div class="dlg-tb">
+            <span>Border and Shading Options</span>
+            <span style="color:#64748B;font-weight:400;">✕</span>
+          </div>
+          <div class="opt-body">
+            <div class="bs-lbl">Margin:</div>
+            <div class="opt-margins">
+              <div class="opt-m-box"><small>Top:</small><b>24 pt</b></div>
+              <div class="opt-m-box"><small>Bottom:</small><b>24 pt</b></div>
+              <div class="opt-m-box"><small>Left:</small><b>24 pt</b></div>
+              <div class="opt-m-box"><small>Right:</small><b>24 pt</b></div>
+            </div>
+
+            <div class="opt-measure-row">
+              <div class="opt-measure-lbl">Measure from:</div>
+              <div id="opt-measure-sel">
+                <span id="opt-measure-val">Edge of page</span>
+                <span>▾</span>
+              </div>
+              <div id="opt-dropdown">
+                <div class="dd-item bad-old"><span>Edge of page</span><small>❌ Mepet</small></div>
+                <div class="dd-item pick-text" id="opt-dd-text"><span>Text</span><small>✓ Aman</small></div>
+              </div>
+            </div>
+
+            <div class="dlg-footer" style="margin-top:6px;">
+              <div class="dlg-btn primary" id="opt-btn-ok">OK</div>
+              <div class="dlg-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Mount Authentic Full-Screen Word Workspace
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Surat_Undangan_Resmi_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Inject Authentic Print Preview Backstage Screen inside #office-camera
+      const elCam = document.getElementById('office-camera');
+      const ppScreen = document.createElement('div');
+      ppScreen.id = 'pp-screen';
+      ppScreen.setAttribute('data-qa-ignore', '1');
+      ppScreen.innerHTML = `
+        <div class="pp-topbar">
+          <div class="pp-tb-left">
+            <div class="pp-back-ico">←</div>
+            <div>
+              <div class="pp-tb-title">Print Preview</div>
+              <div class="pp-tb-sub">Surat_Undangan_Resmi_OnePiece.docx • A4 (21,0 × 29,7 cm)</div>
+            </div>
+          </div>
+          <span class="pp-status-pill bad" id="pp-status-pill">⚠ GARIS BAWAH HILANG</span>
+        </div>
+        <div class="pp-meta-strip">
+          <span class="pp-print-btn">🖨️ Print &nbsp;·&nbsp; Copies: 1</span>
+          <span>A4 Portrait &nbsp;·&nbsp; Page 1 of 1</span>
+          <span>100% Fit Page</span>
+        </div>
+        <div class="pp-desk">
+          <div id="pp-sheet">
+            <div id="pp-border-box">
+              <div class="pp-kop">
+                <div class="pp-co">PT. ONE PIECE INDONESIA</div>
+                <div class="pp-div">DIVISI OPERASIONAL &amp; ADMINISTRASI UMUM</div>
+                <div class="pp-addr">Jl. Grand Line Raya No. 88, Kawasan Bisnis East Blue • Telp (021) 555-0199</div>
+              </div>
+              <div class="pp-title">SURAT UNDANGAN RAPAT KOORDINASI</div>
+              <div class="pp-num">Nomor: 057/UND-OPS/XII/2026/EBL</div>
+              <div class="pp-p">Kepada Yth.<br/><b>Seluruh Kepala Divisi &amp; Koordinator Cabang</b><br/>PT. ONE PIECE INDONESIA — Di Tempat</div>
+              <div class="pp-p">Dengan hormat,<br/>Sehubungan dengan finalisasi laporan kerja akhir tahun serta jadwal distribusi cabang East Blue dan Grand Line, kami mengundang Bapak/Ibu untuk hadir pada:</div>
+              <div class="pp-grid">
+                <div class="pp-row"><b>Hari / Tanggal</b><span>:</span><span>Jumat, 18 Desember 2026</span></div>
+                <div class="pp-row"><b>Waktu</b><span>:</span><span>09.00 – 11.30 WIB</span></div>
+                <div class="pp-row"><b>Tempat</b><span>:</span><span>Ruang Rapat Thousand Sunny, Lt. 3</span></div>
+                <div class="pp-row"><b>Agenda</b><span>:</span><span>Evaluasi Target &amp; Rencana Stok 2027</span></div>
+              </div>
+              <div class="pp-p">Mengingat pentingnya agenda tersebut, dimohon kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</div>
+              <div class="pp-sig">
+                <div class="pp-sig-box">
+                  <div>East Blue, 16 Desember 2026</div>
+                  <div>Hormat kami,</div>
+                  <div class="pp-sig-sp">( tanda tangan )</div>
+                  <div class="pp-sig-nm">Monkey D. Luffy</div>
+                  <div>Area Manager</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="pp-margin-drag"><span id="pp-margin-lbl">↕ Geser Margin Bawah... Tetap Hilang!</span></div>
+            <div id="pp-cut-highlight"></div>
+            <div id="pp-bottom-ok-pill">✓ GARIS BAWAH MUNCUL UTUH!</div>
+          </div>
+
+          <div id="pp-cut-callout">⬆ GARIS BINGKAI BAWAH HILANG KEPOTONG!</div>
+
+          <div id="pp-ok-card">
+            <div class="ok-left">
+              <div class="ok-ico">✓</div>
+              <div>
+                <div class="ok-title">4 Sisi Bingkai Utuh &amp; Simetris!</div>
+                <div class="ok-sub">Measure from: Text — garis bawah aman, nggak kepotong saat cetak</div>
+              </div>
+            </div>
+            <div class="ok-badge">SIAP CETAK</div>
+          </div>
+
+          <div id="hook-x-stamp">✕ STOP GESER MARGIN!</div>
+        </div>
+      `;
+      elCam.insertBefore(ppScreen, document.getElementById('office-cursor-layer'));
+
+      // Add Quick Print Preview button to Titlebar right
+      const tbRight = document.querySelector('.xl-tb-right');
+      const quickPrintBtn = document.createElement('div');
+      quickPrintBtn.id = 'wd-quick-print';
+      quickPrintBtn.textContent = '🖨️ Print Preview';
+      tbRight.insertBefore(quickPrintBtn, tbRight.firstChild);
+
+      // Inject Authentic Word "Design" Ribbon Toolbar (with Page Background -> Page Borders!)
+      const ribbonHome = document.getElementById('wd-ribbon-home');
+      const ribbonDesign = document.createElement('div');
+      ribbonDesign.className = 'xl-ribbon-bar';
+      ribbonDesign.id = 'wd-ribbon-design';
+      ribbonDesign.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="wd-theme-mini"><div class="swatch"></div><span>Themes</span></div>
+            <div class="wd-theme-mini" style="width:94px;"><div class="swatch" style="width:68px;background:linear-gradient(90deg,#EFF6FF,#DBEAFE);"></div><span>Title Style</span></div>
+          </div>
+          <div class="xl-rib-label">Document Formatting</div>
+        </div>
+        <div class="xl-rib-group" style="margin-left:auto; margin-right: 110px;">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="wd-pb-btn"><span style="font-size:24px;">💧</span><span>Watermark</span></div>
+            <div class="wd-pb-btn"><span style="font-size:24px;">🎨</span><span>Page<br>Color</span></div>
+            <div class="wd-pb-btn hero" id="wd-btn-page-borders"><div class="pb-ico"></div><span>Page<br>Borders</span></div>
+          </div>
+          <div class="xl-rib-label">Page Background</div>
+        </div>
+      `;
+      ribbonHome.parentNode.insertBefore(ribbonDesign, ribbonHome.nextSibling);
+
+      // DOM Refs
+      const elTabDesign = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Design"]');
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const btnPageBorders = document.getElementById('wd-btn-page-borders');
+      const ppStatusPill = document.getElementById('pp-status-pill');
+      const ppSheet = document.getElementById('pp-sheet');
+      const ppCutHighlight = document.getElementById('pp-cut-highlight');
+      const ppMarginDrag = document.getElementById('pp-margin-drag');
+      const ppCutCallout = document.getElementById('pp-cut-callout');
+      const ppOkCard = document.getElementById('pp-ok-card');
+      const ppBottomOkPill = document.getElementById('pp-bottom-ok-pill');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const dlgBorders = document.getElementById('dlg-borders');
+      const bsSetBox = document.getElementById('bs-set-box');
+      const bsStyleOfficial = document.getElementById('bs-style-official');
+      const bsMiniInner = document.getElementById('bs-mini-inner');
+      const bsBtnOptions = document.getElementById('bs-btn-options');
+      const bsBtnOk = document.getElementById('bs-btn-ok');
+      const dlgOptions = document.getElementById('dlg-options');
+      const optMeasureSel = document.getElementById('opt-measure-sel');
+      const optMeasureVal = document.getElementById('opt-measure-val');
+      const optDropdown = document.getElementById('opt-dropdown');
+      const optDdText = document.getElementById('opt-dd-text');
+      const optBtnOk = document.getElementById('opt-btn-ok');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Measure all UI centers before hiding overlays
+      ribbonHome.style.display = 'none';
+      ribbonDesign.style.display = 'flex';
+      dlgBorders.style.opacity = '1';
+      dlgOptions.style.opacity = '1';
+      optDropdown.style.opacity = '1';
+      ppScreen.style.opacity = '1';
+
+      const ptQuickPrint = centerOf(quickPrintBtn);
+      const ptTabDesign = centerOf(elTabDesign);
+      const ptBtnPageBorders = centerOf(btnPageBorders);
+      const ptSetBox = centerOf(bsSetBox);
+      const ptStyleOfficial = centerOf(bsStyleOfficial);
+      const ptBtnOptions = centerOf(bsBtnOptions);
+      const ptBsOk = centerOf(bsBtnOk);
+      const ptMeasureSel = centerOf(optMeasureSel);
+      const ptDdText = centerOf(optDdText);
+      const ptOptOk = centerOf(optBtnOk);
+      const rectSheet = ppSheet.getBoundingClientRect();
+      const ptSheetBottom = { cx: Math.round(rectSheet.left + rectSheet.width / 2), cy: Math.round(rectSheet.bottom - 35) };
+
+      ribbonHome.style.display = 'flex';
+      ribbonDesign.style.display = 'none';
+      dlgBorders.style.opacity = '0';
+      dlgOptions.style.opacity = '0';
+      optDropdown.style.opacity = '0';
+      ppScreen.style.opacity = '0';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE 100% SYNCED TO words.json (VO = 28.40s, total = 28.70s, v0.6.13)
+      // Real-Device Calibrated Safe Zone y 250-1660 (Banner top: 1415px)
+      // Golden Zone Hook (0.00-5.42s) -> Solution Click 1 at 6.12s (Design tab)
+      // =========================================================================
+
+      // 0.00-1.85s: Editor Word normal -> click Print Preview at 0.15s
+      dir.addCameraFocus(0.0, 540, 780, 1.04, 540, 780);
+      dir.addCursorMove(0.02, 0.14, ptQuickPrint.cx - 80, ptQuickPrint.cy + 80, ptQuickPrint.cx, ptQuickPrint.cy);
+      dir.addClick(0.15, ptQuickPrint.cx, ptQuickPrint.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+
+      // 1.90-5.45s: AUTHENTIC PRINT PREVIEW (scale 1.00 = WHOLE A4 SHEET FLOATING ON GRAY DESK!)
+      // Top/Left/Right double border clearly visible -> BOTTOM BORDER VISIBLY CUT OFF AT PAPER EDGE!
+      dir.addCameraReset(1.90);
+      dir.addSfx(1.94, 'office-kit/error-slam_1', 0.25);
+
+      // Failed manual margin drag attempt (2.55-3.85s) -> bottom border STILL missing!
+      dir.addCursorMove(2.15, 2.60, ptQuickPrint.cx, ptQuickPrint.cy, ptSheetBottom.cx - 30, ptSheetBottom.cy - 20);
+      dir.addClick(2.65, ptSheetBottom.cx - 30, ptSheetBottom.cy - 20, { sfx: 'office-kit/mouse-click_2', vol: 0.20, dur: 0.35 });
+      dir.addCursorMove(2.70, 3.85, ptSheetBottom.cx - 30, ptSheetBottom.cy - 20, ptSheetBottom.cx - 30, ptSheetBottom.cy - 110);
+
+      // 4.44-5.42s: "Stop geser margin!" + ❌ stamp + error-slam_2
+      dir.addSfx(4.43, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraReset(5.30);
+
+      // 5.55-8.95s: STEP 1 — "Buka tab Design, klik Page Borders di pojok kanan."
+      dir.addClickZoomHold(6.12, ptTabDesign.cx, ptTabDesign.cy, {
+        scale: 1.85, hold: 0.72, targetX: 460, targetY: 360,
+        fromX: ptSheetBottom.cx - 30, fromY: ptSheetBottom.cy - 110, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, ringDur: 0.65,
+      });
+      dir.addClickZoomHold(7.68, ptBtnPageBorders.cx, ptBtnPageBorders.cy, {
+        scale: 1.92, hold: 0.92, targetX: 520, targetY: 420,
+        fromX: ptTabDesign.cx, fromY: ptTabDesign.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, ringDur: 0.76,
+      });
+      dir.addSfx(8.91, 'office-kit/menu-open_1', 0.22);
+
+      // 9.05-13.80s: STEP 2 — "Pilih Box dan gaya garis resminya, lalu klik tombol Options di kanan bawah."
+      dir.addCameraFocus(9.10, 465, 600, 1.18, 495, 690);
+      dir.addCursorMove(9.15, 9.62, ptBtnPageBorders.cx, ptBtnPageBorders.cy, ptSetBox.cx, ptSetBox.cy);
+      dir.addClick(9.68, ptSetBox.cx, ptSetBox.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.21, dur: 0.45 });
+
+      dir.addCursorMove(10.05, 10.52, ptSetBox.cx, ptSetBox.cy, ptStyleOfficial.cx, ptStyleOfficial.cy);
+      dir.addClick(10.58, ptStyleOfficial.cx, ptStyleOfficial.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.21, dur: 0.45 });
+      dir.addCameraFocus(11.65, 465, 600, 1.18, 495, 690);
+
+      dir.addClickZoomHold(12.42, ptBtnOptions.cx, ptBtnOptions.cy, {
+        scale: 1.88, hold: 0.95, targetX: 500, targetY: 740,
+        fromX: ptStyleOfficial.cx, fromY: ptStyleOfficial.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, ringDur: 0.74,
+      });
+      dir.addSfx(13.81, 'office-kit/menu-open_2', 0.22);
+
+      // 13.95-18.35s: STEP 3 — "Di bagian Measure from, ubah Edge of page jadi Text, lalu klik OK dua kali."
+      dir.addCameraFocus(14.05, 465, 610, 1.28, 490, 710);
+      dir.addCursorMove(15.05, 15.56, ptBtnOptions.cx, ptBtnOptions.cy, ptMeasureSel.cx, ptMeasureSel.cy);
+      dir.addClick(15.62, ptMeasureSel.cx, ptMeasureSel.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.45 });
+
+      dir.addCursorMove(16.25, 16.82, ptMeasureSel.cx, ptMeasureSel.cy, ptDdText.cx, ptDdText.cy);
+      dir.addClick(16.88, ptDdText.cx, ptDdText.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.24, dur: 0.55 });
+
+      dir.addCursorMove(17.60, 18.08, ptDdText.cx, ptDdText.cy, ptOptOk.cx, ptOptOk.cy);
+      dir.addClick(18.14, ptOptOk.cx, ptOptOk.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.23, dur: 0.42 });
+
+      dir.addCameraFocus(18.45, 465, 645, 1.22, 495, 720);
+      dir.addCursorMove(18.42, 18.78, ptOptOk.cx, ptOptOk.cy, ptBsOk.cx, ptBsOk.cy);
+      dir.addClick(18.84, ptBsOk.cx, ptBsOk.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.48 });
+      dir.addCameraFocus(19.20, 465, 645, 1.22, 495, 720);
+
+      // 19.45-25.25s: LIVE PROOF — EXACT SAME PRINT PREVIEW, NOW ALL 4 BORDERS CRISP & INTACT!
+      dir.addCameraReset(19.50);
+      dir.addSfx(19.68, 'office-kit/card-pop_1', 0.20);
+      dir.addSfx(20.81, 'office-kit/success-chime', 0.26);
+      // Gentle zoom toward lower half of A4 sheet (22.60-25.25s) to highlight intact bottom border!
+      dir.addCameraReset(22.40);
+      dir.addCameraFocus(23.15, 510, ptSheetBottom.cy - 100, 1.16, 495, 1020);
+      dir.addCameraFocus(DURATION, 510, ptSheetBottom.cy - 100, 1.16, 495, 1020);
+
+      // 25.25-28.70s: B-Roll CTA Wajah Dhana + bonus-card-overlay.png
+      dir.addSfx(25.21, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Safe-Zone Instruction Banners (sits at y=1415..1600, ZERO overlap with floating A4 sheet!)
+      dir.addBanner(0.05, 1.88, 'Di layar bingkai surat <span class="hl">KELIHATAN RAPI</span>...');
+      dir.addBanner(1.92, 4.38, 'Pas Print Preview: garis bawah <span class="hl">HILANG?!</span> ⚠');
+      dir.addBanner(4.42, 5.95, '<span class="hl">STOP</span> geser margin manual! ✕');
+      dir.addBanner(6.00, 8.95, '1. Tab <span class="hl">Design → Page Borders</span> (pojok kanan)');
+      dir.addBanner(9.00, 11.75, '2. Pilih <span class="hl">Box</span> + gaya garis resmi');
+      dir.addBanner(11.80, 13.90, '3. Klik tombol <span class="hl">Options...</span> di kanan bawah');
+      dir.addBanner(13.95, 17.70, '4. Measure from: <span class="hl">Edge of page → Text</span>');
+      dir.addBanner(17.75, 19.45, '5. Klik <span class="hl">OK dua kali</span> untuk simpan');
+      dir.addBanner(19.50, 25.20, 'LIVE PROOF: <span class="hl">4 Sisi Bingkai Utuh Siap Cetak!</span> ✅');
+      dir.addBanner(25.25, 28.65, 'Mau template surat berbingkai? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 19.35)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on hook error slams
+        if (t >= 1.94 && t <= 2.30) {
+          const d = 1 - E.prog(t, 1.94, 2.30);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 78) * 10 * d).toFixed(1)}px, ${(Math.cos(t * 62) * 6 * d).toFixed(1)}px)`;
+        } else if (t >= 4.44 && t <= 4.82) {
+          const d = 1 - E.prog(t, 4.44, 4.82);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 84) * 12 * d).toFixed(1)}px, ${(Math.cos(t * 66) * 7 * d).toFixed(1)}px)`;
+        }
+
+        quickPrintBtn.classList.toggle('lit', t >= 0.12 && t <= 1.85);
+
+        // Ribbon Tab switch
+        const inDesign = t >= 6.12;
+        elTabHome.classList.toggle('active', !inDesign);
+        elTabDesign.classList.toggle('active', inDesign);
+        elTabDesign.classList.toggle('lit', t >= 5.75 && t < 6.85);
+        ribbonHome.style.display = inDesign ? 'none' : 'flex';
+        ribbonDesign.style.display = inDesign ? 'flex' : 'none';
+        btnPageBorders.classList.toggle('lit', t >= 7.25 && t < 8.95);
+
+        // Print Preview Backstage visibility (Hook: 1.90-5.65s | Live Proof: 19.45s+)
+        const inHookPP = t >= 1.90 && t < 5.65;
+        const inProofPP = t >= 19.45;
+        ppScreen.style.opacity = (inHookPP || inProofPP) ? '1' : '0';
+        ppSheet.classList.toggle('fixed-mode', inProofPP);
+
+        if (inProofPP) {
+          ppStatusPill.className = 'pp-status-pill ok';
+          ppStatusPill.textContent = '✓ 4 SISI UTUH SIMETRIS';
+        } else {
+          ppStatusPill.className = 'pp-status-pill bad';
+          ppStatusPill.textContent = '⚠ GARIS BAWAH HILANG';
+        }
+
+        // Hook cut-off indicators
+        ppCutHighlight.style.opacity = inHookPP ? (0.72 + 0.28 * Math.sin(t * 11)).toFixed(3) : '0';
+        ppCutCallout.style.opacity = inHookPP ? '1' : '0';
+
+        // Margin drag fail animation (2.65-4.35s)
+        if (t >= 2.65 && t < 4.40) {
+          const pDrag = E.easeInOutCubic(E.prog(t, 2.70, 3.85));
+          ppMarginDrag.style.opacity = '1';
+          ppMarginDrag.style.bottom = `${E.lerp(42, 130, pDrag).toFixed(1)}px`;
+        } else {
+          ppMarginDrag.style.opacity = '0';
+        }
+
+        // Hook Fail Stamp ("✕ STOP GESER MARGIN!", 4.44-5.60s)
+        if (t >= 4.44 && t < 5.60) {
+          const pIn = E.easeOutBack(E.prog(t, 4.44, 4.70));
+          const pOut = 1 - E.prog(t, 5.35, 5.60);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          const sc = E.lerp(1.42, 1.0, Math.min(1, pIn));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-5deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Dialog #1: Borders and Shading (8.95-19.15s)
+        dlgBorders.style.opacity = (t >= 8.95 && t <= 19.15) ? '1' : '0';
+        bsSetBox.classList.toggle('selected', t >= 9.68);
+        bsStyleOfficial.classList.toggle('selected', t >= 10.58);
+        bsMiniInner.classList.toggle('text-mode', t >= 16.88);
+        bsBtnOptions.classList.toggle('lit', t >= 11.95 && t < 13.85);
+        bsBtnOk.classList.toggle('lit', t >= 18.42 && t <= 19.15);
+
+        // Dialog #2: Border and Shading Options (13.85-18.35s)
+        dlgOptions.style.opacity = (t >= 13.85 && t <= 18.35) ? '1' : '0';
+        optDropdown.style.opacity = (t >= 15.62 && t < 17.15) ? '1' : '0';
+        optDdText.classList.toggle('lit', t >= 16.45 && t < 17.15);
+        const isText = t >= 16.88;
+        optMeasureVal.textContent = isText ? 'Text' : 'Edge of page';
+        optMeasureSel.classList.toggle('is-text', isText);
+        optBtnOk.classList.toggle('lit', t >= 17.75 && t <= 18.35);
+
+        // Live Proof Success Indicators (20.30-25.25s)
+        if (t >= 20.30 && t < 25.25) {
+          const pIn = E.easeOutBack(E.prog(t, 20.30, 20.72));
+          const pOut = 1 - E.prog(t, 24.95, 25.25);
+          const op = Math.max(0, Math.min(1, pIn * pOut));
+          ppOkCard.style.opacity = op.toFixed(3);
+          ppOkCard.style.transform = `translateY(${E.lerp(14, 0, Math.min(1, pIn)).toFixed(1)}px)`;
+          ppBottomOkPill.style.opacity = op.toFixed(3);
+        } else {
+          ppOkCard.style.opacity = '0';
+          ppBottomOkPill.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

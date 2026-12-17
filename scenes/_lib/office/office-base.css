@@ -635,12 +635,12 @@ html, body {
 #office-banner-layer {
   position: absolute;
   left: 72px;
-  top: 1235px;
-  width: 856px; /* x: 72..928 -> strictly clear of Right-UI (x>930) & Bottom Desc (y>1520)! */
+  top: 1415px;
+  width: 856px; /* x: 72..928 -> strictly clear of Right-UI (x>930) & real FB Bottom Desc (y>1660)! */
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   z-index: 60;
   pointer-events: none;
 }
@@ -886,7 +886,7 @@ html, body {
 }
 .wd-page {
   width: 960px;
-  min-height: 1320px;
+  min-height: 1520px;
   background: #FFFFFF;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.14);
   border: 1px solid #C8C6C4;
