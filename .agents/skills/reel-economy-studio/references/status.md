@@ -1,6 +1,6 @@
 # Status & Snapshot Audit — Reel Economy Studio
 
-> Diperbarui: **2026-12-14** (dipisahkan dari `SKILL.md` pada `2026-12-15` saat restrukturisasi `v0.7.1`).
+> Diperbarui: **2026-12-16** (cek Ep. 02 `65,9 jam`: `4` impressions / `0%` CTR / `2` views → eksekusi 1× Hard Swap).
 
 ## Keputusan Audit 14 Des 2026 (Hold Ep. 02 & Extended Gate `25 Des / 7–10 Jan 2027`)
 
@@ -8,11 +8,9 @@
   * CTR naik organik: `2,56% → 2,78% → 3,13%` (`863` impressions di `1–15 Des 2026`).
   * AVD pekan ini: **`11:03` (`69,45%`)**, Smart TV `80%` (`12:25` / `78%`), US `100%` Tier-1, total watch time `55,48 jam`.
   * Tidak perlu edit maupun A/B Test tambahan (3 variasi sudah diuji).
-* **Ep. 02 (`FICO Credit Score`, `rfu2WiykfIE`) — HOLD MURNI ORGANIK S/D KAMIS PAGI 17 DES 2026 (~84 JAM):**
-  * Target publish awal: Minggu, 13 Des 2026 (21:00 WIB) · Prioritas kerja #3 (setelah harian Solo & Daily aman).
-  * Di `12–18` jam pertama tercatat `3` impressions / `2` views (100% sehat secara teknis, cold-start klaster topik berbeda).
-  * **Aturan Hold:** **DILARANG** edit atau tonton sendiri sampai **Kamis pagi, 17 Des 2026** (menyesuaikan jadwal kerja PC lokal).
-  * **Trigger 1× Hard Swap (Kamis pagi 17 Des):** jika impressions masih **`< 50`** atau CTR **`< 3%`**, lakukan **1× Hard Swap serentak**: ganti ke `thumbnail_16x9_swap.jpg` (*"THEY WATCHED YOU"*) + tajamkan judul ke konflik/ancaman (*"How Two Strangers Invented the Credit Score Trap"* / sejenis).
+* **Ep. 02 (`FICO Credit Score`, `rfu2WiykfIE`) — TRIGGER 1× HARD SWAP (`16 Des 2026, 14:53 WIB`, umur `65,9 jam`):**
+  * Data cek 16 Des (`65,9 jam`): **`4` impressions** (`+1` dalam 55 jam), **`0%` CTR**, **`2` views** (`+0` dalam 55 jam), AVD `8:38` (`98,8%`); sementara Ep. 01 sendiri naik `+26` views (`370 → 396`, AVD `10:39`).
+  * **Keputusan:** Tidak perlu tunggu Kamis pagi — eksekusi **1× Hard Swap serentak hari ini** sebelum prime time US (`20:00 WIB`): ganti Thumbnail ke `output/thumbnail_16x9_swap.jpg` (*"THEY WATCHED YOU"*) + Judul ke **`The Secret Surveillance Behind Your Credit Score`**, lalu arahkan End Screen Ep. 01 ke Ep. 02 jika belum, dan **diamkan murni organik** sampai evaluasi **Senin, 21 Des 2026** (menuju Gate `25 Des`).
 * **Penundaan Ep. 03 & Gate Penentu (`25 Des 2026` & `7–10 Jan 2027`):**
   * Tunda produksi Ep. 03 sebelum melihat hasil distribusi Ep. 02 di hari ke-7 (`20 Des 2026`, menuju Gate `25 Des`).
   * Jika lanjut Ep. 03: **WAJIB kembali ke klaster "Wall Street / Krisis / Runtuhnya Bank & Ekonomi"** yang terbukti menyambung dengan audiens Smart TV Ep. 01 (`AVD 12:25 / 78%`).
