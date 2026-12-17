@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 58 — Tabel Word Pindah Halaman: Header Otomatis &amp; Baris Anti-Kepotong (v0.6.13)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    /* Authentic Far-Right Table Tools Contextual Tabs */
+    .xl-tab-item.lit {
+      background: #DBEAFE !important; color: #185ABD !important;
+      border-radius: 6px; outline: 2.5px solid #185ABD;
+    }
+    .xl-tab-item.ctx-table {
+      color: #185ABD; font-weight: 800;
+      background: #EFF6FF; border-radius: 6px 6px 0 0;
+      border-top: 3px solid #185ABD; padding: 4px 10px;
+    }
+    .ctx-table-group {
+      display: inline-flex; align-items: center; gap: 6px;
+      position: relative; margin-left: 4px; padding-left: 8px;
+      border-left: 1.5px solid #CBD5E1;
+    }
+    .ctx-table-badge {
+      position: absolute; top: -18px; left: 8px; right: 0;
+      text-align: center; font-size: 10.5px; font-weight: 900;
+      letter-spacing: 0.6px; color: #FFFFFF; background: #185ABD;
+      border-radius: 4px 4px 0 0; padding: 1px 6px; line-height: 1.3;
+      white-space: nowrap;
+    }
+    #wd-ribbon-layout { display: none; }
+    .wd-rib-hero-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 104px; height: 74px; padding: 4px 12px; border-radius: 8px;
+      border: 1.5px solid #CBD5E1; background: #F8FAFC;
+      font-family: "Segoe UI", var(--font-office); font-size: 12.5px; font-weight: 800;
+      color: #0F172A; text-align: center; line-height: 1.15; gap: 4px;
+    }
+    .wd-rib-hero-btn.lit, .wd-rib-hero-btn.pressed {
+      background: #DBEAFE !important; border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24); color: #185ABD !important;
+    }
+    .rhr-ico {
+      width: 34px; height: 28px; border: 2px solid #185ABD; border-radius: 3px;
+      background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .rhr-ico i { display: block; height: 9px; background: #185ABD; }
+    .rhr-ico b { display: block; flex: 1; border-top: 1.5px solid #94A3B8; }
+
+    /* Dual-Page Word Workspace (starts cleanly right under Ruler — zero dead gray void!) */
+    .wd-workspace {
+      background: #CBD5E1 !important;
+      padding: 20px 0 36px 0 !important;
+      display: flex !important; flex-direction: column !important;
+      align-items: center !important; justify-content: flex-start !important;
+    }
+    .wd-page {
+      width: 900px !important;
+      min-width: 900px !important;
+      max-width: 900px !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      position: relative;
+      left: -18px; /* Keep right edge strictly <= x 922 (clear of FB Reels Right UI x>930!) */
+    }
+    .doc-sheet {
+      width: 100%; background: #FFFFFF;
+      border: 1px solid #94A3B8;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    #sheet-p1 {
+      padding: 18px 28px 0 28px;
+      border-radius: 3px 3px 0 0;
+    }
+    #sheet-p2 {
+      padding: 16px 28px 28px 28px;
+      border-radius: 0 0 3px 3px;
+      min-height: 760px; /* Authentic full-height A4 Page 2 continuing naturally behind bottom banner! */
+    }
+    .rep-intro {
+      font-size: 14px; line-height: 1.44; color: #334155;
+      margin-bottom: 12px; padding-bottom: 4px;
+    }
+    .rep-intro-meta {
+      display: flex; justify-content: space-between;
+      font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 5px;
+    }
+    .rep-intro p { margin: 0; text-align: justify; }
+    .page-gap {
+      height: 36px; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .page-gap::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      border-top: 3px dashed #DC2626; opacity: 0.7;
+    }
+    .page-gap.fixed::before {
+      border-top-color: #16A34A; opacity: 0.65;
+    }
+    .page-gap-pill {
+      position: relative; z-index: 2;
+      background: #DC2626; color: #FFFFFF;
+      font-size: 13.5px; font-weight: 900; letter-spacing: 0.4px;
+      padding: 4px 16px; border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+    .page-gap.fixed .page-gap-pill {
+      background: #16A34A; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    /* Report Header inside Page 1 */
+    .rep-kop {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3px double #0F294A; padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .rep-co { font-size: 20px; font-weight: 900; color: #0F294A; }
+    .rep-sub { font-size: 13px; font-weight: 700; color: #185ABD; }
+    .rep-page-tag {
+      font-size: 12.5px; font-weight: 800; color: #475569;
+      background: #F1F5F9; border: 1px solid #CBD5E1;
+      padding: 3px 10px; border-radius: 6px;
+    }
+
+    /* Table Handle (✥) at top-left of Page 1 table */
+    .tbl-wrap { position: relative; }
+    #tbl-handle {
+      position: absolute; left: -24px; top: -18px;
+      width: 24px; height: 24px; border-radius: 4px;
+      background: #FFFFFF; border: 1.5px solid #64748B;
+      color: #0F172A; font-size: 16px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22); z-index: 20;
+    }
+    #tbl-handle.lit {
+      background: #DBEAFE; border-color: #185ABD; color: #185ABD;
+      outline: 3px solid #185ABD;
+    }
+
+    /* Report Table Styling */
+    table.rep-tbl {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-size: 14.5px; color: #0F172A;
+    }
+    table.rep-tbl th {
+      background: #0F294A; color: #FFFFFF; font-weight: 800; font-size: 14.5px;
+      padding: 8px 10px; border: 1.5px solid #0F294A; text-align: left;
+    }
+    table.rep-tbl th.c-no, table.rep-tbl td.c-no { text-align: center; }
+    table.rep-tbl td {
+      border: 1.5px solid #64748B; padding: 7px 10px; vertical-align: top;
+      line-height: 1.3; background: #FFFFFF;
+    }
+    table.rep-tbl tr.even td { background: #F8FAFC; }
+
+    /* Highlight States */
+    tr.hdr-selected th {
+      background: #1D4ED8 !important;
+      box-shadow: inset 0 0 0 2.5px #93C5FD;
+    }
+    .tbl-all-selected td, .tbl-all-selected th {
+      background: rgba(24, 90, 189, 0.20) !important;
+      color: #0F172A !important;
+    }
+    .tbl-all-selected th {
+      background: #1E40AF !important; color: #FFFFFF !important;
+    }
+
+    /* Broken Cut Row Styling (Row 5 split across Page 1 & Page 2!) */
+    tr.row-cut-top td {
+      background: #FEF2F2 !important;
+      border-bottom: 3.5px dashed #DC2626 !important;
+      color: #991B1B;
+    }
+    tr.row-cut-top.cut-pulse td {
+      background: #FEE2E2 !important;
+      box-shadow: inset 0 0 0 3px #DC2626;
+    }
+    tr.row-cut-bot td {
+      background: #FEF2F2 !important;
+      border-top: 3.5px dashed #DC2626 !important;
+      color: #991B1B;
+    }
+    tr.row-cut-bot.cut-pulse td {
+      background: #FEE2E2 !important;
+      box-shadow: inset 0 0 0 3px #DC2626;
+    }
+    tr.row-intact-glow td {
+      background: #DCFCE7 !important;
+      border-color: #16A34A !important;
+      color: #14532D;
+    }
+
+    /* Animated Scissor Cut Badge slicing across Page 1 -> Page 2 seam */
+    #hook-scissor-runner {
+      position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: #DC2626; color: #FFFFFF; border: 3px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 900; z-index: 12; opacity: 0;
+    }
+
+    /* Page 2 Missing Header Alert Strip vs Repeated Auto Header */
+    #p2-missing-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #FEE2E2; border: 3px dashed #DC2626; border-bottom: none;
+      padding: 10px 14px; font-size: 16px; font-weight: 900; color: #B91C1C;
+    }
+    #p2-missing-hdr.urgent {
+      background: #DC2626; color: #FFFFFF; border-style: solid;
+      box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.32);
+    }
+    .p2-q-marks {
+      display: inline-flex; gap: 10px; align-items: center;
+    }
+    .p2-q-pill {
+      background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.65);
+      padding: 2px 9px; border-radius: 6px; font-size: 13.5px; font-weight: 900;
+    }
+    #p2-missing-hdr:not(.urgent) .p2-q-pill {
+      background: #FFFFFF; border-color: #DC2626; color: #DC2626;
+    }
+    #p2-auto-hdr { display: none; }
+    #p2-auto-hdr.flash th {
+      background: #15803D !important; border-color: #15803D !important;
+    }
+
+    /* Failed Manual Copy-Paste Ghost Strip (4.06-5.85s) */
+    #hook-bad-paste {
+      position: absolute; left: 30px; right: 30px; top: 44px;
+      background: #0F294A; color: #FFFFFF; border: 3px solid #DC2626;
+      padding: 8px 12px; font-size: 14.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(220, 38, 38, 0.45);
+      transform: rotate(1.6deg); z-index: 35; opacity: 0; pointer-events: none;
+    }
+    .bp-tag {
+      background: #DC2626; color: #FFFFFF; font-size: 12.5px; font-weight: 900;
+      padding: 3px 9px; border-radius: 5px;
+    }
+
+    /* Fail Stamp ("✕ STOP COPY-PASTE MANUAL!") */
+    #hook-x-stamp {
+      position: absolute; left: 50%; top: 675px;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      background: rgba(220, 38, 38, 0.96); color: #FFFFFF;
+      font-size: 32px; font-weight: 900; padding: 14px 28px;
+      border-radius: 16px; border: 4px solid #FFFFFF;
+      box-shadow: 0 16px 38px rgba(220, 38, 38, 0.52);
+      z-index: 48; opacity: 0; white-space: nowrap;
+    }
+
+    /* Live Proof Success Card (sits cleanly below Row 11 on Page 2, strictly above y=1415 banner!) */
+    #ok-proof-card {
+      position: absolute; left: 28px; right: 28px; top: 472px;
+      padding: 13px 18px; border-radius: 14px;
+      background: #F0FDF4; border: 3px solid #16A34A;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      z-index: 32; opacity: 0;
+    }
+    .ok-left { display: flex; align-items: center; gap: 12px; }
+    .ok-ico {
+      width: 40px; height: 40px; border-radius: 10px; background: #16A34A; color: #FFFFFF;
+      font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ok-title { font-size: 19px; font-weight: 900; color: #14532D; }
+    .ok-sub { font-size: 13.5px; font-weight: 700; color: #166534; margin-top: 1px; }
+    .ok-badge {
+      background: #16A34A; color: #FFFFFF; font-size: 14px; font-weight: 900;
+      padding: 7px 14px; border-radius: 9px; white-space: nowrap;
+    }
+
+    /* Authentic Word Right-Click Context Menu */
+    #wd-ctx-menu {
+      position: absolute; left: 320px; top: 520px; width: 290px;
+      background: #FFFFFF; border: 1.5px solid #94A3B8; border-radius: 8px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+      padding: 6px 0; z-index: 64; opacity: 0; pointer-events: none;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .ctx-item {
+      height: 39px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 16px; font-weight: 600; color: #1E293B;
+    }
+    .ctx-item.active {
+      background: #DBEAFE; color: #185ABD; font-weight: 800;
+    }
+    .ctx-div { height: 1px; background: #E2E8F0; margin: 4px 10px; }
+
+    /* Authentic Word Dialog: Table Properties (Tab Row -> Allow row to break across pages) */
+    #dlg-tbl-props {
+      position: absolute; left: 140px; top: 380px; width: 620px;
+      background: #F3F3F3; border: 2px solid #185ABD; border-radius: 10px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.48);
+      font-family: "Segoe UI", var(--font-office); z-index: 70; opacity: 0; overflow: hidden;
+    }
+    .dlg-tb {
+      background: #FFFFFF; padding: 11px 18px; display: flex; justify-content: space-between;
+      align-items: center; border-bottom: 1px solid #CBD5E1; font-size: 18px; font-weight: 700; color: #0F172A;
+    }
+    .dlg-tabs {
+      display: flex; gap: 4px; padding: 10px 16px 0; background: #F1F5F9; border-bottom: 1px solid #CBD5E1;
+    }
+    .dlg-tab {
+      padding: 7px 18px; font-size: 15.5px; font-weight: 700; color: #475569;
+      background: #E2E8F0; border: 1px solid #CBD5E1; border-bottom: none; border-radius: 6px 6px 0 0;
+    }
+    .dlg-tab.active {
+      background: #FFFFFF; color: #185ABD; border-top: 3px solid #185ABD; margin-bottom: -1px;
+    }
+    .dlg-tab.lit {
+      background: #DBEAFE; color: #185ABD; outline: 2.5px solid #185ABD;
+    }
+    .dlg-body { background: #FFFFFF; padding: 18px 22px 20px; }
+    .tp-sec { font-size: 14px; font-weight: 800; color: #475569; margin-bottom: 10px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
+    .tp-dim-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+      font-size: 15.5px; color: #64748B; font-weight: 600;
+    }
+    .tp-chk-row {
+      display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+      border-radius: 8px; border: 2px solid #E2E8F0; background: #F8FAFC;
+      font-size: 17px; font-weight: 700; color: #0F172A; margin-bottom: 10px;
+    }
+    .tp-chk-row.off-ok {
+      background: #DCFCE7; border-color: #16A34A; color: #14532D;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22);
+    }
+    .tp-chk-box {
+      width: 24px; height: 24px; border-radius: 4px; border: 2px solid #185ABD;
+      background: #185ABD; color: #FFFFFF; font-size: 16px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .tp-chk-box.unchecked {
+      background: #FFFFFF; border-color: #16A34A; color: transparent;
+    }
+    .tp-chk-muted {
+      display: flex; align-items: center; gap: 12px; padding: 8px 14px;
+      font-size: 15.5px; font-weight: 600; color: #475569;
+    }
+    .dlg-footer {
+      display: flex; justify-content: flex-end; gap: 10px;
+      padding-top: 14px; margin-top: 12px; border-top: 1px solid #E2E8F0;
+    }
+    .dlg-btn {
+      padding: 8px 26px; border-radius: 6px; border: 1.5px solid #94A3B8;
+      background: #FFFFFF; color: #0F172A; font-size: 16px; font-weight: 700;
+    }
+    .dlg-btn.primary {
+      background: #185ABD; border-color: #1E3A8A; color: #FFFFFF; font-weight: 800; min-width: 104px; text-align: center;
+    }
+    .dlg-btn.primary.lit { background: #1D4ED8; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.38); }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV58Tabel() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.41; // VO 31.11s + 0.30s padEnd
+
+      const PAGE_HTML = `
+        <!-- PAGE 1 (Lower half showing header + rows 1..5 where Row 5 splits across page break!) -->
+        <div class="doc-sheet" id="sheet-p1">
+          <div class="rep-kop">
+            <div>
+              <div class="rep-co">PT. ONE PIECE INDONESIA</div>
+              <div class="rep-sub">LAPORAN REKAP DISTRIBUSI &amp; PENGIRIMAN — DESEMBER 2026</div>
+            </div>
+            <div class="rep-page-tag">Halaman 1</div>
+          </div>
+
+          <div class="rep-intro">
+            <div class="rep-intro-meta">
+              <span>Nomor: 058/OPS-DIST/XII/2026</span>
+              <span>Kepada Yth. Area Manager (East Blue &amp; Grand Line)</span>
+            </div>
+            <p>Dengan hormat, bersama ini kami sampaikan rekapitulasi realisasi pengiriman dan status dokumen distribusi periode Desember 2026 untuk seluruh cabang operasional PT. ONE PIECE INDONESIA. Seluruh barang telah melalui pemeriksaan kualitas gudang utama sebelum diberangkatkan ke masing-masing mitra dengan rincian sebagai berikut:</p>
+          </div>
+
+          <div class="tbl-wrap" id="tbl-p1-wrap">
+            <div id="tbl-handle" title="Select Table">✥</div>
+            <table class="rep-tbl" id="tbl-p1">
+              <colgroup>
+                <col style="width: 52px;" />
+                <col style="width: 248px;" />
+                <col style="width: 540px;" />
+              </colgroup>
+              <thead>
+                <tr id="p1-hdr-row">
+                  <th class="c-no">No</th>
+                  <th>Pelanggan &amp; Area</th>
+                  <th>Catatan Pengiriman</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="c-no">1</td>
+                  <td><b>CV. Grand Line Jaya</b></td>
+                  <td>Pengiriman tahap 1 via armada East Blue; surat jalan 048/XII/26 sudah diterima gudang utama.</td>
+                </tr>
+                <tr class="even">
+                  <td class="c-no">2</td>
+                  <td><b>UD. Alabasta Makmur</b></td>
+                  <td>Pembayaran tempo 14 hari berjalan lancar; jadwal kirim ulang Selasa pagi bersama PIC lapangan.</td>
+                </tr>
+                <tr>
+                  <td class="c-no">3</td>
+                  <td><b>Toko Water Seven</b></td>
+                  <td>Stok aman untuk kebutuhan akhir bulan; brosur dosis pemakaian sudah disertakan di paket.</td>
+                </tr>
+                <tr class="even">
+                  <td class="c-no">4</td>
+                  <td><b>CV. Dressrosa Sentosa</b></td>
+                  <td>Unit selesai uji fungsi bersama tim Franky; nota tanda terima tersimpan rapi di arsip Grand Line.</td>
+                </tr>
+                <!-- Row 5 TOP HALF (visible when split, vanishes from Page 1 once anti-break is ON!) -->
+                <tr id="row5-cut-top" class="row-cut-top">
+                  <td class="c-no">5</td>
+                  <td><b>PT. Wano Sejahtera</b></td>
+                  <td>Pesanan 40 karung Haki Booster dikirim dua kloter; faktur pajak FP_010-26-8812...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GRAY PAGE BREAK GAP -->
+        <div class="page-gap" id="page-gap">
+          <span class="page-gap-pill" id="page-gap-pill">✂ BATAS HALAMAN 1 → HALAMAN 2</span>
+          <div id="hook-scissor-runner">✂</div>
+        </div>
+
+        <!-- PAGE 2 (Top half: missing header + split Row 5 bottom -> becomes Repeated Header + Intact Row 5!) -->
+        <div class="doc-sheet" id="sheet-p2">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <div class="rep-page-tag">Halaman 2</div>
+          </div>
+
+          <div id="p2-missing-hdr">
+            <span>❌ JUDUL KOLOM HILANG DI HALAMAN 2!</span>
+            <span class="p2-q-marks"><span class="p2-q-pill">Kolom 1?</span><span class="p2-q-pill">Kolom 2?</span></span>
+          </div>
+
+          <div id="hook-bad-paste">
+            <span>📋 No &nbsp;|&nbsp; Pelanggan &amp; Area &nbsp;|&nbsp; Catatan Pengiriman</span>
+            <span class="bp-tag">✕ PASTE MANUAL = BERANTAKAN!</span>
+          </div>
+
+          <table class="rep-tbl" id="tbl-p2">
+            <colgroup>
+              <col style="width: 52px;" />
+              <col style="width: 248px;" />
+              <col style="width: 540px;" />
+            </colgroup>
+            <thead id="p2-auto-hdr">
+              <tr>
+                <th class="c-no">No</th>
+                <th>Pelanggan &amp; Area</th>
+                <th>Catatan Pengiriman</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Row 5 BROKEN BOTTOM HALF (before OK at 24.25s) -->
+              <tr id="row5-cut-bot" class="row-cut-bot">
+                <td class="c-no" style="color:#DC2626;font-weight:900;">✂</td>
+                <td><i>(...sisa baris 5 terpotong!)</i></td>
+                <td>...sudah dikirim via email resmi ke bagian keuangan Nami untuk pelunasan.</td>
+              </tr>
+              <!-- Row 5 INTACT FULL ROW (after OK at 24.25s!) -->
+              <tr id="row5-intact" style="display:none;">
+                <td class="c-no">5</td>
+                <td><b>PT. Wano Sejahtera</b></td>
+                <td>Pesanan 40 karung Haki Booster dikirim dua kloter; faktur pajak FP_010-26-8812 sudah dikirim via email resmi ke bagian keuangan Nami.</td>
+              </tr>
+              <tr class="even">
+                <td class="c-no">6</td>
+                <td><b>PT. Egghead Teknologi</b></td>
+                <td>Paket lengkap Thousand Sunny Kit siap serah terima; jadwal teknisi dikonfirmasi pukul 10.00 WIB.</td>
+              </tr>
+              <tr>
+                <td class="c-no">7</td>
+                <td><b>UD. East Blue Mandiri</b></td>
+                <td>Order rutin bulanan naik 15%; prioritas pengiriman awal pekan bersama tim sales Zoro.</td>
+              </tr>
+              <tr class="even">
+                <td class="c-no">8</td>
+                <td><b>CV. Skypiea Niaga</b></td>
+                <td>Konfirmasi alamat bongkar muat gudang blok C; surat jalan wajib difoto saat serah terima.</td>
+              </tr>
+              <tr>
+                <td class="c-no">9</td>
+                <td><b>PT. Jaya Baru Makmur</b></td>
+                <td>Pengiriman selesai 100% tanpa retur; bagian keuangan Nami sudah verifikasi mutasi lunas.</td>
+              </tr>
+              <tr class="even">
+                <td class="c-no">10</td>
+                <td><b>Toko Loguetown Abadi</b></td>
+                <td>Penawaran harga periode Januari 2027 sedang disiapkan; follow-up Kamis oleh tim Sanji.</td>
+              </tr>
+              <tr>
+                <td class="c-no">11</td>
+                <td><b>CV. Sabaody Prima</b></td>
+                <td>Pengiriman dikemas palet kayu tambahan; seluruh nomor seri tercatat di berita acara.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div id="ok-proof-card" data-qa-ignore="1">
+            <div class="ok-left">
+              <div class="ok-ico">✓</div>
+              <div>
+                <div class="ok-title">Header Muncul Otomatis &amp; Baris Utuh!</div>
+                <div class="ok-sub">Repeat Header Rows + matikan Allow row to break across pages</div>
+              </div>
+            </div>
+            <div class="ok-badge">RAPI OTOMATIS</div>
+          </div>
+        </div>
+
+        <div id="hook-x-stamp" data-qa-ignore="1">✕ STOP COPY-PASTE MANUAL!</div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Laporan_Distribusi_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Add Authentic Far-Right Contextual "TABLE TOOLS: Table Design | Layout"
+      const tabsRow = document.getElementById('wd-ribbon-tabs');
+      tabsRow.style.gap = '12px';
+      tabsRow.style.fontSize = '15.5px';
+      tabsRow.style.paddingTop = '12px';
+      for (const hideName of ['Mailings', 'Review']) {
+        const tEl = tabsRow.querySelector(`.xl-tab-item[data-tab="${hideName}"]`);
+        if (tEl) tEl.style.display = 'none';
+      }
+      const ctxGroup = document.createElement('div');
+      ctxGroup.className = 'ctx-table-group';
+      ctxGroup.id = 'wd-ctx-table-group';
+      ctxGroup.innerHTML = `
+        <span class="ctx-table-badge">TABLE TOOLS</span>
+        <div class="xl-tab-item ctx-table" data-tab="Table Design">Table Design</div>
+        <div class="xl-tab-item ctx-table" data-tab="Table Layout" id="wd-tab-table-layout">Layout</div>
+      `;
+      tabsRow.appendChild(ctxGroup);
+
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const elTabLayout = document.getElementById('wd-tab-table-layout');
+      const ribHome = document.getElementById('wd-ribbon-home');
+
+      // Inject Authentic Word Table Layout Ribbon (with Properties on left & Repeat Header Rows on right!)
+      const ribbonLayout = document.createElement('div');
+      ribbonLayout.className = 'xl-ribbon-bar';
+      ribbonLayout.id = 'wd-ribbon-layout';
+      ribbonLayout.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🔲</span><span>Select</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">📐</span><span>Properties</span></div>
+          </div>
+          <div class="xl-rib-label">Table</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🗑️</span><span>Delete</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">➕</span><span>Insert<br>Below</span></div>
+          </div>
+          <div class="xl-rib-label">Rows &amp; Columns</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">◫</span><span>Merge<br>Cells</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">↔️</span><span>AutoFit</span></div>
+          </div>
+          <div class="xl-rib-label">Merge &amp; Cell Size</div>
+        </div>
+        <div class="xl-rib-group" style="margin-left:auto; margin-right:34px;">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🔤</span><span>Sort</span></div>
+            <div class="wd-rib-hero-btn" id="wd-btn-repeat-hdr">
+              <div class="rhr-ico"><i></i><b></b></div>
+              <span>Repeat<br>Header Rows</span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Data</div>
+        </div>
+      `;
+      ribHome.parentNode.insertBefore(ribbonLayout, ribHome.nextSibling);
+
+      // Mount Right-Click Context Menu & Table Properties Dialog inside #office-camera
+      const elCam = document.getElementById('office-camera');
+      const ctxMenu = document.createElement('div');
+      ctxMenu.id = 'wd-ctx-menu';
+      ctxMenu.setAttribute('data-qa-ignore', '1');
+      ctxMenu.innerHTML = `
+        <div class="ctx-item"><span>✂️ Cut</span></div>
+        <div class="ctx-item"><span>📄 Copy</span></div>
+        <div class="ctx-item"><span>📋 Paste Options</span><span>▸</span></div>
+        <div class="ctx-div"></div>
+        <div class="ctx-item"><span>➕ Insert</span><span>▸</span></div>
+        <div class="ctx-item"><span>🗑️ Delete Table</span></div>
+        <div class="ctx-item"><span>↔️ AutoFit</span><span>▸</span></div>
+        <div class="ctx-div"></div>
+        <div class="ctx-item" id="ctx-item-props"><span>📐 Table Properties...</span></div>
+      `;
+      elCam.insertBefore(ctxMenu, document.getElementById('office-cursor-layer'));
+
+      const dlgProps = document.createElement('div');
+      dlgProps.id = 'dlg-tbl-props';
+      dlgProps.setAttribute('data-qa-ignore', '1');
+      dlgProps.innerHTML = `
+        <div class="dlg-tb">
+          <span>Table Properties</span>
+          <span style="color:#64748B;font-weight:400;">✕</span>
+        </div>
+        <div class="dlg-tabs">
+          <div class="dlg-tab active" id="tp-tab-table">Table</div>
+          <div class="dlg-tab" id="tp-tab-row">Row</div>
+          <div class="dlg-tab">Column</div>
+          <div class="dlg-tab">Cell</div>
+          <div class="dlg-tab">Alt Text</div>
+        </div>
+        <div class="dlg-body">
+          <div id="tp-panel-table">
+            <div class="tp-sec">Size</div>
+            <div class="tp-dim-row">☐ Preferred width: &nbsp; <b>17,0 cm</b> &nbsp; · &nbsp; Alignment: Left</div>
+            <div class="tp-sec">Text wrapping</div>
+            <div class="tp-dim-row">None (Default)</div>
+          </div>
+          <div id="tp-panel-row" style="display:none;">
+            <div class="tp-sec">Size</div>
+            <div class="tp-dim-row">☐ Specify height: &nbsp; <b>— cm</b></div>
+            <div class="tp-sec">Options</div>
+            <div class="tp-chk-row" id="tp-chk-break-row">
+              <span class="tp-chk-box" id="tp-chk-break-box">✓</span>
+              <span>Allow row to break across pages</span>
+            </div>
+            <div class="tp-chk-muted">
+              <span style="width:20px;height:20px;border:2px solid #94A3B8;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;background:#185ABD;color:#FFF;">✓</span>
+              <span>Repeat as header row at the top of each page</span>
+            </div>
+          </div>
+          <div class="dlg-footer">
+            <div class="dlg-btn primary" id="tp-btn-ok">OK</div>
+            <div class="dlg-btn">Cancel</div>
+          </div>
+        </div>
+      `;
+      elCam.insertBefore(dlgProps, document.getElementById('office-cursor-layer'));
+
+      // DOM Refs
+      const btnRepeatHdr = document.getElementById('wd-btn-repeat-hdr');
+      const p1HdrRow = document.getElementById('p1-hdr-row');
+      const tblHandle = document.getElementById('tbl-handle');
+      const tblP1 = document.getElementById('tbl-p1');
+      const tblP2 = document.getElementById('tbl-p2');
+      const row5CutTop = document.getElementById('row5-cut-top');
+      const row5CutBot = document.getElementById('row5-cut-bot');
+      const row5Intact = document.getElementById('row5-intact');
+      const p2MissingHdr = document.getElementById('p2-missing-hdr');
+      const p2AutoHdr = document.getElementById('p2-auto-hdr');
+      const pageGap = document.getElementById('page-gap');
+      const pageGapPill = document.getElementById('page-gap-pill');
+      const hookScissor = document.getElementById('hook-scissor-runner');
+      const hookBadPaste = document.getElementById('hook-bad-paste');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const okProofCard = document.getElementById('ok-proof-card');
+
+      const ctxItemProps = document.getElementById('ctx-item-props');
+      const tpTabTable = document.getElementById('tp-tab-table');
+      const tpTabRow = document.getElementById('tp-tab-row');
+      const tpPanelTable = document.getElementById('tp-panel-table');
+      const tpPanelRow = document.getElementById('tp-panel-row');
+      const tpChkBreakRow = document.getElementById('tp-chk-break-row');
+      const tpChkBreakBox = document.getElementById('tp-chk-break-box');
+      const tpBtnOk = document.getElementById('tp-btn-ok');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      // Measure ALL elements while their respective containers are visible!
+      ribHome.style.display = 'none';
+      ribbonLayout.style.display = 'flex';
+      ctxMenu.style.opacity = '1';
+      dlgProps.style.opacity = '1';
+      tpPanelTable.style.display = 'none';
+      tpPanelRow.style.display = 'block';
+
+      const ptTabLayout = centerOf(elTabLayout);
+      const ptRepeatHdr = centerOf(btnRepeatHdr);
+      const ptHandle = centerOf(tblHandle);
+      const rHdr = p1HdrRow.getBoundingClientRect();
+      const ptHdrLeft = { cx: Math.round(rHdr.left + 26), cy: Math.round(rHdr.top + rHdr.height / 2) };
+      const ptHdrRight = { cx: Math.round(rHdr.right - 60), cy: Math.round(rHdr.top + rHdr.height / 2) };
+      const rCutTop = row5CutTop.getBoundingClientRect();
+      const ptCutFocus = { cx: Math.round(rCutTop.left + 260), cy: Math.round(rCutTop.bottom + 14) };
+      const ptRightClick = { cx: Math.round(rHdr.left + 290), cy: Math.round(rHdr.bottom + 140) };
+      const ptCtxProps = centerOf(ctxItemProps);
+      const ptTabRow = centerOf(tpTabRow);
+      const ptChkBreak = centerOf(tpChkBreakBox);
+      const ptPropsOk = centerOf(tpBtnOk);
+
+      // Guard against zero-rect measurement bugs
+      for (const [label, pt] of [
+        ['ptTabLayout', ptTabLayout], ['ptRepeatHdr', ptRepeatHdr], ['ptHandle', ptHandle],
+        ['ptCtxProps', ptCtxProps], ['ptTabRow', ptTabRow], ['ptChkBreak', ptChkBreak], ['ptPropsOk', ptPropsOk],
+      ]) {
+        if (!pt || pt.cx <= 0 || pt.cy <= 0) throw new Error(`Invalid measurement for ${label}: ${JSON.stringify(pt)}`);
+      }
+
+      // Restore initial hidden states
+      ribHome.style.display = 'flex';
+      ribbonLayout.style.display = 'none';
+      ctxMenu.style.opacity = '0';
+      dlgProps.style.opacity = '0';
+      tpPanelTable.style.display = 'block';
+      tpPanelRow.style.display = 'none';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE 100% SYNCED TO words.json (VO = 31.11s, total = 31.41s, v0.6.13)
+      // =========================================================================
+
+      // 0.00-5.95s: HOOK — Dynamic Zoom onto Missing Header (1.58-2.55s) + Scissor Cut Row 5 (2.60-3.95s) + Failed Manual Paste & STOP Stamp (4.06-5.95s)!
+      dir.addCameraFocus(0.0, 480, 680, 1.04, 490, 700);
+      dir.addCameraFocus(1.40, 480, 680, 1.04, 490, 700);
+      dir.addCursorMove(0.02, 0.14, ptCutFocus.cx - 80, ptCutFocus.cy - 80, ptCutFocus.cx, ptCutFocus.cy);
+      dir.addClick(0.15, ptCutFocus.cx, ptCutFocus.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+
+      // 1.55-5.65s: Punchy visual zoom (1.18x) directly onto the Page 1 -> Page 2 seam (100% unclipped)!
+      dir.addCameraFocus(1.75, 505, ptCutFocus.cy + 30, 1.18, 520, 770);
+      dir.addSfx(1.85, 'office-kit/error-slam_1', 0.25);
+      dir.addSfx(4.08, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraFocus(5.55, 505, ptCutFocus.cy + 30, 1.18, 520, 770);
+      dir.addCameraReset(6.00);
+
+      // 6.40-7.60s: STEP 1a — "Blok baris judul tabel,"
+      dir.addCursorMove(6.00, 6.40, ptCutFocus.cx, ptCutFocus.cy, ptHdrLeft.cx, ptHdrLeft.cy);
+      dir.addClick(6.42, ptHdrLeft.cx, ptHdrLeft.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.21, dur: 0.35 });
+      dir.addCursorMove(6.50, 7.35, ptHdrLeft.cx, ptHdrLeft.cy, ptHdrRight.cx, ptHdrRight.cy);
+      dir.addCameraReset(7.85);
+
+      // 7.95-11.20s: STEP 1b — "buka tab Layout yang muncul di tabel, klik Repeat Header Rows."
+      dir.addClickZoomHold(8.32, ptTabLayout.cx, ptTabLayout.cy, {
+        scale: 1.78, hold: 0.72, targetX: 600, targetY: 360,
+        fromX: ptHdrRight.cx, fromY: ptHdrRight.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, ringDur: 0.65,
+      });
+
+      dir.addClickZoomHold(10.18, ptRepeatHdr.cx, ptRepeatHdr.cy, {
+        scale: 1.85, hold: 0.85, targetX: 540, targetY: 400,
+        fromX: ptTabLayout.cx, fromY: ptTabLayout.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, ringDur: 0.72,
+        resetAfter: true, resetDur: 0.35,
+      });
+
+      // 11.75-14.55s: "Judul langsung muncul otomatis di halaman berikutnya!"
+      dir.addCameraReset(11.65);
+      dir.addSfx(11.88, 'office-kit/card-pop_1', 0.22);
+      dir.addCameraReset(16.15);
+
+      // 16.50-17.45s: STEP 2a — "blok seluruh tabel," (click ✥ handle!)
+      dir.addClickZoomHold(16.78, ptHandle.cx, ptHandle.cy, {
+        scale: 1.65, hold: 0.55, targetX: 360, targetY: 500,
+        fromX: ptRepeatHdr.cx, fromY: ptRepeatHdr.cy, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.60,
+        resetAfter: true, resetDur: 0.28,
+      });
+
+      // 17.80-19.65s: STEP 2b — "klik kanan, pilih Table Properties,"
+      dir.addCursorMove(17.55, 17.90, ptHandle.cx, ptHandle.cy, ptRightClick.cx, ptRightClick.cy);
+      dir.addClick(17.92, ptRightClick.cx, ptRightClick.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.22, dur: 0.40 });
+      dir.addSfx(18.08, 'office-kit/menu-open_1', 0.21);
+
+      dir.addCameraReset(18.55);
+      dir.addClickZoomHold(19.12, ptCtxProps.cx, ptCtxProps.cy, {
+        scale: 1.52, hold: 0.50, targetX: 480, targetY: 660,
+        fromX: ptRightClick.cx, fromY: ptRightClick.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_1', vol: 0.23, ringDur: 0.58,
+      });
+      dir.addSfx(19.65, 'office-kit/menu-open_2', 0.21);
+
+      // 20.15-24.25s: STEP 2c — "buka tab Row, matikan Allow row to break across pages, OK."
+      dir.addCameraFocus(20.00, 450, 540, 1.38, 490, 620);
+      dir.addCursorMove(20.05, 20.50, ptCtxProps.cx, ptCtxProps.cy, ptTabRow.cx, ptTabRow.cy);
+      dir.addClick(20.55, ptTabRow.cx, ptTabRow.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.45 });
+
+      dir.addCursorMove(21.45, 22.10, ptTabRow.cx, ptTabRow.cy, ptChkBreak.cx, ptChkBreak.cy);
+      dir.addClick(22.15, ptChkBreak.cx, ptChkBreak.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.24, dur: 0.58 });
+
+      dir.addCursorMove(23.45, 23.92, ptChkBreak.cx, ptChkBreak.cy, ptPropsOk.cx, ptPropsOk.cy);
+      dir.addClick(23.96, ptPropsOk.cx, ptPropsOk.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.24, dur: 0.48 });
+      dir.addCameraFocus(24.02, 450, 540, 1.38, 490, 620);
+
+      // 24.30-27.68s: LIVE PROOF — "Baris pindah utuh dan judul tetap ikut!"
+      dir.addCameraReset(24.35);
+      dir.addSfx(24.85, 'office-kit/success-chime', 0.26);
+
+      // 27.68-31.41s: B-Roll CTA Akhir + bonus-card-overlay.png
+      dir.addSfx(27.64, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Safe-Zone Instruction Banners (top: 1415px)
+      dir.addBanner(0.05, 4.02, 'Pindah halaman: <span class="hl">Judul Hilang &amp; Baris Kepotong!</span> ⚠');
+      dir.addBanner(4.05, 6.25, '<span class="hl">STOP</span> copy-paste judul tabel manual! ✕');
+      dir.addBanner(6.30, 7.90, '1. Blok <span class="hl">Baris Judul (Header)</span> tabel');
+      dir.addBanner(7.95, 11.70, '2. Tab <span class="hl">Layout paling kanan (Table Tools) → Repeat Header Rows</span>');
+      dir.addBanner(11.75, 14.85, '✅ Judul kolom otomatis muncul di <span class="hl">Halaman 2</span>!');
+      dir.addBanner(14.90, 17.70, '3. Biar baris utuh: blok tabel (<span class="hl">klik ikon ✥</span>)');
+      dir.addBanner(17.75, 20.05, '4. <span class="hl">Klik Kanan → Table Properties...</span>');
+      dir.addBanner(20.10, 24.25, '5. Tab <span class="hl">Row</span> → Matikan <span class="hl">Allow row to break across pages</span> → OK');
+      dir.addBanner(24.30, 27.65, '✅ Baris pindah <span class="hl">UTUH</span> &amp; judul tetap ikut otomatis!');
+      dir.addBanner(27.68, 31.35, 'Mau template tabel multi-halaman? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 24.45)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Hook micro-shakes
+        if (t >= 1.85 && t <= 2.22) {
+          const d = 1 - E.prog(t, 1.85, 2.22);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 78) * 10 * d).toFixed(1)}px, ${(Math.cos(t * 62) * 6 * d).toFixed(1)}px)`;
+        } else if (t >= 4.08 && t <= 4.46) {
+          const d = 1 - E.prog(t, 4.08, 4.46);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 84) * 12 * d).toFixed(1)}px, ${(Math.cos(t * 66) * 7 * d).toFixed(1)}px)`;
+        }
+
+        // Hook Visual Drama:
+        // 1) Urgent flashing red Missing Header Banner (1.58-4.05s)
+        p2MissingHdr.classList.toggle('urgent', t >= 1.58 && t < 4.15);
+
+        // 2) Cut Row 5 highlight pulse + animated scissor slicing across Page Break (2.60-4.05s)
+        const inCutFocus = t >= 2.55 && t < 5.95;
+        row5CutTop.classList.toggle('cut-pulse', inCutFocus);
+        row5CutBot.classList.toggle('cut-pulse', inCutFocus);
+        if (t >= 2.58 && t < 4.05) {
+          const pSlice = E.easeInOutCubic(E.prog(t, 2.60, 3.65));
+          hookScissor.style.opacity = '1';
+          hookScissor.style.left = `${E.lerp(4, 96, pSlice).toFixed(1)}%`;
+        } else {
+          hookScissor.style.opacity = '0';
+        }
+
+        // 3) Failed Manual Copy-Paste Ghost Strip (4.06-5.85s)
+        if (t >= 4.06 && t < 5.85) {
+          const pIn = E.easeOutBack(E.prog(t, 4.06, 4.30));
+          const pOut = 1 - E.prog(t, 5.55, 5.85);
+          hookBadPaste.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          hookBadPaste.style.transform = `translateY(${E.lerp(-18, 0, Math.min(1, pIn)).toFixed(1)}px) rotate(1.6deg)`;
+        } else {
+          hookBadPaste.style.opacity = '0';
+        }
+
+        // 4) Hook Stamp ("✕ STOP COPY-PASTE MANUAL!", 4.12-6.00s)
+        if (t >= 4.12 && t < 6.00) {
+          const pIn = E.easeOutBack(E.prog(t, 4.12, 4.38));
+          const pOut = 1 - E.prog(t, 5.70, 6.00);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          const sc = E.lerp(1.42, 1.0, Math.min(1, pIn));
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${sc.toFixed(3)}) rotate(-4deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Ribbon Tab switching (Table Tools -> Layout active from 8.32s onward)
+        const inLayout = t >= 8.32;
+        elTabHome.classList.toggle('active', !inLayout);
+        elTabLayout.classList.toggle('active', inLayout);
+        elTabLayout.classList.toggle('lit', t >= 7.95 && t < 9.15);
+        ribHome.style.display = inLayout ? 'none' : 'flex';
+        ribbonLayout.style.display = inLayout ? 'flex' : 'none';
+
+        // Repeat Header Rows button highlight & pressed state
+        const isRepeatOn = t >= 10.18;
+        btnRepeatHdr.classList.toggle('lit', t >= 9.65 && t < 11.30);
+        btnRepeatHdr.classList.toggle('pressed', isRepeatOn);
+
+        // Header selection & full table selection
+        p1HdrRow.classList.toggle('hdr-selected', t >= 6.45 && t < 11.75);
+        tblHandle.classList.toggle('lit', t >= 16.45 && t < 17.55);
+        const allSelected = t >= 16.78 && t < 24.25;
+        tblP1.classList.toggle('tbl-all-selected', allSelected);
+        tblP2.classList.toggle('tbl-all-selected', allSelected);
+
+        // Step 1 Effect: Page 2 Auto Header appears at 11.82s!
+        const showP2Header = t >= 11.82;
+        p2MissingHdr.style.display = showP2Header ? 'none' : 'flex';
+        p2AutoHdr.style.display = showP2Header ? 'table-header-group' : 'none';
+        p2AutoHdr.classList.toggle('flash', t >= 11.82 && t < 13.60);
+
+        // Right-Click Context Menu (18.05-19.60s)
+        const showCtx = t >= 18.05 && t < 19.60;
+        ctxMenu.style.opacity = showCtx ? '1' : '0';
+        ctxItemProps.classList.toggle('active', t >= 18.75 && t < 19.60);
+
+        // Table Properties Dialog (19.65-24.22s)
+        const showDlg = t >= 19.65 && t <= 24.22;
+        dlgProps.style.opacity = showDlg ? '1' : '0';
+        const onRowTab = t >= 20.55;
+        tpTabTable.classList.toggle('active', !onRowTab);
+        tpTabRow.classList.toggle('active', onRowTab);
+        tpTabRow.classList.toggle('lit', t >= 20.15 && t < 21.10);
+        tpPanelTable.style.display = onRowTab ? 'none' : 'block';
+        tpPanelRow.style.display = onRowTab ? 'block' : 'none';
+
+        const breakOff = t >= 22.15;
+        tpChkBreakBox.classList.toggle('unchecked', breakOff);
+        tpChkBreakRow.classList.toggle('off-ok', breakOff);
+        tpBtnOk.classList.toggle('lit', t >= 23.60 && t <= 24.22);
+
+        // Step 2 Effect: Row 5 snaps INTACT onto Page 2 right after OK at 24.25s!
+        const rowFixed = t >= 24.25;
+        row5CutTop.style.display = rowFixed ? 'none' : 'table-row';
+        row5CutBot.style.display = rowFixed ? 'none' : 'table-row';
+        row5Intact.style.display = rowFixed ? 'table-row' : 'none';
+        row5Intact.classList.toggle('row-intact-glow', t >= 24.25 && t < 27.65);
+
+        pageGap.classList.toggle('fixed', rowFixed);
+        if (rowFixed) {
+          pageGapPill.textContent = '✓ PINDAH HALAMAN RAPI — BARIS UTUH & HEADER OTOMATIS';
+        } else if (t >= 2.55 && t < 5.95) {
+          pageGapPill.textContent = '✂ BARIS 5 TERBELAH DUA DI BATAS HALAMAN!';
+        } else {
+          pageGapPill.textContent = '✂ BATAS HALAMAN 1 → HALAMAN 2';
+        }
+
+        // Live Proof Card (24.70-27.65s)
+        if (t >= 24.70 && t < 27.68) {
+          const pIn = E.easeOutBack(E.prog(t, 24.70, 25.10));
+          const pOut = 1 - E.prog(t, 27.40, 27.68);
+          okProofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          okProofCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
