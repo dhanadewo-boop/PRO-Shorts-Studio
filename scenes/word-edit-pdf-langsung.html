@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 60 — Edit File PDF Langsung di Microsoft Word (v0.6.13)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 98 !important;
+    }
+
+    /* Full-Screen A4 Workspace (v0.6.13 — zero wasted empty space, right edge <= x 924) */
+    .wd-workspace {
+      background: #CBD5E1 !important;
+      padding: 12px 0 0 0 !important;
+      display: flex !important; flex-direction: column !important;
+      align-items: center !important; justify-content: flex-start !important;
+    }
+    .wd-page {
+      width: 924px !important;
+      min-width: 924px !important;
+      max-width: 924px !important;
+      min-height: 1560px !important;
+      padding: 24px 34px 40px 34px !important;
+      left: -20px;
+      background: #FFFFFF !important;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2) !important;
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .xl-tab-item.lit {
+      background: #DBEAFE !important; color: #185ABD !important;
+      border-radius: 6px; outline: 2.5px solid #185ABD;
+    }
+    /* Authentic Blue File Tab */
+    .xl-tab-item[data-tab="File"] {
+      background: #185ABD; color: #FFFFFF; font-weight: 800;
+      border-radius: 5px 5px 0 0; padding: 5px 16px;
+    }
+    .xl-tab-item[data-tab="File"].lit {
+      background: #1D4ED8 !important; color: #FFFFFF !important;
+      outline: 3px solid #FACC15 !important;
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.35);
+    }
+
+    /* ============================================================
+       HOOK STATE (0.00 - 4.55s): PDF Typo + Website Convert Fail
+       ============================================================ */
+    #hook-pdf-layer {
+      position: relative;
+    }
+    .pdf-bar {
+      background: #B91C1C; color: #FFFFFF; border-radius: 10px;
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; font-weight: 800; font-size: 16px;
+      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.25);
+    }
+    .web-convert-btn {
+      background: #FEF08A; color: #0F172A; padding: 6px 14px;
+      border-radius: 8px; font-size: 14.5px; font-weight: 900;
+      border: 2px solid #CA8A04;
+    }
+    .web-convert-btn.clicked {
+      background: #DC2626; color: #FFFFFF; border-color: #FFFFFF;
+    }
+    #hook-web-err {
+      position: absolute; left: 26px; right: 26px; top: 185px;
+      background: #FEF2F2; border: 3.5px solid #DC2626; border-radius: 14px;
+      padding: 16px 20px; box-shadow: 0 18px 40px rgba(220, 38, 38, 0.35);
+      z-index: 38; opacity: 0;
+    }
+    .we-head {
+      font-size: 21px; font-weight: 900; color: #B91C1C; margin-bottom: 6px;
+    }
+    .we-sub {
+      font-size: 15.5px; font-weight: 700; color: #7F1D1D; line-height: 1.4;
+    }
+    #hook-x-stamp {
+      position: absolute; left: 50%; top: 530px;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      background: rgba(220, 38, 38, 0.96); color: #FFFFFF;
+      font-size: 31px; font-weight: 900; padding: 14px 28px;
+      border-radius: 16px; border: 4px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.54);
+      z-index: 48; opacity: 0; white-space: nowrap;
+    }
+
+    /* ============================================================
+       DOCUMENT CONTENT (Shared crisp layout for PDF & Editable Word)
+       ============================================================ */
+    .doc-kop {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 4px double #0F294A; padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .doc-co { font-size: 24px; font-weight: 900; color: #0F294A; letter-spacing: 0.3px; }
+    .doc-sub { font-size: 14px; font-weight: 700; color: #185ABD; margin-top: 2px; }
+    .doc-addr { font-size: 13px; color: #475569; text-align: right; line-height: 1.35; }
+    .doc-meta { font-size: 16px; line-height: 1.55; margin-bottom: 14px; color: #0F172A; }
+    .doc-title {
+      text-align: center; font-size: 19px; font-weight: 900; text-decoration: underline;
+      color: #0F294A; margin: 12px 0 14px; letter-spacing: 0.3px;
+    }
+    .doc-p { font-size: 16px; line-height: 1.48; color: #1E293B; margin-bottom: 16px; }
+    .typo-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 6px;
+      background: #FEE2E2; border: 2px solid #DC2626; color: #B91C1C;
+      font-weight: 900;
+    }
+    .typo-pill.fixed {
+      background: #DCFCE7; border-color: #16A34A; color: #15803D;
+    }
+    table.inv-tbl {
+      width: 100%; border-collapse: collapse; margin: 14px 0 18px;
+      font-size: 15.5px; color: #0F172A;
+    }
+    table.inv-tbl th {
+      background: #0F294A; color: #FFFFFF; padding: 10px 12px;
+      text-align: left; border: 1.5px solid #0F294A; font-weight: 800;
+    }
+    table.inv-tbl td {
+      padding: 11px 12px; border: 1.5px solid #94A3B8; background: #FFFFFF;
+    }
+    table.inv-tbl tr.even td { background: #F8FAFC; }
+    table.inv-tbl tr.total td {
+      background: #EFF6FF; font-weight: 900; font-size: 16.5px; border-color: #64748B;
+    }
+    .r-align { text-align: right; }
+    .doc-note {
+      margin-top: 14px; background: #F8FAFC; border: 1.5px solid #CBD5E1;
+      border-radius: 10px; padding: 12px 16px; font-size: 14.5px; color: #334155;
+      line-height: 1.45;
+    }
+    .doc-sign-row {
+      margin-top: 26px; display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .doc-stamp {
+      border: 2.5px solid #185ABD; color: #185ABD; font-weight: 900;
+      font-size: 14px; padding: 6px 14px; border-radius: 8px;
+      transform: rotate(-4deg); background: #EFF6FF;
+    }
+    .doc-sign {
+      text-align: center; font-size: 15.5px; color: #0F172A; line-height: 1.4;
+      width: 240px;
+    }
+
+    /* ============================================================
+       AUTHENTIC MICROSOFT WORD BACKSTAGE "FILE" SIDE MENU (CRYSTAL CLEAR!)
+       ============================================================ */
+    #wd-backstage {
+      position: absolute; left: 0; top: 44px; right: 0; bottom: 32px;
+      background: #F3F4F6; z-index: 60; display: none;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .bs-sidebar {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 274px;
+      background: #185ABD; color: #FFFFFF; padding: 16px 0;
+      box-shadow: 6px 0 20px rgba(15, 23, 42, 0.22);
+    }
+    .bs-back {
+      display: flex; align-items: center; gap: 12px; padding: 12px 24px 18px;
+      font-size: 20px; font-weight: 800; color: #DBEAFE;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16); margin-bottom: 10px;
+    }
+    .bs-item {
+      height: 58px; padding: 0 24px; display: flex; align-items: center; gap: 14px;
+      font-size: 20px; font-weight: 700; color: #EFF6FF;
+      border-left: 5px solid transparent;
+    }
+    .bs-item.active {
+      background: #0F3F8F; color: #FFFFFF; font-weight: 900;
+      border-left-color: #FACC15;
+    }
+    .bs-item.lit {
+      background: #1D4ED8; outline: 3px solid #FACC15;
+    }
+    .bs-div {
+      height: 1px; background: rgba(255, 255, 255, 0.18); margin: 10px 20px;
+    }
+    .bs-main {
+      position: absolute; left: 274px; top: 0; right: 0; bottom: 0;
+      padding: 36px 40px; background: #F8FAFC;
+    }
+    .bs-title {
+      font-size: 32px; font-weight: 800; color: #0F172A; margin-bottom: 20px;
+    }
+    .bs-sec-lbl {
+      font-size: 16px; font-weight: 800; color: #475569; margin: 16px 0 12px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .bs-file-card {
+      width: 560px; background: #FFFFFF; border: 2px solid #CBD5E1;
+      border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .bs-file-card.lit {
+      background: #EFF6FF; border-color: #185ABD;
+      outline: 3.5px solid #185ABD;
+      box-shadow: 0 0 0 6px rgba(24, 90, 189, 0.2);
+    }
+    .bs-file-ico {
+      width: 52px; height: 58px; border-radius: 8px; background: #DC2626;
+      color: #FFFFFF; font-weight: 900; font-size: 17px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .bs-file-ico.docx { background: #185ABD; }
+    .bs-file-name { font-size: 19px; font-weight: 800; color: #0F172A; }
+    .bs-file-meta { font-size: 14.5px; font-weight: 600; color: #64748B; margin-top: 3px; }
+    .bs-save-loc {
+      width: 560px; background: #FFFFFF; border: 2px solid #185ABD;
+      border-radius: 12px; padding: 18px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 20px; font-weight: 800; color: #185ABD;
+      box-shadow: 0 8px 20px rgba(24, 90, 189, 0.14);
+    }
+
+    /* ============================================================
+       DIALOG 1: KONFIRMASI KONVERSI PDF -> OK
+       ============================================================ */
+    #dlg-confirm-pdf {
+      position: absolute; left: 112px; top: 470px; width: 676px;
+      background: #FFFFFF; border: 2.5px solid #185ABD; border-radius: 12px;
+      box-shadow: 0 28px 66px rgba(15, 23, 42, 0.48);
+      z-index: 75; opacity: 0; overflow: hidden;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .dlg-tb {
+      background: #F1F5F9; padding: 13px 20px; border-bottom: 1.5px solid #CBD5E1;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 19px; font-weight: 800; color: #0F172A;
+    }
+    .dlg-msg-body {
+      padding: 24px 26px 22px; display: flex; gap: 18px; align-items: flex-start;
+    }
+    .dlg-info-ico {
+      width: 48px; height: 48px; border-radius: 50%; background: #185ABD;
+      color: #FFFFFF; font-size: 26px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dlg-msg-text {
+      font-size: 18px; font-weight: 600; color: #1E293B; line-height: 1.48;
+    }
+    .dlg-footer {
+      padding: 14px 24px 20px; background: #F8FAFC; border-top: 1px solid #E2E8F0;
+      display: flex; justify-content: flex-end; gap: 12px;
+    }
+    .dlg-btn {
+      padding: 10px 30px; border-radius: 7px; border: 1.5px solid #94A3B8;
+      background: #FFFFFF; color: #0F172A; font-size: 17px; font-weight: 700;
+    }
+    .dlg-btn.primary {
+      background: #185ABD; border-color: #1E3A8A; color: #FFFFFF; font-weight: 800;
+      min-width: 112px; text-align: center;
+    }
+    .dlg-btn.primary.lit {
+      background: #1D4ED8; outline: 3px solid #FACC15;
+      box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.35);
+    }
+
+    /* ============================================================
+       DIALOG 2: SAVE AS -> SAVE AS TYPE DROPDOWN + SCROLL DOWN PDF!
+       ============================================================ */
+    #dlg-save-as {
+      position: absolute; left: 95px; top: 340px; width: 716px;
+      background: #FFFFFF; border: 2.5px solid #185ABD; border-radius: 12px;
+      box-shadow: 0 30px 70px rgba(15, 23, 42, 0.50);
+      z-index: 76; opacity: 0; overflow: visible;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .sa-path-bar {
+      margin: 14px 22px 10px; padding: 9px 14px; background: #F8FAFC;
+      border: 1.5px solid #CBD5E1; border-radius: 7px;
+      font-size: 15.5px; font-weight: 700; color: #334155;
+    }
+    .sa-files-preview {
+      margin: 0 22px 16px; border: 1.5px solid #E2E8F0; border-radius: 8px;
+      padding: 10px 14px; background: #FFFFFF; font-size: 14.5px; color: #64748B;
+      line-height: 1.7;
+    }
+    .sa-form {
+      padding: 0 22px 18px; display: flex; flex-direction: column; gap: 13px;
+      position: relative;
+    }
+    .sa-row {
+      display: grid; grid-template-columns: 148px 1fr; align-items: center; gap: 12px;
+    }
+    .sa-lbl {
+      font-size: 17px; font-weight: 700; color: #0F172A; text-align: right;
+    }
+    .sa-input {
+      height: 44px; padding: 0 14px; border: 2px solid #94A3B8; border-radius: 6px;
+      background: #FFFFFF; display: flex; align-items: center; justify-content: space-between;
+      font-size: 17px; font-weight: 700; color: #0F172A;
+    }
+    .sa-input.lit {
+      border-color: #185ABD; background: #EFF6FF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.25);
+    }
+    .sa-input.pdf-chosen {
+      border-color: #16A34A; background: #F0FDF4; color: #15803D;
+    }
+
+    /* Scrollable Save As Type Dropdown List with Real Scrollbar Track + Thumb! */
+    #sa-type-dropdown {
+      position: absolute; left: 182px; top: 104px; width: 526px; height: 264px;
+      background: #FFFFFF; border: 2px solid #185ABD; border-radius: 8px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.42);
+      z-index: 84; opacity: 0; overflow: hidden;
+    }
+    #sa-type-list {
+      position: absolute; left: 0; top: 0; right: 20px;
+      padding: 4px 0;
+    }
+    .sa-opt {
+      height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 10px;
+      font-size: 16.5px; font-weight: 600; color: #1E293B;
+      white-space: nowrap;
+    }
+    .sa-opt.pdf-row {
+      font-weight: 800; color: #991B1B;
+    }
+    .sa-opt.pdf-row.lit {
+      background: #185ABD; color: #FFFFFF; font-weight: 900;
+    }
+    .sa-scrollbar {
+      position: absolute; top: 4px; right: 3px; bottom: 4px; width: 13px;
+      background: #F1F5F9; border-radius: 99px; border: 1px solid #E2E8F0;
+    }
+    #sa-scroll-thumb {
+      position: absolute; left: 1px; right: 1px; top: 4px; height: 92px;
+      background: #64748B; border-radius: 99px;
+    }
+
+    /* Live Proof Success Card (in lower A4 space above y=1415 banner!) */
+    #ok-proof-card {
+      position: absolute; left: 34px; right: 34px; top: 1030px;
+      padding: 15px 20px; border-radius: 14px;
+      background: #F0FDF4; border: 3px solid #16A34A;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      z-index: 32; opacity: 0;
+    }
+    .ok-left { display: flex; align-items: center; gap: 12px; }
+    .ok-ico {
+      width: 42px; height: 42px; border-radius: 10px; background: #16A34A; color: #FFFFFF;
+      font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ok-title { font-size: 20px; font-weight: 900; color: #14532D; }
+    .ok-sub { font-size: 14.5px; font-weight: 700; color: #166534; margin-top: 2px; }
+    .ok-badge {
+      background: #16A34A; color: #FFFFFF; font-size: 14.5px; font-weight: 900;
+      padding: 8px 15px; border-radius: 9px; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV60EditPdf() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.41; // VO 31.11s + 0.30s padEnd
+
+      const SHARED_DOC_HTML = `
+        <div class="doc-kop">
+          <div>
+            <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+            <div class="doc-sub">DIVISI ADMINISTRASI &amp; KEUANGAN OPERASIONAL</div>
+          </div>
+          <div class="doc-addr">
+            Jl. Grand Line Raya No. 59, East Blue<br>
+            Email: finance@onepiece-dummy.id
+          </div>
+        </div>
+
+        <div class="doc-meta">
+          <div><b>Nomor Surat:</b> 060/INV-OPS/XII/2026</div>
+          <div><b>Tanggal Terbit:</b> <span class="typo-pill" id="doc-date-pill">32 Desember 2026</span></div>
+          <div><b>Kepada Yth:</b> Bagian Keuangan CV. Grand Line Jaya</div>
+        </div>
+
+        <div class="doc-title">SURAT PEMBERITAHUAN TAGIHAN OPERASIONAL</div>
+
+        <p class="doc-p">Dengan hormat, bersama surat ini kami sampaikan rincian tagihan pengiriman barang periode Desember 2026 untuk wilayah operasional East Blue dan Grand Line dengan rincian sebagai berikut:</p>
+
+        <table class="inv-tbl">
+          <thead>
+            <tr>
+              <th style="width:52px;">No</th>
+              <th>Deskripsi Barang / Jasa</th>
+              <th style="width:125px;">Qty</th>
+              <th class="r-align" style="width:185px;">Subtotal (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Gomu Agro Plus 1L (SO: 060/XII/26/EBL)</td>
+              <td>40 Botol</td>
+              <td class="r-align">3.200.000</td>
+            </tr>
+            <tr class="even">
+              <td>2</td>
+              <td>Haki Booster Granular 25kg (SO: 061/XII/26/GRL)</td>
+              <td>15 Karung</td>
+              <td class="r-align">2.700.000</td>
+            </tr>
+            <tr class="total">
+              <td colspan="3" class="r-align">TOTAL TAGIHAN:</td>
+              <td class="r-align"><span class="typo-pill" id="doc-total-pill">Rp 9.500.000</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="doc-p">Mohon pembayaran dapat diproses sebelum tanggal jatuh tempo pada <b>28 Desember 2026</b> ke rekening resmi perusahaan.</p>
+
+        <div class="doc-note">
+          <b>Catatan Pengiriman:</b> Seluruh pengiriman telah dilengkapi surat jalan resmi &amp; tanda terima gudang East Blue serta Grand Line. Hubungi admin operasional apabila terdapat penyesuaian data penagihan.
+        </div>
+
+        <div class="doc-sign-row">
+          <div class="doc-stamp" id="doc-status-stamp">FILE PDF ASLI — BELUM DIREVISI</div>
+          <div class="doc-sign">
+            East Blue, <span id="doc-sign-date">20 Desember 2026</span><br>
+            <b>Bagian Keuangan,</b><br><br><br>
+            <b><u>Nami, S.E.</u></b><br>
+            <span style="color:#475569;font-size:14px;">Finance Manager</span>
+          </div>
+        </div>
+      `;
+
+      const PAGE_HTML = `
+        <div id="hook-pdf-layer">
+          <div class="pdf-bar">
+            <span>📕 Surat_Tagihan_OnePiece.pdf (Read-Only PDF)</span>
+            <span class="web-convert-btn" id="hook-web-btn">🌐 Convert PDF Online</span>
+          </div>
+          ${SHARED_DOC_HTML.replace(/id="/g, 'id="hk-')}
+
+          <div id="hook-web-err" data-qa-ignore="1">
+            <div class="we-head">❌ UPLOAD WEBSITE CONVERT GAGAL!</div>
+            <div class="we-sub">Tabel berantakan, font hilang &amp; dokumen rahasia kantor rawan bocor!</div>
+          </div>
+        </div>
+
+        <div id="word-doc-layer" style="display:none;">
+          ${SHARED_DOC_HTML}
+        </div>
+
+        <div id="ok-proof-card" data-qa-ignore="1">
+          <div class="ok-left">
+            <div class="ok-ico">✓</div>
+            <div>
+              <div class="ok-title">PDF Diedit Langsung &amp; Disimpan Jadi PDF Baru!</div>
+              <div class="ok-sub">File → Open (.pdf) → OK → Edit → Save As PDF (*.pdf)</div>
+            </div>
+          </div>
+          <div class="ok-badge">TANPA WEBSITE</div>
+        </div>
+
+        <div id="hook-x-stamp" data-qa-ignore="1">✕ STOP PAKAI WEBSITE CONVERT!</div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Document1 - Word',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const cursorLayer = document.getElementById('office-cursor-layer');
+      const elFilename = document.querySelector('.xl-filename');
+      const elTabFile = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="File"]');
+
+      // Mount Authentic Full-Screen Word Backstage "FILE" Sidebar inside #office-camera!
+      const backstage = document.createElement('div');
+      backstage.id = 'wd-backstage';
+      backstage.setAttribute('data-qa-ignore', '1');
+      backstage.innerHTML = `
+        <div class="bs-sidebar">
+          <div class="bs-back"><span>←</span><span>File Menu</span></div>
+          <div class="bs-item"><span>🏠</span><span>Home</span></div>
+          <div class="bs-item"><span>📄</span><span>New</span></div>
+          <div class="bs-item active" id="bs-btn-open"><span>📂</span><span>Open</span></div>
+          <div class="bs-div"></div>
+          <div class="bs-item"><span>ℹ</span><span>Info</span></div>
+          <div class="bs-item"><span>💾</span><span>Save</span></div>
+          <div class="bs-item" id="bs-btn-saveas"><span>📑</span><span>Save As</span></div>
+          <div class="bs-item"><span>🖨</span><span>Print</span></div>
+          <div class="bs-item"><span>🔗</span><span>Share</span></div>
+          <div class="bs-item"><span>📤</span><span>Export</span></div>
+        </div>
+        <div class="bs-main">
+          <div id="bs-panel-open">
+            <div class="bs-title">Open</div>
+            <div class="bs-sec-lbl">Recent &amp; Folder PC Kantor</div>
+            <div class="bs-file-card" id="bs-pick-pdf">
+              <div class="bs-file-ico">PDF</div>
+              <div>
+                <div class="bs-file-name">Surat_Tagihan_OnePiece.pdf</div>
+                <div class="bs-file-meta">Documents › PT. ONE PIECE INDONESIA · PDF Document · 87 KB</div>
+              </div>
+            </div>
+            <div class="bs-file-card" style="opacity:0.65;">
+              <div class="bs-file-ico docx">W</div>
+              <div>
+                <div class="bs-file-name">Template_Surat_Resmi_OnePiece.docx</div>
+                <div class="bs-file-meta">Documents › PT. ONE PIECE INDONESIA · Word Document</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="bs-panel-saveas" style="display:none;">
+            <div class="bs-title">Save As</div>
+            <div class="bs-sec-lbl">Simpan Dokumen Revisi di PC Kantor</div>
+            <div class="bs-save-loc">
+              <span>📁 Browse › Documents › PT. ONE PIECE INDONESIA</span>
+              <span>▸</span>
+            </div>
+          </div>
+        </div>
+      `;
+      elCam.insertBefore(backstage, cursorLayer);
+
+      // Mount Dialog 1: Konfirmasi Konversi PDF Word -> OK
+      const dlgConfirm = document.createElement('div');
+      dlgConfirm.id = 'dlg-confirm-pdf';
+      dlgConfirm.setAttribute('data-qa-ignore', '1');
+      dlgConfirm.innerHTML = `
+        <div class="dlg-tb">
+          <span>Microsoft Word</span>
+          <span style="color:#64748B;font-weight:400;">✕</span>
+        </div>
+        <div class="dlg-msg-body">
+          <div class="dlg-info-ico">i</div>
+          <div class="dlg-msg-text">
+            Word will now convert your PDF to an editable Word document. This may take a while. The resulting Word document will be optimized to allow you to edit the text.
+          </div>
+        </div>
+        <div class="dlg-footer">
+          <div class="dlg-btn primary" id="dlg-confirm-ok">OK</div>
+          <div class="dlg-btn">Cancel</div>
+        </div>
+      `;
+      elCam.insertBefore(dlgConfirm, cursorLayer);
+
+      // Mount Dialog 2: Save As -> Save as type Dropdown + Scroll Down ke PDF (*.pdf)!
+      const dlgSaveAs = document.createElement('div');
+      dlgSaveAs.id = 'dlg-save-as';
+      dlgSaveAs.setAttribute('data-qa-ignore', '1');
+      dlgSaveAs.innerHTML = `
+        <div class="dlg-tb">
+          <span>Save As</span>
+          <span style="color:#64748B;font-weight:400;">✕</span>
+        </div>
+        <div class="sa-path-bar">📁 This PC &nbsp;›&nbsp; Documents &nbsp;›&nbsp; PT. ONE PIECE INDONESIA</div>
+        <div class="sa-files-preview">
+          <div>📕 Surat_Tagihan_OnePiece.pdf &nbsp;·&nbsp; 18/12/2026 &nbsp;·&nbsp; PDF File</div>
+          <div>📘 Laporan_Distribusi_OnePiece.docx &nbsp;·&nbsp; 18/12/2026 &nbsp;·&nbsp; Word Document</div>
+        </div>
+        <div class="sa-form">
+          <div class="sa-row">
+            <div class="sa-lbl">File name:</div>
+            <div class="sa-input"><span>Surat_Tagihan_Revisi_OnePiece</span></div>
+          </div>
+          <div class="sa-row">
+            <div class="sa-lbl">Save as type:</div>
+            <div class="sa-input" id="sa-type-box">
+              <span id="sa-type-val">Word Document (*.docx)</span>
+              <span>▾</span>
+            </div>
+          </div>
+          <div id="sa-type-dropdown">
+            <div id="sa-type-list">
+              <div class="sa-opt">📘 Word Document (*.docx)</div>
+              <div class="sa-opt">📘 Word Macro-Enabled Document (*.docm)</div>
+              <div class="sa-opt">📘 Word 97-2003 Document (*.doc)</div>
+              <div class="sa-opt">📄 Word Template (*.dotx)</div>
+              <div class="sa-opt">📄 Word XML Document (*.xml)</div>
+              <div class="sa-opt">🌐 Single File Web Page (*.mht)</div>
+              <div class="sa-opt">📝 Rich Text Format (*.rtf)</div>
+              <div class="sa-opt">📝 Plain Text (*.txt)</div>
+              <div class="sa-opt pdf-row" id="sa-opt-pdf">📕 PDF (*.pdf)</div>
+              <div class="sa-opt">📄 XPS Document (*.xps)</div>
+            </div>
+            <div class="sa-scrollbar"><div id="sa-scroll-thumb"></div></div>
+          </div>
+        </div>
+        <div class="dlg-footer">
+          <div class="dlg-btn primary" id="sa-btn-save">Save</div>
+          <div class="dlg-btn">Cancel</div>
+        </div>
+      `;
+      elCam.insertBefore(dlgSaveAs, cursorLayer);
+
+      // DOM Refs
+      const hookPdfLayer = document.getElementById('hook-pdf-layer');
+      const hookWebBtn = document.getElementById('hook-web-btn');
+      const hookWebErr = document.getElementById('hook-web-err');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+      const wordDocLayer = document.getElementById('word-doc-layer');
+      const okProofCard = document.getElementById('ok-proof-card');
+
+      const docDatePill = document.getElementById('doc-date-pill');
+      const docTotalPill = document.getElementById('doc-total-pill');
+      const docStamp = document.getElementById('doc-status-stamp');
+
+      const bsBtnOpen = document.getElementById('bs-btn-open');
+      const bsBtnSaveAs = document.getElementById('bs-btn-saveas');
+      const bsPanelOpen = document.getElementById('bs-panel-open');
+      const bsPanelSaveAs = document.getElementById('bs-panel-saveas');
+      const bsPickPdf = document.getElementById('bs-pick-pdf');
+
+      const dlgConfirmOk = document.getElementById('dlg-confirm-ok');
+      const saTypeBox = document.getElementById('sa-type-box');
+      const saTypeVal = document.getElementById('sa-type-val');
+      const saTypeDropdown = document.getElementById('sa-type-dropdown');
+      const saTypeList = document.getElementById('sa-type-list');
+      const saScrollThumb = document.getElementById('sa-scroll-thumb');
+      const saOptPdf = document.getElementById('sa-opt-pdf');
+      const saBtnSave = document.getElementById('sa-btn-save');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      // Measure all UI points cleanly while visible
+      const ptWebBtn = centerOf(hookWebBtn);
+      const ptTabFile = centerOf(elTabFile);
+
+      backstage.style.display = 'block';
+      const ptBsOpen = centerOf(bsBtnOpen);
+      const ptBsSaveAs = centerOf(bsBtnSaveAs);
+      const ptBsPickPdf = centerOf(bsPickPdf);
+      backstage.style.display = 'none';
+
+      dlgConfirm.style.opacity = '1';
+      const ptConfirmOk = centerOf(dlgConfirmOk);
+      dlgConfirm.style.opacity = '0';
+
+      hookPdfLayer.style.display = 'none';
+      wordDocLayer.style.display = 'block';
+      const ptDocDate = centerOf(docDatePill);
+      const ptDocTotal = centerOf(docTotalPill);
+      wordDocLayer.style.display = 'none';
+      hookPdfLayer.style.display = 'block';
+
+      dlgSaveAs.style.opacity = '1';
+      saTypeDropdown.style.opacity = '1';
+      const ptSaTypeBox = centerOf(saTypeBox);
+      const ptSaBtnSave = centerOf(saBtnSave);
+      // After scrolling saTypeList by -180px, saOptPdf (index 8 * 44px = 352px -> 352 - 180 = 172px from dropdown top!)
+      const ddRect = saTypeDropdown.getBoundingClientRect();
+      const ptSaOptPdfAfterScroll = { cx: Math.round(ddRect.left + 210), cy: Math.round(ddRect.top + 198) };
+      saTypeDropdown.style.opacity = '0';
+      dlgSaveAs.style.opacity = '0';
+
+      for (const [label, pt] of [
+        ['ptWebBtn', ptWebBtn], ['ptTabFile', ptTabFile], ['ptBsOpen', ptBsOpen],
+        ['ptBsSaveAs', ptBsSaveAs], ['ptBsPickPdf', ptBsPickPdf], ['ptConfirmOk', ptConfirmOk],
+        ['ptDocDate', ptDocDate], ['ptDocTotal', ptDocTotal], ['ptSaTypeBox', ptSaTypeBox],
+        ['ptSaBtnSave', ptSaBtnSave],
+      ]) {
+        if (!pt || pt.cx <= 0 || pt.cy <= 0) throw new Error(`Invalid measurement ${label}: ${JSON.stringify(pt)}`);
+      }
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE 100% SYNCED TO words.json (VO = 31.11s, total = 31.41s, v0.6.13)
+      // =========================================================================
+
+      // 0.00 - 4.45s: HOOK — "File PDF salah ketik dan harus cepat direvisi? Stop pakai website convert!"
+      dir.addCameraFocus(0.0, 480, 720, 1.03, 490, 720);
+      dir.addCursorMove(0.02, 0.25, ptWebBtn.cx - 140, ptWebBtn.cy + 140, ptWebBtn.cx, ptWebBtn.cy);
+      dir.addClick(0.30, ptWebBtn.cx, ptWebBtn.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.40 });
+      dir.addSfx(1.38, 'office-kit/error-slam_1', 0.25);
+      dir.addSfx(2.85, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraReset(4.35);
+
+      // 4.56 - 9.10s: STEP 1a — "Buka Word, klik File, pilih Open, lalu pilih file PDF tadi."
+      // Golden Zone Klik #1 right on "klik File," (5.76 - 6.24s)
+      dir.addClickZoomHold(5.88, ptTabFile.cx, ptTabFile.cy, {
+        scale: 1.75, hold: 0.45, targetX: 250, targetY: 340,
+        fromX: ptWebBtn.cx, fromY: ptWebBtn.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.52,
+      });
+
+      // Inside Backstage File Sidebar -> Open (clean full view of blue File sidebar + Open list!)
+      dir.addCameraFocus(6.88, 430, 460, 1.15, 490, 560);
+      dir.addCursorMove(6.50, 6.90, ptTabFile.cx, ptTabFile.cy, ptBsOpen.cx, ptBsOpen.cy);
+      dir.addClick(6.92, ptBsOpen.cx, ptBsOpen.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.23, dur: 0.52 });
+      dir.addSfx(7.02, 'office-kit/menu-open_1', 0.21);
+
+      // Pick PDF file in right panel -> click at 8.38s
+      dir.addCameraFocus(8.34, 460, 460, 1.15, 490, 560);
+      dir.addCursorMove(7.94, 8.36, ptBsOpen.cx, ptBsOpen.cy, ptBsPickPdf.cx, ptBsPickPdf.cy);
+      dir.addClick(8.38, ptBsPickPdf.cx, ptBsPickPdf.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.23, dur: 0.50 });
+
+      // 9.46 - 11.65s: STEP 1b — "Kalau muncul pesan konfirmasi, klik OK."
+      dir.addSfx(9.45, 'office-kit/menu-open_2', 0.21);
+      dir.addCameraFocus(11.10, 450, 585, 1.32, 490, 700);
+      dir.addCameraFocus(11.65, 450, 585, 1.32, 490, 700);
+      dir.addCursorMove(10.75, 11.20, ptBsPickPdf.cx, ptBsPickPdf.cy, ptConfirmOk.cx, ptConfirmOk.cy);
+      dir.addClick(11.24, ptConfirmOk.cx, ptConfirmOk.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, ringDur: 0.60, dur: 0.60 });
+
+      // 11.75 - 20.55s: HASIL + LIVE PROOF — "Otomatis seluruh isi PDF langsung kebuka... Coba ubah tanggal atau angkanya..."
+      dir.addCameraReset(12.20);
+      dir.addCameraReset(16.20);
+      dir.addSfx(12.05, 'office-kit/card-pop_1', 0.22);
+
+      // Live Edit Date: 32 -> 20 Desember 2026 (16.80 - 17.85s)
+      dir.addCursorMove(16.40, 16.85, ptConfirmOk.cx, ptConfirmOk.cy, ptDocDate.cx, ptDocDate.cy);
+      dir.addClick(16.92, ptDocDate.cx, ptDocDate.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.20, dur: 0.32 });
+      dir.addSfx(17.18, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(17.38, 'office-kit/key-tap_2', 0.19);
+
+      // Live Edit Nominal: Rp 9.500.000 -> Rp 5.900.000 (17.90 - 18.85s)
+      dir.addCursorMove(17.65, 17.95, ptDocDate.cx, ptDocDate.cy, ptDocTotal.cx, ptDocTotal.cy);
+      dir.addClick(18.02, ptDocTotal.cx, ptDocTotal.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.32 });
+      dir.addSfx(18.25, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(18.48, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(18.72, 'office-kit/card-pop_2', 0.21);
+
+      dir.addCameraReset(20.60);
+
+      // 20.92 - 26.80s: STEP 2 — "Setelah beres, klik File, pilih Save As, ubah Save as type jadi PDF, lalu Save."
+      dir.addClickZoomHold(21.96, ptTabFile.cx, ptTabFile.cy, {
+        scale: 1.75, hold: 0.40, targetX: 250, targetY: 340,
+        fromX: ptDocTotal.cx, fromY: ptDocTotal.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.50,
+      });
+
+      // Backstage Save As (clear full blue File Sidebar!)
+      dir.addCameraFocus(22.94, 430, 480, 1.15, 490, 580);
+      dir.addCursorMove(22.58, 22.96, ptTabFile.cx, ptTabFile.cy, ptBsSaveAs.cx, ptBsSaveAs.cy);
+      dir.addClick(22.98, ptBsSaveAs.cx, ptBsSaveAs.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.23, dur: 0.50 });
+
+      // Save As Dialog -> Click Save as type dropdown (24.05s) + SCROLL DOWN to PDF (*.pdf)!
+      dir.addSfx(23.52, 'office-kit/menu-open_1', 0.21);
+      dir.addCameraFocus(24.00, 453, 625, 1.32, 490, 690);
+      dir.addCameraFocus(25.40, 453, 625, 1.32, 490, 690);
+      dir.addCursorMove(23.62, 24.02, ptBsSaveAs.cx, ptBsSaveAs.cy, ptSaTypeBox.cx, ptSaTypeBox.cy);
+      dir.addClick(24.05, ptSaTypeBox.cx, ptSaTypeBox.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.23, dur: 0.52 });
+
+      // Move onto scrolled PDF (*.pdf) option & click at 25.25s!
+      dir.addCursorMove(24.45, 25.15, ptSaTypeBox.cx, ptSaTypeBox.cy, ptSaOptPdfAfterScroll.cx, ptSaOptPdfAfterScroll.cy);
+      dir.addClick(25.25, ptSaOptPdfAfterScroll.cx, ptSaOptPdfAfterScroll.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.48 });
+
+      // Click Save button at 26.12s -> Success Chime!
+      dir.addCameraFocus(25.70, 453, 590, 1.32, 490, 680);
+      dir.addCameraFocus(26.25, 453, 590, 1.32, 490, 680);
+      dir.addCursorMove(25.60, 26.05, ptSaOptPdfAfterScroll.cx, ptSaOptPdfAfterScroll.cy, ptSaBtnSave.cx, ptSaBtnSave.cy);
+      dir.addClick(26.12, ptSaBtnSave.cx, ptSaBtnSave.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.24, dur: 0.48 });
+      dir.addCameraReset(26.60);
+      dir.addSfx(26.42, 'office-kit/success-chime', 0.26);
+
+      // 27.82 - 31.41s: B-ROLL CTA AKHIR (3.59s) + bonus-card-overlay.png
+      dir.addSfx(27.78, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Safe-Zone Instruction Banners (top: 1415px)
+      dir.addBanner(0.05, 2.75, 'PDF salah ketik? <span class="hl">Website convert berantakan!</span> ⚠');
+      dir.addBanner(2.76, 4.50, '<span class="hl">STOP</span> upload dokumen kantor ke website! ✕');
+      dir.addBanner(4.55, 9.25, '1. Buka Word → <span class="hl">File → Open → Pilih File .PDF</span>');
+      dir.addBanner(9.30, 11.75, '2. Muncul pesan konfirmasi → Klik <span class="hl">OK</span>');
+      dir.addBanner(11.80, 20.65, '3. Edit langsung <span class="hl">Tanggal &amp; Angkanya</span> (Format Aman!)');
+      dir.addBanner(20.70, 26.35, '4. <span class="hl">File → Save As → Save as type: PDF (*.pdf) → Save</span>');
+      dir.addBanner(26.40, 27.78, '✅ File <span class="hl">PDF Baru Tersimpan</span> &amp; Siap Kirim!');
+      dir.addBanner(27.82, 31.35, 'Mau <span class="hl">2 BONUS</span> (.pdf latihan + .docx)? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 26.60)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Hook Micro-Shake
+        if (t >= 1.38 && t <= 1.76) {
+          const d = 1 - E.prog(t, 1.38, 1.76);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 80) * 11 * d).toFixed(1)}px, ${(Math.cos(t * 64) * 7 * d).toFixed(1)}px)`;
+        } else if (t >= 2.85 && t <= 3.23) {
+          const d = 1 - E.prog(t, 2.85, 3.23);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 86) * 13 * d).toFixed(1)}px, ${(Math.cos(t * 68) * 8 * d).toFixed(1)}px)`;
+        }
+
+        // Hook Layer vs Editable Word Layer
+        const inHook = t < 4.55;
+        hookPdfLayer.style.display = inHook ? 'block' : 'none';
+        wordDocLayer.style.display = inHook ? 'none' : 'block';
+
+        if (inHook) {
+          hookWebBtn.classList.toggle('clicked', t >= 0.30);
+          if (t >= 1.30) {
+            const pIn = E.easeOutBack(E.prog(t, 1.30, 1.58));
+            hookWebErr.style.opacity = Math.min(1, pIn).toFixed(3);
+          } else {
+            hookWebErr.style.opacity = '0';
+          }
+        }
+
+        // Hook X Stamp (2.85 - 4.55s)
+        if (t >= 2.85 && t < 4.55) {
+          const pIn = E.easeOutBack(E.prog(t, 2.85, 3.12));
+          const pOut = 1 - E.prog(t, 4.30, 4.55);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${E.lerp(1.4, 1.0, Math.min(1, pIn)).toFixed(3)}) rotate(-4deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // Filename in Title Bar
+        elFilename.innerHTML = t >= 11.75
+          ? 'Surat_Tagihan_OnePiece.pdf<span>• Editable in Word</span>'
+          : 'Document1<span>• Word</span>';
+
+        // File Tab Lit before Backstage opens
+        elTabFile.classList.toggle('lit', (t >= 5.35 && t < 6.05) || (t >= 21.45 && t < 22.15));
+
+        // Backstage File Sidebar Visibility (Open: 6.02 - 9.42s | Save As: 22.12 - 23.50s)
+        const inBsOpen = t >= 6.02 && t < 9.42;
+        const inBsSaveAs = t >= 22.12 && t < 23.50;
+        backstage.style.display = (inBsOpen || inBsSaveAs) ? 'block' : 'none';
+
+        bsBtnOpen.classList.toggle('active', inBsOpen);
+        bsBtnOpen.classList.toggle('lit', t >= 6.65 && t < 7.20);
+        bsBtnSaveAs.classList.toggle('active', inBsSaveAs);
+        bsBtnSaveAs.classList.toggle('lit', t >= 22.65 && t < 23.25);
+
+        bsPanelOpen.style.display = inBsOpen ? 'block' : 'none';
+        bsPanelSaveAs.style.display = inBsSaveAs ? 'block' : 'none';
+        bsPickPdf.classList.toggle('lit', t >= 7.80 && t < 9.42);
+
+        // Dialog 1: Konfirmasi Konversi PDF Word (9.45 - 11.65s)
+        const showConfirm = t >= 9.45 && t <= 11.65;
+        dlgConfirm.style.opacity = showConfirm ? '1' : '0';
+        dlgConfirmOk.classList.toggle('lit', t >= 10.65 && t <= 11.65);
+
+        // Live Proof Edits inside Editable Word Document
+        if (t >= 17.35) {
+          docDatePill.textContent = '20 Desember 2026';
+          docDatePill.classList.add('fixed');
+        } else {
+          docDatePill.textContent = '32 Desember 2026';
+          docDatePill.classList.remove('fixed');
+        }
+
+        if (t >= 18.45) {
+          docTotalPill.textContent = 'Rp 5.900.000';
+          docTotalPill.classList.add('fixed');
+          docStamp.textContent = '✓ REVISI SELESAI — SIAP SAVE AS PDF';
+          docStamp.style.borderColor = '#16A34A';
+          docStamp.style.color = '#15803D';
+          docStamp.style.background = '#DCFCE7';
+        } else {
+          docTotalPill.textContent = 'Rp 9.500.000';
+          docTotalPill.classList.remove('fixed');
+          docStamp.textContent = t >= 11.75 ? 'SUDAH TERBUKA DI WORD — SIAP EDIT' : 'FILE PDF ASLI — BELUM DIREVISI';
+          docStamp.style.borderColor = '#185ABD';
+          docStamp.style.color = '#185ABD';
+          docStamp.style.background = '#EFF6FF';
+        }
+
+        // Dialog 2: Save As + Save as type Scroll-Down to PDF (*.pdf)! (23.52 - 26.38s)
+        const showSaveAs = t >= 23.52 && t <= 26.38;
+        dlgSaveAs.style.opacity = showSaveAs ? '1' : '0';
+
+        const ddOpen = t >= 24.08 && t < 25.42;
+        saTypeDropdown.style.opacity = ddOpen ? '1' : '0';
+        saTypeBox.classList.toggle('lit', t >= 23.75 && t < 25.42);
+
+        // Scroll animation inside Save as type dropdown (24.30 -> 25.05s)
+        const pScroll = E.easeInOutCubic(E.prog(t, 24.30, 25.05));
+        const listTop = E.lerp(0, -180, pScroll);
+        const thumbTop = E.lerp(4, 160, pScroll);
+        saTypeList.style.top = `${listTop.toFixed(1)}px`;
+        saScrollThumb.style.top = `${thumbTop.toFixed(1)}px`;
+
+        saOptPdf.classList.toggle('lit', t >= 24.92 && t < 25.42);
+
+        if (t >= 25.25) {
+          saTypeVal.textContent = 'PDF (*.pdf)';
+          saTypeBox.classList.add('pdf-chosen');
+        } else {
+          saTypeVal.textContent = 'Word Document (*.docx)';
+          saTypeBox.classList.remove('pdf-chosen');
+        }
+
+        saBtnSave.classList.toggle('lit', t >= 25.75 && t <= 26.38);
+
+        // Success Card after Save (26.42 - 27.80s)
+        if (t >= 26.42 && t < 27.82) {
+          const pIn = E.easeOutBack(E.prog(t, 26.42, 26.75));
+          const pOut = 1 - E.prog(t, 27.55, 27.82);
+          okProofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          okProofCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

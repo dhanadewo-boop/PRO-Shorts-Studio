@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 59 — 4 Foto Lampiran Word Anti-Loncat &amp; Sama Besar (v0.6.13)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    /* Full-Screen A4 Page (v0.6.13 — Minim Space Kosong, right edge <= x 924) */
+    .wd-workspace {
+      background: #CBD5E1 !important;
+      padding: 12px 0 0 0 !important;
+      display: flex !important; flex-direction: column !important;
+      align-items: center !important; justify-content: flex-start !important;
+    }
+    .wd-page {
+      width: 924px !important;
+      min-width: 924px !important;
+      max-width: 924px !important;
+      min-height: 1560px !important;
+      padding: 20px 30px 40px 30px !important;
+      left: -20px; /* Keeps right edge <= x 922, clear of FB Reels right-side buttons x>930 */
+      background: #FFFFFF !important;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2) !important;
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ribbon Contextual Table Tools & Custom Ribbons */
+    .xl-tab-item.lit {
+      background: #DBEAFE !important; color: #185ABD !important;
+      border-radius: 6px; outline: 2.5px solid #185ABD;
+    }
+    .xl-tab-item.ctx-table {
+      color: #185ABD; font-weight: 800;
+      background: #EFF6FF; border-radius: 6px 6px 0 0;
+      border-top: 3px solid #185ABD; padding: 4px 10px;
+    }
+    .ctx-table-group {
+      display: none; align-items: center; gap: 6px;
+      position: relative; margin-left: 4px; padding-left: 8px;
+      border-left: 1.5px solid #CBD5E1;
+    }
+    .ctx-table-badge {
+      position: absolute; top: -18px; left: 8px; right: 0;
+      text-align: center; font-size: 10px; font-weight: 900;
+      letter-spacing: 0.6px; color: #FFFFFF; background: #185ABD;
+      border-radius: 4px 4px 0 0; padding: 1px 6px; line-height: 1.3;
+      white-space: nowrap;
+    }
+    #wd-ribbon-insert, #wd-ribbon-layout { display: none; }
+
+    .wd-rib-hero-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: 92px; height: 74px; padding: 4px 12px; border-radius: 8px;
+      border: 1.5px solid #CBD5E1; background: #F8FAFC;
+      font-family: "Segoe UI", var(--font-office); font-size: 13px; font-weight: 800;
+      color: #0F172A; text-align: center; line-height: 1.15; gap: 4px;
+    }
+    .wd-rib-hero-btn.lit, .wd-rib-hero-btn.pressed {
+      background: #DBEAFE !important; border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24); color: #185ABD !important;
+    }
+    .xl-btn-icon.lit-btn {
+      background: #DBEAFE !important; border: 2px solid #185ABD !important;
+      color: #185ABD !important; box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.22);
+    }
+
+    /* Authentic Word Dropdowns (Insert Table Grid, AutoFit, Borders) */
+    .wd-dropdown {
+      position: absolute; background: #FFFFFF;
+      border: 1.5px solid #94A3B8; border-radius: 8px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.36);
+      z-index: 72; opacity: 0; pointer-events: none;
+      font-family: "Segoe UI", var(--font-office);
+      overflow: hidden;
+    }
+    #dd-insert-table {
+      left: 162px; top: 196px; width: 298px; padding: 10px 12px 12px;
+    }
+    .dd-grid-title {
+      font-size: 15px; font-weight: 800; color: #0F172A;
+      background: #F1F5F9; padding: 5px 10px; border-radius: 5px;
+      margin-bottom: 9px; border: 1px solid #E2E8F0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dd-grid-title span.cnt { color: #185ABD; }
+    .dd-grid-cells {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px;
+    }
+    .dd-cell {
+      width: 28px; height: 24px; border: 1.5px solid #94A3B8;
+      background: #FFFFFF; border-radius: 2px;
+    }
+    .dd-cell.sel {
+      background: #FFEDD5; border-color: #EA580C;
+      box-shadow: inset 0 0 0 1.5px #FB923C;
+    }
+    .dd-grid-foot {
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid #E2E8F0;
+      font-size: 14px; font-weight: 600; color: #475569;
+    }
+
+    #dd-autofit {
+      left: 446px; top: 196px; width: 288px; padding: 6px 0;
+    }
+    #dd-borders {
+      left: 510px; top: 196px; width: 266px; padding: 6px 0;
+    }
+    .dd-item {
+      height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 11px;
+      font-size: 16px; font-weight: 600; color: #1E293B;
+    }
+    .dd-item.active {
+      background: #DBEAFE; color: #185ABD; font-weight: 800;
+    }
+    .dd-item.ok-flash {
+      background: #DCFCE7; color: #15803D; font-weight: 900;
+    }
+    .dd-ico {
+      width: 26px; height: 24px; border: 1.5px solid #94A3B8; border-radius: 4px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; background: #F8FAFC; flex-shrink: 0;
+    }
+    .dd-div { height: 1px; background: #E2E8F0; margin: 4px 10px; }
+
+    /* Report Header & Document Body */
+    .rep-kop {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 3.5px double #0F294A; padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .rep-co { font-size: 22px; font-weight: 900; color: #0F294A; letter-spacing: 0.3px; }
+    .rep-sub { font-size: 14px; font-weight: 700; color: #185ABD; margin-top: 2px; }
+    .rep-badge {
+      font-size: 12.5px; font-weight: 800; color: #185ABD;
+      background: #EFF6FF; border: 1.5px solid #BFDBFE;
+      padding: 4px 12px; border-radius: 6px;
+    }
+    .rep-meta {
+      display: flex; justify-content: space-between;
+      font-size: 13.5px; font-weight: 700; color: #475569; margin-bottom: 6px;
+    }
+    .rep-desc {
+      font-size: 15px; line-height: 1.42; color: #1E293B; margin: 0 0 14px 0;
+    }
+
+    /* ============================================================
+       HOOK STATE (0.00 - 4.55s): Chaotic Jumping Photos & Pushed Text!
+       ============================================================ */
+    #hook-messy-layer {
+      position: relative; height: 960px; width: 100%;
+    }
+    .messy-photo {
+      position: absolute; border-radius: 6px; overflow: hidden;
+      border: 3px solid #DC2626; background: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    }
+    .messy-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .messy-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(220, 38, 38, 0.92); color: #FFFFFF;
+      font-size: 12.5px; font-weight: 900; padding: 3px 9px; border-radius: 5px;
+    }
+    .messy-text-block {
+      position: absolute; background: #FEF2F2; border-left: 4px solid #DC2626;
+      padding: 8px 12px; font-size: 15px; font-weight: 700; color: #7F1D1D;
+      border-radius: 0 8px 8px 0; line-height: 1.32;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.14);
+    }
+    .jump-trail {
+      position: absolute; border: 3px dashed #DC2626; border-radius: 12px;
+      background: rgba(254, 226, 226, 0.45); pointer-events: none; opacity: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 900; color: #B91C1C;
+    }
+    #hook-warn-strip {
+      position: absolute; left: 0; right: 0; top: 790px;
+      background: #FEE2E2; border: 2.5px solid #DC2626; border-radius: 12px;
+      padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 18px; font-weight: 900; color: #991B1B;
+    }
+    #hook-x-stamp {
+      position: absolute; left: 50%; top: 530px;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      background: rgba(220, 38, 38, 0.96); color: #FFFFFF;
+      font-size: 34px; font-weight: 900; padding: 15px 30px;
+      border-radius: 16px; border: 4px solid #FFFFFF;
+      box-shadow: 0 18px 42px rgba(220, 38, 38, 0.54);
+      z-index: 48; opacity: 0; white-space: nowrap;
+    }
+
+    /* ============================================================
+       SOLUTION STATE (4.55s+): Clean 2x4 Grid Table + Locked Width + No Border
+       ============================================================ */
+    #sol-layer { display: none; position: relative; }
+    .caret-cursor {
+      display: inline-block; width: 3px; height: 22px; background: #0F172A;
+      vertical-align: middle; margin-left: 2px;
+    }
+    #tbl-wrap {
+      position: relative; margin-top: 6px; display: none;
+    }
+    #tbl-handle {
+      position: absolute; left: -24px; top: -22px;
+      width: 26px; height: 26px; border-radius: 5px;
+      background: #FFFFFF; border: 2px solid #475569;
+      color: #0F172A; font-size: 17px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.24); z-index: 20;
+    }
+    #tbl-handle.lit {
+      background: #DBEAFE; border-color: #185ABD; color: #185ABD;
+      outline: 3.5px solid #185ABD;
+    }
+    table.photo-tbl {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      background: #FFFFFF;
+    }
+    table.photo-tbl td {
+      width: 50%; border: 2px solid #64748B; padding: 10px 12px;
+      vertical-align: middle; text-align: center;
+      transition: none;
+    }
+    table.photo-tbl.selected td {
+      background: rgba(24, 90, 189, 0.10);
+      border-color: #185ABD;
+    }
+    table.photo-tbl.no-border td {
+      border-color: transparent !important;
+      background: transparent !important;
+    }
+    .slot-photo-cell {
+      height: 54px;
+    }
+    .slot-photo-cell.has-photo {
+      height: 280px;
+    }
+    .slot-cap-cell {
+      height: 54px; font-size: 15.5px; font-weight: 800; color: #0F172A;
+      line-height: 1.3; padding-top: 8px !important; padding-bottom: 10px !important;
+    }
+    .cell-caret {
+      display: inline-block; width: 2.5px; height: 22px; background: #0F172A;
+      vertical-align: middle; float: left;
+    }
+    .grid-photo-box {
+      width: 100%; height: 256px; border-radius: 8px; overflow: hidden;
+      border: 1.5px solid #CBD5E1; position: relative;
+      display: none; background: #F8FAFC;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .grid-photo-box img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .swap-badge {
+      position: absolute; top: 10px; right: 10px;
+      background: #16A34A; color: #FFFFFF;
+      font-size: 13px; font-weight: 900; padding: 4px 11px; border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.4); opacity: 0;
+    }
+    .cap-text { display: none; }
+    .cap-extra { color: #15803D; font-weight: 900; }
+
+    /* Lock Width Indicator Pill */
+    #lock-pill {
+      position: absolute; top: -18px; right: 8px;
+      background: #16A34A; color: #FFFFFF;
+      font-size: 13.5px; font-weight: 900; padding: 4px 14px; border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35);
+      z-index: 25; opacity: 0;
+    }
+
+    /* Report Footer & Signature Block (fills lower A4 sheet cleanly above y=1415!) */
+    .rep-footer-note {
+      margin-top: 14px; padding: 12px 16px; border-radius: 10px;
+      background: #F8FAFC; border: 1.5px solid #E2E8F0;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .rep-fn-left { font-size: 14px; color: #334155; line-height: 1.4; }
+    .rep-fn-sign {
+      text-align: right; font-size: 13.5px; color: #0F172A; font-weight: 700;
+      white-space: nowrap; border-left: 2px solid #CBD5E1; padding-left: 16px;
+    }
+
+    /* Live Proof Floating Success Banner inside lower sheet */
+    #ok-proof-card {
+      position: absolute; left: 0; right: 0; top: 820px;
+      padding: 14px 20px; border-radius: 14px;
+      background: #F0FDF4; border: 3px solid #16A34A;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      z-index: 32; opacity: 0;
+    }
+    .ok-left { display: flex; align-items: center; gap: 12px; }
+    .ok-ico {
+      width: 42px; height: 42px; border-radius: 10px; background: #16A34A; color: #FFFFFF;
+      font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ok-title { font-size: 20px; font-weight: 900; color: #14532D; }
+    .ok-sub { font-size: 14px; font-weight: 700; color: #166534; margin-top: 2px; }
+    .ok-badge {
+      background: #16A34A; color: #FFFFFF; font-size: 14.5px; font-weight: 900;
+      padding: 8px 15px; border-radius: 9px; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function bootV59LampiranFoto() {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.31; // VO 31.01s + 0.30s padEnd
+
+      const PAGE_HTML = `
+        <div class="rep-kop">
+          <div>
+            <div class="rep-co">PT. ONE PIECE INDONESIA</div>
+            <div class="rep-sub">LAMPIRAN DOKUMENTASI KEGIATAN OPERASIONAL — DESEMBER 2026</div>
+          </div>
+          <div class="rep-badge">Lampiran Resmi</div>
+        </div>
+
+        <div class="rep-meta">
+          <span>Nomor: 059/DOC-OPS/XII/2026</span>
+          <span>Area: East Blue · Grand Line · Alabasta · Wano</span>
+          <span>PIC: Nico Robin</span>
+        </div>
+        <p class="rep-desc">Berikut dilampirkan 4 dokumentasi lapangan periode Desember 2026 sebagai bukti verifikasi stok gudang, armada pengiriman, audit rekap cabang, serta serah terima arsip resmi perusahaan:</p>
+
+        <!-- HOOK LAYER (0.00 - 4.55s): Chaotic Jumping Photos & Belang Sizes! -->
+        <div id="hook-messy-layer">
+          <div class="jump-trail" id="jump-trail-1" style="left:415px;top:12px;width:430px;height:210px;">⤴ FOTO LONCAT KE BARIS BAWAH!</div>
+
+          <div class="messy-photo" id="mf-1" style="left:0px;top:4px;width:438px;height:270px;transform:rotate(-1.5deg);z-index:4;">
+            <img src="_assets/v59-foto-1.png" alt="Foto 1" />
+            <span class="messy-tag">⚠ KEBESARAN!</span>
+          </div>
+
+          <div class="messy-photo" id="mf-2" style="left:510px;top:38px;width:236px;height:150px;transform:rotate(3deg);z-index:5;">
+            <img src="_assets/v59-foto-2.png" alt="Foto 2" />
+            <span class="messy-tag">KEKECILAN!</span>
+          </div>
+
+          <div class="messy-text-block" id="mt-1" style="left:16px;top:292px;width:540px;">
+            1. Pengecekan Gudang East Blue &amp; 2. Armada Grand Line — teks keterangan ketendang ke bawah, posisi foto meleset dari margin!
+          </div>
+
+          <div class="messy-photo" id="mf-3" style="left:168px;top:405px;width:360px;height:225px;transform:rotate(-2.2deg);z-index:8;">
+            <img src="_assets/v59-foto-3.png" alt="Foto 3" />
+            <span class="messy-tag">DRAG &amp; LONCAT!</span>
+          </div>
+
+          <div class="messy-photo" id="mf-4" style="left:465px;top:485px;width:320px;height:205px;transform:rotate(2.8deg);z-index:6;">
+            <img src="_assets/v59-foto-4.png" alt="Foto 4" />
+            <span class="messy-tag">POSISI MELESET!</span>
+          </div>
+
+          <div class="messy-text-block" id="mt-2" style="left:0px;top:658px;width:475px;">
+            3. Audit Cabang Alabasta &amp; 4. Serah Terima Wano — ketimpa foto &amp; kepotong!
+          </div>
+
+          <div id="hook-warn-strip">
+            <span>❌ FOTO LONCAT TERUS, UKURAN BELANG &amp; TEKS BERANTAKAN!</span>
+          </div>
+        </div>
+
+        <!-- SOLUTION LAYER (4.55s+): Clean 2x4 Grid Table -->
+        <div id="sol-layer">
+          <div id="sol-caret-line" style="font-size:15px;color:#64748B;margin-bottom:8px;">
+            <span id="sol-caret-msg">Posisi kursor siap sisipkan tabel lampiran:</span><span class="caret-cursor" id="sol-caret"></span>
+          </div>
+
+          <div id="tbl-wrap">
+            <div id="tbl-handle" title="Select Table">✥</div>
+            <div id="lock-pill">🔒 Fixed Column Width Terkunci!</div>
+
+            <table class="photo-tbl" id="photo-tbl">
+              <colgroup>
+                <col style="width: 50%;" />
+                <col style="width: 50%;" />
+              </colgroup>
+              <tbody>
+                <!-- Baris 1: Foto 1 & Foto 2 -->
+                <tr id="row-photos-1">
+                  <td class="slot-photo-cell" id="cell-f1">
+                    <span class="cell-caret" id="cell-caret-1"></span>
+                    <div class="grid-photo-box" id="box-f1">
+                      <img src="_assets/v59-foto-1.png" alt="Foto 1" />
+                    </div>
+                  </td>
+                  <td class="slot-photo-cell" id="cell-f2">
+                    <div class="grid-photo-box" id="box-f2">
+                      <img id="img-f2" src="_assets/v59-foto-2.png" alt="Foto 2" />
+                      <div class="swap-badge" id="swap-badge-2">✓ FOTO BARU SAMA BESAR!</div>
+                    </div>
+                  </td>
+                </tr>
+                <!-- Baris 2: Keterangan 1 & 2 -->
+                <tr>
+                  <td class="slot-cap-cell" id="cell-c1">
+                    <span class="cap-text" id="cap-1">Foto 1 — Pengecekan Gudang East Blue (EBL)<span class="cap-extra" id="cap-1-extra"></span></span>
+                  </td>
+                  <td class="slot-cap-cell" id="cell-c2">
+                    <span class="cap-text" id="cap-2">Foto 2 — Armada Pengiriman Grand Line (GRL)</span>
+                  </td>
+                </tr>
+                <!-- Baris 3: Foto 3 & Foto 4 -->
+                <tr id="row-photos-2">
+                  <td class="slot-photo-cell" id="cell-f3">
+                    <div class="grid-photo-box" id="box-f3">
+                      <img src="_assets/v59-foto-3.png" alt="Foto 3" />
+                    </div>
+                  </td>
+                  <td class="slot-photo-cell" id="cell-f4">
+                    <div class="grid-photo-box" id="box-f4">
+                      <img src="_assets/v59-foto-4.png" alt="Foto 4" />
+                    </div>
+                  </td>
+                </tr>
+                <!-- Baris 4: Keterangan 3 & 4 -->
+                <tr>
+                  <td class="slot-cap-cell" id="cell-c3">
+                    <span class="cap-text" id="cap-3">Foto 3 — Audit Rekap Cabang Alabasta (ALB)</span>
+                  </td>
+                  <td class="slot-cap-cell" id="cell-c4">
+                    <span class="cap-text" id="cap-4">Foto 4 — Serah Terima Arsip Wano (WNO)</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rep-footer-note" id="rep-footer-note">
+            <div class="rep-fn-left">
+              <b>Catatan Verifikasi:</b> Seluruh lampiran foto di atas telah dicocokkan dengan berita acara dan tanda terima resmi masing-masing cabang operasional PT. ONE PIECE INDONESIA.
+            </div>
+            <div class="rep-fn-sign">
+              Disusun Oleh,<br><br>
+              <b><u>Nico Robin</u></b><br>Admin Operasional
+            </div>
+          </div>
+
+          <div id="ok-proof-card" data-qa-ignore="1">
+            <div class="ok-left">
+              <div class="ok-ico">✓</div>
+              <div>
+                <div class="ok-title">4 Foto Sama Besar &amp; Anti-Loncat!</div>
+                <div class="ok-sub">Table 2×4 + Fixed Column Width + No Border</div>
+              </div>
+            </div>
+            <div class="ok-badge">SEJAJAR PRESISI</div>
+          </div>
+        </div>
+
+        <div id="hook-x-stamp" data-qa-ignore="1">✕ STOP GESER MANUAL!</div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Lampiran_Dokumentasi_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: PAGE_HTML,
+      });
+
+      // Customize Ribbon Tabs: Home, Insert, Design, Layout, References, View + Contextual TABLE TOOLS (Table Design | Layout)
+      const tabsRow = document.getElementById('wd-ribbon-tabs');
+      tabsRow.style.gap = '12px';
+      tabsRow.style.fontSize = '15.5px';
+      tabsRow.style.paddingTop = '12px';
+      for (const hideName of ['Mailings', 'Review']) {
+        const tEl = tabsRow.querySelector(`.xl-tab-item[data-tab="${hideName}"]`);
+        if (tEl) tEl.style.display = 'none';
+      }
+      const ctxGroup = document.createElement('div');
+      ctxGroup.className = 'ctx-table-group';
+      ctxGroup.id = 'wd-ctx-table-group';
+      ctxGroup.innerHTML = `
+        <span class="ctx-table-badge">TABLE TOOLS</span>
+        <div class="xl-tab-item ctx-table" data-tab="Table Design">Table Design</div>
+        <div class="xl-tab-item ctx-table" data-tab="Table Layout" id="wd-tab-table-layout">Layout</div>
+      `;
+      tabsRow.appendChild(ctxGroup);
+
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const elTabInsert = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Insert"]');
+      const elTabLayout = document.getElementById('wd-tab-table-layout');
+      const ribHome = document.getElementById('wd-ribbon-home');
+
+      // Add explicit Borders ▾ button inside Home -> Paragraph group so step 3 is 100% authentic!
+      const paraGroup = ribHome.querySelectorAll('.xl-rib-group')[2];
+      const paraControls = paraGroup.querySelector('.xl-rib-controls');
+      const bordersBtn = document.createElement('span');
+      bordersBtn.className = 'xl-btn-icon';
+      bordersBtn.id = 'wd-btn-borders';
+      bordersBtn.style.width = '46px';
+      bordersBtn.style.fontWeight = '900';
+      bordersBtn.innerHTML = '⊞▾';
+      paraControls.querySelectorAll('div')[1].appendChild(bordersBtn);
+
+      // Inject Word INSERT Ribbon
+      const ribbonInsert = document.createElement('div');
+      ribbonInsert.className = 'xl-ribbon-bar';
+      ribbonInsert.id = 'wd-ribbon-insert';
+      ribbonInsert.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">📑</span><span>Cover<br>Page</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">📄</span><span>Blank<br>Page</span></div>
+          </div>
+          <div class="xl-rib-label">Pages</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls">
+            <div class="wd-rib-hero-btn" id="wd-btn-table">
+              <span style="font-size:25px">⊞</span>
+              <span>Table ▾</span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Tables</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🖼️</span><span>Pictures</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">🔷</span><span>Shapes</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">😊</span><span>Icons</span></div>
+          </div>
+          <div class="xl-rib-label">Illustrations</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🔗</span><span>Link</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">Header</span><span>Header</span></div>
+          </div>
+          <div class="xl-rib-label">Header &amp; Footer</div>
+        </div>
+      `;
+      ribHome.parentNode.insertBefore(ribbonInsert, ribHome.nextSibling);
+
+      // Inject Word TABLE TOOLS -> LAYOUT Ribbon (with AutoFit ▾!)
+      const ribbonLayout = document.createElement('div');
+      ribbonLayout.className = 'xl-ribbon-bar';
+      ribbonLayout.id = 'wd-ribbon-layout';
+      ribbonLayout.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🔲</span><span>Select</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">📐</span><span>Properties</span></div>
+          </div>
+          <div class="xl-rib-label">Table</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">🗑️</span><span>Delete</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">➕</span><span>Insert<br>Below</span></div>
+          </div>
+          <div class="xl-rib-label">Rows &amp; Columns</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">◫</span><span>Merge<br>Cells</span></div>
+            <div class="wd-rib-hero-btn" id="wd-btn-autofit">
+              <span style="font-size:24px">↔️</span>
+              <span>AutoFit ▾</span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Cell Size</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="xl-btn-big"><span style="font-size:22px">⬛</span><span>Align</span></div>
+            <div class="xl-btn-big"><span style="font-size:22px">🔤</span><span>Sort</span></div>
+          </div>
+          <div class="xl-rib-label">Alignment &amp; Data</div>
+        </div>
+      `;
+      ribHome.parentNode.insertBefore(ribbonLayout, ribbonInsert.nextSibling);
+
+      // Inject 3 Authentic Dropdowns inside #office-camera
+      const elCam = document.getElementById('office-camera');
+      const cursorLayer = document.getElementById('office-cursor-layer');
+
+      // 1) Insert -> Table Grid Dropdown (8x6 squares -> 2x4 highlighted)
+      const ddInsertTable = document.createElement('div');
+      ddInsertTable.className = 'wd-dropdown';
+      ddInsertTable.id = 'dd-insert-table';
+      ddInsertTable.setAttribute('data-qa-ignore', '1');
+      let cellsHtml = '';
+      for (let r = 1; r <= 6; r++) {
+        for (let c = 1; c <= 8; c++) {
+          cellsHtml += `<div class="dd-cell" data-r="${r}" data-c="${c}"></div>`;
+        }
+      }
+      ddInsertTable.innerHTML = `
+        <div class="dd-grid-title">
+          <span>Insert Table</span>
+          <span class="cnt" id="dd-grid-label">2×4 Table</span>
+        </div>
+        <div class="dd-grid-cells">${cellsHtml}</div>
+        <div class="dd-grid-foot">⊞ Insert Table...</div>
+      `;
+      elCam.insertBefore(ddInsertTable, cursorLayer);
+
+      // 2) Table Layout -> AutoFit Dropdown
+      const ddAutoFit = document.createElement('div');
+      ddAutoFit.className = 'wd-dropdown';
+      ddAutoFit.id = 'dd-autofit';
+      ddAutoFit.setAttribute('data-qa-ignore', '1');
+      ddAutoFit.innerHTML = `
+        <div class="dd-item"><span class="dd-ico">↔</span><span>AutoFit Contents</span></div>
+        <div class="dd-item"><span class="dd-ico">⬌</span><span>AutoFit Window</span></div>
+        <div class="dd-div"></div>
+        <div class="dd-item" id="dd-af-fixed"><span class="dd-ico">🔒</span><span>Fixed Column Width</span></div>
+      `;
+      elCam.insertBefore(ddAutoFit, cursorLayer);
+
+      // 3) Home -> Borders Dropdown
+      const ddBorders = document.createElement('div');
+      ddBorders.className = 'wd-dropdown';
+      ddBorders.id = 'dd-borders';
+      ddBorders.setAttribute('data-qa-ignore', '1');
+      ddBorders.innerHTML = `
+        <div class="dd-item"><span class="dd-ico">▁</span><span>Bottom Border</span></div>
+        <div class="dd-item"><span class="dd-ico">▔</span><span>Top Border</span></div>
+        <div class="dd-item"><span class="dd-ico">▕</span><span>Outside Borders</span></div>
+        <div class="dd-div"></div>
+        <div class="dd-item" id="dd-bd-none"><span class="dd-ico">⬜</span><span>No Border</span></div>
+        <div class="dd-item"><span class="dd-ico">⊞</span><span>All Borders</span></div>
+      `;
+      elCam.insertBefore(ddBorders, cursorLayer);
+
+      // DOM Refs
+      const hookMessyLayer = document.getElementById('hook-messy-layer');
+      const mf1 = document.getElementById('mf-1');
+      const mf2 = document.getElementById('mf-2');
+      const mf3 = document.getElementById('mf-3');
+      const mf4 = document.getElementById('mf-4');
+      const mt1 = document.getElementById('mt-1');
+      const mt2 = document.getElementById('mt-2');
+      const jumpTrail1 = document.getElementById('jump-trail-1');
+      const hookXStamp = document.getElementById('hook-x-stamp');
+
+      const solLayer = document.getElementById('sol-layer');
+      const solCaretLine = document.getElementById('sol-caret-line');
+      const tblWrap = document.getElementById('tbl-wrap');
+      const tblHandle = document.getElementById('tbl-handle');
+      const photoTbl = document.getElementById('photo-tbl');
+      const lockPill = document.getElementById('lock-pill');
+      const repFooterNote = document.getElementById('rep-footer-note');
+      const okProofCard = document.getElementById('ok-proof-card');
+
+      const btnTable = document.getElementById('wd-btn-table');
+      const btnAutoFit = document.getElementById('wd-btn-autofit');
+      const btnBorders = document.getElementById('wd-btn-borders');
+      const ddGridLabel = document.getElementById('dd-grid-label');
+      const ddCells = Array.from(ddInsertTable.querySelectorAll('.dd-cell'));
+      const cell2x4Target = ddInsertTable.querySelector('.dd-cell[data-r="4"][data-c="2"]');
+      const ddAfFixed = document.getElementById('dd-af-fixed');
+      const ddBdNone = document.getElementById('dd-bd-none');
+
+      const swapBadge2 = document.getElementById('swap-badge-2');
+      const cap1Extra = document.getElementById('cap-1-extra');
+      const boxF2 = document.getElementById('box-f2');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), rect: r };
+      }
+
+      // Measure all UI targets accurately while temporarily visible
+      const ptTabHome = centerOf(elTabHome);
+      const ptTabInsert = centerOf(elTabInsert);
+      const ptBordersBtn = centerOf(btnBorders);
+
+      ribHome.style.display = 'none';
+      ribbonInsert.style.display = 'flex';
+      ddInsertTable.style.opacity = '1';
+      const ptBtnTable = centerOf(btnTable);
+      const ptGrid2x4 = centerOf(cell2x4Target);
+
+      ribbonInsert.style.display = 'none';
+      ddInsertTable.style.opacity = '0';
+      ctxGroup.style.display = 'inline-flex';
+      ribbonLayout.style.display = 'flex';
+      ddAutoFit.style.opacity = '1';
+      const ptTabLayout = centerOf(elTabLayout);
+      const ptBtnAutoFit = centerOf(btnAutoFit);
+      const ptAfFixed = centerOf(ddAfFixed);
+
+      ribbonLayout.style.display = 'none';
+      ddAutoFit.style.opacity = '0';
+      ctxGroup.style.display = 'none';
+      ribHome.style.display = 'flex';
+      ddBorders.style.opacity = '1';
+      const ptNoBorder = centerOf(ddBdNone);
+      ddBorders.style.opacity = '0';
+
+      hookMessyLayer.style.display = 'none';
+      solLayer.style.display = 'block';
+      tblWrap.style.display = 'block';
+      const ptHandle = centerOf(tblHandle);
+      document.getElementById('cell-f1').classList.add('has-photo');
+      document.getElementById('cell-f2').classList.add('has-photo');
+      document.getElementById('cell-f3').classList.add('has-photo');
+      document.getElementById('cell-f4').classList.add('has-photo');
+      const ptCap1 = centerOf(document.getElementById('cell-c1'));
+      const ptPhoto2 = centerOf(document.getElementById('cell-f2'));
+      document.getElementById('cell-f1').classList.remove('has-photo');
+      document.getElementById('cell-f2').classList.remove('has-photo');
+      document.getElementById('cell-f3').classList.remove('has-photo');
+      document.getElementById('cell-f4').classList.remove('has-photo');
+      tblWrap.style.display = 'none';
+      solLayer.style.display = 'none';
+      hookMessyLayer.style.display = 'block';
+
+      const ptDragF3Start = { cx: 345, cy: 865 };
+      const ptDragF3End = { cx: 615, cy: 525 };
+      const ptDragF2End = { cx: 620, cy: 560 };
+
+      for (const [label, pt] of [
+        ['ptTabHome', ptTabHome], ['ptTabInsert', ptTabInsert], ['ptBordersBtn', ptBordersBtn],
+        ['ptBtnTable', ptBtnTable], ['ptGrid2x4', ptGrid2x4], ['ptTabLayout', ptTabLayout],
+        ['ptBtnAutoFit', ptBtnAutoFit], ['ptAfFixed', ptAfFixed], ['ptNoBorder', ptNoBorder],
+        ['ptHandle', ptHandle], ['ptCap1', ptCap1], ['ptPhoto2', ptPhoto2],
+      ]) {
+        if (!pt || pt.cx <= 0 || pt.cy <= 0) throw new Error(`Invalid measurement ${label}: ${JSON.stringify(pt)}`);
+      }
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE 100% SYNCED TO words.json (VO = 31.01s, total = 31.31s, v0.6.13)
+      // =========================================================================
+
+      // 0.00 - 4.45s: HOOK — "Taruh empat foto laporan di Word malah loncat-loncat terus? Stop geser manual!"
+      dir.addCameraFocus(0.0, 480, 740, 1.03, 490, 740);
+      dir.addCursorMove(0.02, 0.14, ptDragF3Start.cx + 90, ptDragF3Start.cy + 80, ptDragF3Start.cx, ptDragF3Start.cy);
+      dir.addClick(0.15, ptDragF3Start.cx, ptDragF3Start.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addCursorMove(0.25, 1.35, ptDragF3Start.cx, ptDragF3Start.cy, ptDragF3End.cx, ptDragF3End.cy);
+      dir.addSfx(1.80, 'office-kit/error-slam_1', 0.25);
+
+      dir.addCursorMove(2.15, 3.05, ptDragF3End.cx, ptDragF3End.cy, ptDragF2End.cx, ptDragF2End.cy);
+      dir.addClick(2.25, ptDragF3End.cx, ptDragF3End.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.20, dur: 0.32 });
+      dir.addSfx(3.28, 'office-kit/error-slam_2', 0.25);
+      dir.addCameraReset(4.35);
+
+      // 4.66 - 8.65s: STEP 1 — "Klik Insert, pilih Table, lalu buat dua kolom dan empat baris."
+      // Golden Zone Klik #1 right at 4.82s!
+      dir.addClickZoomHold(4.82, ptTabInsert.cx, ptTabInsert.cy, {
+        scale: 1.72, hold: 0.55, targetX: 430, targetY: 360,
+        fromX: ptDragF2End.cx, fromY: ptDragF2End.cy, moveDur: 0.40,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, ringDur: 0.60,
+      });
+
+      dir.addClickZoomHold(5.90, ptBtnTable.cx, ptBtnTable.cy, {
+        scale: 1.76, hold: 0.55, targetX: 440, targetY: 420,
+        fromX: ptTabInsert.cx, fromY: ptTabInsert.cy, moveDur: 0.36,
+        sfx: 'office-kit/mouse-click_1', vol: 0.23, ringDur: 0.58,
+      });
+      dir.addSfx(6.02, 'office-kit/menu-open_1', 0.21);
+
+      // Sweep grid to 2x4 & click at 8.22s
+      dir.addCameraFocus(6.85, 310, 290, 1.62, 460, 510);
+      dir.addCursorMove(6.75, 7.85, ptBtnTable.cx, ptBtnTable.cy, ptGrid2x4.cx, ptGrid2x4.cy);
+      dir.addClick(8.22, ptGrid2x4.cx, ptGrid2x4.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.45 });
+      dir.addSfx(8.38, 'office-kit/card-pop_1', 0.22);
+      dir.addCameraReset(8.62);
+
+      // 9.06 - 14.60s: STEP 2 — "Klik sudut tabel, buka tab Layout, klik AutoFit, lalu pilih Fixed Column Width biar terkunci."
+      dir.addClickZoomHold(9.32, ptHandle.cx, ptHandle.cy, {
+        scale: 1.62, hold: 0.48, targetX: 360, targetY: 540,
+        fromX: ptGrid2x4.cx, fromY: ptGrid2x4.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, ringDur: 0.55,
+      });
+
+      dir.addClickZoomHold(10.65, ptTabLayout.cx, ptTabLayout.cy, {
+        scale: 1.78, hold: 0.48, targetX: 600, targetY: 360,
+        fromX: ptHandle.cx, fromY: ptHandle.cy, moveDur: 0.44,
+        sfx: 'office-kit/mouse-click_1', vol: 0.23, ringDur: 0.55,
+      });
+
+      dir.addClickZoomHold(11.68, ptBtnAutoFit.cx, ptBtnAutoFit.cy, {
+        scale: 1.84, hold: 0.52, targetX: 540, targetY: 410,
+        fromX: ptTabLayout.cx, fromY: ptTabLayout.cy, moveDur: 0.36,
+        sfx: 'office-kit/mouse-click_2', vol: 0.23, ringDur: 0.58,
+      });
+      dir.addSfx(11.80, 'office-kit/menu-open_2', 0.21);
+
+      dir.addClickZoomHold(13.25, ptAfFixed.cx, ptAfFixed.cy, {
+        scale: 1.88, hold: 0.78, targetX: 530, targetY: 510,
+        fromX: ptBtnAutoFit.cx, fromY: ptBtnAutoFit.cy, moveDur: 0.44,
+        sfx: 'office-kit/mouse-click_3', vol: 0.24, ringDur: 0.68,
+        resetAfter: true, resetDur: 0.35,
+      });
+      dir.addSfx(13.55, 'office-kit/card-pop_2', 0.22);
+
+      // 15.02 - 17.50s: STEP 3a — "Sekarang masukin keempat foto dan keterangannya,"
+      dir.addCameraReset(14.85);
+      dir.addCameraReset(17.85);
+      dir.addSfx(15.62, 'office-kit/card-pop_1', 0.20);
+      dir.addSfx(16.02, 'office-kit/card-pop_2', 0.20);
+      dir.addSfx(16.42, 'office-kit/card-pop_1', 0.20);
+      dir.addSfx(16.82, 'office-kit/card-pop_2', 0.21);
+
+      // 17.82 - 20.85s: STEP 3b — "lalu di tab Home, klik Borders, pilih No Border."
+      dir.addClickZoomHold(18.35, ptTabHome.cx, ptTabHome.cy, {
+        scale: 1.72, hold: 0.42, targetX: 400, targetY: 360,
+        fromX: ptAfFixed.cx, fromY: ptAfFixed.cy, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_1', vol: 0.22, ringDur: 0.50,
+      });
+
+      dir.addClickZoomHold(19.22, ptBordersBtn.cx, ptBordersBtn.cy, {
+        scale: 1.82, hold: 0.48, targetX: 540, targetY: 410,
+        fromX: ptTabHome.cx, fromY: ptTabHome.cy, moveDur: 0.36,
+        sfx: 'office-kit/mouse-click_2', vol: 0.23, ringDur: 0.55,
+      });
+      dir.addSfx(19.34, 'office-kit/menu-open_1', 0.21);
+
+      dir.addClickZoomHold(20.42, ptNoBorder.cx, ptNoBorder.cy, {
+        scale: 1.86, hold: 0.65, targetX: 530, targetY: 520,
+        fromX: ptBordersBtn.cx, fromY: ptBordersBtn.cy, moveDur: 0.40,
+        sfx: 'office-kit/mouse-click_3', vol: 0.24, ringDur: 0.65,
+        resetAfter: true, resetDur: 0.32,
+      });
+
+      // 21.28 - 26.60s: LIVE PROOF — "Coba ketik keterangan panjang atau ganti fotonya, hasilnya tetap sama besar dan anti loncat!"
+      dir.addCameraReset(21.40);
+      dir.addCursorMove(21.15, 21.45, ptNoBorder.cx, ptNoBorder.cy, ptCap1.cx, ptCap1.cy);
+      dir.addClick(21.48, ptCap1.cx, ptCap1.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.30 });
+      dir.addSfx(21.75, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(21.95, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(22.15, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(22.35, 'office-kit/key-tap_1', 0.19);
+
+      dir.addCursorMove(22.60, 22.92, ptCap1.cx, ptCap1.cy, ptPhoto2.cx, ptPhoto2.cy);
+      dir.addClick(22.96, ptPhoto2.cx, ptPhoto2.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.40 });
+      dir.addSfx(23.30, 'office-kit/card-pop_1', 0.22);
+
+      dir.addCameraReset(23.80);
+      dir.addSfx(24.18, 'office-kit/success-chime', 0.26);
+
+      // 27.72 - 31.31s: B-ROLL CTA AKHIR (3.59s) + bonus-card-overlay.png
+      dir.addSfx(27.68, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Safe-Zone Instruction Banners (top: 1415px)
+      dir.addBanner(0.05, 3.25, 'Taruh 4 foto manual: <span class="hl">Loncat Terus &amp; Ukuran Belang!</span> ⚠');
+      dir.addBanner(3.26, 4.65, '<span class="hl">STOP</span> geser foto manual satu-satu! ✕');
+      dir.addBanner(4.68, 8.70, '1. Tab <span class="hl">Insert → Table → Pilih Grid 2×4</span>');
+      dir.addBanner(8.75, 11.20, '2. Klik sudut <span class="hl">✥</span> → Tab <span class="hl">Layout (Table Tools)</span>');
+      dir.addBanner(11.25, 14.95, '3. Klik <span class="hl">AutoFit → Fixed Column Width</span> (Terkunci 🔒)');
+      dir.addBanner(15.00, 17.75, '4. Masukin <span class="hl">4 Foto &amp; Keterangan</span> ke grid');
+      dir.addBanner(17.80, 21.15, '5. Tab <span class="hl">Home → Borders ▾ → No Border</span>');
+      dir.addBanner(21.20, 27.65, '✅ <span class="hl">LIVE PROOF:</span> Edit teks &amp; ganti foto tetap sama besar!');
+      dir.addBanner(27.70, 31.25, 'Mau template grid 2, 4 &amp; 6 foto? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      const extraFullText = ' — Stok aman 100%, sudah diverifikasi tim gudang & arsip pusat.';
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 23.85)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Hook Micro-Shake
+        if (t >= 1.80 && t <= 2.18) {
+          const d = 1 - E.prog(t, 1.80, 2.18);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 80) * 11 * d).toFixed(1)}px, ${(Math.cos(t * 64) * 7 * d).toFixed(1)}px)`;
+        } else if (t >= 3.28 && t <= 3.66) {
+          const d = 1 - E.prog(t, 3.28, 3.66);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 86) * 13 * d).toFixed(1)}px, ${(Math.cos(t * 68) * 8 * d).toFixed(1)}px)`;
+        }
+
+        // ===========================================================
+        // HOOK VISUAL CHAOS (0.00 - 4.55s)
+        // ===========================================================
+        const inHook = t < 4.55;
+        hookMessyLayer.style.display = inHook ? 'block' : 'none';
+        solLayer.style.display = inHook ? 'none' : 'block';
+
+        if (inHook) {
+          // Foto 3 dragged up (0.25-1.35s) -> triggers violent layout jump at 1.25s!
+          const pDrag1 = E.easeInOutCubic(E.prog(t, 0.25, 1.25));
+          const jumped1 = E.easeOutBack(E.prog(t, 1.25, 1.65));
+          const jumped2 = E.easeOutBack(E.prog(t, 2.95, 3.35));
+
+          mf3.style.left = `${E.lerp(168, 430, pDrag1) - jumped2 * 180}px`;
+          mf3.style.top = `${E.lerp(405, 85, pDrag1) + jumped2 * 280}px`;
+          mf3.style.transform = `rotate(${(E.lerp(-2.2, 3.8, jumped1)).toFixed(1)}deg)`;
+
+          // Foto 2 jumps downward violently when Foto 3 enters top row!
+          mf2.style.left = `${E.lerp(510, 26, jumped1) + jumped2 * 390}px`;
+          mf2.style.top = `${E.lerp(38, 360, jumped1) - jumped2 * 120}px`;
+          mf2.style.transform = `rotate(${(E.lerp(3.0, -5.0, jumped1)).toFixed(1)}deg)`;
+
+          // Foto 1 gets nudged & shrinks weirdly
+          mf1.style.left = `${E.lerp(0, 38, jumped1)}px`;
+          mf1.style.top = `${E.lerp(4, 18, jumped1)}px`;
+
+          // Foto 4 pushed farther down
+          mf4.style.top = `${E.lerp(485, 555, jumped1)}px`;
+          mf4.style.left = `${E.lerp(465, 505, jumped1)}px`;
+
+          // Text blocks kicked down
+          mt1.style.top = `${E.lerp(292, 240, jumped1)}px`;
+          mt2.style.top = `${E.lerp(658, 690, jumped1)}px`;
+
+          jumpTrail1.style.opacity = (t >= 1.25 && t < 4.55) ? '1' : '0';
+        }
+
+        // Hook X Stamp (3.28 - 4.55s)
+        if (t >= 3.28 && t < 4.55) {
+          const pIn = E.easeOutBack(E.prog(t, 3.28, 3.55));
+          const pOut = 1 - E.prog(t, 4.30, 4.55);
+          hookXStamp.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+          hookXStamp.style.transform = `translate(-50%, -50%) scale(${E.lerp(1.4, 1.0, Math.min(1, pIn)).toFixed(3)}) rotate(-4deg)`;
+        } else {
+          hookXStamp.style.opacity = '0';
+        }
+
+        // ===========================================================
+        // RIBBON TAB SWITCHING & CONTEXTUAL TABLE TOOLS
+        // ===========================================================
+        const tableCreated = t >= 8.22;
+        ctxGroup.style.display = tableCreated ? 'inline-flex' : 'none';
+
+        let activeMode = 'Home';
+        if (t >= 4.82 && t < 8.65) activeMode = 'Insert';
+        else if (t >= 10.65 && t < 18.35) activeMode = 'Table Layout';
+
+        elTabHome.classList.toggle('active', activeMode === 'Home');
+        elTabInsert.classList.toggle('active', activeMode === 'Insert');
+        elTabLayout.classList.toggle('active', activeMode === 'Table Layout');
+
+        elTabInsert.classList.toggle('lit', t >= 4.58 && t < 5.30);
+        elTabLayout.classList.toggle('lit', t >= 10.20 && t < 11.15);
+        elTabHome.classList.toggle('lit', t >= 17.85 && t < 18.70);
+
+        ribHome.style.display = activeMode === 'Home' ? 'flex' : 'none';
+        ribbonInsert.style.display = activeMode === 'Insert' ? 'flex' : 'none';
+        ribbonLayout.style.display = activeMode === 'Table Layout' ? 'flex' : 'none';
+
+        btnTable.classList.toggle('lit', t >= 5.55 && t < 6.30);
+        btnAutoFit.classList.toggle('lit', t >= 11.28 && t < 12.10);
+        btnBorders.classList.toggle('lit-btn', t >= 18.85 && t < 19.65);
+
+        // Dropdown 1: Insert -> Table Grid (5.92 - 8.26s)
+        const showDdTable = t >= 5.92 && t < 8.26;
+        ddInsertTable.style.opacity = showDdTable ? '1' : '0';
+        if (showDdTable) {
+          let selR = 1, selC = 1;
+          if (t >= 6.80 && t < 7.15) { selR = 2; selC = 2; }
+          else if (t >= 7.15 && t < 7.45) { selR = 3; selC = 2; }
+          else if (t >= 7.45) { selR = 4; selC = 2; }
+          ddGridLabel.textContent = `${selC}×${selR} Table`;
+          for (const cell of ddCells) {
+            const cr = Number(cell.dataset.r);
+            const cc = Number(cell.dataset.c);
+            cell.classList.toggle('sel', cr <= selR && cc <= selC);
+          }
+        }
+
+        // Dropdown 2: Layout -> AutoFit (11.70 - 13.75s)
+        const showDdAf = t >= 11.70 && t < 13.75;
+        ddAutoFit.style.opacity = showDdAf ? '1' : '0';
+        ddAfFixed.classList.toggle('active', t >= 12.55 && t < 13.25);
+        ddAfFixed.classList.toggle('ok-flash', t >= 13.25 && t < 13.75);
+
+        // Dropdown 3: Home -> Borders (19.24 - 20.68s)
+        const showDdBd = t >= 19.24 && t < 20.68;
+        ddBorders.style.opacity = showDdBd ? '1' : '0';
+        ddBdNone.classList.toggle('active', t >= 19.85 && t < 20.42);
+        ddBdNone.classList.toggle('ok-flash', t >= 20.42 && t < 20.68);
+
+        // ===========================================================
+        // TABLE 2x4, SELECTION, LOCKED WIDTH, PHOTOS, NO BORDER, LIVE PROOF
+        // ===========================================================
+        solCaretLine.style.display = tableCreated ? 'none' : 'block';
+        tblWrap.style.display = tableCreated ? 'block' : 'none';
+        repFooterNote.style.display = tableCreated ? 'flex' : 'none';
+
+        tblHandle.classList.toggle('lit', t >= 9.05 && t < 9.95);
+        const tblSelected = t >= 9.32 && t < 20.42;
+        photoTbl.classList.toggle('selected', tblSelected);
+        photoTbl.classList.toggle('no-border', t >= 20.42);
+
+        // Lock Width Pill (13.30 - 15.55s)
+        lockPill.style.opacity = (t >= 13.30 && t < 15.55) ? '1' : '0';
+
+        // 4 Photos + Captions Snap Into Grid (15.60 - 17.35s) — empty rows stay uniform 54px before photos enter!
+        document.getElementById('cell-caret-1').style.display = t < 15.60 ? 'inline-block' : 'none';
+        const row1HasPhoto = t >= 15.60;
+        const row2HasPhoto = t >= 16.40;
+        document.getElementById('cell-f1').classList.toggle('has-photo', row1HasPhoto);
+        document.getElementById('cell-f2').classList.toggle('has-photo', row1HasPhoto);
+        document.getElementById('cell-f3').classList.toggle('has-photo', row2HasPhoto);
+        document.getElementById('cell-f4').classList.toggle('has-photo', row2HasPhoto);
+
+        const slots = [
+          { at: 15.60, box: 'box-f1', cap: 'cap-1' },
+          { at: 16.00, box: 'box-f2', cap: 'cap-2' },
+          { at: 16.40, box: 'box-f3', cap: 'cap-3' },
+          { at: 16.80, box: 'box-f4', cap: 'cap-4' },
+        ];
+        for (const s of slots) {
+          const on = t >= s.at;
+          document.getElementById(s.box).style.display = on ? 'block' : 'none';
+          document.getElementById(s.cap).style.display = on ? 'inline' : 'none';
+        }
+
+        // Live Proof 1: Type longer caption under Foto 1 (21.65 - 22.55s)
+        if (t >= 21.65) {
+          const pType = E.prog(t, 21.65, 22.55);
+          const chars = Math.round(pType * extraFullText.length);
+          cap1Extra.textContent = extraFullText.slice(0, chars);
+        } else {
+          cap1Extra.textContent = '';
+        }
+
+        // Live Proof 2: Swap Foto 2 cleanly at 23.25s -> same size!
+        const swapped = t >= 23.25;
+        swapBadge2.style.opacity = swapped ? '1' : '0';
+        if (swapped) {
+          boxF2.style.borderColor = '#16A34A';
+          boxF2.style.boxShadow = '0 0 0 3px rgba(22, 163, 74, 0.35)';
+          document.getElementById('img-f2').src = '_assets/v59-foto-2-new.png';
+          document.getElementById('cap-2').textContent = 'Foto 2 — Kapal Batch 2 Water Seven (Update)';
+        } else {
+          boxF2.style.borderColor = '#CBD5E1';
+          boxF2.style.boxShadow = '0 4px 12px rgba(15, 23, 42, 0.08)';
+          document.getElementById('img-f2').src = '_assets/v59-foto-2.png';
+          document.getElementById('cap-2').textContent = 'Foto 2 — Armada Pengiriman Grand Line (GRL)';
+        }
+
+        // Live Proof Success Card (24.05 - 27.68s)
+        if (t >= 24.05 && t < 27.72) {
+          const pIn = E.easeOutBack(E.prog(t, 24.05, 24.42));
+          const pOut = 1 - E.prog(t, 27.45, 27.72);
+          okProofCard.style.opacity = Math.max(0, Math.min(1, pIn * pOut)).toFixed(3);
+        } else {
+          okProofCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
