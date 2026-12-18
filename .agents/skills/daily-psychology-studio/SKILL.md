@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Daily Psychology Studio (`v0.8.9`)
+# Daily Psychology Studio (`v0.8.10`)
 
 Workflow produksi video pendek vertikal 9:16 untuk channel **Daily Psychology** (100% YouTube Shorts; Facebook Reels dihentikan permanen).
 Lihat kondisi metrik, keputusan gate aktif, dan status implementasi di `references/status.md`; riwayat versi di `references/changelog.md`; seluruh angka teknis, template, dan CLI di `references/psychology-spec.md`.
@@ -62,7 +62,7 @@ Lihat kondisi metrik, keputusan gate aktif, dan status implementasi di `referenc
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: daily-psychology-studio v0.8.9
+Skill: daily-psychology-studio v0.8.10
 ## Topik & Fenomena
 ## Teks Hook Layar (0-2.5 dtk)
 ## Script 4 Beat Padat
