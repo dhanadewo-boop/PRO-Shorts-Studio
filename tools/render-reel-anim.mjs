@@ -1394,6 +1394,115 @@ function renderStickmanSketch(t) {
       ctx.fillText('NUDGED INTO DEBT JUST TO PROVE YOU CAN HANDLE IT', 0, 2);
       ctx.restore();
     }
+  } else if (SPEC.variant === 'eo6102-exemptions') {
+    // Ep 03 Cold Open: Warm archival paper stickman sketch — 3 Official Exemptions of EO 6102 Section 2
+    const ex1At = Number(SPEC.ex1At ?? 1.15);
+    const ex2At = Number(SPEC.ex2At ?? 4.15);
+    const ex3At = Number(SPEC.ex3At ?? 5.75);
+    const dentistAt = Number(SPEC.dentistAt ?? 8.35);
+
+    // Header
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.4);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXECUTIVE ORDER 6102  •  SECTION 2', W / 2, 102);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('OFFICIAL EXEMPTIONS BUILT INTO THE RULE', W / 2, 174);
+    ctx.restore();
+
+    // Left: Stickman in 1930s fedora pointing toward exemption ledger
+    const pose = t >= dentistAt ? 'celebrate' : 'offer';
+    drawStickman(310, 610, 1.08, pose, t / 0.85, boil + 12, 'fedora');
+
+    // Hand-drawn Rulebook / Section 2 stamp under stickman
+    const rbP = easeOutBack((t - 0.35) / 0.4);
+    if (rbP > 0) {
+      ctx.save();
+      ctx.translate(310, 820);
+      ctx.scale(Math.min(1, rbP), Math.min(1, rbP));
+      drawHandRect(-185, -40, 370, 80, 1, '#1E293B', 5, boil + 40, 'rgba(212,166,58,0.16)');
+      ctx.font = '900 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PAID EQUAL CURRENCY', 0, 2);
+      ctx.restore();
+    }
+
+    // 3 Sequential Hand-Drawn Exemption Cards on Right
+    const cards = [
+      {
+        at: ex1At, y: 315, title: 'UP TO $100 PER PERSON',
+        sub: 'GOLD COIN OR CERTIFICATES (~5 TROY OZ)',
+        color: '#197A42', icon: 'coins',
+      },
+      {
+        at: ex2At, y: 550, title: 'RARE COLLECTOR COINS',
+        sub: 'RECOGNIZED SPECIAL NUMISMATIC VALUE',
+        color: '#92400E', icon: 'collector',
+      },
+      {
+        at: ex3At, y: 785, title: 'INDUSTRY, DENTISTS & JEWELERS',
+        sub: 'LEGITIMATE PROFESSIONAL, INDUSTRIAL & ART USE',
+        color: '#B91C1C', icon: 'ring',
+      },
+    ];
+
+    cards.forEach((c, idx) => {
+      const p = easeOutBack((t - c.at) / 0.42);
+      if (p <= 0) return;
+      ctx.save();
+      ctx.translate(1155, c.y);
+      ctx.scale(Math.min(1, p), Math.min(1, p));
+      drawHandRect(-520, -86, 1040, 172, 1, '#18181B', 6, boil + 70 + idx * 31, 'rgba(255,255,255,0.62)');
+
+      // Left green check badge
+      ctx.fillStyle = c.color;
+      ctx.beginPath(); ctx.arc(-445, 0, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFFBEB';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-460, 2); ctx.lineTo(-449, 14); ctx.lineTo(-428, -12); ctx.stroke();
+
+      // Text
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText(c.title, -385, -4);
+      ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = c.color;
+      ctx.fillText(c.sub, -385, 38);
+
+      // Right hand-drawn mini prop icon
+      ctx.save();
+      ctx.translate(425, 0);
+      ctx.strokeStyle = '#18181B';
+      ctx.fillStyle = 'rgba(245, 200, 49, 0.35)';
+      ctx.lineWidth = 4;
+      if (c.icon === 'coins') {
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath(); ctx.ellipse(0, 20 - k * 16, 36, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      } else if (c.icon === 'collector') {
+        ctx.beginPath(); ctx.arc(-8, -8, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(36, 36); ctx.stroke();
+      } else {
+        // Gold wedding ring + diamond gleam
+        ctx.beginPath(); ctx.arc(0, 6, 26, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 6, 15, 0, Math.PI * 2); ctx.stroke();
+        if (t >= dentistAt) {
+          ctx.strokeStyle = '#B91C1C';
+          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, -44); ctx.moveTo(-14, -26); ctx.lineTo(-22, -36); ctx.moveTo(14, -26); ctx.lineTo(22, -36); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      ctx.restore();
+    });
   } else {
     // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
@@ -3946,6 +4055,261 @@ function renderVectorCreditOpening(t) {
   ctx.restore();
 }
 
+function renderVectorGoldOpening(t) {
+  // Ep 03 Signature Vector Opening: April 1933 EO 6102 -> $20.67/oz vs $20 Coin -> 9 Months Later $35/oz
+  const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 90, W * 0.5, H * 0.5, W * 0.72);
+  g.addColorStop(0, '#17221E');
+  g.addColorStop(0.55, '#0C1312');
+  g.addColorStop(1, '#060909');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // Crisp subtle archival ledger grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.05)';
+  ctx.lineWidth = 1.5;
+  const shiftX = (t * 7) % 96;
+  for (let x = -96 + shiftX; x <= W + 96; x += 96) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 96) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(212, 166, 58, 0.24)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(44, 38, W - 88, H - 76);
+  ctx.restore();
+
+  const orderAt = Number(SPEC.orderAt ?? 1.85);
+  const coinAt = Number(SPEC.coinAt ?? 5.15);
+  const diffAt = Number(SPEC.diffAt ?? 7.75);
+  const resetAt = Number(SPEC.resetAt ?? 11.15);
+  const thirtyFiveAt = Number(SPEC.thirtyFiveAt ?? 13.85);
+
+  // --- BEAT 1 (0.0s .. coinAt): APRIL 1933 • GOLD SURRENDER ORDER ---
+  const b1Out = 1 - easeInOut((t - (coinAt - 0.35)) / 0.32);
+  if (b1Out > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = b1Out;
+    const z1 = 1 + t * 0.01;
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(z1, z1);
+    ctx.translate(-W / 2, -H / 2);
+
+    // Kicker
+    const kP = easeOutCubic(t / 0.45);
+    ctx.save();
+    ctx.globalAlpha = b1Out * kP;
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#F5C831';
+    ctx.textAlign = 'center';
+    ctx.fillText('APRIL 1933  •  WASHINGTON, D.C.', W / 2, 240);
+    ctx.restore();
+
+    // Flat-vector glowing gold ingot emblem
+    const barP = easeOutBack((t - 0.2) / 0.55);
+    if (barP > 0) {
+      ctx.save();
+      ctx.translate(W / 2, 375);
+      ctx.scale(barP, barP);
+      ctx.shadowColor = 'rgba(245, 200, 49, 0.35)';
+      ctx.shadowBlur = 30;
+      ctx.fillStyle = '#D4A63A';
+      ctx.strokeStyle = '#FCE38A';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-168, -36); ctx.lineTo(168, -36); ctx.lineTo(205, 36); ctx.lineTo(-205, 36); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0B1110';
+      ctx.font = '900 26px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('U.S. MONETARY GOLD', 0, 2);
+      ctx.restore();
+    }
+
+    // Main Headline
+    const hP = easeOutCubic((t - 0.35) / 0.6);
+    ctx.save();
+    ctx.globalAlpha = b1Out * hP;
+    ctx.font = '900 96px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.textAlign = 'center';
+    ctx.fillText('TURN IN YOUR GOLD', W / 2, 540 + (1 - hP) * 20);
+    ctx.restore();
+
+    // Crimson Executive Order Stamp
+    if (t >= orderAt) {
+      const sp = easeOutBack((t - orderAt) / 0.3);
+      ctx.save();
+      ctx.translate(W / 2, 685);
+      ctx.rotate(-0.03);
+      ctx.scale(Math.min(1, sp), Math.min(1, sp));
+      ctx.fillStyle = 'rgba(200, 62, 50, 0.18)';
+      ctx.strokeStyle = '#FF5B4D';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(-300, -48, 600, 96, 8); ctx.fill(); ctx.stroke();
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#FF5B4D';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('EXECUTIVE ORDER 6102', 0, 3);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // --- BEAT 2 (coinAt .. resetAt): $20.67 PER OZ PURE GOLD vs $20.00 COIN (0.9675 OZ) ---
+  const b2In = easeOutCubic((t - (coinAt - 0.1)) / 0.35);
+  const b2Out = 1 - easeInOut((t - (resetAt - 0.35)) / 0.32);
+  const b2Alpha = b2In * b2Out;
+  if (t >= coinAt - 0.15 && b2Alpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = b2Alpha;
+
+    ctx.font = '700 30px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.textAlign = 'center';
+    ctx.fillText('LEGAL CONVERSION RATE  •  1900–1933', W / 2, 165);
+
+    // Left Card: $20.67 per 1.000 troy oz pure gold
+    const lp = easeOutBack((t - coinAt) / 0.4);
+    if (lp > 0) {
+      ctx.save();
+      ctx.translate(550, 500);
+      ctx.scale(Math.min(1, lp), Math.min(1, lp));
+      ctx.fillStyle = 'rgba(15, 25, 23, 0.94)';
+      ctx.strokeStyle = '#F5C831';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-310, -220, 620, 440, 18); ctx.fill(); ctx.stroke();
+
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#F5C831';
+      ctx.textAlign = 'center';
+      ctx.fillText('1.000 TROY OZ PURE GOLD', 0, -135);
+
+      ctx.font = '900 144px "Inter", sans-serif';
+      ctx.fillStyle = '#F5C831';
+      ctx.fillText('$20.67', 0, 20);
+
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#F2E8D5';
+      ctx.fillText('OFFICIAL GOLD PRICE', 0, 130);
+      ctx.restore();
+    }
+
+    // Right Card: $20.00 Double Eagle Coin (0.9675 oz)
+    if (t >= diffAt - 0.1) {
+      const rp = easeOutBack((t - diffAt) / 0.4);
+      ctx.save();
+      ctx.translate(1370, 500);
+      ctx.scale(Math.min(1, rp), Math.min(1, rp));
+      ctx.fillStyle = 'rgba(15, 25, 23, 0.94)';
+      ctx.strokeStyle = 'rgba(242, 232, 213, 0.55)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.roundRect(-310, -220, 620, 440, 18); ctx.fill(); ctx.stroke();
+
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#CBD5E1';
+      ctx.textAlign = 'center';
+      ctx.fillText('$20 DOUBLE EAGLE COIN', 0, -135);
+
+      ctx.font = '900 144px "Inter", sans-serif';
+      ctx.fillStyle = '#F5F0E4';
+      ctx.fillText('$20.00', 0, 20);
+
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#D4A63A';
+      ctx.fillText('CONTAINS 0.9675 OZ GOLD', 0, 130);
+      ctx.restore();
+
+      // Center vs divider
+      ctx.font = '900 40px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#94A3B8';
+      ctx.textAlign = 'center';
+      ctx.fillText('≠', W / 2, 515);
+    }
+
+    ctx.restore();
+  }
+
+  // --- BEAT 3 (resetAt .. end): 9 MONTHS LATER -> $20.67 -> $35 ---
+  const rt = t - resetAt;
+  if (rt > -0.1) {
+    const inP = easeOutCubic((rt + 0.1) / 0.35);
+    ctx.save();
+    ctx.globalAlpha = inP;
+
+    ctx.font = '700 32px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#D4A63A';
+    ctx.textAlign = 'center';
+    ctx.fillText('ROUGHLY NINE MONTHS LATER  •  JANUARY 31, 1934', W / 2, 215);
+
+    // Left: $20.67
+    ctx.font = '900 164px "Inter", sans-serif';
+    ctx.fillStyle = '#F4EFE4';
+    ctx.textAlign = 'center';
+    ctx.fillText('$20.67', 500, 560);
+
+    // Animated thick gold arrow
+    const arrP = easeOutCubic((t - (resetAt + 0.45)) / 0.7);
+    if (arrP > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#F5C831';
+      ctx.fillStyle = '#F5C831';
+      ctx.lineWidth = 22;
+      ctx.lineCap = 'round';
+      const ax1 = 835, ax2 = 835 + 225 * arrP, ay = 505;
+      ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke();
+      if (arrP > 0.75) {
+        ctx.beginPath();
+        ctx.moveTo(ax2 + 34, ay);
+        ctx.lineTo(ax2 - 18, ay - 36);
+        ctx.lineTo(ax2 - 18, ay + 36);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Right: $35 (impacts hard on thirtyFiveAt!)
+    const isHit = t >= thirtyFiveAt;
+    const hitP = isHit ? easeOutBack((t - thirtyFiveAt) / 0.28) : 0;
+    const scale35 = isHit ? (1 + (1 - Math.min(1, hitP)) * 0.25) : 0.92;
+    ctx.save();
+    ctx.translate(1410, 560);
+    ctx.scale(scale35, scale35);
+    ctx.globalAlpha = isHit ? 1 : 0.28;
+    if (isHit) {
+      ctx.shadowColor = 'rgba(245, 200, 49, 0.42)';
+      ctx.shadowBlur = 36;
+    }
+    ctx.font = '900 205px "Inter", sans-serif';
+    ctx.fillStyle = isHit ? '#F5C831' : '#94A3B8';
+    ctx.textAlign = 'center';
+    ctx.fillText('$35', 0, 0);
+    ctx.restore();
+
+    // Crimson/Gold bottom payoff pill
+    if (isHit) {
+      const subP = easeOutCubic((t - thirtyFiveAt) / 0.35);
+      ctx.save();
+      ctx.globalAlpha = subP;
+      ctx.fillStyle = '#C83E32';
+      ctx.fillRect(W / 2 - 220 * subP, 700, 440 * subP, 6);
+      ctx.font = '700 32px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#F2E8D5';
+      ctx.textAlign = 'center';
+      ctx.fillText('PER TROY OUNCE OF PURE GOLD  (+69%)', W / 2, 775);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  // Subtle archival film grain overlay
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
 function renderRebrandCard(t) {
   // Dramatic Archival Noir Corporate Rebrand Reveal (Ch 1: Retail Credit Company -> EQUIFAX 1975)
   drawDarkGridBackground(t);
@@ -4165,6 +4529,7 @@ window.renderFrame = function(t) {
   if (SPEC.type === 'archival-opening') renderArchivalOpening(t);
   else if (SPEC.type === 'vector-wallstreet-opening') renderVectorWallStreetOpening(t);
   else if (SPEC.type === 'vector-credit-opening') renderVectorCreditOpening(t);
+  else if (SPEC.type === 'vector-gold-opening') renderVectorGoldOpening(t);
   else if (SPEC.type === 'fico-weights') renderFicoWeights(t);
   else if (SPEC.type === 'rebrand-card') renderRebrandCard(t);
   else if (SPEC.type === 'chapter-card') renderChapterCard(t);
