@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 62 — Setting Kertas F4 (21,5 × 33 cm) di Word Anti-Kepotong Saat Print (v0.6.15)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    .xl-tab-item.lit {
+      background: #DBEAFE !important;
+      color: #185ABD !important;
+      border-radius: 6px;
+      outline: 2.5px solid #185ABD;
+    }
+
+    #wd-quick-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    #wd-quick-print.lit {
+      background: #FDE047;
+      color: #0F172A;
+      border-color: #FFFFFF;
+    }
+
+    /* Authentic Word "Layout" Ribbon Toolbar */
+    #wd-ribbon-layout { display: none; }
+    .wd-lay-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 74px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: "Segoe UI", var(--font-office);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      text-align: center;
+      line-height: 1.12;
+      gap: 4px;
+    }
+    .wd-lay-btn.hero {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .wd-lay-btn.lit {
+      background: #DBEAFE !important;
+      border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24);
+      color: #185ABD !important;
+    }
+    .sz-ico {
+      width: 30px;
+      height: 36px;
+      border: 2.5px solid #185ABD;
+      border-radius: 3px;
+      background: #FFFFFF;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #185ABD;
+    }
+
+    /* Dropdown Level 1: Word Layout -> Size */
+    #dd-size {
+      position: absolute;
+      width: 332px;
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 10px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.34);
+      padding: 8px 0;
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .dd-sz-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 16px;
+      font-size: 14.5px;
+      color: #1E293B;
+      border-left: 4px solid transparent;
+    }
+    .dd-sz-item.active {
+      background: #EFF6FF;
+      border-left-color: #185ABD;
+    }
+    .dd-sz-item.lit {
+      background: #DBEAFE;
+      border-left-color: #185ABD;
+      font-weight: 800;
+      color: #185ABD;
+    }
+    .dd-sz-ico {
+      width: 24px;
+      height: 30px;
+      border: 2px solid #64748B;
+      border-radius: 2px;
+      background: #F8FAFC;
+      flex-shrink: 0;
+    }
+    .dd-sz-meta small {
+      display: block;
+      font-size: 12px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .dd-sz-div {
+      height: 1px;
+      background: #E2E8F0;
+      margin: 6px 12px;
+    }
+    .dd-sz-more {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+      border-left: 4px solid transparent;
+    }
+    .dd-sz-more.lit {
+      background: #DBEAFE;
+      border-left-color: #185ABD;
+      color: #185ABD;
+    }
+
+    /* Full-Screen Normal Editor Page */
+    .wd-page {
+      font-family: "Times New Roman", "Calibri", serif;
+      padding: 28px 38px 32px !important;
+      min-height: 1520px;
+      position: relative;
+      background: #FFFFFF;
+    }
+    .ltr-kop {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 4px double #1E3A5F;
+      margin-bottom: 16px;
+    }
+    .ltr-co { font-family: "Segoe UI", sans-serif; font-size: 26px; font-weight: 900; color: #1E3A5F; }
+    .ltr-addr { font-family: "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 600; color: #475569; margin-top: 3px; }
+    .ltr-title { text-align: center; font-size: 20px; font-weight: 900; text-decoration: underline; margin-bottom: 3px; }
+    .ltr-num { text-align: center; font-size: 14.5px; color: #475569; margin-bottom: 16px; }
+    .ltr-p { font-size: 17px; line-height: 1.5; color: #1E293B; margin-bottom: 12px; }
+    .ltr-tbl { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 15.5px; }
+    .ltr-tbl th, .ltr-tbl td { border: 1.5px solid #94A3B8; padding: 7px 10px; }
+    .ltr-tbl th { background: #E2E8F0; font-weight: 800; text-align: center; }
+    .ltr-sigs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; font-size: 16px; text-align: center; }
+    .ltr-sig-sp { height: 52px; }
+
+    /* =========================================================================
+       AUTHENTIC PRINT PREVIEW BACKSTAGE (File -> Print)
+       ========================================================================= */
+    #pp-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 42;
+      background: #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pp-topbar {
+      height: 112px;
+      background: #185ABD;
+      color: #FFFFFF;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 32px 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22);
+    }
+    .pp-tb-left { display: flex; align-items: center; gap: 16px; }
+    .pp-back-ico {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.6);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900;
+    }
+    .pp-tb-title { font-size: 26px; font-weight: 900; }
+    .pp-tb-sub { font-size: 14px; font-weight: 600; opacity: 0.9; }
+    .pp-status-pill {
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    .pp-status-pill.bad { background: #DC2626; color: #FFFFFF; }
+    .pp-status-pill.ok  { background: #16A34A; color: #FFFFFF; }
+
+    .pp-meta-strip {
+      height: 52px;
+      background: #F1F5F9;
+      border-bottom: 1.5px solid #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .pp-print-btn {
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .pp-desk {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #94A3B8 0%, #64748B 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 90px;
+    }
+
+    /* Floating Paper Sheet in Print Preview */
+    #pp-sheet {
+      width: 760px;
+      height: 696px; /* A4 visual height (29.7 cm) -> slices RIGHT across Nami / Luffy signatures! */
+      background: #FFFFFF;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.52), 0 0 0 1px rgba(15, 23, 42, 0.18);
+      position: relative;
+      overflow: hidden;
+      padding: 26px 36px 0;
+      font-family: "Times New Roman", serif;
+    }
+    #pp-sheet.f4-mode {
+      height: 980px; /* F4 taller sheet (33.0 cm) -> full signatures & Tembusan fit 100% intact! */
+      border: 4px solid #16A34A;
+      padding: 26px 36px 24px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+    }
+    .pp-kop { text-align: center; padding-bottom: 10px; border-bottom: 3.5px double #1E3A5F; margin-bottom: 14px; }
+    .pp-co { font-family: "Segoe UI", sans-serif; font-size: 24px; font-weight: 900; color: #1E3A5F; }
+    .pp-addr { font-family: "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; color: #64748B; margin-top: 3px; }
+    .pp-title { text-align: center; font-size: 19px; font-weight: 900; text-decoration: underline; margin-bottom: 3px; }
+    .pp-num { text-align: center; font-size: 14px; color: #475569; margin-bottom: 15px; }
+    .pp-p { font-size: 16.5px; line-height: 1.52; color: #1E293B; margin-bottom: 12px; }
+    .pp-tbl { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 15px; }
+    .pp-tbl th, .pp-tbl td { border: 1.5px solid #94A3B8; padding: 8px 10px; }
+    .pp-tbl th { background: #E2E8F0; font-weight: 800; text-align: center; }
+    .pp-sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 28px;
+      font-size: 16px;
+      line-height: 1.45;
+      text-align: center;
+      color: #0F172A;
+    }
+    .pp-sig-sp { height: 64px; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-style: italic; font-size: 13px; }
+    .pp-sig-nm { font-weight: 900; text-decoration: underline; }
+    .pp-tembusan {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #334155;
+    }
+
+    /* Cut-off highlight at bottom edge of A4 sheet */
+    #pp-cut-zone {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 76px;
+      background: linear-gradient(180deg, rgba(220,38,38,0) 0%, rgba(220,38,38,0.38) 100%);
+      border-bottom: 6px dashed #DC2626;
+      opacity: 0;
+    }
+    #pp-cut-badge-on-edge {
+      position: absolute;
+      right: 18px;
+      bottom: 10px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.28);
+    }
+    #pp-cut-callout {
+      margin-top: 16px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 13px 28px;
+      border-radius: 14px;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.55);
+      opacity: 0;
+    }
+    /* Page 2 spill card showing the cut-off orphan lines in A4 mode */
+    #pp-page2-spill {
+      width: 760px;
+      margin-top: 18px;
+      background: #FFFFFF;
+      border: 3px solid #EF4444;
+      border-radius: 8px;
+      padding: 16px 36px 18px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.42);
+      font-family: "Times New Roman", serif;
+      position: relative;
+      opacity: 0;
+    }
+    .p2-pill {
+      position: absolute;
+      top: -15px;
+      left: 22px;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    .p2-sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: center;
+      font-size: 15.5px;
+      color: #0F172A;
+      margin-top: 4px;
+    }
+
+    /* Live Proof OK Card */
+    #pp-ok-card {
+      position: absolute;
+      left: 96px;
+      width: 816px;
+      top: 1094px;
+      padding: 13px 22px;
+      border-radius: 16px;
+      background: #F0FDF4;
+      border: 3.5px solid #16A34A;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    .ok-left { display: flex; align-items: center; gap: 14px; }
+    .ok-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: #16A34A; color: #FFFFFF;
+      font-size: 25px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ok-title { font-size: 20px; font-weight: 900; color: #14532D; }
+    .ok-sub { font-size: 14px; font-weight: 700; color: #166534; margin-top: 2px; }
+    .ok-badge {
+      background: #16A34A; color: #FFFFFF;
+      font-size: 15px; font-weight: 900;
+      padding: 8px 16px; border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       VISUAL PAPER COMPARISON PANEL (3.30–10.35s: 2x2 Grid A4/Letter/Legal/F4)
+       Sits cleanly in Strict Safe Zone (x 70..930, y 275..1370, above banner!)
+       ========================================================================= */
+    #cmp-overlay {
+      position: absolute;
+      left: 72px;
+      top: 274px;
+      width: 856px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 3.5px solid #FACC15;
+      border-radius: 24px;
+      padding: 24px 26px 24px;
+      box-shadow: 0 26px 64px rgba(15, 23, 42, 0.62);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cmp-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .cmp-title {
+      font-size: 31px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+    .cmp-sub-pill {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .cmp-card {
+      background: #1E293B;
+      border: 3px solid #475569;
+      border-radius: 18px;
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: none;
+    }
+    .cmp-card.lit-bad {
+      border-color: #EF4444;
+      background: rgba(127, 29, 29, 0.62);
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.30);
+    }
+    .cmp-card.lit-goal {
+      border-color: #FACC15;
+      background: rgba(20, 83, 45, 0.72);
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.36);
+    }
+    .paper-stage {
+      height: 274px;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+    }
+    .paper-rect {
+      width: 188px;
+      background: #FFFFFF;
+      border-radius: 6px;
+      border: 2.5px solid #CBD5E1;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .paper-rect.h-letter { height: 200px; } /* 27.9 cm */
+    .paper-rect.h-a4     { height: 214px; } /* 29.7 cm */
+    .paper-rect.h-f4     { height: 238px; border: 3px solid #16A34A; background: #F0FDF4; } /* 33.0 cm */
+    .paper-rect.h-legal  { height: 260px; } /* 35.6 cm */
+    .mini-lines { display: flex; flex-direction: column; gap: 7px; }
+    .mini-ln { height: 6px; background: #CBD5E1; border-radius: 3px; }
+    .paper-status {
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      padding: 5px 8px;
+      border-radius: 7px;
+    }
+    .st-bad { background: #FEE2E2; color: #B91C1C; }
+    .st-long { background: #FEF3C7; color: #92400E; }
+    .st-ok { background: #DCFCE7; color: #166534; }
+    .cmp-name { font-size: 26px; font-weight: 900; color: #FFFFFF; line-height: 1.1; }
+    .cmp-dim { font-size: 18px; font-weight: 800; color: #CBD5E1; font-family: var(--font-mono); }
+    .cmp-foot {
+      margin-top: 18px;
+      background: #0F172A;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: #FDE047;
+    }
+
+    /* =========================================================================
+       AUTHENTIC WORD PAGE SETUP DIALOG (Paper tab) — Strict Safe Zone!
+       ========================================================================= */
+    #dlg-pagesetup {
+      position: absolute;
+      left: 110px;
+      top: 430px;
+      width: 760px;
+      background: #F3F4F6;
+      border: 2px solid #64748B;
+      border-radius: 12px;
+      box-shadow: 0 28px 68px rgba(15, 23, 42, 0.48);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .dlg-tb {
+      height: 44px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .dlg-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 10px 16px 0;
+      background: #F3F4F6;
+      border-bottom: 1px solid #CBD5E1;
+    }
+    .dlg-tab {
+      padding: 8px 18px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #475569;
+      background: #E2E8F0;
+      border-radius: 6px 6px 0 0;
+    }
+    .dlg-tab.active {
+      background: #FFFFFF;
+      color: #185ABD;
+      font-weight: 800;
+      border: 1px solid #CBD5E1;
+      border-bottom-color: #FFFFFF;
+      margin-bottom: -1px;
+    }
+    .dlg-body {
+      background: #FFFFFF;
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ps-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+    .ps-lbl { font-size: 15.5px; font-weight: 700; color: #1E293B; }
+    .ps-select {
+      height: 42px;
+      border: 1.5px solid #94A3B8;
+      border-radius: 6px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0F172A;
+      background: #F8FAFC;
+    }
+    .ps-input {
+      height: 46px;
+      width: 240px;
+      border: 2px solid #94A3B8;
+      border-radius: 7px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 900;
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+    .ps-input.focused {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.2);
+    }
+    .ps-input.cm-ok {
+      border-color: #16A34A;
+      background: #F0FDF4;
+    }
+    .ps-cm-hl {
+      background: #FDE047;
+      color: #0F172A;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-left: 2px;
+    }
+    .ps-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .ps-preview-box {
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .ps-mini-sheet {
+      width: 84px;
+      height: 112px;
+      background: #FFFFFF;
+      border: 2px solid #64748B;
+      border-radius: 3px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ps-mini-sheet.f4 {
+      height: 128px;
+      border-color: #16A34A;
+      background: #F0FDF4;
+    }
+    .ps-mini-lbl {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      font-family: var(--font-mono);
+    }
+
+    /* Tips Zoom Callout inside Page Setup for "ketik cm di belakangnya" */
+    #cm-tip-callout {
+      background: #FEF9C3;
+      border: 2.5px solid #EAB308;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 800;
+      color: #713F12;
+      opacity: 0;
+    }
+    .dlg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid #E2E8F0;
+    }
+    .dlg-btns-right { display: flex; gap: 10px; }
+    .dlg-btn {
+      min-width: 104px;
+      height: 40px;
+      border-radius: 7px;
+      border: 1.5px solid #94A3B8;
+      background: #F8FAFC;
+      color: #1E293B;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+    }
+    .dlg-btn.primary {
+      background: #185ABD;
+      border-color: #185ABD;
+      color: #FFFFFF;
+    }
+    .dlg-btn.lit {
+      outline: 3.5px solid #FACC15;
+      box-shadow: 0 0 0 6px rgba(24, 90, 189, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 31.57;
+
+      const LETTER_BODY = `
+        <div class="ltr-kop">
+          <div class="ltr-co">PT. ONE PIECE INDONESIA</div>
+          <div class="ltr-addr">Kawasan Niaga Grand Line Blok EBL No. 48, East Blue • Telp: (021) 555-0199</div>
+        </div>
+        <div class="ltr-title">SURAT TUGAS OPERASIONAL &amp; PEMERIKSAAN STOK</div>
+        <div class="ltr-num">Nomor: 062/XII/26/EBL</div>
+        <div class="ltr-p">Manajemen PT. ONE PIECE INDONESIA menugaskan tim operasional area (<b>Roronoa Zoro</b> &amp; <b>Usopp</b>) untuk pemeriksaan stok Gudang East Blue &amp; Grand Line pada Selasa, 22 Desember 2026:</div>
+        <table class="ltr-tbl">
+          <thead><tr><th>No</th><th>Kode SKU</th><th>Nama Produk</th><th>Target</th></tr></thead>
+          <tbody>
+            <tr><td align="center">1</td><td>SKU-EBL-01</td><td>Gomu Agro Plus 1L</td><td align="center">250 Dus</td></tr>
+            <tr><td align="center">2</td><td>SKU-GRL-02</td><td>Mera Nutrisi Max 500ml</td><td align="center">180 Dus</td></tr>
+            <tr><td align="center">3</td><td>SKU-ALB-03</td><td>Haki Booster Granular 25kg</td><td align="center">120 Sak</td></tr>
+            <tr><td align="center">4</td><td>SKU-WNO-04</td><td>Sunny Grow Konsentrat</td><td align="center">95 Jeriken</td></tr>
+          </tbody>
+        </table>
+        <div class="ltr-p">Seluruh hasil agar dicatat dalam Berita Acara Serah Terima dan dilaporkan ke Keuangan Pusat paling lambat pukul 17.00 WIB.</div>
+        <div class="ltr-sigs">
+          <div>Mengetahui,<br/>Keuangan Pusat<div class="ltr-sig-sp"></div><b><u>Nami, S.E., M.M.</u></b><br/>NIP. 202604-002</div>
+          <div>East Blue, 22 Des 2026<br/>Area Manager<div class="ltr-sig-sp"></div><b><u>Monkey D. Luffy</u></b><br/>NIP. 202601-001</div>
+        </div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Surat_Tugas_F4_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: LETTER_BODY,
+      });
+
+      const elCam = document.getElementById('office-camera');
+
+      // 1. Add Quick Print Preview button in Titlebar
+      const tbRight = document.querySelector('.xl-tb-right');
+      const quickPrintBtn = document.createElement('div');
+      quickPrintBtn.id = 'wd-quick-print';
+      quickPrintBtn.textContent = '🖨️ Print Preview';
+      tbRight.insertBefore(quickPrintBtn, tbRight.firstChild);
+
+      // 2. Inject Authentic Word "Layout" Ribbon Toolbar
+      const ribbonHome = document.getElementById('wd-ribbon-home');
+      const ribbonLayout = document.createElement('div');
+      ribbonLayout.className = 'xl-ribbon-bar';
+      ribbonLayout.id = 'wd-ribbon-layout';
+      ribbonLayout.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="wd-lay-btn"><span style="font-size:24px;">📐</span><span>Margins</span></div>
+            <div class="wd-lay-btn"><span style="font-size:24px;">🔄</span><span>Orientation</span></div>
+            <div class="wd-lay-btn hero" id="wd-btn-size"><div class="sz-ico">A4</div><span>Size ▾</span></div>
+            <div class="wd-lay-btn"><span style="font-size:24px;">📰</span><span>Columns</span></div>
+            <div class="wd-lay-btn"><span style="font-size:24px;">📄</span><span>Breaks ▾</span></div>
+          </div>
+          <div class="xl-rib-label">Page Setup</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:10px; font-size:13.5px; color:#475569; font-weight:700;">
+            <div>Indent Left: <b>0 cm</b></div>
+            <div>Spacing After: <b>8 pt</b></div>
+          </div>
+          <div class="xl-rib-label">Paragraph</div>
+        </div>
+      `;
+      ribbonHome.parentNode.insertBefore(ribbonLayout, ribbonHome.nextSibling);
+
+      // 3. Inject Level 1 Size Dropdown
+      const ddSize = document.createElement('div');
+      ddSize.id = 'dd-size';
+      ddSize.setAttribute('data-qa-ignore', '1');
+      ddSize.innerHTML = `
+        <div class="dd-sz-item"><div class="dd-sz-ico"></div><div class="dd-sz-meta"><b>Letter</b><small>21.59 cm × 27.94 cm</small></div></div>
+        <div class="dd-sz-item"><div class="dd-sz-ico" style="height:34px;"></div><div class="dd-sz-meta"><b>Legal</b><small>21.59 cm × 35.56 cm</small></div></div>
+        <div class="dd-sz-item active"><div class="dd-sz-ico" style="border-color:#185ABD;"></div><div class="dd-sz-meta"><b>A4</b><small>21 cm × 29.7 cm (Aktif • Tidak ada F4!)</small></div></div>
+        <div class="dd-sz-item"><div class="dd-sz-ico"></div><div class="dd-sz-meta"><b>B5 (JIS)</b><small>18.2 cm × 25.7 cm</small></div></div>
+        <div class="dd-sz-div"></div>
+        <div class="dd-sz-more" id="dd-more-sizes"><span>More Paper Sizes...</span><span>›</span></div>
+      `;
+      elCam.appendChild(ddSize);
+
+      // 4. Inject Authentic Print Preview Backstage (#pp-screen)
+      const ppScreen = document.createElement('div');
+      ppScreen.id = 'pp-screen';
+      ppScreen.setAttribute('data-qa-ignore', '1');
+      ppScreen.innerHTML = `
+        <div class="pp-topbar">
+          <div class="pp-tb-left">
+            <div class="pp-back-ico">←</div>
+            <div>
+              <div class="pp-tb-title">Print Preview</div>
+              <div class="pp-tb-sub" id="pp-tb-sub">Surat_Tugas_F4_OnePiece.docx • A4 (21,0 × 29,7 cm)</div>
+            </div>
+          </div>
+          <span class="pp-status-pill bad" id="pp-status-pill">⚠ KEPOTONG DI BAWAH</span>
+        </div>
+        <div class="pp-meta-strip">
+          <span class="pp-print-btn">🖨️ Print &nbsp;·&nbsp; Copies: 1</span>
+          <span id="pp-meta-size">Paper: A4 (21,0 × 29,7 cm)</span>
+          <span id="pp-page-meta">Page 1 of 2</span>
+        </div>
+        <div class="pp-desk">
+          <div id="pp-sheet">
+            <div class="pp-kop">
+              <div class="pp-co">PT. ONE PIECE INDONESIA</div>
+              <div class="pp-addr">Kawasan Niaga Grand Line Blok EBL No. 48, East Blue • Telp: (021) 555-0199</div>
+            </div>
+            <div class="pp-title">SURAT TUGAS OPERASIONAL &amp; PEMERIKSAAN STOK</div>
+            <div class="pp-num">Nomor: 062/XII/26/EBL</div>
+            <div class="pp-p">Manajemen PT. ONE PIECE INDONESIA menugaskan tim operasional area (<b>Roronoa Zoro</b> &amp; <b>Usopp</b>) untuk pemeriksaan stok Gudang East Blue &amp; Grand Line pada Selasa, 22 Desember 2026:</div>
+            <table class="pp-tbl">
+              <thead><tr><th>No</th><th>Kode SKU</th><th>Nama Produk</th><th>Target</th></tr></thead>
+              <tbody>
+                <tr><td align="center">1</td><td>SKU-EBL-01</td><td>Gomu Agro Plus 1L</td><td align="center">250 Dus</td></tr>
+                <tr><td align="center">2</td><td>SKU-GRL-02</td><td>Mera Nutrisi Max 500ml</td><td align="center">180 Dus</td></tr>
+                <tr><td align="center">3</td><td>SKU-ALB-03</td><td>Haki Booster Granular 25kg</td><td align="center">120 Sak</td></tr>
+                <tr><td align="center">4</td><td>SKU-WNO-04</td><td>Sunny Grow Konsentrat</td><td align="center">95 Jeriken</td></tr>
+              </tbody>
+            </table>
+            <div class="pp-p">Seluruh hasil pemeriksaan agar dicatat dalam Berita Acara Serah Terima dan dilaporkan ke Keuangan Pusat paling lambat pukul 17.00 WIB pada hari yang sama.</div>
+            <div class="pp-p">Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab. Atas perhatian dan kerja samanya kami ucapkan terima kasih.</div>
+            <div class="pp-p" style="font-style:italic; font-size:13.5px;">Catatan: Lampiran surat jalan 048/XI/26/EBL s.d. 062/XII/26/EBL wajib dibawa saat audit gudang.</div>
+            <div class="pp-sigs">
+              <div>Mengetahui,<br/>Keuangan Pusat<div class="pp-sig-sp">( tanda tangan )</div><div class="pp-sig-nm">Nami, S.E., M.M.</div><div>NIP. 202604-002</div></div>
+              <div>East Blue, 22 Des 2026<br/>Area Manager<div class="pp-sig-sp">( tanda tangan )</div><div class="pp-sig-nm">Monkey D. Luffy</div><div>NIP. 202601-001</div></div>
+            </div>
+            <div class="pp-tembusan">
+              <b>Tembusan:</b> 1. Direksi PT. ONE PIECE INDONESIA &nbsp;•&nbsp; 2. Kepala Gudang East Blue &amp; Arsip Keuangan
+            </div>
+            <div id="pp-cut-zone"><span id="pp-cut-badge-on-edge">✂ TERPOTONG DI BATAS A4 (29,7 cm)</span></div>
+          </div>
+
+          <div id="pp-page2-spill">
+            <span class="p2-pill">⚠ HALAMAN 2 — MELUBER &amp; TERPISAH!</span>
+            <div class="p2-sigs">
+              <div><div class="pp-sig-nm">Nami, S.E., M.M.</div><div>NIP. 202604-002</div></div>
+              <div><div class="pp-sig-nm">Monkey D. Luffy</div><div>NIP. 202601-001</div></div>
+            </div>
+            <div class="pp-tembusan" style="margin-top:12px;">
+              <b>Tembusan:</b> 1. Direksi PT. ONE PIECE INDONESIA &nbsp;•&nbsp; 2. Kepala Gudang East Blue &amp; Arsip Keuangan
+            </div>
+          </div>
+
+          <div id="pp-cut-callout">⬆ TANDA TANGAN KEPOTONG &amp; LOMPAT KE HALAMAN 2!</div>
+
+          <div id="pp-ok-card">
+            <div class="ok-left">
+              <div class="ok-ico">✓</div>
+              <div>
+                <div class="ok-title">F4 Asli (21,5 × 33 cm) — Semua Muat Utuh!</div>
+                <div class="ok-sub">Print Preview bersih 1 halaman, tanda tangan bawah aman tidak terpotong</div>
+              </div>
+            </div>
+            <div class="ok-badge">SIAP CETAK</div>
+          </div>
+        </div>
+      `;
+      elCam.insertBefore(ppScreen, document.getElementById('office-cursor-layer'));
+
+      // 5. Inject Paper Comparison Panel (A4, Letter, Legal vs Goal F4)
+      const cmpOverlay = document.createElement('div');
+      cmpOverlay.id = 'cmp-overlay';
+      cmpOverlay.setAttribute('data-qa-ignore', '1');
+      cmpOverlay.innerHTML = `
+        <div class="cmp-head">
+          <div class="cmp-title">Kenapa Kertas F4 Sering Kepotong di Word?</div>
+          <span class="cmp-sub-pill">⚠ PILIHAN F4 TIDAK ADA DI WORD</span>
+        </div>
+        <div class="cmp-grid">
+          <div class="cmp-card" id="cmp-a4">
+            <div class="paper-stage"><div class="paper-rect h-a4">
+              <div class="mini-lines"><div class="mini-ln"></div><div class="mini-ln" style="width:78%"></div><div class="mini-ln"></div></div>
+              <div class="paper-status st-bad">✕ Kepotong</div>
+            </div></div>
+            <div class="cmp-name">A4</div>
+            <div class="cmp-dim">21,0 × 29,7 cm</div>
+          </div>
+          <div class="cmp-card" id="cmp-letter">
+            <div class="paper-stage"><div class="paper-rect h-letter">
+              <div class="mini-lines"><div class="mini-ln"></div><div class="mini-ln" style="width:72%"></div><div class="mini-ln"></div></div>
+              <div class="paper-status st-bad">✕ Kepotong</div>
+            </div></div>
+            <div class="cmp-name">Letter</div>
+            <div class="cmp-dim">21,6 × 27,9 cm</div>
+          </div>
+          <div class="cmp-card" id="cmp-legal">
+            <div class="paper-stage"><div class="paper-rect h-legal">
+              <div class="mini-lines"><div class="mini-ln"></div><div class="mini-ln" style="width:82%"></div><div class="mini-ln"></div></div>
+              <div class="paper-status st-long">⚠ Kepanjangan</div>
+            </div></div>
+            <div class="cmp-name">Legal</div>
+            <div class="cmp-dim">21,6 × 35,6 cm</div>
+          </div>
+          <div class="cmp-card" id="cmp-f4">
+            <div class="paper-stage"><div class="paper-rect h-f4">
+              <div class="mini-lines"><div class="mini-ln" style="background:#86EFAC"></div><div class="mini-ln" style="width:80%;background:#86EFAC"></div><div class="mini-ln" style="background:#86EFAC"></div></div>
+              <div class="paper-status st-ok">🎯 TUJUAN F4</div>
+            </div></div>
+            <div class="cmp-name" style="color:#FDE047;">F4 Asli</div>
+            <div class="cmp-dim" style="color:#86EFAC;">21,5 × 33,0 cm</div>
+          </div>
+        </div>
+        <div class="cmp-foot">
+          <span>Solusi: Buat Ukuran Sendiri (Custom Size)</span>
+          <span>Target: 21.5 cm × 33 cm →</span>
+        </div>
+      `;
+      elCam.insertBefore(cmpOverlay, document.getElementById('office-cursor-layer'));
+
+      // 6. Inject Page Setup Dialog (Paper tab)
+      const dlgPs = document.createElement('div');
+      dlgPs.id = 'dlg-pagesetup';
+      dlgPs.setAttribute('data-qa-ignore', '1');
+      dlgPs.innerHTML = `
+        <div class="dlg-tb"><span>Page Setup</span><span style="color:#64748B;font-weight:400;">✕</span></div>
+        <div class="dlg-tabs">
+          <div class="dlg-tab">Margins</div>
+          <div class="dlg-tab active">Paper</div>
+          <div class="dlg-tab">Layout</div>
+        </div>
+        <div class="dlg-body">
+          <div class="ps-split">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="ps-row">
+                <div class="ps-lbl">Paper size:</div>
+                <div class="ps-select"><span id="ps-size-name">A4</span><span>▾</span></div>
+              </div>
+              <div class="ps-row">
+                <div class="ps-lbl">Width:</div>
+                <div class="ps-input" id="ps-in-w"><span id="ps-val-w">8.27"</span></div>
+              </div>
+              <div class="ps-row">
+                <div class="ps-lbl">Height:</div>
+                <div class="ps-input" id="ps-in-h"><span id="ps-val-h">11.69"</span></div>
+              </div>
+            </div>
+            <div class="ps-preview-box">
+              <div style="font-size:13px; font-weight:800; color:#475569;">Preview</div>
+              <div class="ps-mini-sheet" id="ps-mini-sheet">
+                <div class="mini-ln"></div>
+                <div class="mini-ln" style="width:76%;"></div>
+                <div class="mini-ln"></div>
+                <div class="mini-ln" style="width:60%;"></div>
+              </div>
+              <div class="ps-mini-lbl" id="ps-mini-lbl">A4 (8.27" × 11.69")</div>
+            </div>
+          </div>
+          <div id="cm-tip-callout">
+            <span>💡 Satuan masih inci (")? Ketik huruf <span class="ps-cm-hl">cm</span> di belakang angka!</span>
+            <span style="font-family:var(--font-mono);">21.5 cm • 33 cm</span>
+          </div>
+          <div class="dlg-footer">
+            <div class="dlg-btn" style="color:#64748B; font-size:13.5px;">Set As Default...</div>
+            <div class="dlg-btns-right">
+              <div class="dlg-btn primary" id="ps-btn-ok">OK</div>
+              <div class="dlg-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+      `;
+      elCam.insertBefore(dlgPs, document.getElementById('office-cursor-layer'));
+
+      // Refs & Pre-measurement
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const elTabLayout = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Layout"]');
+      const btnSize = document.getElementById('wd-btn-size');
+      const ddMoreSizes = document.getElementById('dd-more-sizes');
+      const ppSheet = document.getElementById('pp-sheet');
+      const ppTbSub = document.getElementById('pp-tb-sub');
+      const ppMetaSize = document.getElementById('pp-meta-size');
+      const ppStatusPill = document.getElementById('pp-status-pill');
+      const ppPageMeta = document.getElementById('pp-page-meta');
+      const ppCutZone = document.getElementById('pp-cut-zone');
+      const ppPage2Spill = document.getElementById('pp-page2-spill');
+      const ppCutCallout = document.getElementById('pp-cut-callout');
+      const ppOkCard = document.getElementById('pp-ok-card');
+
+      const cmpA4 = document.getElementById('cmp-a4');
+      const cmpLetter = document.getElementById('cmp-letter');
+      const cmpLegal = document.getElementById('cmp-legal');
+      const cmpF4 = document.getElementById('cmp-f4');
+
+      const psSizeName = document.getElementById('ps-size-name');
+      const psInW = document.getElementById('ps-in-w');
+      const psValW = document.getElementById('ps-val-w');
+      const psInH = document.getElementById('ps-in-h');
+      const psValH = document.getElementById('ps-val-h');
+      const psMiniSheet = document.getElementById('ps-mini-sheet');
+      const psMiniLbl = document.getElementById('ps-mini-lbl');
+      const cmTipCallout = document.getElementById('cm-tip-callout');
+      const psBtnOk = document.getElementById('ps-btn-ok');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      ribbonHome.style.display = 'none';
+      ribbonLayout.style.display = 'flex';
+      const rSize = btnSize.getBoundingClientRect();
+      ddSize.style.left = `${Math.round(rSize.left)}px`;
+      ddSize.style.top = `${Math.round(rSize.bottom + 6)}px`;
+      ddSize.style.opacity = '1';
+      dlgPs.style.opacity = '1';
+
+      const ptQuickPrint = centerOf(quickPrintBtn);
+      const ptTabLayout = centerOf(elTabLayout);
+      const ptBtnSize = centerOf(btnSize);
+      const ptMoreSizes = centerOf(ddMoreSizes);
+      const ptInW = centerOf(psInW);
+      const ptInH = centerOf(psInH);
+      const ptPsOk = centerOf(psBtnOk);
+
+      ribbonHome.style.display = 'flex';
+      ribbonLayout.style.display = 'none';
+      ddSize.style.opacity = '0';
+      dlgPs.style.opacity = '0';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'word-ribbon-glass',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED TO words.json (VO = 31.27s, DURATION = 31.57s, v0.6.15)
+      // =========================================================================
+
+      // 0.00-3.35s: Hook — click Print Preview (0.15s) -> show A4 cut-off signatures!
+      dir.addCameraFocus(0.0, 540, 760, 1.04, 540, 760);
+      dir.addCursorMove(0.02, 0.14, ptQuickPrint.cx - 80, ptQuickPrint.cy + 80, ptQuickPrint.cx, ptQuickPrint.cy);
+      dir.addClick(0.15, ptQuickPrint.cx, ptQuickPrint.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.35 });
+      dir.addCameraReset(1.25);
+      dir.addSfx(1.80, 'office-kit/error-slam_1', 0.25);
+
+      // 3.35-10.35s: Visual Comparison A4, Letter, Legal vs Goal F4 (21.5 x 33 cm) — lock camera at 1.00!
+      dir.addSfx(3.45, 'office-kit/card-pop_1', 0.21);
+      dir.addSfx(6.50, 'office-kit/mouse-click_2', 0.20); // A4
+      dir.addSfx(7.48, 'office-kit/mouse-click_3', 0.20); // Letter
+      dir.addSfx(8.10, 'office-kit/mouse-click_1', 0.20); // Legal
+      dir.addSfx(8.85, 'office-kit/card-pop_2', 0.23);    // F4 goal + "Jadi buat sendiri!"
+      dir.addCameraReset(10.35);
+
+      // 10.45-14.55s: Step 1 — Layout -> Size -> More Paper Sizes...
+      dir.addClickZoomHold(10.85, ptTabLayout.cx, ptTabLayout.cy, {
+        scale: 1.85, hold: 0.45, targetX: 460, targetY: 360,
+        fromX: 540, fromY: 700, moveDur: 0.35,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.55,
+      });
+      dir.addClickZoomHold(11.82, ptBtnSize.cx, ptBtnSize.cy, {
+        scale: 1.85, hold: 0.52, targetX: 460, targetY: 420,
+        fromX: ptTabLayout.cx, fromY: ptTabLayout.cy, moveDur: 0.35,
+        sfx: 'office-kit/mouse-click_3', vol: 0.23, ringDur: 0.62,
+      });
+      dir.addSfx(12.05, 'office-kit/menu-open_1', 0.21);
+
+      dir.addClickZoomHold(13.45, ptMoreSizes.cx, ptMoreSizes.cy, {
+        scale: 1.85, hold: 0.62, targetX: 460, targetY: 560,
+        fromX: ptBtnSize.cx, fromY: ptBtnSize.cy, moveDur: 0.55,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, ringDur: 0.68,
+      });
+      dir.addSfx(14.35, 'office-kit/menu-open_2', 0.21);
+
+      // 14.55-24.25s: Step 2 — Page Setup (Paper): Width 21.5 cm, Height 33 cm, tip "cm", OK
+      dir.addCameraFocus(14.65, 490, 680, 1.18, 490, 720);
+      dir.addCursorMove(15.20, 15.80, ptMoreSizes.cx, ptMoreSizes.cy, ptInW.cx, ptInW.cy);
+      dir.addClick(15.85, ptInW.cx, ptInW.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.42 });
+      dir.addSfx(16.46, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(16.76, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(17.08, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(17.42, 'office-kit/key-tap_1', 0.19);
+
+      dir.addCursorMove(17.95, 18.42, ptInW.cx, ptInW.cy, ptInH.cx, ptInH.cy);
+      dir.addClick(18.48, ptInH.cx, ptInH.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.22, dur: 0.42 });
+      dir.addSfx(18.92, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(19.24, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(19.56, 'office-kit/key-tap_1', 0.19);
+
+      // Highlight OK & cm tip ("Kalau angkanya berubah jadi inci, ketik cm di belakangnya")
+      dir.addCursorMove(20.00, 20.48, ptInH.cx, ptInH.cy, ptPsOk.cx, ptPsOk.cy);
+      dir.addSfx(21.20, 'office-kit/card-pop_1', 0.21);
+      dir.addSfx(22.96, 'office-kit/card-pop_2', 0.23); // "cm"
+      dir.addClick(24.05, ptPsOk.cx, ptPsOk.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.24, dur: 0.45 });
+
+      // 24.35-28.25s: Live Proof — Print Preview F4 intact at clean 1.00 camera!
+      dir.addCameraReset(24.40);
+      dir.addSfx(25.95, 'office-kit/success-chime', 0.26);
+      dir.addCameraReset(DURATION);
+
+      // 28.25-31.57s: B-Roll CTA + bonus-card-overlay.png
+      dir.addSfx(28.20, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Instruction Banners (y=1415)
+      dir.addBanner(0.05, 3.35, 'Cetak F4 pakai default Word → <span class="hl">BAWAH KEPOTONG!</span> ⚠');
+      dir.addBanner(3.40, 10.35, 'Word cuma punya <span class="hl">A4 / Letter / Legal</span> — Buat F4 sendiri!');
+      dir.addBanner(10.40, 14.50, '1. Tab <span class="hl">Layout → Size ▾ → More Paper Sizes...</span>');
+      dir.addBanner(14.55, 21.05, '2. Tab Paper → <span class="hl">Width: 21.5 cm • Height: 33 cm</span>');
+      dir.addBanner(21.10, 24.30, 'Tips: Satuan inci? Ketik huruf <span class="hl">cm</span> lalu klik <span class="hl">OK</span>');
+      dir.addBanner(24.35, 28.20, 'LIVE PROOF: <span class="hl">Kertas F4 Asli — 1 Halaman Utuh!</span> ✅');
+      dir.addBanner(28.25, 31.55, 'Mau template surat resmi F4? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      function typedStr(str, t, tStart, tEnd) {
+        if (t < tStart) return null;
+        const p = Math.min(1, (t - tStart) / Math.max(0.05, tEnd - tStart));
+        const n = Math.max(1, Math.round(p * str.length));
+        return str.slice(0, n);
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || t >= 24.35)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on hook error
+        if (t >= 1.80 && t <= 2.18) {
+          const d = 1 - E.prog(t, 1.80, 2.18);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 78) * 10 * d).toFixed(1)}px, ${(Math.cos(t * 62) * 6 * d).toFixed(1)}px)`;
+        }
+
+        quickPrintBtn.classList.toggle('lit', t >= 0.12 && t <= 1.25);
+
+        // Ribbon Tab switch
+        const inLayout = t >= 10.85 && t < 24.40;
+        elTabHome.classList.toggle('active', !inLayout);
+        elTabLayout.classList.toggle('active', inLayout);
+        elTabLayout.classList.toggle('lit', t >= 10.50 && t < 11.40);
+        ribbonHome.style.display = inLayout ? 'none' : 'flex';
+        ribbonLayout.style.display = inLayout ? 'flex' : 'none';
+        btnSize.classList.toggle('lit', t >= 11.55 && t < 14.40);
+
+        // Size Dropdown
+        ddSize.style.opacity = (t >= 11.82 && t < 14.45) ? '1' : '0';
+        ddMoreSizes.classList.toggle('lit', t >= 12.60 && t < 14.45);
+
+        // Print Preview Backstage (Hook: 1.25-10.35s | Live Proof: 24.40s+)
+        const inHookPP = t >= 1.25 && t < 10.35;
+        const inProofPP = t >= 24.40;
+        ppScreen.style.opacity = (inHookPP || inProofPP) ? '1' : '0';
+        ppSheet.classList.toggle('f4-mode', inProofPP);
+
+        if (inProofPP) {
+          ppTbSub.textContent = 'Surat_Tugas_F4_OnePiece.docx • Custom F4 (21,5 × 33,0 cm)';
+          ppMetaSize.textContent = 'Paper: Custom F4 (21,5 × 33 cm)';
+          ppPageMeta.textContent = 'Page 1 of 1';
+          ppStatusPill.className = 'pp-status-pill ok';
+          ppStatusPill.textContent = '✓ F4 ASLI • UTUH';
+        } else {
+          ppTbSub.textContent = 'Surat_Tugas_F4_OnePiece.docx • A4 (21,0 × 29,7 cm)';
+          ppMetaSize.textContent = 'Paper: A4 (21,0 × 29,7 cm)';
+          ppPageMeta.textContent = 'Page 1 of 2';
+          ppStatusPill.className = 'pp-status-pill bad';
+          ppStatusPill.textContent = '⚠ KEPOTONG DI BAWAH';
+        }
+
+        ppCutZone.style.opacity = (t >= 1.25 && t < 3.45) ? (0.72 + 0.28 * Math.sin(t * 11)).toFixed(3) : '0';
+        ppPage2Spill.style.opacity = (t >= 1.25 && t < 3.45) ? '1' : '0';
+        ppCutCallout.style.opacity = (t >= 1.65 && t < 3.45) ? '1' : '0';
+
+        // Visual Paper Comparison Overlay (3.45-10.35s)
+        cmpOverlay.style.opacity = (t >= 3.45 && t < 10.35) ? '1' : '0';
+        cmpA4.classList.toggle('lit-bad', t >= 6.45 && t < 7.45);
+        cmpLetter.classList.toggle('lit-bad', t >= 7.45 && t < 8.08);
+        cmpLegal.classList.toggle('lit-bad', t >= 8.08 && t < 8.80);
+        cmpF4.classList.toggle('lit-goal', t >= 8.80 || (t >= 3.45 && t < 6.45));
+
+        // Page Setup Dialog (14.45-24.25s)
+        dlgPs.style.opacity = (t >= 14.45 && t < 24.25) ? '1' : '0';
+        const wTyped = typedStr('21.5 cm', t, 16.40, 17.75);
+        const hTyped = typedStr('33 cm', t, 18.85, 19.75);
+        psInW.classList.toggle('focused', t >= 15.85 && t < 18.40);
+        psInH.classList.toggle('focused', t >= 18.40 && t < 20.40);
+        psInW.classList.toggle('cm-ok', t >= 17.75);
+        psInH.classList.toggle('cm-ok', t >= 19.75);
+
+        if (wTyped) {
+          psValW.innerHTML = wTyped.endsWith('cm')
+            ? `21.5 <span class="ps-cm-hl">cm</span>`
+            : wTyped;
+        } else {
+          psValW.textContent = '8.27"';
+        }
+        if (hTyped) {
+          psValH.innerHTML = hTyped.endsWith('cm')
+            ? `33 <span class="ps-cm-hl">cm</span>`
+            : hTyped;
+        } else {
+          psValH.textContent = '11.69"';
+        }
+
+        const isCustomF4 = t >= 19.75;
+        psSizeName.textContent = isCustomF4 ? 'Custom size' : 'A4';
+        psMiniSheet.classList.toggle('f4', isCustomF4);
+        psMiniLbl.textContent = isCustomF4 ? 'F4 (21.5 × 33 cm)' : 'A4 (8.27" × 11.69")';
+
+        cmTipCallout.style.opacity = (t >= 21.15 && t < 24.20) ? '1' : '0';
+        psBtnOk.classList.toggle('lit', (t >= 20.40 && t < 21.15) || (t >= 23.60 && t < 24.25));
+
+        // Live Proof Card (25.10-28.25s)
+        if (t >= 25.10 && t < 28.25) {
+          const pIn = E.easeOutBack(E.prog(t, 25.10, 25.55));
+          const pOut = 1 - E.prog(t, 27.95, 28.25);
+          const op = Math.max(0, Math.min(1, pIn * pOut));
+          ppOkCard.style.opacity = op.toFixed(3);
+          ppOkCard.style.transform = `translateY(${E.lerp(14, 0, Math.min(1, pIn)).toFixed(1)}px)`;
+        } else {
+          ppOkCard.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,17 @@
 # Status & Snapshot Audit — Shorts Visual Studio
 
-> Diperbarui: **2026-12-16** (audit CSV `7–16 Des 2026`, koreksi `v0.6.12`, & kalibrasi Bottom Safe Zone nyata FB Reels `v0.6.13`).
+> Diperbarui: **2026-12-21** (audit CSV `7–21 Des 2026`: kebangkitan `V57`/`V59`, pergeseran `V60→V61`, & backup auto-sync output final + thumbnail ke GDrive).
 > Penanda status implementasi: ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
+
+## Snapshot Audit CSV `7–21 Des 2026` (`21 Des 2026`)
+
+* **Validasi Standar `v0.6.13`:** Setelah `V54–V56` jatuh (`641–1.739` views), kembali ke klaster dokumen visual kuat + Hook `0–5s` + B-Roll CTA + 5 hashtag baku langsung membalikkan hasil: **`V57`** (Bingkai Surat, `29s`): **`11.238` views** (`+0,6x`, AVD `8,65s` / `29,8%`, `138` saves `1,23%`, `23` shares); **`V59`** (4 Foto Lampiran, `32s`): **`28.421` views** (`+2,2x`, AVD `8,40s` / `26,3%`, `220` saves, `42` shares, `44` komen); **`V58`** (Tabel Pindah Halaman, `32s`): `5.351` views (`-1,2x`, AVD `5,40s`, `63` saves `1,18%`, klik solusi pertama agak lambat di `6,40s` & hasil pertama di `11,84s`).
+* **Ekor Panjang Lama:** `V49` (Kop Surat) mencapai **`161.857` views** (`+4,7x`, AVD `10,00s`, `1.720` saves, `290` shares); `V51` (TTD Transparan) naik ke **`56.179` views** (`+1,8x`, AVD `8,47s`, `494` saves).
+* **Insiden Minggu 20 Des & Penyesuaian Jadwal:** Karena video terjadwal Minggu belum ter-upload, user mengupload Reel darurat (*6 Shortcut Word*, `30s`, listicle tanpa template/funnel & 8 hashtag campur → `303` views, AVD `4,49s`, `-0,5x`) untuk menjaga *streak* 60 hari. Video Edit PDF (`video-60-word-edit-pdf-langsung`) digeser menjadi **`V61` (`Senin, 21 Des 2026 | 19:00 WIB`)**, dan sistem ditambah **auto-copy output final + thumbnail ke GDrive** (`G:\My Drive\PRO-Shorts-Studio-Exports\`) agar selalu bisa diakses dari HP/device lain.
+* **Konfirmasi Audit Prime Time 30 Hari (`21 Nov–20 Des 2026`, `40` Reels; & Era `v0.6` `1–20 Des`, `20` Reels — `21 Des 2026`):**
+  * **Minggu (`Min`) TERBUKTI DI LUAR PRIME TIME:** Di 30 hari penuh (`n=7`), **Avg `834`**, **Median `303`**, **AVD `5,77s`** (`0/7` tembus `2.500` views); di era `v0.6` (`n=3`), **Avg `1.571`**, **Median `1.930`**, **AVD `4,73s`** (terendah dari semua hari!).
+  * **Peringkat Hari Era `v0.6` (`1–20 Des`, `n=3`/hari kecuali Senin `n=2`):** **Sabtu** (Med `28.421`, Avg `67.577`, AVD `9,51s`) · **Kamis** (Med `11.238`, Avg `63.517`, AVD `8,66s`) · **Jumat** (Med `5.351`, Avg `20.780`, AVD `7,81s`; Word-only Avg `30.765`) · **Senin** (Med/Avg `4.973`, AVD `7,21s`) · **Selasa** (Med `1.739`, Avg `54.700` krn 1 outlier `V49`) · **Rabu** (Med `1.626`, Avg `1.804`, AVD `7,03s`) · **Minggu** (Med `1.930`, Avg `1.571`, AVD `4,73s`).
+  * **Keputusan Lock Prime Time (`v0.6.15`):** Kunci **Jumat & Sabtu (`19:00 WIB`)** sebagai **Prime Time Inti** untuk 2 batch terbaik mingguan (didukung **Kamis** sebagai *Pre-Prime/Launching Pad*); **Minggu & Rabu** diturunkan menjadi slot **Non-Prime** (jangan taruh episode terbaik di Minggu/Rabu).
 
 ## Keputusan Aktif & Target Milestone (16 Des 2026)
 

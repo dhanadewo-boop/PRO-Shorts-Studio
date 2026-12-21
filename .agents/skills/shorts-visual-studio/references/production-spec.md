@@ -1,4 +1,4 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.6.13`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.15`)
 
 > Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
@@ -13,6 +13,7 @@
 * **Output:** `...\channels\<channel>\<slug>\output\`
 * **Preview keyframe:** `...\channels\<channel>\<slug>\previews\`
 * **File Latihan Solo Builder (Lokal & Auto-Sync GDrive):** `...\channels\solo-builder\_shared-files\` → **`G:\My Drive\File Latihan Admin - Dhana\`** (`config.json` → `paths.soloBuilderSharedDriveDir`) ✅
+* **Backup Output Final & Thumbnail (Auto-Sync GDrive):** setiap hasil `finish.mjs` (`_Final_9x16.mp4` / `_Final_WithBGM_9x16.mp4`), `thumbnail.mjs` (`thumbnail_9x16.png`), dan `publish-pack.md` otomatis disalin via `engine\export-sync.mjs` ke **`G:\My Drive\PRO-Shorts-Studio-Exports\<channel>\<slug>\`** (`config.json` → `paths.finalExportsDriveDir`) ✅ agar selalu siap diambil & di-upload manual dari HP/device lain. Jalankan `node engine\export-sync.mjs --all` kapan saja untuk backup penuh seluruh episode yang sudah ada.
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
 * **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence` + `--keep-punct`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`, `...\tools\gen-short-vo.mjs`.
@@ -120,10 +121,12 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 * **Live Proof (detik `20–26` dalam video `31–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
 * **CTA Akhir B-Roll (`2,5–3,6 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,6s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
 
-### Porsi Mingguan & Prime Time (`v0.6.12`)
+### Porsi Mingguan & Prime Time (`v0.6.15` — Terkunci dari Audit 30 Hari `21 Nov–20 Des 2026`)
 * **100% Microsoft Word (`7×/mgg` selama fase Word Momentum menuju 5K followers; Excel/PPT `0%` ditahan; `Solo Builder` insidental).**
-  * **Weekday (Senin–Rabu):** Masalah dokumen/surat/formulir Word harian (`31–32 detik`, `3–4 langkah`, hadiah Template/File siap pakai).
-  * **Prime Time (Kamis–Minggu — 4 Filter "Formula 150K+"):** (1) Dosa Kolektif Dokumen/Surat Resmi, (2) Visual Kontras "Sulap" (bubar → rapi total), (3) `3–4` Langkah Jelas + Live Proof (bukan 1-klik sepele & bukan langkah skripsi), (4) Hadiah Instan **Template `.docx` siap pakai** + CTA pendek `"MAU"`/`"CEK"`.
+  * **🔥 Prime Time Inti (`Jumat & Sabtu, 19:00 WIB`):** Slot utama wajib untuk **2 episode terbaik mingguan** yang lolos penuh **4 Filter "Formula 150K+"**: (1) Dosa Kolektif Dokumen/Surat Resmi, (2) Visual Kontras "Sulap" (bubar → rapi total), (3) `3–4` Langkah Jelas + Live Proof (bukan 1-klik sepele & bukan langkah skripsi), (4) Hadiah Instan **Template `.docx` siap pakai** + CTA pendek `"MAU"`/`"CEK"`.
+  * **⚡ Pre-Prime / Launching Pad (`Kamis, 19:00 WIB`):** Slot pembuka akhir pekan (median tertinggi #2 di `v0.6`); isi dengan episode dokumen/surat resmi kuat.
+  * **📌 Weekday Inti (`Senin & Selasa, 19:00 WIB`):** Masalah dokumen/surat/formulir Word harian (`31–32 detik`, `3–4 langkah`, hadiah Template `.docx` siap pakai) untuk membangun momentum awal minggu.
+  * **🧪 Non-Prime / Low-Traffic (`Rabu & Minggu, 19:00 WIB`):** Hari Minggu **bukan** Prime Time (terendah di 30 hari terakhir: median `303` views / AVD `4,73s` di `v0.6`); Rabu juga lembah tengah minggu (median `1.626`). **DILARANG** membuang kartu As / topik terbaik ke Rabu atau Minggu — isi hanya dengan topik Word ringan atau eksperimen aman yang tetap 100% mematuhi standar `v0.6.15` demi menjaga *streak* 1×/hari.
 
 ### Heading Baku `publish-pack.md` (Dibaca `PublishPackPanel.jsx`)
 * `## Jadwal Publish` → `Target Tayang: ...`

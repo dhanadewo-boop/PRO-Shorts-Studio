@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Shorts Visual Studio (`v0.6.13`)
+# Shorts Visual Studio (`v0.6.15`)
 
 Workflow produksi Reels tutorial admin kantor (9:16, Full-Screen Office HTML) untuk **Solo Builder (`Dhana`)** di Facebook Reels.
 Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; angka teknis, template, dan CLI di `references/production-spec.md`.
@@ -50,7 +50,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 * Salin SFX non-nol ke `project.json → sfxCues`, auto-isi `project.json → thumbnail`, sertakan blok **Rekomendasi Volume BGM & SFX**, lalu tampilkan preview PNG ke user dan berhenti untuk ACC GATE 2.
 
 ### Langkah 5 — Render Clean MP4 & Finishing Final
-* Setelah GATE 2 ACC, render Clean MP4 (`render.mjs`) dan jalankan `engine/finish.mjs` untuk menghasilkan `Final_NoBGM_9x16.mp4` dan/atau `Final_WithBGM_9x16.mp4`.
+* Setelah GATE 2 ACC, render Clean MP4 (`render.mjs`) dan jalankan `engine/finish.mjs` untuk menghasilkan `Final_NoBGM_9x16.mp4` dan/atau `Final_WithBGM_9x16.mp4` (otomatis menyalin MP4 final + `thumbnail_9x16.png` + `publish-pack.md` ke folder GDrive `paths.finalExportsDriveDir` via `engine/export-sync.mjs`).
 
 ### Langkah 6 — GDrive → Lynk.id → Publish Pack & Notion HP (`GATE 3`)
 * Baca `references/production-spec.md` §5.5 untuk template Caption, Pinned Comment, Balasan Publik, Pesan DM, dan target Notion HP.
@@ -70,7 +70,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: shorts-visual-studio v0.6.13
+Skill: shorts-visual-studio v0.6.15
 ## Topik, Pilar & Rencana File Latihan Gratis
 ## Rekomendasi B-Roll CTA Akhir
 ## Script VO 1 Paragraf
