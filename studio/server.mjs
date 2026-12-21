@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, STUDIO_ROOT } from '../engine/config.mjs';
+import { syncEpisodeExportToDrive } from '../engine/export-sync.mjs';
 import {
   BLUEPRINT_TEMPLATES,
   loadStudioSettings,
@@ -188,6 +189,7 @@ function isAllowedPath(targetPath) {
     liveCfg.paths.mptTasksDir ? path.resolve(liveCfg.paths.mptTasksDir) : '',
     liveCfg.paths.fontsDir ? path.resolve(liveCfg.paths.fontsDir) : '',
     liveCfg.paths.sfxDir ? path.resolve(liveCfg.paths.sfxDir) : '',
+    liveCfg.paths.finalExportsDriveDir ? path.resolve(liveCfg.paths.finalExportsDriveDir) : '',
   ].filter(Boolean);
   // Also allow MPT resource/songs folder for BGM playback
   if (liveCfg.paths.mptTasksDir) {
@@ -1833,6 +1835,11 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           fresh.project.videoPath = outFile;
           fresh.project.updatedAt = new Date().toISOString();
           fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(fresh.project, null, 2), 'utf8');
+          try {
+            syncEpisodeExportToDrive({ channel, slug, epDir, outFile });
+          } catch (err) {
+            console.warn('[Studio] GDrive export sync skipped:', err.message);
+          }
           return { outFile };
         }
         return null;
@@ -1898,6 +1905,11 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           fresh.project.assembleTransitionDur = transitionDur;
           fresh.project.updatedAt = new Date().toISOString();
           fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(fresh.project, null, 2), 'utf8');
+          try {
+            syncEpisodeExportToDrive({ channel, slug, epDir, outFile });
+          } catch (err) {
+            console.warn('[Studio] GDrive export sync skipped:', err.message);
+          }
           return { outFile };
         }
         return null;
@@ -2015,6 +2027,11 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
           fresh.project.lastFinishFile = outFile;
           fresh.project.lastFinishAt = new Date().toISOString();
           fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(fresh.project, null, 2), 'utf8');
+          try {
+            syncEpisodeExportToDrive({ channel, slug, epDir, outFile });
+          } catch (err) {
+            console.warn('[Studio] GDrive export sync skipped:', err.message);
+          }
           return { outFile };
         }
         return null;
@@ -2102,6 +2119,11 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
 
       const job = createJob('thumbnail', channel, slug, process.execPath, args, (code) => {
         if (code === 0 && fs.existsSync(outFile)) {
+          try {
+            syncEpisodeExportToDrive({ channel, slug, epDir, outFile });
+          } catch (err) {
+            console.warn('[Studio] GDrive thumbnail sync skipped:', err.message);
+          }
           return { outFile, mtime: Date.now() };
         }
         return null;

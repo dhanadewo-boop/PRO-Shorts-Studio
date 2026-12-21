@@ -63,6 +63,7 @@ const PATH_FIELDS = [
   { key: 'whisperModelsDir', label: 'Folder Model Whisper', hint: 'Default: models' },
   { key: 'mptTasksDir', label: 'Folder Tasks MPT (Opsional)', hint: 'Kosongkan jika tidak memakai MoneyPrinterTurbo' },
   { key: 'soloBuilderSharedDriveDir', label: 'Folder Shared Drive (Opsional)', hint: 'Mis. G:\\My Drive\\File Latihan Admin' },
+  { key: 'finalExportsDriveDir', label: 'Folder Backup Final & Thumbnail GDrive (Opsional)', hint: 'Mis. G:\\My Drive\\PRO-Shorts-Studio-Exports' },
 ];
 
 function sanitizeId(raw) {
@@ -2243,7 +2244,7 @@ export default function SettingsPage({
                       {PATH_FIELDS.map((pf) => {
                         const chk = data?.engine?.pathChecks?.[pf.key];
                         const val = pathsDraft[pf.key] ?? '';
-                        const isOptionalEmpty = !val && (pf.key === 'mptTasksDir' || pf.key === 'soloBuilderSharedDriveDir');
+                        const isOptionalEmpty = !val && (pf.key === 'mptTasksDir' || pf.key === 'soloBuilderSharedDriveDir' || pf.key === 'finalExportsDriveDir');
                         return (
                           <div key={pf.key} className="rounded-xl bg-[#080c16] border border-slate-800/90 p-3 space-y-1.5">
                             <div className="flex items-center justify-between gap-2 flex-wrap">

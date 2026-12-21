@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
+import { syncEpisodeExportToDrive } from './export-sync.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -838,6 +839,11 @@ function main() {
   const stat = fs.statSync(opts.out);
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(`[Finish] SUCCESS in ${elapsed}s! Saved ${opts.out} (${(stat.size / 1024 / 1024).toFixed(2)} MB)`);
+  try {
+    syncEpisodeExportToDrive({ outFile: opts.out });
+  } catch (err) {
+    console.warn('[Finish] GDrive export sync skipped:', err.message);
+  }
 }
 
 main();

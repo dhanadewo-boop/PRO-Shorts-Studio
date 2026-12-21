@@ -16,6 +16,7 @@ const DEFAULTS = {
     whisperModelsDir: 'models',
     mptTasksDir: '',
     soloBuilderSharedDriveDir: '',
+    finalExportsDriveDir: '',
   },
   whisper: {
     defaultModel: 'base',
@@ -94,6 +95,7 @@ export function loadConfig() {
       whisperModelsDir: resolveStudioPath(rawPaths.whisperModelsDir),
       mptTasksDir: resolveStudioPath(rawPaths.mptTasksDir),
       soloBuilderSharedDriveDir: resolveStudioPath(rawPaths.soloBuilderSharedDriveDir),
+      finalExportsDriveDir: resolveStudioPath(rawPaths.finalExportsDriveDir),
     },
     whisper: { ...DEFAULTS.whisper, ...(raw.whisper || {}), ...cleanOverrides(overrides.whisper) },
     video: { ...DEFAULTS.video, ...(raw.video || {}), ...cleanOverrides(overrides.video) },

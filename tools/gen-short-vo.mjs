@@ -245,7 +245,19 @@ async function main() {
       continue;
     }
 
-    if (!exists || opts.force) {
+    if (opts.trimOnly) {
+      if (!exists) {
+        const rawMp3 = fs.readdirSync(assetsDir)
+          .filter((n) => /\.mp3$/i.test(n) && !/^_/.test(n) && !/_VO_/i.test(n))
+          .map((n) => path.join(assetsDir, n))
+          .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+        if (!rawMp3) throw new Error(`--trim-only: tidak ada file MP3 di ${assetsDir}`);
+        fs.copyFileSync(rawMp3, outMp3);
+        console.log(`  -> Copied manual MP3: ${path.basename(rawMp3)} -> ${path.basename(outMp3)}`);
+      }
+      const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
+      console.log(`  -> Trimmed existing: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
+    } else if (!exists || opts.force) {
       if (!cfg.apiKey) throw new Error(`API key missing for account "${cfg.accountName}" in elevenlabs-key.local.json`);
       console.log(`  -> Calling ElevenLabs API [account=${cfg.accountName} (${keyHint})]...`);
       await callElevenLabs(text, outMp3, cfg);
@@ -253,9 +265,6 @@ async function main() {
       console.log(`  -> Saved & trimmed: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
       totalChars += text.length;
       totalGen += 1;
-    } else if (opts.trimOnly) {
-      const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
-      console.log(`  -> Trimmed existing: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
     } else {
       console.log('  -> Already exists (use --force to regenerate)');
     }

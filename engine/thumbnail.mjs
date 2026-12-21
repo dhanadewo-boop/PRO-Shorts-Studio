@@ -5,6 +5,7 @@ import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { loadConfig } from './config.mjs';
+import { syncEpisodeExportToDrive } from './export-sync.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG = loadConfig();
@@ -257,6 +258,11 @@ async function main() {
     fs.writeFileSync(opts.out, Buffer.from(data, 'base64'));
     const stat = fs.statSync(opts.out);
     console.log(`[Thumbnail] SUCCESS! Saved ${opts.out} (${(stat.size / 1024).toFixed(1)} KB, ${opts.width}x${opts.height})`);
+    try {
+      syncEpisodeExportToDrive({ outFile: opts.out });
+    } catch (err) {
+      console.warn('[Thumbnail] GDrive export sync skipped:', err.message);
+    }
   } finally {
     cdp.close();
     chrome.kill();
