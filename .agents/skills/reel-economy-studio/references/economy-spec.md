@@ -1,4 +1,4 @@
-# Reel Economy Technical Spec (`v0.7.1`)
+# Reel Economy Technical Spec (`v0.7.4`)
 
 > Satu sumber kebenaran untuk struktur Mode Ramping `8–10 menit`, daftar template visual, kalibrasi audio BGM/SFX dB, BGM bebas klaim, fast-path asset fetch, CLI, dan Publish Pack. Alur kerja ada di `SKILL.md`.
 
@@ -23,8 +23,8 @@
 * **Variasi Chart & Stats (dilarang mengulang template berturut-turut):**
   * `data-climb-chart`, `growth-curve`, `scale-balance`, `gauge-compare`, `compare-bars`, `sucker-rally-chart`, `domino-chain`, `bubble-timeline`, `order-slip-chaos`, `belief-dissolve`
   * 3 tema `stat-counter`: `crimson-alert`, `ticker`, `newspaper`
-* **Sumber Media:**
-  * **35mm Archival Video:** Prelinger / Archive.org (QA visual lewat contact sheet sebelum assemble).
+* **Sumber Media & Kuota Video Bergerak Relevan:**
+  * **Video Bergerak Wajib (`min. 1–2` klip/`kind: "video"` per bab):** Ambil dari arsip 35mm/newsreel *Public Domain* (**Prelinger / Archive.org / Wikimedia Commons / Library of Congress**) atau stock bebas royalti (**Pexels / Pixabay** terverifikasi). **Syarat Relevansi Mutlak:** klip video wajib memvisualisasikan objek, peristiwa, atau konteks naskah pada detik terkait (bukan B-roll acak/kontradiktif), bebas watermark/audio kasar, berdurasi bersih sesuai beat, dan dicek lewat contact sheet sebelum assemble.
   * **Archival Photos:** Wikipedia `pageimages` / Library of Congress / NARA; pakai `portrait: true` (latar blur) untuk potret vertikal agar dahi tidak terpotong.
   * **Wikimedia Cached Thumb Fetch (`< 15 detik`, Anti-429):** selalu query Wikimedia API dengan `&iiurlwidth=1280` dan download dari URL cache `thumb.wikimedia.org`:
     `curl.exe -4 -sSL --connect-timeout 8 --max-time 15` (jeda `1.2s`). Jangan download file original raksasa `upload.wikimedia.org` (memicu HTTP 429 & hang).

@@ -1492,19 +1492,660 @@ function renderStickmanSketch(t) {
         ctx.beginPath(); ctx.arc(-8, -8, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(12, 12); ctx.lineTo(36, 36); ctx.stroke();
       } else {
-        // Gold wedding ring + diamond gleam
-        ctx.beginPath(); ctx.arc(0, 6, 26, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 6, 15, 0, Math.PI * 2); ctx.stroke();
+        // Stacked gold bars (replaced hollow ring icon)
+        const bars = [
+          { x: -16, y: 18 },
+          { x: 18, y: 18 },
+          { x: 1, y: -4 },
+        ];
+        bars.forEach((b) => {
+          ctx.fillStyle = '#F5C831';
+          ctx.strokeStyle = '#78350F';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 16, b.y - 9);
+          ctx.lineTo(b.x + 16, b.y - 9);
+          ctx.lineTo(b.x + 22, b.y + 9);
+          ctx.lineTo(b.x - 22, b.y + 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
         if (t >= dentistAt) {
-          ctx.strokeStyle = '#B91C1C';
-          ctx.beginPath(); ctx.moveTo(0, -32); ctx.lineTo(0, -44); ctx.moveTo(-14, -26); ctx.lineTo(-22, -36); ctx.moveTo(14, -26); ctx.lineTo(22, -36); ctx.stroke();
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(1, -24); ctx.lineTo(1, -36); ctx.moveTo(-14, -20); ctx.lineTo(-22, -30); ctx.moveTo(16, -20); ctx.lineTo(24, -30); ctx.stroke();
         }
       }
       ctx.restore();
       ctx.restore();
     });
+  } else if (SPEC.variant === '1933-money-trap') {
+    // Ep 03 Ch 1: "In 1933, it was something stranger. It was a trap, built directly into the rules of American money."
+    const yearAt = Number(SPEC.yearAt ?? 0.25);
+    const trapAt = Number(SPEC.trapAt ?? 2.85);
+    const isTrapped = t >= trapAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('NOT A CASH SHORTAGE  •  1933', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('SOMETHING STRANGER IN 1933', W / 2, 178);
+    ctx.restore();
+
+    // Left: Citizen stickman holding dollar note
+    drawStickman(390, 620, 1.05, isTrapped ? 'shocked' : 'offer', t / 0.85, boil + 11, 'fedora');
+    const billP = easeOutBack((t - 0.35) / 0.45);
+    if (billP > 0) {
+      ctx.save();
+      ctx.translate(585, 520);
+      ctx.scale(Math.min(1, billP), Math.min(1, billP));
+      drawHandRect(-90, -45, 180, 90, 1, '#197A42', 6, boil + 33, 'rgba(25,122,66,0.14)');
+      ctx.font = '900 42px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$1', 0, 2);
+      ctx.restore();
+    }
+
+    // Center-Right: Big 1933 Year Card -> Transforms into Caged Rulebook Trap!
+    const yP = easeOutBack((t - yearAt) / 0.42);
+    if (yP > 0) {
+      ctx.save();
+      ctx.translate(1240, 495);
+      ctx.scale(Math.min(1, yP), Math.min(1, yP));
+      drawHandRect(-420, -185, 840, 370, 1, isTrapped ? '#B91C1C' : '#18181B', 7, boil + 55, 'rgba(255,255,255,0.60)');
+      ctx.font = '900 132px "Playfair Display", Georgia, serif';
+      ctx.fillStyle = isTrapped ? '#991B1B' : '#141414';
+      ctx.textAlign = 'center';
+      ctx.fillText('1933', 0, -42);
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('RULES OF AMERICAN MONEY', 0, 32);
+
+      // Vertical gold/iron cage bars drop over 1933 when "trap" hits!
+      if (isTrapped) {
+        const barDrop = clamp((t - trapAt) / 0.35);
+        for (let bx = -320; bx <= 320; bx += 128) {
+          drawHandLine(bx, -175, bx, -175 + 350 * barDrop, 1, '#92400E', 8, boil + 80 + bx, 1.8);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Crimson "A TRAP" Stamp
+    if (isTrapped) {
+      const stP = easeOutBack((t - (trapAt + 0.15)) / 0.32);
+      if (stP > 0) {
+        ctx.save();
+        ctx.translate(1240, 770);
+        ctx.rotate(-0.04);
+        ctx.scale(Math.min(1, stP), Math.min(1, stP));
+        ctx.fillStyle = 'rgba(200, 62, 50, 0.14)';
+        ctx.strokeStyle = '#C83E32';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-280, -48, 560, 96);
+        ctx.fillRect(-280, -48, 560, 96);
+        ctx.font = '700 54px "Permanent Marker", sans-serif';
+        ctx.fillStyle = '#C83E32';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BUILT-IN TRAP', 0, 4);
+        ctx.restore();
+      }
+    }
+  } else if (SPEC.variant === 'safety-valve-1933') {
+    // Ep 03 Ch 1: Raise interest rates -> pull gold back in -> Early 1933: THAT SAFETY VALVE FAILED!
+    const failAt = Number(SPEC.failAt ?? 4.8);
+    const failed = t >= failAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('THE FED SAFETY VALVE  •  1913–1933', W / 2, 108);
+    ctx.font = '900 64px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText(failed ? 'EARLY 1933: THE VALVE FAILED' : 'RAISE RATES TO PULL GOLD BACK', W / 2, 178);
+    ctx.restore();
+
+    // Left: Stickman turning hand-drawn pressure valve wheel
+    drawStickman(340, 635, 1.0, failed ? 'shocked' : 'offer', t / 0.8, boil + 17, 'tophat');
+    const vx = 720, vy = 520;
+    const spin = failed ? 0.35 * Math.sin(t * 28) : t * 1.4;
+    ctx.save();
+    ctx.translate(vx, vy);
+    ctx.rotate(spin);
+    drawHandCircle(0, 0, 115, 1, failed ? '#C83E32' : '#197A42', 12, boil + 44, 2.2);
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      drawHandLine(0, 0, Math.cos(a) * 110, Math.sin(a) * 110, 1, failed ? '#C83E32' : '#141414', 8, boil + 50 + k, 1.6);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.font = '700 26px "IBM Plex Mono", monospace';
+    ctx.fillStyle = failed ? '#C83E32' : '#197A42';
+    ctx.textAlign = 'center';
+    ctx.fillText('INTEREST RATE VALVE', vx, vy + 170);
+    ctx.restore();
+
+    // Right: Pressure gauge / Reserve box
+    const boxP = easeOutBack((t - 0.5) / 0.45);
+    if (boxP > 0) {
+      ctx.save();
+      ctx.translate(1350, 520);
+      ctx.scale(Math.min(1, boxP), Math.min(1, boxP));
+      drawHandRect(-320, -175, 640, 350, 1, failed ? '#C83E32' : '#18181B', 7, boil + 77, 'rgba(255,255,255,0.62)');
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#374151';
+      ctx.textAlign = 'center';
+      ctx.fillText('NORMAL MECHANISM', 0, -110);
+      ctx.font = '900 46px "Inter", sans-serif';
+      ctx.fillStyle = '#197A42';
+      ctx.fillText('HIGHER RATES ↑', 0, -32);
+      ctx.font = '700 38px "Caveat", cursive';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('Pulls gold & capital back in', 0, 30);
+
+      if (failed) {
+        drawHandLine(-290, -155, 290, 155, clamp((t - failAt) / 0.35), '#C83E32', 14, boil + 91, 2.8);
+        drawHandLine(290, -155, -290, 155, clamp((t - failAt - 0.15) / 0.35), '#C83E32', 14, boil + 92, 2.8);
+      }
+      ctx.restore();
+    }
+
+    if (failed) {
+      const stP = easeOutBack((t - (failAt + 0.35)) / 0.35);
+      if (stP > 0) {
+        ctx.save();
+        ctx.translate(1350, 810);
+        ctx.rotate(-0.04);
+        ctx.scale(Math.min(1, stP), Math.min(1, stP));
+        ctx.fillStyle = 'rgba(200, 62, 50, 0.16)';
+        ctx.strokeStyle = '#C83E32';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-330, -46, 660, 92);
+        ctx.fillRect(-330, -46, 660, 92);
+        ctx.font = '700 50px "Permanent Marker", sans-serif';
+        ctx.fillStyle = '#C83E32';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('EARLY 1933: FAILED!', 0, 4);
+        ctx.restore();
+      }
+    }
+  } else if (SPEC.variant === 'proclamation-2039') {
+    // Ep 03 Ch 2: March 6, 1933 Proclamation 2039 — All banking halted + Gold & silver exports blocked
+    const haltedAt = Number(SPEC.haltedAt ?? 0.3);
+    const blockedAt = Number(SPEC.blockedAt ?? 2.74);
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('PROCLAMATION 2039  •  MARCH 6, 1933 (1:00 A.M.)', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('THE NATIONWIDE BANK FREEZE', W / 2, 178);
+    ctx.restore();
+
+    // Left: Stickman outside locked bank window
+    drawStickman(310, 635, 1.0, t >= blockedAt ? 'shocked' : 'neutral', t / 0.75, boil + 13, 'fedora');
+
+    // Card 1: ALL BANKING TRANSACTIONS HALTED
+    const c1P = easeOutBack((t - haltedAt) / 0.38);
+    if (c1P > 0) {
+      ctx.save();
+      ctx.translate(1150, 395);
+      ctx.scale(Math.min(1, c1P), Math.min(1, c1P));
+      drawHandRect(-510, -105, 1020, 210, 1, '#C83E32', 7, boil + 31, 'rgba(255,255,255,0.65)');
+      // Lock icon left
+      ctx.fillStyle = '#C83E32';
+      ctx.beginPath(); ctx.arc(-410, 0, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FFF7ED';
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(-410, -8, 13, Math.PI, 0); ctx.stroke();
+      ctx.fillStyle = '#FFF7ED';
+      ctx.fillRect(-426, -6, 32, 26);
+
+      ctx.textAlign = 'left';
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('ALL BANKING TRANSACTIONS', -335, -14);
+      ctx.font = '700 44px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.fillText('HALTED', -335, 48);
+      ctx.restore();
+    }
+
+    // Card 2: GOLD & SILVER WITHDRAWALS & EXPORTS BLOCKED
+    const c2P = easeOutBack((t - blockedAt) / 0.38);
+    if (c2P > 0) {
+      ctx.save();
+      ctx.translate(1150, 700);
+      ctx.scale(Math.min(1, c2P), Math.min(1, c2P));
+      drawHandRect(-510, -105, 1020, 210, 1, '#92400E', 7, boil + 61, 'rgba(255,255,255,0.65)');
+
+      // Hand-drawn gold bar with bold crimson X over it
+      ctx.fillStyle = '#F5C831';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-442, -16); ctx.lineTo(-378, -16); ctx.lineTo(-368, 20); ctx.lineTo(-452, 20); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      const xProg = clamp((t - (blockedAt + 0.18)) / 0.3);
+      if (xProg > 0) {
+        drawHandLine(-458, -34, -362, 34, xProg * 2, '#C83E32', 9, boil + 81, 1.8);
+        drawHandLine(-362, -34, -458, 34, xProg * 2 - 1, '#C83E32', 9, boil + 82, 1.8);
+      }
+
+      ctx.textAlign = 'left';
+      ctx.font = '900 40px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('GOLD & SILVER WITHDRAWALS', -335, -14);
+      ctx.font = '700 42px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#C83E32';
+      ctx.fillText('EXPORTS BLOCKED', -335, 48);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'eo6102-myth') {
+    // Ep 03 Ch 3: Myth ("Federal agents seizing gold from every home") -> Crimson X + "NOT WHAT THE ORDER SAYS"
+    const strikeAt = Number(SPEC.strikeAt ?? 6.25);
+    const struck = t >= strikeAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXECUTIVE ORDER 6102  •  THE POPULAR MYTH', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText(struck ? 'THAT IS NOT WHAT IT SAID' : 'WHAT MOST PEOPLE PICTURE', W / 2, 178);
+    ctx.restore();
+
+    // Left: Stickman inside hand-drawn home (ample headroom above hat)
+    drawHandLine(155, 435, 340, 305, 1, '#141414', 8, boil + 11, 2.0);
+    drawHandLine(340, 305, 525, 435, 1, '#141414', 8, boil + 12, 2.0);
+    drawHandRect(185, 435, 310, 305, 1, '#141414', 7, boil + 13, 'rgba(255,255,255,0.45)');
+    drawStickman(340, 650, 0.72, struck ? 'offer' : 'shocked', t / 0.75, boil + 14, 'cap');
+
+    // Right: Myth Card crossed out at strikeAt!
+    const boxP = easeOutBack((t - 0.35) / 0.42);
+    if (boxP > 0) {
+      ctx.save();
+      ctx.translate(1190, 520);
+      ctx.scale(Math.min(1, boxP), Math.min(1, boxP));
+      drawHandRect(-490, -175, 980, 350, 1, struck ? '#9CA3AF' : '#C83E32', 7, boil + 31, 'rgba(255,255,255,0.68)');
+
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = struck ? '#6B7280' : '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('POPULAR RUMOR', 0, -96);
+
+      ctx.font = '900 48px "Inter", sans-serif';
+      ctx.fillStyle = struck ? '#6B7280' : '#141414';
+      ctx.fillText('FEDERAL AGENTS SEIZING GOLD', 0, -16);
+      ctx.fillText('FROM EVERY HOME IN AMERICA', 0, 50);
+
+      if (struck) {
+        const xp = clamp((t - strikeAt) / 0.35);
+        drawHandLine(-450, -145, 450, 145, xp * 2, '#C83E32', 14, boil + 51, 2.5);
+        drawHandLine(450, -145, -450, 145, xp * 2 - 1, '#C83E32', 14, boil + 52, 2.5);
+      }
+      ctx.restore();
+    }
+
+    if (struck) {
+      const stP = easeOutBack((t - (strikeAt + 0.25)) / 0.32);
+      if (stP > 0) {
+        ctx.save();
+        ctx.translate(1190, 815);
+        ctx.rotate(-0.035);
+        ctx.scale(Math.min(1, stP), Math.min(1, stP));
+        ctx.fillStyle = 'rgba(200, 62, 50, 0.16)';
+        ctx.strokeStyle = '#C83E32';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-420, -48, 840, 96);
+        ctx.fillRect(-420, -48, 840, 96);
+        ctx.font = '700 48px "Permanent Marker", sans-serif';
+        ctx.fillStyle = '#C83E32';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('NOT WHAT THE ORDER SAYS', 0, 4);
+        ctx.restore();
+      }
+    }
+  } else if (SPEC.variant === 'dental-vs-citizen') {
+    // Ep 03 Ch 3: Columbus Dental (29 Gold Bars SHIPPED) vs Ordinary Citizen (NO Gold Coin Exchange)
+    const citizenAt = Number(SPEC.citizenAt ?? 3.7);
+    const showCit = t >= citizenAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('JULY 27, 1933  •  THE DOUBLE STANDARD', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('ONE RULE FOR DENTISTS, ONE FOR CITIZENS', W / 2, 178);
+    ctx.restore();
+
+    // Left Card: COLUMBUS DENTAL CO. -> 29 GOLD BARS
+    const lP = easeOutBack((t - 0.25) / 0.42);
+    if (lP > 0) {
+      ctx.save();
+      ctx.translate(520, 560);
+      ctx.scale(Math.min(1, lP), Math.min(1, lP));
+      drawHandRect(-370, -250, 740, 500, 1, '#92400E', 7, boil + 21, 'rgba(255,255,255,0.68)');
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#92400E';
+      ctx.textAlign = 'center';
+      ctx.fillText('COLUMBUS DENTAL MFG. CO.', 0, -178);
+
+      // Stack of 3 visible shiny gold bars
+      for (let b = 0; b < 3; b++) {
+        const bx = (b - 1) * 95;
+        ctx.fillStyle = '#F5C831';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 34, -85); ctx.lineTo(bx + 34, -85); ctx.lineTo(bx + 44, -45); ctx.lineTo(bx - 44, -45); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.font = '900 54px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('29 GOLD BARS', 0, 26);
+      ctx.font = '700 32px "Caveat", cursive';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('Shipped by Cleveland Fed for false teeth', 0, 82);
+
+      // Green APPROVED badge
+      ctx.fillStyle = '#197A42';
+      ctx.fillRect(-165, 132, 330, 62);
+      ctx.font = '700 34px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#FFF7ED';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('APPROVED ✓', 0, 165);
+      ctx.restore();
+    }
+
+    // Right Card: ORDINARY CITIZENS -> NO GOLD COINS
+    if (showCit) {
+      const rP = easeOutBack((t - citizenAt) / 0.42);
+      ctx.save();
+      ctx.translate(1400, 560);
+      ctx.scale(Math.min(1, rP), Math.min(1, rP));
+      drawHandRect(-370, -250, 740, 500, 1, '#C83E32', 7, boil + 61, 'rgba(255,255,255,0.68)');
+      ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('ORDINARY CITIZENS', 0, -178);
+
+      // Stickman cleanly on left + crossed-out gold coin & label cleanly on right
+      drawStickman(-225, 42, 0.68, 'shocked', t / 0.8, boil + 63, 'fedora');
+      ctx.fillStyle = '#F5C831';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(105, -55, 42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '900 34px "Inter", sans-serif';
+      ctx.fillStyle = '#78350F';
+      ctx.fillText('$20', 105, -44);
+      const cxp = clamp((t - (citizenAt + 0.35)) / 0.3);
+      if (cxp > 0) {
+        drawHandLine(52, -102, 158, -8, cxp * 2, '#C83E32', 10, boil + 71, 2);
+        drawHandLine(158, -102, 52, -8, cxp * 2 - 1, '#C83E32', 10, boil + 72, 2);
+      }
+
+      ctx.font = '900 38px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('NO GOLD EXCHANGE', 105, 58);
+      ctx.fillStyle = '#C83E32';
+      ctx.fillRect(-180, 132, 360, 62);
+      ctx.font = '700 34px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#FFF7ED';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BLOCKED ✕', 0, 165);
+      ctx.restore();
+    }
+    // Right Card: ORDINARY CITIZENS -> NO GOLD COINS (handled above)
+  } else if (SPEC.variant === 'two-phases-1933') {
+    // Ep 03 Ch 4: Nine months in limbo (May 1933 -> Jan 1934) in Two Deliberate Phases
+    const p1At = Number(SPEC.phase1At ?? 2.6);
+    const p2At = Number(SPEC.phase2At ?? 4.6);
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('MAY 1, 1933  →  JANUARY 1934', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('NINE MONTHS IN TWO PHASES', W / 2, 178);
+    ctx.restore();
+
+    // Left stickman pondering waiting calendar
+    drawStickman(270, 645, 0.92, t >= p1At ? 'offer' : 'neutral', t / 0.85, boil + 11, 'fedora');
+
+    // Timeline arrow linking Phase 1 -> Phase 2
+    drawHandLine(520, 560, 1690, 560, clamp((t - 0.5) / 0.8), '#78350F', 6, boil + 22, 1.5);
+
+    // Phase 1 Box (APR - JUN 1933)
+    const p1 = easeOutBack((t - p1At) / 0.42);
+    if (p1 > 0) {
+      ctx.save();
+      ctx.translate(820, 560);
+      ctx.scale(Math.min(1, p1), Math.min(1, p1));
+      drawHandRect(-260, -165, 520, 330, 1, '#C83E32', 7, boil + 31, 'rgba(255,255,255,0.68)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#C83E32';
+      ctx.textAlign = 'center';
+      ctx.fillText('PHASE 01  •  APR–JUN', 0, -92);
+      ctx.font = '900 40px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('CUT DOLLAR LOOSE', 0, -10);
+      ctx.font = '700 34px "Caveat", cursive';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('Suspend gold & erase clauses', 0, 68);
+      ctx.restore();
+    }
+
+    // Phase 2 Box (OCT 1933 - JAN 1934)
+    const p2 = easeOutBack((t - p2At) / 0.42);
+    if (p2 > 0) {
+      ctx.save();
+      ctx.translate(1430, 560);
+      ctx.scale(Math.min(1, p2), Math.min(1, p2));
+      drawHandRect(-260, -165, 520, 330, 1, '#92400E', 7, boil + 61, 'rgba(255,255,255,0.68)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#92400E';
+      ctx.textAlign = 'center';
+      ctx.fillText('PHASE 02  •  OCT–JAN', 0, -92);
+      ctx.font = '900 40px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('STEP GOLD HIGHER', 0, -10);
+      ctx.font = '700 34px "Caveat", cursive';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('Reflate & lock new dollar price', 0, 68);
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'fed-to-treasury') {
+    // Ep 03 Ch 5: 12 Federal Reserve Banks -> Ownership transferred to U.S. Treasury Vault
+    const trAt = Number(SPEC.transferAt ?? 3.05);
+    const transferred = t >= trAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('GOLD RESERVE ACT  •  SECTION TWO', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText(transferred ? 'THE TREASURY OWNED THE GOLD' : '12 FEDERAL RESERVE BANKS', W / 2, 178);
+    ctx.restore();
+
+    // Left Box: 12 FEDERAL RESERVE BANKS
+    const lP = easeOutBack((t - 0.15) / 0.4);
+    if (lP > 0) {
+      ctx.save();
+      ctx.translate(450, 540);
+      ctx.scale(Math.min(1, lP), Math.min(1, lP));
+      drawHandRect(-290, -185, 580, 370, 1, transferred ? '#9CA3AF' : '#92400E', 7, boil + 21, 'rgba(255,255,255,0.65)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = transferred ? '#6B7280' : '#92400E';
+      ctx.textAlign = 'center';
+      ctx.fillText('12 FEDERAL RESERVE BANKS', 0, -110);
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = transferred ? '#6B7280' : '#141414';
+      ctx.fillText('MONETARY GOLD', 0, -32);
+      ctx.font = '700 34px "Caveat", cursive';
+      ctx.fillStyle = transferred ? '#C83E32' : '#374151';
+      ctx.fillText(transferred ? 'Fed no longer owned it' : 'Held across 12 district vaults', 0, 34);
+      if (transferred) {
+        const xp = clamp((t - trAt) / 0.35);
+        drawHandLine(-245, -145, 245, 145, xp * 2, '#C83E32', 12, boil + 31, 2.2);
+        drawHandLine(245, -145, -245, 145, xp * 2 - 1, '#C83E32', 12, boil + 32, 2.2);
+      }
+      ctx.restore();
+    }
+
+    // Transfer arrow
+    const arrP = clamp((t - 0.8) / 0.9);
+    if (arrP > 0) {
+      drawHandLine(775, 540, 1115, 540, arrP, '#92400E', 10, boil + 41, 1.8);
+      if (arrP > 0.85) {
+        drawHandLine(1080, 512, 1118, 540, 1, '#92400E', 10, boil + 42, 1.4);
+        drawHandLine(1080, 568, 1118, 540, 1, '#92400E', 10, boil + 43, 1.4);
+      }
+    }
+
+    // Right Box: U.S. TREASURY
+    const rP = easeOutBack((t - Math.max(0.5, trAt - 0.4)) / 0.42);
+    if (rP > 0) {
+      ctx.save();
+      ctx.translate(1450, 540);
+      ctx.scale(Math.min(1, rP), Math.min(1, rP));
+      drawHandRect(-295, -195, 590, 390, 1, '#92400E', 8, boil + 61, 'rgba(255,255,255,0.72)');
+      ctx.font = '700 26px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#92400E';
+      ctx.textAlign = 'center';
+      ctx.fillText('UNITED STATES GOVERNMENT', 0, -118);
+
+      ctx.fillStyle = '#F5C831';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-80, -70); ctx.lineTo(80, -70); ctx.lineTo(98, -28); ctx.lineTo(-98, -28); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.font = '900 48px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('U.S. TREASURY', 0, 34);
+      if (transferred) {
+        ctx.fillStyle = '#197A42';
+        ctx.fillRect(-195, 86, 390, 58);
+        ctx.font = '700 32px "Permanent Marker", sans-serif';
+        ctx.fillStyle = '#FFF7ED';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SOLE OWNER ✓', 0, 117);
+      }
+      ctx.restore();
+    }
+  } else if (SPEC.variant === 'bars-not-coins') {
+    // Ep 03 Ch 5: Sections 5 & 6 — No Gold Redemption + Held as Bars, Not Coins
+    const barsAt = Number(SPEC.barsAt ?? 3.4);
+    const showBars = t >= barsAt;
+
+    ctx.save();
+    ctx.globalAlpha = easeOutCubic(t / 0.35);
+    ctx.font = '700 28px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#78350F';
+    ctx.textAlign = 'center';
+    ctx.fillText('SECTIONS FIVE & SIX  •  NEW GOLD RULE', W / 2, 108);
+    ctx.font = '900 66px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#18181B';
+    ctx.fillText('BARRED REDEMPTION & HELD AS BARS', W / 2, 178);
+    ctx.restore();
+
+    // Left Card: GOLD COINS & REDEMPTION -> BARRED X
+    const c1P = easeOutBack((t - 0.18) / 0.38);
+    if (c1P > 0) {
+      ctx.save();
+      ctx.translate(520, 555);
+      ctx.scale(Math.min(1, c1P), Math.min(1, c1P));
+      drawHandRect(-350, -240, 700, 480, 1, '#C83E32', 7, boil + 11, 'rgba(255,255,255,0.68)');
+      ctx.fillStyle = '#F5C831';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, -88, 56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '900 40px "Inter", sans-serif';
+      ctx.fillStyle = '#78350F';
+      ctx.textAlign = 'center';
+      ctx.fillText('$20', 0, -75);
+
+      const xp = clamp((t - 0.55) / 0.35);
+      if (xp > 0) {
+        drawHandLine(-72, -155, 72, -20, xp * 2, '#C83E32', 11, boil + 21, 2);
+        drawHandLine(72, -155, -72, -20, xp * 2 - 1, '#C83E32', 11, boil + 22, 2);
+      }
+
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.fillText('NOT COINS', 0, 40);
+      ctx.font = '700 32px "Caveat", cursive';
+      ctx.fillStyle = '#C83E32';
+      ctx.fillText('No dollar-to-gold redemption', 0, 96);
+      ctx.fillStyle = '#C83E32';
+      ctx.fillRect(-170, 138, 340, 58);
+      ctx.font = '700 32px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#FFF7ED';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BARRED ✕', 0, 169);
+      ctx.restore();
+    }
+
+    // Right Card: MONETARY GOLD BARS -> HELD AS BARS ✓
+    if (showBars) {
+      const c2P = easeOutBack((t - barsAt) / 0.4);
+      ctx.save();
+      ctx.translate(1400, 555);
+      ctx.scale(Math.min(1, c2P), Math.min(1, c2P));
+      drawHandRect(-350, -240, 700, 480, 1, '#92400E', 7, boil + 51, 'rgba(255,255,255,0.68)');
+      for (let b = 0; b < 3; b++) {
+        const bx = (b - 1) * 100;
+        ctx.fillStyle = '#F5C831';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(bx - 36, -108); ctx.lineTo(bx + 36, -108); ctx.lineTo(bx + 46, -64); ctx.lineTo(bx - 46, -64); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.font = '900 44px "Inter", sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.textAlign = 'center';
+      ctx.fillText('HELD AS BARS', 0, 40);
+      ctx.font = '700 32px "Caveat", cursive';
+      ctx.fillStyle = '#374151';
+      ctx.fillText('Stored inside Treasury bullion vaults', 0, 96);
+      ctx.fillStyle = '#197A42';
+      ctx.fillRect(-170, 138, 340, 58);
+      ctx.font = '700 32px "Permanent Marker", sans-serif';
+      ctx.fillStyle = '#FFF7ED';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('REQUIRED ✓', 0, 169);
+      ctx.restore();
+    }
   } else {
-    // Default "some-get-rich" variant (matches SS #1 directly!)
     drawStickman(760, 620, 1.15, 'celebrate', t / 0.9, boil);
     drawMoneyStack(1160, 760, SPEC.stacks || 6, (t - 0.5) / 1.4, boil + 60);
     if (SPEC.subtitle) {
@@ -1556,13 +2197,15 @@ function renderChapterCard(t) {
   ctx.restore();
 
   const hP = easeOutCubic((t - 0.18) / 0.55);
+  const titleTxt = SPEC.title || 'THE PARTY';
+  const titleFontSize = titleTxt.length > 18 ? 88 : (titleTxt.length > 13 ? 102 : 116);
   ctx.save();
   ctx.globalAlpha = hP;
-  ctx.font = '900 116px "Playfair Display", Georgia, serif';
+  ctx.font = '900 ' + titleFontSize + 'px "Playfair Display", Georgia, serif';
   ctx.fillStyle = '#F5F0E4';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(SPEC.title || 'THE PARTY', W / 2, 535 + (1 - hP) * 24);
+  ctx.fillText(titleTxt, W / 2, 535 + (1 - hP) * 24);
   ctx.restore();
 
   const barP = easeOutCubic((t - 0.45) / 0.45);
@@ -1651,13 +2294,17 @@ function renderDataClimbChart(t) {
     ctx.beginPath(); ctx.arc(lastX, lastY, 13, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Rolling counter top-left
-    const curVal = Math.round(64 + (381 - 64) * prog);
+    // Rolling counter top-left (supports custom prefix/startVal/endVal/decimals/unit, defaults to Ep 01 64..381 PTS)
+    const sVal = Number(SPEC.startVal ?? 64);
+    const eVal = Number(SPEC.endVal ?? 381);
+    const dec = Number(SPEC.decimals ?? 0);
+    const rawVal = sVal + (eVal - sVal) * prog;
+    const valStr = dec > 0 ? rawVal.toFixed(dec) : String(Math.round(rawVal));
     ctx.save();
     ctx.font = '900 128px "Inter", sans-serif';
     ctx.fillStyle = '#F5F0E4';
     ctx.textAlign = 'left';
-    ctx.fillText(curVal + ' PTS', 230, 340);
+    ctx.fillText((SPEC.prefix || '') + valStr + (SPEC.unit !== undefined ? SPEC.unit : ' PTS'), 230, 340);
     ctx.font = '700 28px "IBM Plex Mono", monospace';
     ctx.fillStyle = '#9CA3AF';
     ctx.fillText(SPEC.startLabel || 'SUMMER 1921: 64 PTS', axL, axB + 58);
@@ -3209,20 +3856,21 @@ function renderChecklistCard(t) {
 }
 
 function renderBubbleTimeline(t) {
-  // Ch 10: Historical Bubble Echoes (1929 -> 2000 Dot-Com -> 2008 Housing -> TODAY)
+  // Configurable Historical Timeline (default Ch 10 Echoes; also supports custom stops e.g. 1830s -> 1900 -> 1913)
   drawDarkGridBackground(t);
   ctx.save();
   ctx.globalAlpha = easeOutCubic(t / 0.45);
   ctx.font = '700 28px "IBM Plex Mono", monospace';
   ctx.fillStyle = '#D4A63A';
   ctx.textAlign = 'center';
-  ctx.fillText('HUMAN NATURE NEVER CHANGES', W / 2, 165);
+  ctx.fillText(SPEC.kicker || 'HUMAN NATURE NEVER CHANGES', W / 2, 165);
   ctx.font = '900 72px "Playfair Display", Georgia, serif';
   ctx.fillStyle = '#F5F0E4';
-  ctx.fillText('THE SAME PATTERN REPEATS', W / 2, 255);
+  ctx.fillText(SPEC.headline || 'THE SAME PATTERN REPEATS', W / 2, 255);
   ctx.restore();
 
-  const lineP = easeInOut((t - 0.5) / 3.8);
+  const lineSpan = Number(SPEC.lineSpanSec ?? 3.8);
+  const lineP = easeInOut((t - 0.4) / lineSpan);
   const y = 570, x0 = 240, x1 = 1680;
   ctx.save();
   ctx.strokeStyle = 'rgba(245, 200, 49, 0.35)';
@@ -3230,7 +3878,7 @@ function renderBubbleTimeline(t) {
   ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + (x1 - x0) * lineP, y); ctx.stroke();
   ctx.restore();
 
-  const stops = [
+  const stops = Array.isArray(SPEC.stops) && SPEC.stops.length > 0 ? SPEC.stops : [
     { at: 0.6, x: 300, yr: '1929', lbl: 'WALL STREET CRASH', sub: 'Radio & Margin Debt', col: '#F5C831' },
     { at: 2.0, x: 760, yr: '2000', lbl: 'DOT-COM BUBBLE', sub: 'Internet Frenzy', col: '#F97316' },
     { at: 4.2, x: 1220, yr: '2008', lbl: 'HOUSING CRASH', sub: 'Subprime Leverage', col: '#E0483B' },
@@ -3509,9 +4157,9 @@ function renderScaleBalance(t) {
   ctx.fillStyle = '#334155';
   ctx.fillRect(cx - 210, fy, 420, 18);
 
-  // Tilting beam (tilts heavily right as $8B+ loans drops onto right pan!)
+  // Tilting beam (tilts heavily right unless SPEC.balanced === true!)
   const tiltP = easeOutBack((t - 1.2) / 1.4);
-  const angle = 0.21 * clamp(tiltP, 0, 1.15);
+  const angle = SPEC.balanced ? 0 : (0.21 * clamp(tiltP, 0, 1.15));
   const arm = 480;
   const lx = cx - Math.cos(angle) * arm, ly = (fy - 125) - Math.sin(angle) * arm;
   const rx = cx + Math.cos(angle) * arm, ry = (fy - 125) + Math.sin(angle) * arm;
@@ -3523,35 +4171,39 @@ function renderScaleBalance(t) {
   ctx.fillStyle = '#F5C831';
   ctx.beginPath(); ctx.arc(cx, fy - 125, 16, 0, Math.PI * 2); ctx.fill();
 
-  // Left Pan: ALL U.S. CASH & COINS (~$4.8B) — lifted up!
-  ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
-  ctx.strokeStyle = '#94A3B8';
+  // Left Pan
+  const lVal = SPEC.leftVal || '~$4.8B';
+  const lStroke = SPEC.leftColor || '#94A3B8';
+  ctx.fillStyle = SPEC.balanced ? 'rgba(245, 200, 49, 0.16)' : 'rgba(100, 116, 139, 0.25)';
+  ctx.strokeStyle = lStroke;
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.roundRect(lx - 185, ly - 175, 370, 165, 12); ctx.fill(); ctx.stroke();
-  ctx.font = '900 72px "Inter", sans-serif';
-  ctx.fillStyle = '#E2E8F0';
+  ctx.font = '900 ' + (lVal.length > 7 ? 42 : 72) + 'px "Inter", sans-serif';
+  ctx.fillStyle = SPEC.balanced ? '#F5C831' : '#E2E8F0';
   ctx.textAlign = 'center';
-  ctx.fillText(SPEC.leftVal || '~$4.8B', lx, ly - 88);
+  ctx.fillText(lVal, lx, ly - 92);
   ctx.font = '700 24px "IBM Plex Mono", monospace';
   ctx.fillStyle = '#CBD5E1';
   ctx.fillText(SPEC.leftLabel || 'ALL U.S. CASH & COINS', lx, ly - 34);
 
-  // Right Pan: $8B+ BROKERS' LOANS — heavy crimson weight slamming down!
-  ctx.fillStyle = 'rgba(200, 62, 50, 0.26)';
-  ctx.strokeStyle = '#E0483B';
+  // Right Pan
+  const rVal = SPEC.rightVal || '$8B+';
+  const rStroke = SPEC.rightColor || '#E0483B';
+  ctx.fillStyle = SPEC.balanced ? 'rgba(52, 179, 113, 0.18)' : 'rgba(200, 62, 50, 0.26)';
+  ctx.strokeStyle = rStroke;
   ctx.lineWidth = 5;
-  ctx.shadowColor = 'rgba(224, 72, 59, 0.35)';
+  ctx.shadowColor = SPEC.balanced ? 'rgba(52, 179, 113, 0.28)' : 'rgba(224, 72, 59, 0.35)';
   ctx.shadowBlur = 24;
   ctx.beginPath(); ctx.roundRect(rx - 200, ry - 210, 400, 200, 12); ctx.fill(); ctx.stroke();
   ctx.shadowBlur = 0;
-  ctx.font = '900 94px "Inter", sans-serif';
-  ctx.fillStyle = '#FF5B4D';
-  ctx.fillText(SPEC.rightVal || '$8B+', rx, ry - 102);
+  ctx.font = '900 ' + (rVal.length > 7 ? 48 : 94) + 'px "Inter", sans-serif';
+  ctx.fillStyle = SPEC.rightColor || '#FF5B4D';
+  ctx.fillText(rVal, rx, ry - 108);
   ctx.font = '700 26px "IBM Plex Mono", monospace';
   ctx.fillStyle = '#FFF7ED';
   ctx.fillText(SPEC.rightLabel || "BROKERS' LOANS", rx, ry - 40);
 
-  const vP = easeOutCubic((t - 2.8) / 0.6);
+  const vP = easeOutCubic((t - Number(SPEC.verdictAt ?? 2.8)) / 0.6);
   if (vP > 0) {
     ctx.globalAlpha = vP;
     ctx.font = '700 54px "Caveat", cursive';
@@ -3587,7 +4239,8 @@ function renderGaugeCompare(t) {
     ctx.beginPath(); ctx.arc(cx, cy, r, startA, startA + spanA * pct * clamp(animP)); ctx.stroke();
     ctx.restore();
     // Center text
-    ctx.font = '900 84px "Inter", sans-serif';
+    const fs = String(valText).length >= 6 ? 68 : 84;
+    ctx.font = '900 ' + fs + 'px "Inter", sans-serif';
     ctx.fillStyle = col;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -3597,16 +4250,16 @@ function renderGaugeCompare(t) {
     ctx.fillText(label, cx, cy + 165);
   }
 
-  drawDial(580, 540, 0.14, SPEC.leftVal || '6%', SPEC.leftLabel || 'FED BORROWING RATE', '#E0483B', easeOutCubic((t - 0.3) / 0.9));
-  drawDial(1340, 540, 0.92, SPEC.rightVal || '50%', SPEC.rightLabel || 'EXPECTED RETURN / YR', '#34B371', easeOutCubic((t - 1.2) / 1.1));
+  drawDial(580, 540, SPEC.leftPct ?? 0.14, SPEC.leftVal || '6%', SPEC.leftLabel || 'FED BORROWING RATE', SPEC.leftColor || '#E0483B', easeOutCubic((t - 0.3) / 0.9));
+  drawDial(1340, 540, SPEC.rightPct ?? 0.92, SPEC.rightVal || '50%', SPEC.rightLabel || 'EXPECTED RETURN / YR', SPEC.rightColor || '#34B371', easeOutCubic((t - 1.2) / 1.1));
 
   // VS badge center
   ctx.font = '900 44px "Playfair Display", Georgia, serif';
   ctx.fillStyle = '#F5C831';
   ctx.textAlign = 'center';
-  ctx.fillText('VS', W / 2, 535);
+  ctx.fillText(SPEC.centerLabel || 'VS', W / 2, 535);
 
-  const vP = easeOutCubic((t - 2.6) / 0.6);
+  const vP = easeOutCubic((t - Number(SPEC.verdictAt ?? 2.6)) / 0.6);
   if (vP > 0) {
     ctx.globalAlpha = vP;
     ctx.font = '700 56px "Caveat", cursive';
@@ -4076,14 +4729,17 @@ function renderVectorGoldOpening(t) {
   ctx.strokeRect(44, 38, W - 88, H - 76);
   ctx.restore();
 
+  const mode = SPEC.mode || 'full';
   const orderAt = Number(SPEC.orderAt ?? 1.85);
-  const coinAt = Number(SPEC.coinAt ?? 5.15);
+  const coinAt = Number(SPEC.coinAt ?? (mode === 'opening-only' ? 999 : 5.15));
   const diffAt = Number(SPEC.diffAt ?? 7.75);
   const resetAt = Number(SPEC.resetAt ?? 11.15);
   const thirtyFiveAt = Number(SPEC.thirtyFiveAt ?? 13.85);
 
   // --- BEAT 1 (0.0s .. coinAt): APRIL 1933 • GOLD SURRENDER ORDER ---
-  const b1Out = 1 - easeInOut((t - (coinAt - 0.35)) / 0.32);
+  const b1Out = (mode === 'price-reset' || mode === 'proclamation-2072')
+    ? 0
+    : (mode === 'opening-only' ? 1 : (1 - easeInOut((t - (coinAt - 0.35)) / 0.32)));
   if (b1Out > 0.01) {
     ctx.save();
     ctx.globalAlpha = b1Out;
@@ -4099,7 +4755,7 @@ function renderVectorGoldOpening(t) {
     ctx.font = '700 30px "IBM Plex Mono", monospace';
     ctx.fillStyle = '#F5C831';
     ctx.textAlign = 'center';
-    ctx.fillText('APRIL 1933  •  WASHINGTON, D.C.', W / 2, 240);
+    ctx.fillText(SPEC.kicker || 'APRIL 1933  •  WASHINGTON, D.C.', W / 2, 240);
     ctx.restore();
 
     // Flat-vector glowing gold ingot emblem
@@ -4131,7 +4787,7 @@ function renderVectorGoldOpening(t) {
     ctx.font = '900 96px "Playfair Display", Georgia, serif';
     ctx.fillStyle = '#F5F0E4';
     ctx.textAlign = 'center';
-    ctx.fillText('TURN IN YOUR GOLD', W / 2, 540 + (1 - hP) * 20);
+    ctx.fillText(SPEC.headline || 'TURN IN YOUR GOLD', W / 2, 540 + (1 - hP) * 20);
     ctx.restore();
 
     // Crimson Executive Order Stamp
@@ -4149,17 +4805,17 @@ function renderVectorGoldOpening(t) {
       ctx.fillStyle = '#FF5B4D';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('EXECUTIVE ORDER 6102', 0, 3);
+      ctx.fillText(SPEC.stamp || 'EXECUTIVE ORDER 6102', 0, 3);
       ctx.restore();
     }
     ctx.restore();
   }
 
   // --- BEAT 2 (coinAt .. resetAt): $20.67 PER OZ PURE GOLD vs $20.00 COIN (0.9675 OZ) ---
-  const b2In = easeOutCubic((t - (coinAt - 0.1)) / 0.35);
+  const b2In = mode === 'price-reset' ? 1 : (mode === 'proclamation-2072' ? 0 : easeOutCubic((t - (coinAt - 0.1)) / 0.35));
   const b2Out = 1 - easeInOut((t - (resetAt - 0.35)) / 0.32);
   const b2Alpha = b2In * b2Out;
-  if (t >= coinAt - 0.15 && b2Alpha > 0.01) {
+  if ((mode === 'price-reset' || (mode !== 'proclamation-2072' && t >= coinAt - 0.15)) && b2Alpha > 0.01) {
     ctx.save();
     ctx.globalAlpha = b2Alpha;
 
@@ -4239,7 +4895,7 @@ function renderVectorGoldOpening(t) {
     ctx.font = '700 32px "IBM Plex Mono", monospace';
     ctx.fillStyle = '#D4A63A';
     ctx.textAlign = 'center';
-    ctx.fillText('ROUGHLY NINE MONTHS LATER  •  JANUARY 31, 1934', W / 2, 215);
+    ctx.fillText(mode === 'proclamation-2072' ? 'PROCLAMATION 2072  •  JANUARY 31, 1934' : 'ROUGHLY NINE MONTHS LATER  •  JANUARY 31, 1934', W / 2, 215);
 
     // Left: $20.67
     ctx.font = '900 164px "Inter", sans-serif';
@@ -4520,6 +5176,92 @@ function renderFicoWeights(t) {
   });
 }
 
+function renderTrapClosed(t) {
+  // Ep 03 Ch 1 Cliffhanger Closer: Date header -> interlocking vault jaws snapping shut -> THE TRAP CLOSED
+  const snapAt = Number(SPEC.snapAt ?? 2.95);
+  const snapped = t >= snapAt;
+  const g = ctx.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, W * 0.72);
+  g.addColorStop(0, snapped ? '#290E11' : '#141A24');
+  g.addColorStop(0.62, '#0B0F16');
+  g.addColorStop(1, '#05070B');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(242, 232, 213, 0.05)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x <= W; x += 96) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 96) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+
+  // Heavy mechanical jaws closing inward from left & right, snapping at snapAt!
+  const closeP = t < snapAt
+    ? 0.45 * easeInOut(t / snapAt)
+    : 0.45 + 0.55 * easeOutCubic((t - snapAt) / 0.22);
+  const jawGap = (1 - closeP) * 520;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(24, 32, 44, 0.92)';
+  ctx.strokeStyle = snapped ? '#E0483B' : '#D4A63A';
+  ctx.lineWidth = 5;
+  // Left jaw
+  ctx.beginPath();
+  ctx.roundRect(-20, 310, (W / 2 - jawGap / 2) + 20, 460, 14);
+  ctx.fill(); ctx.stroke();
+  // Right jaw
+  ctx.beginPath();
+  ctx.roundRect(W / 2 + jawGap / 2, 310, (W / 2 - jawGap / 2) + 20, 460, 14);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // Date header ("MARCH 1st, 1933")
+  const dP = easeOutCubic(t / 0.45);
+  ctx.save();
+  ctx.globalAlpha = dP;
+  ctx.font = '700 34px "IBM Plex Mono", monospace';
+  ctx.fillStyle = '#F5C831';
+  ctx.textAlign = 'center';
+  ctx.fillText(SPEC.dateText || 'MARCH 1, 1933', W / 2, 225);
+  ctx.restore();
+
+  // Pre-snap center label ("40% GOLD FLOOR")
+  if (!snapped) {
+    ctx.save();
+    ctx.globalAlpha = clamp(1 - closeP * 1.4) * dP;
+    ctx.font = '900 44px "Inter", sans-serif';
+    ctx.fillStyle = '#F5F0E4';
+    ctx.textAlign = 'center';
+    ctx.fillText('NO ESCAPE', W / 2, 545);
+    ctx.restore();
+  }
+
+  // Impact headline & crimson stamp right at snapAt!
+  if (snapped) {
+    const sP = easeOutBack((t - snapAt) / 0.25);
+    ctx.save();
+    ctx.translate(W / 2, 540);
+    ctx.scale(Math.min(1.06, sP), Math.min(1.06, sP));
+    ctx.fillStyle = 'rgba(200, 62, 50, 0.24)';
+    ctx.strokeStyle = '#FF5B4D';
+    ctx.lineWidth = 8;
+    ctx.shadowColor = 'rgba(255, 91, 77, 0.48)';
+    ctx.shadowBlur = 42;
+    ctx.beginPath(); ctx.roundRect(-580, -108, 1160, 216, 12); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.font = '900 92px "Playfair Display", Georgia, serif';
+    ctx.fillStyle = '#FFF7ED';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SPEC.headline || 'THE TRAP CLOSED', 0, -6);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.45;
+  ctx.drawImage(darkGrain, 0, 0, W, H);
+  ctx.restore();
+}
+
 window.renderFrame = function(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -4547,6 +5289,7 @@ window.renderFrame = function(t) {
   else if (SPEC.type === 'bubble-timeline') renderBubbleTimeline(t);
   else if (SPEC.type === 'outro-teaser') renderOutroTeaser(t);
   else if (SPEC.type === 'stickman-sketch') renderStickmanSketch(t);
+  else if (SPEC.type === 'trap-closed') renderTrapClosed(t);
   else if (SPEC.type === 'boom-bust-chart') renderBoomBustChart(t);
   else if (SPEC.type === 'stat-counter') renderStatCounter(t);
   else renderTitleCard(t);

@@ -1,13 +1,13 @@
 # Status & Snapshot Audit — Reel Economy Studio
 
-> Diperbarui: **2026-12-21** (cek API & Studio `21 Des 2026`: Ep. 02 `12` impressions / `0%` CTR / `2` views; Ep. 01 `400` views).
+> Diperbarui: **2026-12-22** (Ep. 03 `y_qPFk0ofk8` **Scheduled Minggu, 27 Des 2026 · 21:00 WIB**, Copyright bersih, SRT + End Screen + Thumbnail aktif; Ep. 02 `12` impressions / `0%` CTR / `2` views; Ep. 01 `400` views).
 
 ## Keputusan Audit 14 Des 2026 (Hold Ep. 02 & Extended Gate `25 Des / 7–10 Jan 2027`)
 
 * **Cek API & Studio 21 Des 2026 (`08:15 WIB`):**
   * **Ep. 01 (`1929 Crash`):** `400` views (`+4` sejak 16 Des), AVD `10:33` (`66,2%`), trafik harian melandai (`16–18 Des`: `0–2` views/hari).
   * **Ep. 02 (`rfu2WiykfIE`, swap 16 Des):** **`12` impressions** (laporan user di Studio), **`0%` CTR**, **`2` views (`+0`)**, AVD `8:38` (`98,8%`). Tidak ada perubahan untuk Ep. 01 & Ep. 02 yang sudah tayang; lanjut pantau menuju Gate `25 Des` / `7–10 Jan 2027`.
-  * **Ep. 03 (`1933 Gold Crisis`):** `Cold Open` (`output/cold-open-opt2-vector.mp4`) siap direview user; naskah Bab 1 (`vo-scripts/01_the_40_percent_trap.txt`) siap menunggu aba-aba lanjut.
+  * **Ep. 03 (`1933 Gold Crisis`, `y_qPFk0ofk8`):** **Scheduled (`Minggu, 27 Des 2026 · 21:00 WIB` / `09:00 AM EST`)** (`22 Des 2026`) — Master [`ep03-final-opt2-1080p.mp4`](../../../channels/reel-economy/ep03-1933-gold-crisis/output/ep03-final-opt2-1080p.mp4) (`94.54 MB`, `12:13` / `733.49s`, `89` shots / `0%` reuse, `I: -14.5 LUFS`, `LRA: 2.5 LU`, `True peak: -0.1 dBFS`, `0` silences). YouTube Studio terverifikasi: **Checks Copyright bersih** (`Signal to Noise` aman), **Launch Thumbnail (`Double Eagle $20.67 → $35`)** aktif, **A/B Test OFF**, **Soft-CC `subtitles-en.srt` (`241` cues)** terpasang, **End Screen** aktif, **Video Language `English (US)`**, **Category `Education`**, **Playlist `Financial History Documentaries`**. Tersisa hanya **Pinned Comment** saat go-live lalu isi **Ledger (`24j/48j/72j/H-7`)**.
 
 * **Ep. 01 (`1929 Crash`) — BIARKAN ORGANIK MURNI:**
   * CTR naik organik: `2,56% → 2,78% → 3,13%` (`863` impressions di `1–15 Des 2026`).

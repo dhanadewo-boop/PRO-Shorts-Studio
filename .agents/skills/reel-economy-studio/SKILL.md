@@ -7,7 +7,7 @@ description: >-
   YouTube Shorts (daily-psychology-studio).
 ---
 
-# Reel Economy Studio (`v0.7.1`)
+# Reel Economy Studio (`v0.7.4`)
 
 Workflow produksi dokumenter ekonomi long-form 16:9 (YouTube Tier-1, Mode Ramping 8–10 menit) untuk **Reel Economy**.
 Lihat status performa episode, hold period, dan tanggal gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; detail struktur, daftar template, kalibrasi dB, dan CLI di `references/economy-spec.md`.
@@ -20,12 +20,12 @@ Lihat status performa episode, hold period, dan tanggal gate aktif di `reference
 
 ## Aturan Inti
 
-1. **0% Visual Reuse & Contact-Sheet QA (WAJIB):** Setiap shot dalam dokumenter wajib memakai foto arsip, potongan video 35mm, atau animasi 2D unik (`auditZeroReuse` harus `duplicates: []`), dan seluruh foto/klip baru wajib dicek lewat contact sheet via `read_file` sebelum assemble agar 0 shot buram, ber-watermark, atau meleset.
+1. **0% Visual Reuse, Video Bergerak Relevan & Contact-Sheet QA (WAJIB):** Setiap shot dalam dokumenter wajib memakai foto arsip, potongan video bergerak unik, atau animasi 2D unik (`auditZeroReuse` harus `duplicates: []`). Sisipkan **minimal `1–2` klip video bergerak (`kind: "video"`) per bab** (arsip 35mm/newsreel `PD` Archive.org/Prelinger atau stock bebas lisensi Pexels, `economy-spec.md` §2) yang **wajib relevan langsung memvisualisasikan isi script pada detik tersebut** (dilarang menyelipkan video tidak nyambung hanya demi kuota). Seluruh foto dan klip video baru wajib dicek lewat contact sheet via `read_file` sebelum assemble agar 0 shot buram, ber-watermark, atau meleset.
 2. **Tanpa Burned Auto-Caption — 7 Gaya Editorial Overlay (WAJIB):** Jangan pernah merender auto-caption kata-per-kata ke video; gunakan 7 gaya overlay deskriptif (`economy-spec.md` §2) secara bervariasi tanpa tumpang tindih zona (*Zero-Overlap*) dan ekspor Soft-CC `subtitles-en.srt` + `chapters.txt`.
 3. **Sinyal Organik Murni & Readability TV (DILARANG self-view/share lokal):** Jangan pernah menonton, menyukai, atau mengomentari video sendiri dari akun sekunder maupun membagikan link ke kerabat/grup WA Indonesia agar sinyal audiens Tier-1 US/UK dan AVD tidak rusak; tampilkan angka/kutipan besar ber-kontras tinggi untuk layar TV ruang tamu.
-4. **Struktur Retensi, Blue-Ocean & VO Gratis:** Setiap topik wajib lolos *YouTube Competition Check* (hindari Red-Ocean textbook), dikemas *Packaging-First* (Title eksplisit + 1 Thumbnail lolos Squint Test sebelum naskah penuh), dibuka dengan *Instant Stakes Hook* di 20 detik pertama + *Hard Act-Reset*, dan memakai **Edge TTS `ryan-uk`** (Rp 0) sebagai default VO permanen (`economy-spec.md` §1 & §3).
+4. **Struktur Retensi, DNA Storytelling Ep. 01, Blue-Ocean & VO Gratis:** Setiap topik wajib lolos *YouTube Competition Check* (hindari Red-Ocean textbook), dikemas *Packaging-First* (Title eksplisit + 1 Thumbnail lolos Squint Test sebelum naskah penuh), dibuka dengan *Instant Stakes Hook* di 20 detik pertama + *Hard Act-Reset*, dan memakai **Edge TTS `ryan-uk`** (Rp 0) sebagai default VO permanen (`economy-spec.md` §1 & §3). Penulisan script wajib mengikuti **DNA Storytelling Ep. 01**: (a) buka *Cold Open* dengan **adegan konkret + taruhan/sanksi** (hindari ringkasan hukum/*info dump* di awal), (b) pakai kalimat pendek & jeda dramatis 1 baris yang nyaman didengar di TV, (c) sisipkan *teaser* anekdot di Cold Open yang dibayar penuh di bab tengah (*setup → payoff*), (d) tempatkan pembongkaran mitos sebagai pengangkat retensi tengah video, dan (e) tutup tiap bab dengan *cliffhanger* pendek satu baris.
 5. **Audio Master, BGM Content-ID Safe & Kalibrasi dB (WAJIB):** Normalisasi VO saja (`-15 LUFS`), jangan `loudnorm` ulang setelah mencampur BGM; pakai hanya BGM terverifikasi bebas klaim (**DILARANG** *Passage of Time*), terapkan *Object-Matched Foley* (`sfx/doc-kit/`, tanpa pengulangan file 2× berurutan, `Triple-Sync ±0.03s`), dan wajib serahkan tabel **Rekomendasi BGM dB & SFX dB per bab** saat screening.
-6. **Screening Room & Revisi Terisolasi:** User meninjau bab di Web App (`Pro Video Studio → Reel Economy`) dan mencatat ke `review-notes.json`; saat diminta mengerjakan revisi, perbaiki hanya bab terdampak lalu tandai catatan selesai (`done: true`).
+6. **Screening Room, Review Agreement & Revisi Terisolasi:** User meninjau bab di Web App (`Pro Video Studio → Reel Economy`) dan mencatat ke `review-notes.json`. Saat diminta mengecek review, analisis tiap catatan secara kritis—nyatakan **setuju atau tidak setuju beserta alasan & usulan konkret** (timestamp, visual, animasi)—lalu tunggu **kesepakatan (*agreement*) user** sebelum mengeksekusi perubahan (kecuali user langsung memerintahkan eksekusi). Saat mengerjakan revisi yang disepakati, perbaiki hanya bab terdampak, jalankan QA ulang, lalu tandai catatan selesai (`done: true`).
 
 ## Alur Produksi (7 Stage dalam 4 Gerbang)
 
@@ -61,7 +61,7 @@ Lihat status performa episode, hold period, dan tanggal gate aktif di `reference
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: reel-economy-studio v0.7.1
+Skill: reel-economy-studio v0.7.4
 ## Topik Blue-Ocean & Packaging (Title + 1 Thumbnail)
 ## Sumber Fact-Check
 ## Struktur Bab & Musical Acts
@@ -75,8 +75,9 @@ Checklist wajib di akhir GATE 1 (diturunkan dari aturan di atas):
 - Title menyebut topik eksplisit + kontras rasa ingin tahu, dan teks Thumbnail (`≤ 2–4 kata`) tidak mengulang Title serta lolos Squint Test `168×94px`? (`Ya/Tidak`)
 - Seluruh angka, tanggal, nama, dan kutipan langsung sudah terverifikasi dengan URL sumber otoritatif? (`Ya/Tidak`)
 - Struktur Mode Ramping `8–10 menit` (`economy-spec.md` §1) memakai *Instant Stakes Hook* `00:00–00:20`, *Post-Hook Bridge* `30–45s`, *Hard Act-Reset* `~3:30–4:30`, dan `3–4 Musical Acts`? (`Ya/Tidak`)
+- Script mengikuti **DNA Storytelling Ep. 01** (Cold Open adegan + taruhan dulu tanpa *info dump*, kalimat pendek + jeda 1 baris, *teaser → payoff* ke bab tengah, mitos tengah video, dan *cliffhanger* pendek di akhir tiap bab)? (`Ya/Tidak`)
 - Cold Open memakai 1 standar Vector Opening (tanpa dual opsi) + stickman kertas arsip & grafik bervariasi tanpa pengulangan *back-to-back*? (`Ya/Tidak`)
-- Rencana gambar/klip 100% unik (0% visual reuse) + memakai 7 gaya editorial overlay (tanpa burned auto-caption)? (`Ya/Tidak`)
+- Rencana gambar/klip 100% unik (0% visual reuse) mencakup min. 1–2 klip video bergerak relevan per bab + memakai 7 gaya editorial overlay (tanpa burned auto-caption)? (`Ya/Tidak`)
 
 ## Aturan Lingkungan
 
