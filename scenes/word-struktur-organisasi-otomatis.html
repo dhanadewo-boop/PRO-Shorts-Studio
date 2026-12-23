@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 63 — Bikin Struktur Organisasi Otomatis di Word Pakai SmartArt (v0.6.15)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    .xl-tab-item.lit {
+      background: #DBEAFE !important;
+      color: #185ABD !important;
+      border-radius: 6px;
+      outline: 2.5px solid #185ABD;
+    }
+
+    /* Authentic Word "Insert" Ribbon Toolbar */
+    #wd-ribbon-insert { display: none; }
+    .wd-ins-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 76px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: "Segoe UI", var(--font-office);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      text-align: center;
+      line-height: 1.12;
+      gap: 5px;
+    }
+    .wd-ins-btn.hero {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .wd-ins-btn.lit {
+      background: #DBEAFE !important;
+      border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24);
+      color: #185ABD !important;
+    }
+    .wd-ins-btn.bad-lit {
+      background: #FEE2E2 !important;
+      border-color: #DC2626 !important;
+      outline: 2.5px solid #DC2626 !important;
+      color: #B91C1C !important;
+    }
+    .sa-rib-ico {
+      width: 34px;
+      height: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .sa-rib-ico span {
+      display: block;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Word A4 Workspace Adjustment for Org Chart (Safe Zone x70..930, y250..1385) */
+    .wd-page {
+      min-height: 1460px !important;
+      padding: 42px 46px !important;
+      position: relative;
+    }
+    .doc-hdr {
+      text-align: center;
+      border-bottom: 2.5px solid #1E3A5F;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .doc-co {
+      font-size: 22px;
+      font-weight: 900;
+      color: #1E3A5F;
+      letter-spacing: 0.4px;
+    }
+    .doc-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    /* =========================================================================
+       MODE 1: OLD WAY (Insert -> Shapes Manual Boxes & Disconnected Lines)
+       ========================================================================= */
+    #old-way-stage {
+      position: relative;
+      height: 760px;
+      background: #FFFDF9;
+      border: 2px dashed #CBD5E1;
+      border-radius: 16px;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .mode-pill.bad {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 2px solid #FCA5A5;
+    }
+    .mode-pill.good {
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 2px solid #93C5FD;
+    }
+    .sh-box {
+      position: absolute;
+      width: 230px;
+      padding: 13px 12px;
+      border-radius: 10px;
+      background: #E2E8F0;
+      border: 2.5px solid #475569;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .sh-box.hl-box {
+      border-color: #DC2626;
+      background: #FEF2F2;
+      outline: 5px solid #FACC15;
+      box-shadow: 0 0 0 9px rgba(220, 38, 38, 0.35), 0 12px 24px rgba(220, 38, 38, 0.28);
+    }
+    .sh-box.bad-new {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #991B1B;
+    }
+    .sh-box b { display: block; font-size: 17.5px; color: #0F172A; }
+    .sh-box small { display: block; font-size: 13.5px; font-weight: 700; color: #475569; margin-top: 2px; }
+    .sh-box.bad-new b, .sh-box.bad-new small { color: #991B1B; }
+    .sh-line {
+      position: absolute;
+      background: #475569;
+      transform-origin: left center;
+    }
+    .sh-line.broken {
+      background: #DC2626;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.85), 0 0 16px rgba(220, 38, 38, 0.75);
+    }
+    .sh-gap-tag {
+      position: absolute;
+      background: #FACC15;
+      color: #0F172A;
+      border: 2px solid #DC2626;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      z-index: 12;
+    }
+    /* Word SmartArt Icon Callout ("Pakai SmartArt!" 7.25-8.75s) */
+    #smartart-hero-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      width: 660px;
+      background: linear-gradient(145deg, #EFF6FF 0%, #FFFFFF 100%);
+      border: 4px solid #185ABD;
+      border-radius: 26px;
+      padding: 28px 30px;
+      box-shadow: 0 26px 60px rgba(24, 90, 189, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      z-index: 25;
+      opacity: 0;
+    }
+    .sa-big-tile {
+      width: 128px;
+      height: 128px;
+      border-radius: 20px;
+      background: #FFFFFF;
+      border: 3px solid #93C5FD;
+      box-shadow: 0 10px 24px rgba(24, 90, 189, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .sa-big-ico {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .sa-big-ico .top-g {
+      width: 44px;
+      height: 22px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #22C55E, #16A34A);
+      border: 2px solid #15803D;
+    }
+    .sa-big-ico .stem {
+      width: 3px;
+      height: 7px;
+      background: #475569;
+    }
+    .sa-big-ico .bot-r {
+      display: flex;
+      gap: 8px;
+    }
+    .sa-big-ico .bot-r span {
+      width: 32px;
+      height: 20px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #FB923C, #EA580C);
+      border: 2px solid #C2410C;
+    }
+    .sa-big-ico .bot-r span.b {
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+      border-color: #1E40AF;
+    }
+    .sa-big-lbl {
+      font-size: 14px;
+      font-weight: 900;
+      color: #185ABD;
+    }
+    .sa-hero-txt h3 {
+      font-size: 32px;
+      font-weight: 900;
+      color: #185ABD;
+      line-height: 1.1;
+    }
+    .sa-hero-txt p {
+      font-size: 18px;
+      font-weight: 800;
+      color: #334155;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    #old-fail-badge {
+      position: absolute;
+      left: 50%;
+      top: 455px;
+      transform: translateX(-50%);
+      width: 730px;
+      background: #DC2626;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      border-radius: 16px;
+      padding: 15px 22px;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(220, 38, 38, 0.45);
+      opacity: 0;
+    }
+    #old-fail-badge .f-big { font-size: 25px; font-weight: 900; }
+    #old-fail-badge .f-sub { font-size: 17px; font-weight: 700; color: #FEF08A; margin-top: 4px; }
+
+    /* =========================================================================
+       MODE 2: SMARTART DIALOG ("Choose a SmartArt Graphic") — Strict Safe Zone!
+       ========================================================================= */
+    #dlg-smartart {
+      position: absolute;
+      left: 96px;
+      top: 410px;
+      width: 800px;
+      background: #F8FAFC;
+      border: 2px solid #64748B;
+      border-radius: 14px;
+      box-shadow: 0 28px 68px rgba(15, 23, 42, 0.48);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .dlg-tb {
+      height: 46px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .sa-dlg-grid {
+      display: grid;
+      grid-template-columns: 185px 1fr 225px;
+      height: 440px;
+      background: #FFFFFF;
+    }
+    .sa-cats {
+      background: #F1F5F9;
+      border-right: 1px solid #CBD5E1;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sa-cat {
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sa-cat.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 900;
+      outline: 2.5px solid #185ABD;
+    }
+    .sa-icons-pane {
+      padding: 16px;
+      border-right: 1px solid #E2E8F0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 96px;
+      gap: 12px;
+      align-content: start;
+    }
+    .sa-icon-tile {
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+    }
+    .sa-icon-tile.active {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      outline: 3px solid #185ABD;
+      color: #185ABD;
+      font-weight: 900;
+    }
+    .mini-org {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-org .top-b { width: 28px; height: 11px; border-radius: 2px; background: #3B82F6; }
+    .mini-org .bot-row { display: flex; gap: 4px; }
+    .mini-org .bot-b { width: 15px; height: 10px; border-radius: 2px; background: #22C55E; }
+    .mini-org .bot-b.o { background: #F97316; }
+    .mini-org .bot-b.p { background: #A855F7; }
+    .sa-preview-pane {
+      padding: 18px 16px;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .sa-prev-card {
+      width: 100%;
+      height: 180px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px;
+    }
+    .sa-prev-desc {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #334155;
+      font-weight: 600;
+    }
+    .dlg-footer {
+      background: #F1F5F9;
+      border-top: 1px solid #CBD5E1;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .dlg-btn {
+      min-width: 110px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dlg-btn.primary {
+      background: #185ABD;
+      border-color: #185ABD;
+      color: #FFFFFF;
+    }
+    .dlg-btn.lit {
+      outline: 3.5px solid #FACC15;
+      box-shadow: 0 0 0 6px rgba(24, 90, 189, 0.28);
+    }
+
+    /* =========================================================================
+       MODE 3: LIVE SMARTART WORKSPACE (Text Pane + Arrow + Colorful Org Chart)
+       Fits cleanly inside Word A4 sheet inside Safe Zone!
+       ========================================================================= */
+    #smartart-stage {
+      position: relative;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 820px;
+    }
+    .sa-workspace {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      min-height: 540px;
+    }
+    /* Authentic SmartArt Text Pane */
+    #sa-text-pane {
+      width: 280px;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tp-title {
+      background: #E2E8F0;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tp-bar {
+      padding: 7px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      background: #F8FAFC;
+    }
+    .tp-items {
+      padding: 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .tp-row {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tp-row.l0 { font-weight: 900; color: #1E40AF; }
+    .tp-row.l1 { padding-left: 22px; }
+    .tp-row.l2 { padding-left: 44px; background: #FEF3C7; border-color: #F59E0B; color: #92400E; font-weight: 800; }
+    .tp-row.focused {
+      background: #EFF6FF;
+      border-color: #3B82F6;
+    }
+    .tp-caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 17px;
+      background: #1D4ED8;
+      margin-left: 2px;
+    }
+
+    /* SmartArt Frame with Left Arrow Toggle Button */
+    #sa-frame {
+      flex: 1;
+      position: relative;
+      background: #FFFFFF;
+      border: 2.5px solid #93C5FD;
+      border-radius: 12px;
+      padding: 26px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 4px #F8FAFC;
+    }
+    .sa-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid #2563EB;
+    }
+    #sa-arrow-toggle {
+      position: absolute;
+      left: -17px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 62px;
+      border-radius: 10px;
+      background: #185ABD;
+      border: 3px solid #FFFFFF;
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(24, 90, 189, 0.4);
+      z-index: 20;
+    }
+    #sa-arrow-toggle.lit {
+      background: #FACC15;
+      color: #0F172A;
+      outline: 4px solid #185ABD;
+      box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.45);
+    }
+
+    /* Multi-Color SmartArt Boxes (Colorful - Accent Colors) */
+    .sa-top-node {
+      background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+      color: #FFFFFF;
+      padding: 15px 34px;
+      border-radius: 10px;
+      text-align: center;
+      min-width: 250px;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+    }
+    .sa-top-node b { display: block; font-size: 20px; font-weight: 900; }
+    .sa-top-node small { display: block; font-size: 13.5px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+
+    .sa-vstem { width: 3px; height: 28px; background: #475569; }
+    .sa-hbar { width: 70%; height: 3px; background: #475569; }
+    .sa-vdrops { width: 70%; display: flex; justify-content: space-between; }
+    .sa-vdrops i { width: 3px; height: 24px; background: #475569; display: block; }
+
+    .sa-l1-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .sa-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sa-node {
+      width: 100%;
+      padding: 13px 10px;
+      border-radius: 10px;
+      color: #FFFFFF;
+      text-align: center;
+      box-shadow: 0 7px 16px rgba(15, 23, 42, 0.16);
+    }
+    .sa-node b { display: block; font-size: 17px; font-weight: 900; }
+    .sa-node small { display: block; font-size: 12.5px; font-weight: 700; opacity: 0.95; margin-top: 2px; }
+    .bg-green { background: linear-gradient(135deg, #22C55E, #16A34A); }
+    .bg-orange { background: linear-gradient(135deg, #FB923C, #EA580C); }
+    .bg-purple { background: linear-gradient(135deg, #C084FC, #9333EA); }
+
+    #sa-sub-connector {
+      width: 3px;
+      height: 0px;
+      background: #9333EA;
+      overflow: hidden;
+    }
+    #sa-new-sub {
+      width: 100%;
+      background: linear-gradient(135deg, #F3E8FF, #E9D5FF);
+      border: 2.5px solid #9333EA;
+      color: #581C87;
+      border-radius: 10px;
+      padding: 11px 8px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(147, 51, 234, 0.25);
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    #sa-new-sub b { display: block; font-size: 16.5px; font-weight: 900; }
+    #sa-new-sub small { display: block; font-size: 12px; font-weight: 800; color: #7E22CE; margin-top: 2px; }
+
+    /* Keycaps Callout (Enter -> Tab) */
+    #keycap-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 18px;
+      background: #0F172A;
+      border-radius: 14px;
+      color: #FFFFFF;
+      opacity: 0;
+    }
+    .keycap {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid #CBD5E1;
+      border-bottom: 5px solid #94A3B8;
+      border-radius: 8px;
+      padding: 5px 16px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .keycap.lit {
+      background: #FDE047;
+      border-color: #EAB308;
+      border-bottom-color: #CA8A04;
+    }
+
+    /* Live Proof Success Banner inside Document */
+    #sa-ok-card {
+      background: #F0FDF4;
+      border: 3px solid #16A34A;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.2);
+      opacity: 0;
+    }
+    .ok-l { display: flex; align-items: center; gap: 12px; }
+    .ok-dot {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #16A34A; color: #FFFFFF;
+      font-size: 22px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ok-t1 { font-size: 18.5px; font-weight: 900; color: #14532D; }
+    .ok-t2 { font-size: 13.5px; font-weight: 700; color: #166534; }
+    .ok-pill {
+      background: #16A34A; color: #FFFFFF;
+      font-size: 14px; font-weight: 900;
+      padding: 7px 14px; border-radius: 9px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 32.05;
+
+      const BODY_HTML = `
+        <div class="doc-hdr">
+          <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+          <div class="doc-sub">STRUKTUR ORGANISASI DIVISI OPERASIONAL 2026</div>
+        </div>
+
+        <!-- MODE 1: CARA LAMA (Shapes Manual) -->
+        <div id="old-way-stage">
+          <div class="mode-pill bad">⚠ CARA LAMA: Gambar Kotak &amp; Garis Satu-Satu (Shapes)</div>
+
+          <div class="sh-box" id="sh-dir" style="left:252px; top:86px;">
+            <b>Monkey D. Luffy</b><small>Direktur Utama</small>
+          </div>
+          <div class="sh-line" id="ln-stem" style="left:367px; top:160px; width:3px; height:42px;"></div>
+          <div class="sh-line" id="ln-hbar" style="left:165px; top:202px; width:405px; height:3px;"></div>
+          <div class="sh-line" id="ln-d1" style="left:165px; top:202px; width:3px; height:36px;"></div>
+          <div class="sh-line" id="ln-d2" style="left:570px; top:202px; width:3px; height:36px;"></div>
+
+          <div class="sh-box" id="sh-keu" style="left:50px; top:238px;">
+            <b>Nami, S.E.</b><small>Manajer Keuangan</small>
+          </div>
+          <div class="sh-box" id="sh-ops" style="left:454px; top:238px;">
+            <b>Roronoa Zoro</b><small>Manajer Operasional</small>
+          </div>
+
+          <div class="sh-box bad-new" id="sh-new-bad" style="left:260px; top:385px; opacity:0;">
+            <b>+ Usopp (Staf Baru)</b><small>Geser manual -> nabrak!</small>
+          </div>
+
+          <div class="sh-gap-tag" id="tag-box" style="left:495px; top:95px;">⚠ KOTAK TERPISAH</div>
+          <div class="sh-gap-tag" id="tag-line" style="left:290px; top:190px;">✂ GARIS TERPISAH</div>
+
+          <div id="old-fail-badge">
+            <div class="f-big">❌ KOTAK &amp; GARIS BERDIRI SENDIRI-SENDIRI!</div>
+            <div class="f-sub">Tambah 1 nama → garis putus, kotak miring &amp; berantakan semua</div>
+          </div>
+
+          <div id="smartart-hero-badge">
+            <div class="sa-big-tile">
+              <div class="sa-big-ico">
+                <div class="top-g"></div>
+                <div class="stem"></div>
+                <div class="bot-r"><span class="b"></span><span></span></div>
+              </div>
+              <div class="sa-big-lbl">SmartArt</div>
+            </div>
+            <div class="sa-hero-txt">
+              <h3>PAKAI SMARTART!</h3>
+              <p>Ikon SmartArt di tab <b>Insert</b> → kotak &amp; garis otomatis menyatu rapi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE 2: SMARTART WORKSPACE -->
+        <div id="smartart-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="mode-pill good">✓ SMARTART: Hierarchy → Organization Chart (Auto-Rapih)</div>
+          </div>
+
+          <div class="sa-workspace">
+            <div id="sa-text-pane">
+              <div class="tp-title"><span>SmartArt Text</span><span>×</span></div>
+              <div class="tp-bar">
+                <span style="color:#16A34A;">+</span>
+                <span style="color:#DC2626;">−</span>
+                <span style="color:#2563EB;">◀</span>
+                <span style="color:#2563EB;">▶</span>
+                <span style="color:#64748B;">▲ ▼</span>
+              </div>
+              <div class="tp-items">
+                <div class="tp-row l0" id="tp-r0">↳ <span id="tp-t0">Monkey D. Luffy</span></div>
+                <div class="tp-row l1" id="tp-r1">• <span id="tp-t1">Nami (Keuangan)</span></div>
+                <div class="tp-row l1" id="tp-r2">• <span id="tp-t2">Zoro (Operasional)</span></div>
+                <div class="tp-row l1" id="tp-r3">• <span id="tp-t3">Nico Robin (Admin)</span><span class="tp-caret" id="tp-c3" style="opacity:0;"></span></div>
+                <div class="tp-row l2" id="tp-r4" style="display:none;">• <span id="tp-t4"></span><span class="tp-caret" id="tp-c4"></span></div>
+              </div>
+            </div>
+
+            <div id="sa-frame">
+              <span class="sa-handle" style="top:-6px; left:-6px;"></span>
+              <span class="sa-handle" style="top:-6px; right:-6px;"></span>
+              <span class="sa-handle" style="bottom:-6px; left:-6px;"></span>
+              <span class="sa-handle" style="bottom:-6px; right:-6px;"></span>
+              <div id="sa-arrow-toggle">‹</div>
+
+              <div class="sa-top-node">
+                <b id="nd-t0">Monkey D. Luffy</b>
+                <small id="nd-s0">Direktur Utama</small>
+              </div>
+              <div class="sa-vstem"></div>
+              <div class="sa-hbar"></div>
+              <div class="sa-vdrops"><i></i><i></i><i></i></div>
+
+              <div class="sa-l1-row">
+                <div class="sa-col">
+                  <div class="sa-node bg-green">
+                    <b id="nd-t1">Nami</b>
+                    <small id="nd-s1">Keuangan</small>
+                  </div>
+                </div>
+                <div class="sa-col">
+                  <div class="sa-node bg-orange">
+                    <b id="nd-t2">Zoro</b>
+                    <small id="nd-s2">Operasional</small>
+                  </div>
+                </div>
+                <div class="sa-col">
+                  <div class="sa-node bg-purple">
+                    <b id="nd-t3">Nico Robin</b>
+                    <small id="nd-s3">Admin &amp; HR</small>
+                  </div>
+                  <div id="sa-sub-connector"></div>
+                  <div id="sa-new-sub">
+                    <b>Usopp</b>
+                    <small>Staf Admin</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="keycap-bar">
+            <span style="font-size:17px; font-weight:800; color:#E2E8F0;">Tambah staf di bawah atasan:</span>
+            <span class="keycap" id="kc-enter">Enter</span>
+            <span style="font-weight:900; color:#94A3B8;">→</span>
+            <span class="keycap" id="kc-tab">Tab</span>
+          </div>
+
+          <div id="sa-ok-card">
+            <div class="ok-l">
+              <div class="ok-dot">✓</div>
+              <div>
+                <div class="ok-t1">Kotak &amp; Garis Langsung Menyesuaikan Sendiri!</div>
+                <div class="ok-t2">Warna hierarki &amp; posisi otomatis simetris tanpa geser manual</div>
+              </div>
+            </div>
+            <div class="ok-pill">SMARTART RAPI</div>
+          </div>
+        </div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Struktur_Organisasi_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Insert',
+        rulerVisible: true,
+        pageHtml: BODY_HTML,
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const ribbonHome = document.getElementById('wd-ribbon-home');
+
+      // Inject Authentic Word "Insert" Ribbon Toolbar
+      const ribbonInsert = document.createElement('div');
+      ribbonInsert.className = 'xl-ribbon-bar';
+      ribbonInsert.id = 'wd-ribbon-insert';
+      ribbonInsert.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:6px;">
+            <div class="wd-ins-btn"><span style="font-size:24px;">📄</span><span>Cover<br>Page</span></div>
+            <div class="wd-ins-btn"><span style="font-size:24px;">📑</span><span>Blank<br>Page</span></div>
+          </div>
+          <div class="xl-rib-label">Pages</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls">
+            <div class="wd-ins-btn"><span style="font-size:26px;">▦</span><span>Table ▾</span></div>
+          </div>
+          <div class="xl-rib-label">Tables</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:8px;">
+            <div class="wd-ins-btn"><span style="font-size:24px;">🖼️</span><span>Pictures ▾</span></div>
+            <div class="wd-ins-btn" id="wd-btn-shapes"><span style="font-size:24px;">◯△</span><span>Shapes ▾</span></div>
+            <div class="wd-ins-btn hero" id="wd-btn-smartart">
+              <div class="sa-rib-ico">
+                <span style="width:16px; background:#16A34A;"></span>
+                <span style="width:28px; background:#EA580C;"></span>
+              </div>
+              <span>SmartArt</span>
+            </div>
+            <div class="wd-ins-btn"><span style="font-size:24px;">📊</span><span>Chart</span></div>
+          </div>
+          <div class="xl-rib-label">Illustrations</div>
+        </div>
+      `;
+      ribbonHome.parentNode.insertBefore(ribbonInsert, ribbonHome.nextSibling);
+
+      // Inject Authentic "Choose a SmartArt Graphic" Dialog
+      const dlgSa = document.createElement('div');
+      dlgSa.id = 'dlg-smartart';
+      dlgSa.setAttribute('data-qa-ignore', '1');
+      dlgSa.innerHTML = `
+        <div class="dlg-tb"><span>Choose a SmartArt Graphic</span><span style="color:#64748B;">✕</span></div>
+        <div class="sa-dlg-grid">
+          <div class="sa-cats">
+            <div class="sa-cat">All</div>
+            <div class="sa-cat">List</div>
+            <div class="sa-cat">Process</div>
+            <div class="sa-cat">Cycle</div>
+            <div class="sa-cat" id="cat-hier">Hierarchy</div>
+            <div class="sa-cat">Relationship</div>
+            <div class="sa-cat">Matrix</div>
+            <div class="sa-cat">Pyramid</div>
+          </div>
+          <div class="sa-icons-pane" id="sa-icons-pane">
+            <div class="sa-icon-tile" id="tile-org">
+              <div class="mini-org">
+                <div class="top-b"></div>
+                <div class="bot-row"><div class="bot-b"></div><div class="bot-b o"></div><div class="bot-b p"></div></div>
+              </div>
+              <span>Organization<br>Chart</span>
+            </div>
+            <div class="sa-icon-tile">
+              <div class="mini-org">
+                <div class="top-b" style="background:#0EA5E9;"></div>
+                <div class="bot-row"><div class="bot-b"></div><div class="bot-b o"></div></div>
+              </div>
+              <span>Picture Org<br>Chart</span>
+            </div>
+            <div class="sa-icon-tile">
+              <div class="mini-org">
+                <div class="top-b" style="background:#6366F1;"></div>
+                <div class="bot-row"><div class="bot-b"></div><div class="bot-b p"></div></div>
+              </div>
+              <span>Name and<br>Title Org</span>
+            </div>
+            <div class="sa-icon-tile">
+              <div class="mini-org">
+                <div class="top-b" style="background:#14B8A6;"></div>
+                <div class="bot-row"><div class="bot-b"></div><div class="bot-b o"></div><div class="bot-b"></div></div>
+              </div>
+              <span>Hierarchy</span>
+            </div>
+            <div class="sa-icon-tile">
+              <div class="mini-org">
+                <div class="top-b" style="background:#F59E0B;"></div>
+                <div class="bot-row"><div class="bot-b o"></div><div class="bot-b p"></div></div>
+              </div>
+              <span>Table<br>Hierarchy</span>
+            </div>
+            <div class="sa-icon-tile">
+              <div class="mini-org">
+                <div class="top-b" style="background:#EC4899;"></div>
+                <div class="bot-row"><div class="bot-b"></div><div class="bot-b p"></div></div>
+              </div>
+              <span>Horizontal<br>Hierarchy</span>
+            </div>
+          </div>
+          <div class="sa-preview-pane">
+            <div class="sa-prev-card">
+              <div style="background:#3B82F6; color:#FFF; font-size:12px; font-weight:900; padding:6px 18px; border-radius:6px;">Direktur</div>
+              <div style="width:2px; height:12px; background:#64748B;"></div>
+              <div style="display:flex; gap:8px;">
+                <div style="background:#22C55E; color:#FFF; font-size:11px; font-weight:800; padding:5px 9px; border-radius:5px;">Mgr</div>
+                <div style="background:#F97316; color:#FFF; font-size:11px; font-weight:800; padding:5px 9px; border-radius:5px;">Mgr</div>
+                <div style="background:#A855F7; color:#FFF; font-size:11px; font-weight:800; padding:5px 9px; border-radius:5px;">Mgr</div>
+              </div>
+            </div>
+            <div style="font-size:16px; font-weight:900; color:#0F172A; align-self:flex-start;" id="sa-prev-title">Organization Chart</div>
+            <div class="sa-prev-desc" id="sa-prev-desc">Gunakan untuk menampilkan struktur hierarki jabatan atau hubungan atasan dan bawahan secara otomatis.</div>
+          </div>
+        </div>
+        <div class="dlg-footer">
+          <div class="dlg-btn primary" id="sa-btn-ok">OK</div>
+          <div class="dlg-btn">Cancel</div>
+        </div>
+      `;
+      elCam.insertBefore(dlgSa, document.getElementById('office-cursor-layer'));
+
+      // Element refs
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const elTabInsert = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Insert"]');
+      const btnShapes = document.getElementById('wd-btn-shapes');
+      const btnSmartArt = document.getElementById('wd-btn-smartart');
+
+      const oldWayStage = document.getElementById('old-way-stage');
+      const shDir = document.getElementById('sh-dir');
+      const shKeu = document.getElementById('sh-keu');
+      const shOps = document.getElementById('sh-ops');
+      const shNewBad = document.getElementById('sh-new-bad');
+      const lnStem = document.getElementById('ln-stem');
+      const lnHbar = document.getElementById('ln-hbar');
+      const lnD1 = document.getElementById('ln-d1');
+      const lnD2 = document.getElementById('ln-d2');
+      const oldFailBadge = document.getElementById('old-fail-badge');
+      const tagBox = document.getElementById('tag-box');
+      const tagLine = document.getElementById('tag-line');
+      const smartArtHeroBadge = document.getElementById('smartart-hero-badge');
+
+      const catHier = document.getElementById('cat-hier');
+      const tileOrg = document.getElementById('tile-org');
+      const saIconsPane = document.getElementById('sa-icons-pane');
+      const saBtnOk = document.getElementById('sa-btn-ok');
+      const saPrevTitle = document.getElementById('sa-prev-title');
+
+      const smartArtStage = document.getElementById('smartart-stage');
+      const saTextPane = document.getElementById('sa-text-pane');
+      const saArrowToggle = document.getElementById('sa-arrow-toggle');
+      const tpR0 = document.getElementById('tp-r0');
+      const tpR1 = document.getElementById('tp-r1');
+      const tpR2 = document.getElementById('tp-r2');
+      const tpR3 = document.getElementById('tp-r3');
+      const tpR4 = document.getElementById('tp-r4');
+      const tpT0 = document.getElementById('tp-t0');
+      const tpT1 = document.getElementById('tp-t1');
+      const tpT2 = document.getElementById('tp-t2');
+      const tpT3 = document.getElementById('tp-t3');
+      const tpT4 = document.getElementById('tp-t4');
+      const tpC3 = document.getElementById('tp-c3');
+      const tpC4 = document.getElementById('tp-c4');
+      const ndT0 = document.getElementById('nd-t0');
+      const ndT1 = document.getElementById('nd-t1');
+      const ndT2 = document.getElementById('nd-t2');
+      const ndT3 = document.getElementById('nd-t3');
+      const saSubConn = document.getElementById('sa-sub-connector');
+      const saNewSub = document.getElementById('sa-new-sub');
+      const keycapBar = document.getElementById('keycap-bar');
+      const kcEnter = document.getElementById('kc-enter');
+      const kcTab = document.getElementById('kc-tab');
+      const saOkCard = document.getElementById('sa-ok-card');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Measure targets cleanly
+      ribbonHome.style.display = 'none';
+      ribbonInsert.style.display = 'flex';
+      dlgSa.style.opacity = '1';
+      oldWayStage.style.display = 'none';
+      smartArtStage.style.display = 'flex';
+
+      const ptTabInsert = centerOf(elTabInsert);
+      const ptBtnShapes = centerOf(btnShapes);
+      const ptBtnSmartArt = centerOf(btnSmartArt);
+      const ptCatHier = centerOf(catHier);
+      const ptTileOrg = centerOf(tileOrg);
+      const ptSaOk = centerOf(saBtnOk);
+      const rTp3 = tpR3.getBoundingClientRect();
+      const ptTp3End = { cx: Math.round(rTp3.right - 22), cy: Math.round(rTp3.top + rTp3.height / 2) };
+
+      // Measure arrow toggle specifically while Text Pane is hidden (matching 17.75-19.60s!)
+      saTextPane.style.display = 'none';
+      const ptArrowToggle = centerOf(saArrowToggle);
+      saTextPane.style.display = 'flex';
+
+      // Reset to initial frame
+      dlgSa.style.opacity = '0';
+      smartArtStage.style.display = 'none';
+      oldWayStage.style.display = 'block';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'dark-slate-neon',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED TO words.json (VO = 32.03s, DURATION = 32.05s)
+      // =========================================================================
+
+      // 0.00-8.60s: OLD WAY (Insert -> Shapes manual box + broken lines)
+      dir.addCameraReset(0.0);
+      dir.addCursorMove(0.02, 0.25, ptBtnShapes.cx - 40, ptBtnShapes.cy + 80, ptBtnShapes.cx, ptBtnShapes.cy);
+      dir.addClick(0.30, ptBtnShapes.cx, ptBtnShapes.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addCursorMove(0.70, 2.20, 480, 640, 440, 770); // drag new manual box
+      dir.addSfx(2.25, 'office-kit/mouse-click_2', 0.20);
+      dir.addSfx(3.15, 'office-kit/error-slam_1', 0.25); // "tambah satu nama langsung bubar?"
+      dir.addSfx(4.80, 'office-kit/error-slam_2', 0.22); // "berdiri sendiri-sendiri"
+      dir.addSfx(7.30, 'office-kit/card-pop_1', 0.22);   // "Pakai SmartArt!"
+      dir.addCameraReset(8.75);
+
+      // 8.75-15.05s: Insert -> SmartArt -> Hierarchy -> Organization Chart -> OK
+      dir.addClickZoomHold(9.24, ptTabInsert.cx, ptTabInsert.cy, {
+        scale: 1.85, hold: 0.45, targetX: 460, targetY: 360,
+        fromX: 440, fromY: 770, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.55,
+      });
+      dir.addClickZoomHold(10.34, ptBtnSmartArt.cx, ptBtnSmartArt.cy, {
+        scale: 1.85, hold: 0.50, targetX: 460, targetY: 420,
+        fromX: ptTabInsert.cx, fromY: ptTabInsert.cy, moveDur: 0.40,
+        sfx: 'office-kit/mouse-click_3', vol: 0.23, ringDur: 0.60,
+      });
+      dir.addSfx(10.60, 'office-kit/menu-open_1', 0.21);
+
+      dir.addCameraFocus(11.10, 490, 640, 1.15, 490, 700);
+      dir.addCursorMove(11.15, 11.55, ptBtnSmartArt.cx, ptBtnSmartArt.cy, ptCatHier.cx, ptCatHier.cy);
+      dir.addClick(11.60, ptCatHier.cx, ptCatHier.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.22, dur: 0.40 });
+
+      dir.addCursorMove(12.20, 12.75, ptCatHier.cx, ptCatHier.cy, ptTileOrg.cx, ptTileOrg.cy);
+      dir.addClick(12.80, ptTileOrg.cx, ptTileOrg.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.23, dur: 0.42 });
+
+      dir.addCursorMove(13.85, 14.38, ptTileOrg.cx, ptTileOrg.cy, ptSaOk.cx, ptSaOk.cy);
+      dir.addClick(14.42, ptSaOk.cx, ptSaOk.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.24, dur: 0.45 });
+      dir.addSfx(14.85, 'office-kit/menu-open_2', 0.21);
+
+      // 15.10-17.45s: Type names in SmartArt Text Pane
+      dir.addCameraReset(15.05);
+      dir.addSfx(15.55, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(15.90, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(16.25, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(16.60, 'office-kit/key-tap_1', 0.19);
+      dir.addCameraReset(18.70);
+
+      // 17.65-20.85s: "Kalau panelnya tidak muncul, klik panah di samping bagan."
+      dir.addClickZoomHold(19.52, ptArrowToggle.cx, ptArrowToggle.cy, {
+        scale: 1.75, hold: 0.65, targetX: 280, targetY: 740,
+        fromX: 320, fromY: 740, moveDur: 0.55,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, ringDur: 0.65,
+      });
+      dir.addSfx(19.72, 'office-kit/card-pop_2', 0.21);
+
+      // 21.00-28.22s: Live Proof — Click end of Nico Robin -> Enter -> Tab -> Usopp auto-adjusts!
+      dir.addCameraFocus(21.10, 460, 740, 1.15, 480, 740);
+      dir.addCursorMove(22.10, 22.62, ptArrowToggle.cx, ptArrowToggle.cy, ptTp3End.cx, ptTp3End.cy);
+      dir.addClick(22.66, ptTp3End.cx, ptTp3End.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.23, dur: 0.42 });
+
+      dir.addSfx(24.45, 'office-kit/key-tap_2', 0.22); // Enter
+      dir.addSfx(25.28, 'office-kit/key-tap_3', 0.23); // Tab
+      dir.addCameraReset(25.80);
+      dir.addSfx(26.85, 'office-kit/success-chime', 0.26); // Kotak & garis menyesuaikan sendiri!
+
+      // 28.22-32.05s: B-Roll CTA + bonus-card-overlay.png
+      dir.addSfx(28.18, 'office-kit/broll-whoosh_1', 0.20);
+      dir.addCameraReset(DURATION);
+
+      // Safe-Zone Instruction Banners (y=1415)
+      dir.addBanner(0.05, 7.20, 'Cara lama (<span class="hl">Shapes</span>): Kotak &amp; garis berdiri sendiri → <span class="hl">BUBAR!</span> ❌');
+      dir.addBanner(7.22, 8.65, 'Solusi anti-bubar: Gunakan fitur <span class="hl">SmartArt</span> di tab <span class="hl">Insert</span>! 💡');
+      dir.addBanner(8.66, 15.05, '1. Tab <span class="hl">Insert → SmartArt → Hierarchy → Organization Chart → OK</span>');
+      dir.addBanner(15.10, 17.65, '2. Ketik nama &amp; jabatan langsung di <span class="hl">Panel Kiri (Text Pane)</span>');
+      dir.addBanner(17.70, 20.95, 'Panel tertutup? Klik <span class="hl">panah ‹ di samping kiri bagan</span>');
+      dir.addBanner(21.00, 25.80, '3. Tambah staf: klik akhir atasan → tekan <span class="hl">Enter + Tab</span>');
+      dir.addBanner(25.85, 28.20, 'LIVE PROOF: <span class="hl">Kotak &amp; Garis Menyesuaikan Otomatis!</span> ✅');
+      dir.addBanner(28.22, 32.05, 'Mau template SmartArt warna-warni? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      function typedStr(str, t, tStart, tEnd) {
+        if (t <= tStart) return '';
+        const p = Math.min(1, (t - tStart) / Math.max(0.05, tEnd - tStart));
+        return str.slice(0, Math.max(1, Math.round(p * str.length)));
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 0.02 || (t >= 7.22 && t < 8.75) || t >= 26.0)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on old-way fail
+        if (t >= 3.15 && t <= 3.55) {
+          const d = 1 - E.prog(t, 3.15, 3.55);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 76) * 11 * d).toFixed(1)}px, ${(Math.cos(t * 60) * 7 * d).toFixed(1)}px)`;
+        }
+
+        // Ribbon Tabs & Buttons
+        const inInsert = t < 15.05;
+        elTabHome.classList.toggle('active', !inInsert);
+        elTabInsert.classList.toggle('active', inInsert);
+        elTabInsert.classList.toggle('lit', t >= 8.85 && t < 9.85);
+        ribbonHome.style.display = inInsert ? 'none' : 'flex';
+        ribbonInsert.style.display = inInsert ? 'flex' : 'none';
+        btnShapes.classList.toggle('bad-lit', t >= 0.15 && t < 4.50);
+        btnSmartArt.classList.toggle('lit', t >= 9.95 && t < 11.15);
+
+        // MODE 1: OLD WAY (0.00-8.65s)
+        const showOld = t < 8.65;
+        oldWayStage.style.display = showOld ? 'block' : 'none';
+        if (showOld) {
+          const pMove = E.prog(t, 0.70, 2.25);
+          shNewBad.style.opacity = t >= 0.65 ? '1' : '0';
+          shNewBad.style.left = `${E.lerp(420, 145, pMove).toFixed(1)}px`;
+          shNewBad.style.top = `${E.lerp(430, 275, pMove).toFixed(1)}px`;
+
+          const broken = t >= 2.25;
+          const pB = E.easeOutCubic(E.prog(t, 2.25, 3.25));
+          shKeu.style.transform = broken ? `translate(${(-18 * pB).toFixed(1)}px, ${(28 * pB).toFixed(1)}px) rotate(${(-7 * pB).toFixed(1)}deg)` : '';
+          shOps.style.transform = broken ? `translate(${(26 * pB).toFixed(1)}px, ${(18 * pB).toFixed(1)}px) rotate(${(6 * pB).toFixed(1)}deg)` : '';
+          lnHbar.style.transform = broken ? `rotate(${(-8 * pB).toFixed(1)}deg)` : '';
+          lnD1.style.transform = broken ? `translateX(${(32 * pB).toFixed(1)}px)` : '';
+          lnD2.style.transform = broken ? `translateX(${(-28 * pB).toFixed(1)}px)` : '';
+
+          // Synced to VO: "kotak (4.74-5.10) dan garisnya (5.30-5.78) berdiri sendiri-sendiri (6.14-7.25)"
+          const hlBoxes = (t >= 4.60 && t < 5.30) || (t >= 6.05 && t < 7.22);
+          const hlLines = (t >= 5.25 && t < 7.22);
+          shDir.classList.toggle('hl-box', hlBoxes);
+          shKeu.classList.toggle('hl-box', hlBoxes);
+          shOps.classList.toggle('hl-box', hlBoxes);
+          shNewBad.classList.toggle('hl-box', hlBoxes);
+
+          lnStem.classList.toggle('broken', hlLines);
+          lnHbar.classList.toggle('broken', hlLines);
+          lnD1.classList.toggle('broken', hlLines);
+          lnD2.classList.toggle('broken', hlLines);
+          lnHbar.style.height = hlLines ? '6px' : '3px';
+          lnStem.style.width = hlLines ? '6px' : '3px';
+          lnD1.style.width = hlLines ? '6px' : '3px';
+          lnD2.style.width = hlLines ? '6px' : '3px';
+
+          tagBox.style.opacity = hlBoxes ? '1' : '0';
+          tagLine.style.opacity = hlLines ? '1' : '0';
+          oldFailBadge.style.opacity = (t >= 2.95 && t < 7.22) ? '1' : '0';
+
+          // VO 7.25-8.65s: "Pakai SmartArt!" -> Show prominent Word SmartArt Icon Callout
+          if (t >= 7.22 && t < 8.65) {
+            const pSa = E.easeOutBack(E.prog(t, 7.22, 7.62));
+            smartArtHeroBadge.style.opacity = Math.min(1, pSa).toFixed(3);
+            smartArtHeroBadge.style.transform = `translate(-50%, -50%) scale(${E.lerp(0.84, 1, Math.min(1, pSa)).toFixed(3)})`;
+          } else {
+            smartArtHeroBadge.style.opacity = '0';
+          }
+        }
+
+        // MODE 2: SMARTART DIALOG (10.90-14.90s)
+        const showDlg = t >= 10.90 && t < 14.90;
+        dlgSa.style.opacity = showDlg ? '1' : '0';
+        if (showDlg) {
+          const hierSelected = t >= 11.60;
+          catHier.classList.toggle('active', hierSelected);
+          saIconsPane.style.opacity = hierSelected ? '1' : '0.42';
+          tileOrg.classList.toggle('active', t >= 12.80);
+          saPrevTitle.textContent = t >= 12.80 ? 'Organization Chart' : (hierSelected ? 'Hierarchy Layouts' : 'Pilih Kategori Hierarchy');
+          saBtnOk.classList.toggle('lit', t >= 13.85);
+        }
+
+        // MODE 3: LIVE SMARTART WORKSPACE (14.90-32.05s)
+        const showSa = t >= 14.90;
+        smartArtStage.style.display = showSa ? 'flex' : 'none';
+        if (showSa) {
+          // Demonstrate Text Pane hidden at 17.75-19.55s, then arrow toggle brings it back!
+          const hidePane = t >= 17.75 && t < 19.60;
+          saTextPane.style.display = hidePane ? 'none' : 'flex';
+          saArrowToggle.classList.toggle('lit', t >= 18.10 && t < 20.50);
+          saArrowToggle.textContent = hidePane ? '›' : '‹';
+
+          // Typing animation inside Text Pane & Boxes (15.10-17.20s)
+          const t0 = t >= 15.10 ? 'Monkey D. Luffy' : '';
+          const t1 = typedStr('Nami (Keuangan)', t, 15.20, 15.95);
+          const t2 = typedStr('Zoro (Operasional)', t, 15.80, 16.50);
+          const t3 = typedStr('Nico Robin (Admin)', t, 16.35, 17.10);
+          tpT0.textContent = t0 || 'Type your text here';
+          tpT1.textContent = t1 || '...';
+          tpT2.textContent = t2 || '...';
+          tpT3.textContent = t3 || '...';
+
+          ndT0.textContent = t0 || '[Nama]';
+          ndT1.textContent = t >= 15.40 ? 'Nami' : '[Jabatan]';
+          ndT2.textContent = t >= 16.00 ? 'Zoro' : '[Jabatan]';
+          ndT3.textContent = t >= 16.55 ? 'Nico Robin' : '[Jabatan]';
+
+          // Live Proof: Click end of Nico Robin (22.66s) -> Enter (24.45s) -> Tab (25.28s)
+          tpR3.classList.toggle('focused', t >= 22.66 && t < 24.45);
+          tpC3.style.opacity = (t >= 22.66 && t < 24.45) ? (Math.sin(t * 14) > 0 ? '1' : '0.1') : '0';
+
+          const afterEnter = t >= 24.45;
+          const afterTab = t >= 25.28;
+          tpR4.style.display = afterEnter ? 'flex' : 'none';
+          tpR4.className = `tp-row ${afterTab ? 'l2' : 'l1'} focused`;
+          tpT4.textContent = afterTab ? typedStr('Usopp (Staf Admin)', t, 25.32, 26.60) : 'Staf Baru...';
+          tpC4.style.opacity = (afterEnter && t < 27.0) ? (Math.sin(t * 14) > 0 ? '1' : '0.1') : '0';
+
+          // Keycap badges (23.90-26.20s)
+          keycapBar.style.opacity = (t >= 23.90 && t < 26.40) ? '1' : '0';
+          kcEnter.classList.toggle('lit', t >= 24.30 && t < 25.10);
+          kcTab.classList.toggle('lit', t >= 25.15 && t < 26.20);
+
+          // Colorful SmartArt Sub-Node auto-expands cleanly on Tab!
+          const pSub = E.easeOutBack(E.prog(t, 25.30, 26.15));
+          saSubConn.style.height = t >= 25.30 ? `${Math.round(24 * Math.min(1, pSub))}px` : '0px';
+          saNewSub.style.opacity = t >= 25.35 ? Math.min(1, pSub).toFixed(3) : '0';
+          saNewSub.style.transform = `scale(${E.lerp(0.82, 1, Math.min(1, pSub)).toFixed(3)})`;
+
+          // Live Proof Success Card (26.50-28.20s)
+          if (t >= 26.50 && t < 28.22) {
+            const pOk = E.easeOutBack(E.prog(t, 26.50, 26.95));
+            saOkCard.style.opacity = Math.min(1, pOk).toFixed(3);
+          } else {
+            saOkCard.style.opacity = '0';
+          }
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
