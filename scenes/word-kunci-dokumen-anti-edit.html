@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 64 — Kunci Dokumen Word Anti-Edit Read Only (v0.6.15)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    .xl-tab-item.lit {
+      background: #DBEAFE !important;
+      color: #185ABD !important;
+      border-radius: 6px;
+      outline: 2.5px solid #185ABD;
+    }
+
+    /* =========================================================================
+       WHATSAPP FILE-SEND HOOK OVERLAY (0.00-1.55s: "Kirim file Word ke orang lain")
+       ========================================================================= */
+    #wa-hook-card {
+      position: fixed;
+      left: 72px;
+      top: 268px;
+      width: 840px;
+      background: #EFEAE2;
+      border: 3px solid #128C7E;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.38);
+      z-index: 86;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wa-hdr {
+      background: #075E54;
+      color: #FFFFFF;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wa-hdr-l { display: flex; align-items: center; gap: 12px; }
+    .wa-av {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #25D366; color: #075E54; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wa-name { font-size: 18px; font-weight: 800; }
+    .wa-sub { font-size: 12.5px; opacity: 0.85; }
+    .wa-chat-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .wa-bubble {
+      background: #DCF8C6;
+      border: 1.5px solid #A7F3D0;
+      border-radius: 16px 4px 16px 16px;
+      padding: 14px 16px;
+      max-width: 610px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .wa-file-box {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 11px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .wa-w-ico {
+      width: 46px; height: 50px; border-radius: 8px;
+      background: #185ABD; color: #FFFFFF;
+      font-size: 24px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .wa-fn { font-size: 16.5px; font-weight: 900; color: #0F172A; }
+    .wa-fmeta { font-size: 13px; font-weight: 700; color: #64748B; }
+    .wa-msg { font-size: 16px; font-weight: 700; color: #111B21; }
+    .wa-time { font-size: 12px; color: #0284C7; font-weight: 800; text-align: right; margin-top: 4px; }
+
+    /* Fast-Pacing Highlight Chips during "Itu karena dokumennya masih bebas diedit" (3.3-6.2s) */
+    #ribbon-open-tag {
+      position: fixed;
+      left: 72px;
+      top: 268px;
+      background: #DC2626;
+      color: #FFFFFF;
+      border: 2.5px solid #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 10px 22px rgba(220,38,38,0.35);
+      z-index: 86;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Authentic MS Word Protect / Lock Icon Callout ("Jadi, kunci dokumennya!" 6.40-8.35s) */
+    #word-lock-hero-badge {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.84);
+      width: 680px;
+      background: linear-gradient(145deg, #EFF6FF 0%, #FFFFFF 100%);
+      border: 4px solid #185ABD;
+      border-radius: 26px;
+      padding: 26px 30px;
+      box-shadow: 0 28px 64px rgba(24, 90, 189, 0.42);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      z-index: 89;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .wl-tile {
+      width: 132px;
+      height: 132px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 3px solid #93C5FD;
+      box-shadow: 0 10px 24px rgba(24, 90, 189, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .wl-txt h3 { font-size: 31px; font-weight: 900; color: #185ABD; line-height: 1.1; }
+    .wl-txt p { font-size: 18px; font-weight: 800; color: #334155; margin-top: 8px; line-height: 1.35; }
+
+    /* Disabled Home Ribbon State when Document is Locked */
+    #wd-ribbon-home.locked-mode {
+      opacity: 0.36;
+      filter: grayscale(1);
+    }
+
+    /* Authentic Word "Review" Ribbon Toolbar */
+    #wd-ribbon-review { display: none; }
+    .wd-rev-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 82px;
+      height: 76px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: "Segoe UI", var(--font-office);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      text-align: center;
+      line-height: 1.12;
+      gap: 4px;
+    }
+    .wd-rev-btn.hero {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .wd-rev-btn.lit {
+      background: #DBEAFE !important;
+      border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24);
+      color: #185ABD !important;
+    }
+
+    /* Adjust Word Page + Side Pane layout strictly inside x70..930 */
+    .wd-workspace {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 54px 0 !important;
+    }
+    .wd-page {
+      min-height: 1460px !important;
+      padding: 34px 36px !important;
+      position: relative;
+      flex: 1;
+    }
+
+    .doc-hdr {
+      text-align: center;
+      border-bottom: 3px double #1E3A5F;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .doc-co { font-size: 22px; font-weight: 900; color: #1E3A5F; }
+    .doc-addr { font-size: 12px; font-weight: 600; color: #64748B; margin-top: 2px; }
+    .doc-title { text-align: center; font-size: 18px; font-weight: 900; text-decoration: underline; color: #0F172A; }
+    .doc-num { text-align: center; font-size: 13.5px; color: #475569; margin-bottom: 14px; }
+    .doc-p { font-size: 15.5px; line-height: 1.5; color: #1E293B; margin-bottom: 12px; }
+
+    .ctr-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 14px;
+      font-size: 14.5px;
+    }
+    .ctr-tbl th, .ctr-tbl td {
+      border: 1.5px solid #94A3B8;
+      padding: 9px 10px;
+    }
+    .ctr-tbl th {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      font-weight: 800;
+      text-align: left;
+    }
+    .ctr-tbl tr.tot-row td {
+      background: #FEF9C3;
+      border-color: #CA8A04;
+      font-weight: 900;
+      font-size: 17px;
+      color: #0F172A;
+    }
+
+    #contract-val-cell {
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 900;
+      text-align: right;
+      white-space: nowrap;
+      transition: none;
+    }
+    #contract-val-cell.selected-bad {
+      background: #FEE2E2 !important;
+      color: #B91C1C !important;
+      outline: 3.5px solid #DC2626;
+    }
+    #contract-val-cell.locked-lit {
+      background: #DCFCE7 !important;
+      color: #14532D !important;
+      outline: 4px solid #16A34A;
+      box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.25);
+    }
+    .doc-caret {
+      display: inline-block;
+      width: 3px;
+      height: 22px;
+      background: #0F172A;
+      vertical-align: middle;
+      margin-left: 3px;
+    }
+
+    .doc-sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 14.5px;
+      color: #1E293B;
+    }
+    .doc-sig-sp { height: 52px; }
+
+    /* Hook Flash & Unprotected Fail Badges */
+    #hook-flash-pill {
+      position: absolute;
+      left: 36px;
+      top: 20px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.3);
+      opacity: 0;
+    }
+    #fail-tamper-card {
+      margin-top: 14px;
+      background: #FEF2F2;
+      border: 3px solid #DC2626;
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #991B1B;
+      box-shadow: 0 12px 26px rgba(220, 38, 38, 0.22);
+      opacity: 0;
+    }
+    #fail-tamper-card .ft-t1 { font-size: 19px; font-weight: 900; }
+    #fail-tamper-card .ft-t2 { font-size: 13.5px; font-weight: 700; color: #B91C1C; margin-top: 2px; }
+    .ft-badge {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       AUTHENTIC WORD "RESTRICT EDITING" RIGHT SIDE PANE (Inside Safe Zone x<=930)
+       ========================================================================= */
+    #re-side-pane {
+      width: 318px;
+      background: #F8FAFC;
+      border: 2.5px solid #185ABD;
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .re-hdr {
+      background: #185ABD;
+      color: #FFFFFF;
+      padding: 11px 14px;
+      font-size: 16.5px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .re-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .re-sec-t {
+      font-size: 14px;
+      font-weight: 900;
+      color: #185ABD;
+      border-bottom: 1px solid #CBD5E1;
+      padding-bottom: 4px;
+    }
+    .re-chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      padding: 6px;
+      border-radius: 7px;
+    }
+    .re-chk-row.lit {
+      background: #DBEAFE;
+      outline: 2.5px solid #185ABD;
+    }
+    .re-chk-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #64748B;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .re-chk-box.checked {
+      background: #185ABD;
+      border-color: #185ABD;
+    }
+    .re-select {
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .re-select.lit {
+      background: #EFF6FF;
+      border-color: #185ABD;
+      outline: 3px solid #FACC15;
+    }
+    .re-start-btn {
+      background: #185ABD;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(24, 90, 189, 0.28);
+    }
+    .re-start-btn.disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+    }
+    .re-start-btn.lit {
+      outline: 3.5px solid #FACC15;
+      box-shadow: 0 0 0 6px rgba(24, 90, 189, 0.3);
+    }
+    .re-protected-box {
+      background: #DCFCE7;
+      border: 2px solid #16A34A;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #14532D;
+      line-height: 1.4;
+      display: none;
+    }
+    .re-stop-wrap {
+      padding: 12px 14px;
+      background: #F1F5F9;
+      border-top: 1.5px solid #CBD5E1;
+      display: none;
+    }
+    .re-stop-btn {
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid #DC2626;
+      color: #B91C1C;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .re-stop-btn.lit {
+      background: #FEF2F2;
+      outline: 4px solid #FACC15;
+      box-shadow: 0 0 0 7px rgba(220, 38, 38, 0.25);
+    }
+
+    /* =========================================================================
+       AUTHENTIC POPUP DIALOGS: Start Enforcing Protection & Unprotect Document
+       ========================================================================= */
+    #dlg-protect {
+      position: absolute;
+      left: 110px;
+      top: 470px;
+      width: 650px;
+      background: #F8FAFC;
+      border: 2.5px solid #64748B;
+      border-radius: 14px;
+      box-shadow: 0 28px 68px rgba(15, 23, 42, 0.48);
+      z-index: 75;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .dlg-tb {
+      height: 46px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #CBD5E1;
+      padding: 0 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .dlg-body {
+      background: #FFFFFF;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pw-label { font-size: 14.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .pw-input {
+      height: 44px;
+      border: 2px solid #94A3B8;
+      border-radius: 8px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+    .pw-input.focused {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.2);
+    }
+    .dlg-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 6px;
+    }
+    .dlg-btn {
+      min-width: 108px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid #94A3B8;
+      background: #F8FAFC;
+      color: #1E293B;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dlg-btn.primary {
+      background: #185ABD;
+      border-color: #185ABD;
+      color: #FFFFFF;
+    }
+    .dlg-btn.lit {
+      outline: 3.5px solid #FACC15;
+      box-shadow: 0 0 0 6px rgba(24, 90, 189, 0.3);
+    }
+
+    /* =========================================================================
+       DELETE KEYCAP & WORD STATUS-BAR REJECTION CALLOUT (Safe Zone!)
+       ========================================================================= */
+    #delete-key-pill {
+      position: fixed;
+      left: 72px;
+      top: 970px;
+      width: 840px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 3px solid #FACC15;
+      border-radius: 16px;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      z-index: 88;
+      opacity: 0;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+    }
+    .dk-left { display: flex; align-items: center; gap: 14px; }
+    .keycap-del {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 2px solid #CBD5E1;
+      border-bottom: 5px solid #94A3B8;
+      border-radius: 9px;
+      padding: 6px 18px;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .keycap-del.pressed {
+      background: #FDE047;
+      border-color: #EAB308;
+      border-bottom-width: 2px;
+      transform: translateY(3px);
+    }
+    .dk-status {
+      font-size: 18px;
+      font-weight: 900;
+      color: #FEF08A;
+    }
+    .dk-count {
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Word Bottom Status Bar Rejection Lens (Inside Safe Zone y=1110..1365) */
+    #statusbar-reject-lens {
+      position: fixed;
+      left: 72px;
+      top: 1110px;
+      width: 840px;
+      background: #FFFFFF;
+      border: 4px solid #DC2626;
+      border-radius: 18px;
+      overflow: hidden;
+      z-index: 88;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.42);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sbl-head {
+      background: #DC2626;
+      color: #FFFFFF;
+      padding: 9px 18px;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sbl-bar {
+      background: #FEF9C3;
+      border-top: 2px solid #EAB308;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 21px;
+      font-weight: 900;
+      color: #991B1B;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .sbl-sub {
+      background: #F0FDF4;
+      border-top: 1.5px solid #BBF7D0;
+      padding: 10px 20px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    /* Real Bottom Word Status Bar Highlight */
+    .xl-status-bar.reject-lit {
+      background: #FEF08A !important;
+      color: #991B1B !important;
+      font-weight: 900 !important;
+      border-top: 3px solid #DC2626 !important;
+    }
+
+    /* Password Reminder Banner inside Safe Zone (30.8-32.7s) */
+    #pw-reminder-card {
+      position: fixed;
+      left: 72px;
+      top: 1120px;
+      width: 840px;
+      background: #FEFCE8;
+      border: 3.5px solid #EAB308;
+      border-radius: 18px;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.35);
+      z-index: 88;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pwr-ico {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: #EAB308; color: #0F172A;
+      font-size: 26px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .pwr-t1 { font-size: 20px; font-weight: 900; color: #854D0E; }
+    .pwr-t2 { font-size: 15px; font-weight: 700; color: #713F12; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script src="_lib/office/office-word.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const E = window.StudioEngine;
+      const DURATION = 36.45;
+
+      const BODY_HTML = `
+        <div id="hook-flash-pill">⚡ HASIL AKHIR: DOKUMEN TERKUNCI 🔒</div>
+        <div class="doc-hdr">
+          <div class="doc-co">PT. ONE PIECE INDONESIA</div>
+          <div class="doc-addr">Kawasan Niaga Grand Line Blok EBL No. 48, East Blue • Telp: (021) 555-0199</div>
+        </div>
+        <div class="doc-title">SURAT PERJANJIAN &amp; PENAWARAN HARGA KERJASAMA</div>
+        <div class="doc-num">Nomor: 064/XII/26/EBL</div>
+        <div class="doc-p">PT. ONE PIECE INDONESIA mengajukan rincian pengadaan barang kepada <b>CV. Grand Line Jaya</b> dengan nilai kontrak mengikat sebagai berikut:</div>
+
+        <table class="ctr-tbl">
+          <thead>
+            <tr><th>No</th><th>Uraian Paket Barang</th><th>Kuantitas</th><th style="text-align:right;">Nilai Kontrak</th></tr>
+          </thead>
+          <tbody>
+            <tr><td align="center">1</td><td>Gomu Agro Plus 1L</td><td align="center">100 Dus</td><td align="right">Rp 12.500.000</td></tr>
+            <tr><td align="center">2</td><td>Mera Nutrisi + Sunny Grow</td><td align="center">80 Dus</td><td align="right">Rp 8.500.000</td></tr>
+            <tr><td align="center">3</td><td>Haki Booster Granular 25kg</td><td align="center">40 Sak</td><td align="right">Rp 4.000.000</td></tr>
+            <tr class="tot-row">
+              <td colspan="3">TOTAL NILAI KONTRAK MENGIKAT</td>
+              <td id="contract-val-cell"><span id="contract-val-txt">Rp 25.000.000</span><span class="doc-caret" id="doc-caret" style="opacity:0;"></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-p">Seluruh rincian harga dan kuantitas di atas tidak dapat diubah sepihak tanpa persetujuan tertulis kedua belah pihak.</div>
+
+        <div id="fail-tamper-card">
+          <div>
+            <div class="ft-t1">❌ NILAI KONTRAK DIUBAH SEMBARANGAN!</div>
+            <div class="ft-t2">Dokumen terbuka → siapa saja bebas hapus &amp; ganti angka</div>
+          </div>
+          <span class="ft-badge">BEBAS DIEDIT</span>
+        </div>
+
+        <div class="doc-sigs">
+          <div>Mengetahui,<br/>Manajer Keuangan<div class="doc-sig-sp"></div><b><u>Nami, S.E.</u></b></div>
+          <div>East Blue, 24 Des 2026<br/>Direktur Utama<div class="doc-sig-sp"></div><b><u>Monkey D. Luffy</u></b></div>
+        </div>
+      `;
+
+      window.OfficeWord.mountWord('#stage', {
+        filename: 'Surat_Kontrak_OnePiece.docx',
+        avatar: 'DH',
+        watermark: 'Tutor by Dhana',
+        activeTabName: 'Home',
+        rulerVisible: true,
+        pageHtml: BODY_HTML,
+      });
+
+      const elCam = document.getElementById('office-camera');
+      const ribbonHome = document.getElementById('wd-ribbon-home');
+      const elWorkspace = document.querySelector('.wd-workspace');
+      const elStatusBar = document.querySelector('.xl-status-bar');
+
+      // 1. Inject Authentic Word "Review" Ribbon Toolbar
+      const ribbonReview = document.createElement('div');
+      ribbonReview.className = 'xl-ribbon-bar';
+      ribbonReview.id = 'wd-ribbon-review';
+      ribbonReview.innerHTML = `
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:6px;">
+            <div class="wd-rev-btn"><span style="font-size:23px;">✓abc</span><span>Spelling &amp;<br>Grammar</span></div>
+            <div class="wd-rev-btn"><span style="font-size:23px;">🔊</span><span>Read<br>Aloud</span></div>
+          </div>
+          <div class="xl-rib-label">Proofing</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls" style="gap:6px;">
+            <div class="wd-rev-btn"><span style="font-size:23px;">💬</span><span>New<br>Comment</span></div>
+            <div class="wd-rev-btn"><span style="font-size:23px;">📝</span><span>Track<br>Changes</span></div>
+          </div>
+          <div class="xl-rib-label">Tracking</div>
+        </div>
+        <div class="xl-rib-group">
+          <div class="xl-rib-controls">
+            <div class="wd-rev-btn hero" id="wd-btn-restrict">
+              <span style="font-size:25px;">🔒</span>
+              <span>Restrict<br>Editing</span>
+            </div>
+          </div>
+          <div class="xl-rib-label">Protect</div>
+        </div>
+      `;
+      ribbonHome.parentNode.insertBefore(ribbonReview, ribbonHome.nextSibling);
+
+      // 2. Inject Restrict Editing Right Side Pane inside .wd-workspace
+      const rePane = document.createElement('div');
+      rePane.id = 're-side-pane';
+      rePane.setAttribute('data-qa-ignore', '1');
+      rePane.innerHTML = `
+        <div class="re-hdr"><span>Restrict Editing</span><span style="font-weight:400;">×</span></div>
+        <div class="re-body">
+          <div class="re-sec-t">1. Formatting restrictions</div>
+          <div class="re-chk-row" style="opacity:0.65;">
+            <span class="re-chk-box"></span>
+            <span>Limit formatting to a selection of styles</span>
+          </div>
+
+          <div class="re-sec-t">2. Editing restrictions</div>
+          <div class="re-chk-row" id="re-chk-row">
+            <span class="re-chk-box" id="re-chk-box"></span>
+            <span>Allow only this type of editing in the document:</span>
+          </div>
+          <div class="re-select" id="re-select-mode">
+            <span>No changes (Read only)</span>
+            <span>▾</span>
+          </div>
+
+          <div class="re-sec-t" style="margin-top:4px;">3. Start enforcement</div>
+          <div class="re-start-btn disabled" id="re-btn-start">Yes, Start Enforcing Protection</div>
+
+          <div class="re-protected-box" id="re-protected-box">
+            🔒 This document is protected from unintentional editing. You may only read this region.
+          </div>
+        </div>
+        <div class="re-stop-wrap" id="re-stop-wrap">
+          <div class="re-stop-btn" id="re-btn-stop">Stop Protection</div>
+        </div>
+      `;
+      elWorkspace.appendChild(rePane);
+
+      // 3. Inject Start Enforcing Protection / Unprotect Document Dialog
+      const dlgProtect = document.createElement('div');
+      dlgProtect.id = 'dlg-protect';
+      dlgProtect.setAttribute('data-qa-ignore', '1');
+      dlgProtect.innerHTML = `
+        <div class="dlg-tb"><span id="dlg-p-title">Start Enforcing Protection</span><span style="color:#64748B;">✕</span></div>
+        <div class="dlg-body">
+          <div id="dlg-p-row1">
+            <div class="pw-label" id="dlg-p-lbl1">Enter new password (optional):</div>
+            <div class="pw-input" id="pw-in-1"><span id="pw-val-1"></span></div>
+          </div>
+          <div id="dlg-p-row2">
+            <div class="pw-label">Reenter password to confirm:</div>
+            <div class="pw-input" id="pw-in-2"><span id="pw-val-2"></span></div>
+          </div>
+          <div class="dlg-footer">
+            <div class="dlg-btn primary" id="dlg-p-ok">OK</div>
+            <div class="dlg-btn">Cancel</div>
+          </div>
+        </div>
+      `;
+      elCam.insertBefore(dlgProtect, document.getElementById('office-cursor-layer'));
+
+      // 4. Inject WhatsApp Hook, Fast-Pacing Open Tag, MS Word Lock Icon Callout, Delete Pill, Status Lens, Password Reminder
+      const elStage = document.getElementById('stage');
+
+      const waHook = document.createElement('div');
+      waHook.id = 'wa-hook-card';
+      waHook.setAttribute('data-qa-ignore', '1');
+      waHook.innerHTML = `
+        <div class="wa-hdr">
+          <div class="wa-hdr-l">
+            <div class="wa-av">GL</div>
+            <div>
+              <div class="wa-name">CV. Grand Line Jaya (Klien)</div>
+              <div class="wa-sub">online</div>
+            </div>
+          </div>
+          <span style="font-size:13.5px; font-weight:800; background:rgba(255,255,255,0.16); padding:5px 12px; border-radius:999px;">WhatsApp</span>
+        </div>
+        <div class="wa-chat-body">
+          <div class="wa-bubble">
+            <div class="wa-file-box">
+              <div class="wa-w-ico">W</div>
+              <div>
+                <div class="wa-fn">Surat_Kontrak_OnePiece.docx</div>
+                <div class="wa-fmeta">38 KB • Microsoft Word Document</div>
+              </div>
+            </div>
+            <div class="wa-msg">Halo Pak, ini file kontraknya silakan dicek ya 🙏</div>
+            <div class="wa-time">14:30 ✓✓</div>
+          </div>
+        </div>
+      `;
+      elStage.appendChild(waHook);
+
+      const ribOpenTag = document.createElement('div');
+      ribOpenTag.id = 'ribbon-open-tag';
+      ribOpenTag.setAttribute('data-qa-ignore', '1');
+      ribOpenTag.textContent = '⚠ SEMUA TOMBOL EDIT MASIH AKTIF — BEBAS DIUBAH!';
+      elStage.appendChild(ribOpenTag);
+
+      const wordLockBadge = document.createElement('div');
+      wordLockBadge.id = 'word-lock-hero-badge';
+      wordLockBadge.setAttribute('data-qa-ignore', '1');
+      wordLockBadge.innerHTML = `
+        <div class="wl-tile">
+          <svg viewBox="0 0 84 84" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+            <!-- MS Word Document Page -->
+            <path d="M16 10 H48 L62 24 V66 A4 4 0 0 1 58 70 H16 A4 4 0 0 1 12 66 V14 A4 4 0 0 1 16 10 Z" fill="#EFF6FF" stroke="#185ABD" stroke-width="3.5"/>
+            <path d="M48 10 V24 H62" fill="#BFDBFE" stroke="#185ABD" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="20" y="28" width="24" height="4" rx="2" fill="#60A5FA"/>
+            <rect x="20" y="38" width="26" height="4" rx="2" fill="#93C5FD"/>
+            <rect x="20" y="48" width="18" height="4" rx="2" fill="#93C5FD"/>
+            <!-- MS Word Protect Golden Padlock -->
+            <path d="M51 44 V37 A8 8 0 0 1 67 37 V44" fill="none" stroke="#B45309" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="44" y="43" width="30" height="24" rx="5" fill="#FACC15" stroke="#B45309" stroke-width="3.2"/>
+            <circle cx="59" cy="54" r="3" fill="#78350F"/>
+            <rect x="57.5" y="55" width="3" height="6" rx="1" fill="#78350F"/>
+          </svg>
+          <span style="font-size:12.5px; font-weight:900; color:#185ABD;">Restrict Editing</span>
+        </div>
+        <div class="wl-txt">
+          <h3>KUNCI DOKUMENNYA!</h3>
+          <p>Gunakan fitur <b>Restrict Editing</b> di tab <b>Review</b> agar dokumen jadi <b>Read Only</b></p>
+        </div>
+      `;
+      elStage.appendChild(wordLockBadge);
+
+      const delPill = document.createElement('div');
+      delPill.id = 'delete-key-pill';
+      delPill.setAttribute('data-qa-ignore', '1');
+      delPill.innerHTML = `
+        <div class="dk-left">
+          <span class="keycap-del" id="kc-delete">Delete</span>
+          <span class="dk-status" id="dk-status">Menekan Delete pada nilai kontrak...</span>
+        </div>
+        <span class="dk-count" id="dk-count">0× DITEKAN</span>
+      `;
+      elStage.appendChild(delPill);
+
+      const sbLens = document.createElement('div');
+      sbLens.id = 'statusbar-reject-lens';
+      sbLens.setAttribute('data-qa-ignore', '1');
+      sbLens.innerHTML = `
+        <div class="sbl-head">
+          <span>⬇ PESAN PENOLAKAN DI BAR BAWAH WORD (STATUS BAR)</span>
+          <span>🔒 TERKUNCI</span>
+        </div>
+        <div class="sbl-bar">
+          <span>🚫</span>
+          <span>This modification is not allowed because the selection is locked.</span>
+        </div>
+        <div class="sbl-sub">✓ Angka Rp 25.000.000 tetap utuh — tidak bisa dihapus atau diubah!</div>
+      `;
+      elStage.appendChild(sbLens);
+
+      const pwRem = document.createElement('div');
+      pwRem.id = 'pw-reminder-card';
+      pwRem.setAttribute('data-qa-ignore', '1');
+      pwRem.innerHTML = `
+        <div class="pwr-ico">🔑</div>
+        <div>
+          <div class="pwr-t1">Catat Password — Jangan Sampai Lupa!</div>
+          <div class="pwr-t2">Untuk edit lagi nanti: Review → Restrict Editing → Stop Protection → isi password</div>
+        </div>
+      `;
+      elStage.appendChild(pwRem);
+
+      // Refs
+      const elTabHome = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Home"]');
+      const elTabReview = document.querySelector('#wd-ribbon-tabs .xl-tab-item[data-tab="Review"]');
+      const btnRestrict = document.getElementById('wd-btn-restrict');
+      const valCell = document.getElementById('contract-val-cell');
+      const valTxt = document.getElementById('contract-val-txt');
+      const docCaret = document.getElementById('doc-caret');
+      const hookFlashPill = document.getElementById('hook-flash-pill');
+      const failTamperCard = document.getElementById('fail-tamper-card');
+
+      const reChkRow = document.getElementById('re-chk-row');
+      const reChkBox = document.getElementById('re-chk-box');
+      const reSelectMode = document.getElementById('re-select-mode');
+      const reBtnStart = document.getElementById('re-btn-start');
+      const reProtectedBox = document.getElementById('re-protected-box');
+      const reStopWrap = document.getElementById('re-stop-wrap');
+      const reBtnStop = document.getElementById('re-btn-stop');
+
+      const dlgPTitle = document.getElementById('dlg-p-title');
+      const dlgPLbl1 = document.getElementById('dlg-p-lbl1');
+      const dlgPRow2 = document.getElementById('dlg-p-row2');
+      const pwIn1 = document.getElementById('pw-in-1');
+      const pwVal1 = document.getElementById('pw-val-1');
+      const pwIn2 = document.getElementById('pw-in-2');
+      const pwVal2 = document.getElementById('pw-val-2');
+      const dlgPOk = document.getElementById('dlg-p-ok');
+      const kcDelete = document.getElementById('kc-delete');
+      const dkStatus = document.getElementById('dk-status');
+      const dkCount = document.getElementById('dk-count');
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return { cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2) };
+      }
+
+      // Measure targets cleanly (including reProtectedBox visible when measuring Stop Protection!)
+      ribbonHome.style.display = 'none';
+      ribbonReview.style.display = 'flex';
+      rePane.style.display = 'flex';
+      reProtectedBox.style.display = 'block';
+      reStopWrap.style.display = 'block';
+      dlgProtect.style.opacity = '1';
+
+      const ptValCell = centerOf(valCell);
+      const ptTabReview = centerOf(elTabReview);
+      const ptBtnRestrict = centerOf(btnRestrict);
+      const ptChkBox = centerOf(reChkBox);
+      const ptBtnStart = centerOf(reBtnStart);
+      const ptDlgOk = centerOf(dlgPOk);
+      const ptBtnStop = centerOf(reBtnStop);
+
+      // Reset to initial state
+      ribbonHome.style.display = 'flex';
+      ribbonReview.style.display = 'none';
+      rePane.style.display = 'none';
+      reProtectedBox.style.display = 'none';
+      reStopWrap.style.display = 'none';
+      dlgProtect.style.opacity = '0';
+
+      const dir = window.OfficeDirector.createDirector({
+        duration: DURATION,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 1920,
+        bannerTheme: 'dark-slate-neon',
+      });
+
+      // =========================================================================
+      // TIMELINE SYNCED TO words.json (VO = 36.41s, DURATION = 36.45s)
+      // =========================================================================
+
+      // 0.00-1.55s: HOOK WHATSAPP — "Kirim file Word ke orang lain," (Send .docx on WhatsApp)
+      dir.addCameraReset(0.0);
+      dir.addSfx(0.18, 'office-kit/card-pop_1', 0.22);
+      dir.addSfx(0.95, 'office-kit/mouse-click_1', 0.20); // File opened by recipient
+
+      // 1.55-6.35s: FAST PACING PROBLEM — "malah diubah sembarangan? Itu karena dokumennya masih bebas diedit."
+      dir.addCameraFocus(1.70, ptValCell.cx - 80, ptValCell.cy, 1.38, 450, 560);
+      dir.addCursorMove(1.65, 1.98, 620, 680, ptValCell.cx, ptValCell.cy);
+      dir.addClick(2.00, ptValCell.cx, ptValCell.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.21, dur: 0.35 });
+      dir.addSfx(2.25, 'office-kit/key-tap_3', 0.20);
+      dir.addSfx(2.55, 'office-kit/error-slam_1', 0.25); // value tampered to Rp 2.500.000!
+
+      // Fast dynamic visual beats for "Itu karena dokumennya masih bebas diedit" (3.40-6.20s):
+      dir.addCameraFocus(3.50, 260, 160, 1.45, 420, 280); // Snap to active Home Ribbon buttons!
+      dir.addSfx(3.85, 'office-kit/card-pop_2', 0.21);
+      dir.addCameraReset(4.95); // Snap back to show full open document + red warning card
+      dir.addSfx(5.15, 'office-kit/error-slam_2', 0.22);
+
+      // 6.40-8.30s: "Jadi, kunci dokumennya!" -> Show MS Word Document-Padlock Icon Callout!
+      dir.addCameraReset(6.40);
+      dir.addSfx(6.65, 'office-kit/card-pop_1', 0.24);
+
+      // 8.40-11.40s: "Buka tab Review, klik Restrict Editing."
+      dir.addClickZoomHold(8.94, ptTabReview.cx, ptTabReview.cy, {
+        scale: 1.85, hold: 0.45, targetX: 480, targetY: 360,
+        fromX: ptValCell.cx, fromY: ptValCell.cy, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_2', vol: 0.22, ringDur: 0.55,
+      });
+      dir.addClickZoomHold(10.35, ptBtnRestrict.cx, ptBtnRestrict.cy, {
+        scale: 1.85, hold: 0.55, targetX: 480, targetY: 420,
+        fromX: ptTabReview.cx, fromY: ptTabReview.cy, moveDur: 0.40,
+        sfx: 'office-kit/mouse-click_3', vol: 0.23, ringDur: 0.60,
+      });
+      dir.addSfx(10.75, 'office-kit/menu-open_1', 0.21);
+
+      // 11.60-17.80s: Right Pane — HOLD LOCKED ON CHECKBOX, THEN ZOOM IN ON "No changes (Read only)"! (NO slow zoom-out!)
+      dir.addCameraFocus(11.65, 810, 440, 1.55, 560, 500);
+      dir.addCameraFocus(14.35, 810, 440, 1.55, 560, 500); // HOLD steady on checkbox!
+      dir.addCursorMove(12.20, 12.90, ptBtnRestrict.cx, ptBtnRestrict.cy, ptChkBox.cx, ptChkBox.cy);
+      dir.addClick(12.95, ptChkBox.cx, ptChkBox.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.23, dur: 0.45 });
+
+      // Zoom focus directly onto "No changes (Read only)" dropdown & hold rock-solid until 17.80s!
+      dir.addCameraFocus(14.75, 810, 505, 1.72, 560, 540);
+      dir.addCameraFocus(17.75, 810, 505, 1.72, 560, 540);
+      dir.addSfx(15.80, 'office-kit/card-pop_1', 0.22); // No changes (Read only)
+
+      // 17.90-23.00s: Focus on "Yes, Start Enforcing Protection" -> Dialog Password 2x -> OK
+      dir.addCameraFocus(18.05, 810, 590, 1.70, 560, 610);
+      dir.addCameraFocus(19.35, 810, 590, 1.70, 560, 610);
+      dir.addCursorMove(18.10, 18.85, ptChkBox.cx, ptChkBox.cy, ptBtnStart.cx, ptBtnStart.cy);
+      dir.addClick(18.92, ptBtnStart.cx, ptBtnStart.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.24, dur: 0.48 });
+      dir.addSfx(19.30, 'office-kit/menu-open_2', 0.21);
+
+      dir.addCameraFocus(19.65, 440, 620, 1.12, 480, 660);
+      dir.addSfx(20.80, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(21.05, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(21.45, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(21.75, 'office-kit/key-tap_1', 0.19);
+      dir.addCursorMove(22.00, 22.50, ptBtnStart.cx, ptBtnStart.cy, ptDlgOk.cx, ptDlgOk.cy);
+      dir.addClick(22.54, ptDlgOk.cx, ptDlgOk.cy, { sfx: 'office-kit/mouse-click_3', vol: 0.24, dur: 0.48 });
+
+      // 23.20-27.00s: STRONGEST VISUAL — Zoom onto Rp 25.000.000 -> press Delete 3x -> highlight Bottom Status Bar Rejection!
+      dir.addCameraFocus(23.50, ptValCell.cx - 80, ptValCell.cy, 1.48, 430, 560);
+      dir.addCursorMove(23.60, 24.05, ptDlgOk.cx, ptDlgOk.cy, ptValCell.cx, ptValCell.cy);
+      dir.addClick(24.10, ptValCell.cx, ptValCell.cy, { sfx: 'office-kit/mouse-click_1', vol: 0.20, dur: 0.35 });
+      dir.addSfx(24.34, 'office-kit/key-tap_2', 0.22); // Delete 1
+      dir.addSfx(24.66, 'office-kit/key-tap_3', 0.22); // Delete 2
+      dir.addSfx(24.98, 'office-kit/key-tap_1', 0.22); // Delete 3
+      dir.addSfx(25.35, 'office-kit/error-slam_2', 0.23); // Blocked!
+      dir.addCameraReset(25.55); // Pull back cleanly to show Bottom Status Bar + Magnified Rejection Lens!
+      dir.addCameraReset(27.15); // Hold 1.00x cleanly before zooming to Stop Protection!
+      dir.addSfx(26.15, 'office-kit/success-chime', 0.26); // "sudah tidak bisa!"
+
+      // 27.15-32.75s: "Mau edit lagi? Klik Stop Protection dan masukkan password tadi, jadi jangan sampai lupa."
+      dir.addCameraFocus(27.80, 760, 780, 1.40, 560, 760);
+      dir.addCursorMove(27.95, 28.52, ptValCell.cx, ptValCell.cy, ptBtnStop.cx, ptBtnStop.cy);
+      dir.addClick(28.58, ptBtnStop.cx, ptBtnStop.cy, { sfx: 'office-kit/mouse-click_2', vol: 0.23, dur: 0.48 });
+      dir.addSfx(28.95, 'office-kit/menu-open_1', 0.21);
+
+      dir.addCameraFocus(29.20, 490, 600, 1.18, 490, 640);
+      dir.addSfx(29.85, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(30.15, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(31.10, 'office-kit/card-pop_2', 0.22); // Jangan sampai lupa!
+      dir.addCameraReset(32.60);
+
+      // 32.75-36.45s: B-Roll CTA + bonus-card-overlay.png
+      dir.addSfx(32.70, 'office-kit/broll-whoosh_1', 0.20);
+      dir.addCameraReset(DURATION);
+
+      // Safe-Zone Instruction Banners (y=1415)
+      dir.addBanner(0.05, 1.55, 'Kirim file Word lewat WA → <span class="hl">masih bebas diedit!</span>');
+      dir.addBanner(1.60, 6.30, 'File tanpa kunci: Angka kontrak <span class="hl">diubah sembarangan! ❌</span>');
+      dir.addBanner(6.35, 8.30, 'Solusi: <span class="hl">Kunci Dokumen (Restrict Editing) 🔒</span>');
+      dir.addBanner(8.35, 11.45, '1. Tab <span class="hl">Review → klik Restrict Editing</span>');
+      dir.addBanner(11.50, 17.65, '2. Centang <span class="hl">Editing restrictions</span> → <span class="hl">No changes (Read only)</span>');
+      dir.addBanner(17.70, 23.05, '3. Klik <span class="hl">Yes, Start Enforcing Protection</span> → Password → <span class="hl">OK</span>');
+      dir.addBanner(23.10, 27.05, 'LIVE PROOF: Tekan <span class="hl">Delete</span> → Bar Bawah <span class="hl">Menolak (Locked)! 🔒</span>');
+      dir.addBanner(27.10, 32.70, 'Edit lagi? Klik <span class="hl">Stop Protection</span> + Password (jangan lupa! 🔑)');
+      dir.addBanner(32.75, 36.45, 'Mau template surat kontrak + latihan? Komen <span class="hl">"MAU"</span> 👇');
+
+      dir.commitSfx();
+
+      function dotsStr(t, tStart, tEnd) {
+        if (t < tStart) return '';
+        const p = Math.min(1, (t - tStart) / Math.max(0.05, tEnd - tStart));
+        return '•'.repeat(Math.max(1, Math.round(p * 6)));
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const elCurDom = document.getElementById('office-cursor');
+        if (elCurDom && (t < 1.65 || (t >= 3.40 && t < 8.45) || (t >= 24.15 && t < 27.90) || t >= 31.0)) {
+          elCurDom.style.opacity = '0';
+        }
+
+        // Micro-shake on Tamper fail or Delete rejection
+        if ((t >= 2.55 && t <= 2.92) || (t >= 24.98 && t <= 25.35)) {
+          const baseT = t < 5 ? 2.55 : 24.98;
+          const d = 1 - E.prog(t, baseT, baseT + 0.35);
+          elCam.style.transform = `${elCam.style.transform} translate(${(Math.sin(t * 78) * 9 * d).toFixed(1)}px, ${(Math.cos(t * 62) * 5 * d).toFixed(1)}px)`;
+        }
+
+        const inTamper = t >= 2.25 && t < 6.45;
+        const isLocked = t >= 22.60 && t < 30.80;
+
+        // 0.00-1.55s: WhatsApp File-Send Card ("Kirim file Word ke orang lain")
+        if (t < 1.55) {
+          const pWa = E.easeOutBack(E.prog(t, 0.0, 0.35));
+          const pOut = 1 - E.prog(t, 1.32, 1.55);
+          waHook.style.opacity = Math.max(0, Math.min(1, pWa * pOut)).toFixed(3);
+        } else {
+          waHook.style.opacity = '0';
+        }
+
+        // 3.45-4.95s: Fast-pacing Active Ribbon Highlight Tag
+        ribOpenTag.style.opacity = (t >= 3.45 && t < 4.95) ? '1' : '0';
+
+        // 6.40-8.35s: MS Word Document-Padlock Hero Icon ("Jadi, kunci dokumennya!")
+        if (t >= 6.40 && t < 8.35) {
+          const pLk = E.easeOutBack(E.prog(t, 6.40, 6.80));
+          const pOut = 1 - E.prog(t, 8.10, 8.35);
+          wordLockBadge.style.opacity = Math.max(0, Math.min(1, pLk * pOut)).toFixed(3);
+          wordLockBadge.style.transform = `translate(-50%, -50%) scale(${E.lerp(0.84, 1, Math.min(1, pLk)).toFixed(3)})`;
+        } else {
+          wordLockBadge.style.opacity = '0';
+        }
+
+        hookFlashPill.style.opacity = '0';
+
+        // Ribbon Tabs & Disabled Home state
+        const inReviewTab = t >= 8.94 && t < 22.60;
+        const inStopFocus = t >= 27.15 && t < 32.75;
+        elTabHome.classList.toggle('active', !inReviewTab && !inStopFocus);
+        elTabReview.classList.toggle('active', inReviewTab || inStopFocus);
+        elTabReview.classList.toggle('lit', t >= 8.50 && t < 9.50);
+        ribbonHome.style.display = (inReviewTab || inStopFocus) ? 'none' : 'flex';
+        ribbonReview.style.display = (inReviewTab || inStopFocus) ? 'flex' : 'none';
+        ribbonHome.classList.toggle('locked-mode', isLocked);
+        btnRestrict.classList.toggle('lit', t >= 9.90 && t < 11.15);
+
+        // Contract Value & Caret
+        if (inTamper) {
+          valTxt.textContent = 'Rp 2.500.000';
+          valCell.className = 'selected-bad';
+        } else {
+          valTxt.textContent = 'Rp 25.000.000';
+          if (t >= 23.40 && t < 27.05) {
+            valCell.className = 'locked-lit';
+          } else if (t >= 1.85 && t < 2.25) {
+            valCell.className = 'selected-bad';
+          } else {
+            valCell.className = '';
+          }
+        }
+        docCaret.style.opacity = ((t >= 1.90 && t < 2.25) || (t >= 24.10 && t < 25.45)) ? (Math.sin(t * 14) > 0 ? '1' : '0.15') : '0';
+        failTamperCard.style.opacity = (t >= 2.55 && t < 6.35) ? '1' : '0';
+
+        // Restrict Editing Right Side Pane
+        const showPane = (t >= 10.45 && t < 23.35) || (t >= 27.15 && t < 32.75);
+        rePane.style.display = showPane ? 'flex' : 'none';
+        if (showPane) {
+          const checked = t >= 12.95;
+          reChkBox.classList.toggle('checked', checked);
+          reChkBox.textContent = checked ? '✓' : '';
+          reChkRow.classList.toggle('lit', t >= 12.30 && t < 14.50);
+          reSelectMode.classList.toggle('lit', t >= 14.75 && t < 17.75);
+
+          reBtnStart.classList.toggle('disabled', !checked || isLocked);
+          reBtnStart.classList.toggle('lit', t >= 17.95 && t < 19.35);
+
+          const showProtectedInfo = t >= 22.60 && t < 30.80;
+          reProtectedBox.style.display = showProtectedInfo ? 'block' : 'none';
+          reStopWrap.style.display = showProtectedInfo ? 'block' : 'none';
+          reBtnStop.classList.toggle('lit', t >= 27.80 && t < 29.10);
+        }
+
+        // Protection Dialog (Start Enforcing: 19.10-22.70s | Unprotect: 28.80-30.75s)
+        const inEnforceDlg = t >= 19.10 && t < 22.70;
+        const inUnprotectDlg = t >= 28.80 && t < 30.75;
+        dlgProtect.style.opacity = (inEnforceDlg || inUnprotectDlg) ? '1' : '0';
+        if (inEnforceDlg) {
+          dlgPTitle.textContent = 'Start Enforcing Protection';
+          dlgPLbl1.textContent = 'Enter new password (optional):';
+          dlgPRow2.style.display = 'block';
+          pwIn1.classList.toggle('focused', t >= 20.40 && t < 21.35);
+          pwIn2.classList.toggle('focused', t >= 21.35 && t < 22.15);
+          pwVal1.textContent = dotsStr(t, 20.75, 21.30);
+          pwVal2.textContent = dotsStr(t, 21.40, 22.00);
+          dlgPOk.classList.toggle('lit', t >= 22.15);
+        } else if (inUnprotectDlg) {
+          dlgPTitle.textContent = 'Unprotect Document';
+          dlgPLbl1.textContent = 'Password:';
+          dlgPRow2.style.display = 'none';
+          pwIn1.classList.toggle('focused', t >= 29.30 && t < 30.40);
+          pwVal1.textContent = dotsStr(t, 29.65, 30.35);
+          dlgPOk.classList.toggle('lit', t >= 30.35);
+        }
+
+        // Delete Keycap Pill (Live Proof 24.15-26.95s)
+        const inProofDel = t >= 24.15 && t < 26.95;
+        delPill.style.opacity = inProofDel ? '1' : '0';
+        if (inProofDel) {
+          const cnt = t >= 24.98 ? 3 : (t >= 24.66 ? 2 : (t >= 24.34 ? 1 : 0));
+          const press = (t >= 24.32 && t <= 24.48) || (t >= 24.64 && t <= 24.80) || (t >= 24.96 && t <= 25.14);
+          kcDelete.classList.toggle('pressed', press);
+          dkStatus.textContent = cnt > 0 ? 'Tetap Rp 25.000.000! Tidak bisa dihapus!' : 'Coba hapus nilai kontraknya...';
+          dkCount.textContent = `${cnt}× DITEKAN (TERKUNCI)`;
+        }
+
+        // Bottom Status Bar & Magnified Rejection Lens (Live Proof 25.25-27.05s)
+        const showReject = t >= 25.25 && t < 27.05;
+        sbLens.style.opacity = showReject ? '1' : '0';
+        elStatusBar.classList.toggle('reject-lit', showReject);
+        elStatusBar.innerHTML = showReject
+          ? '<span>🔒 <b>This modification is not allowed because the selection is locked.</b></span><span>READ ONLY</span>'
+          : '<span>Page 1 of 1 &nbsp;·&nbsp; 68 words &nbsp;·&nbsp; Indonesian</span><span>📖 &nbsp; 📄 &nbsp; ───●─── &nbsp; 100%</span>';
+
+        // Password Reminder Card (30.80-32.70s)
+        if (t >= 30.80 && t < 32.70) {
+          const pIn = E.easeOutBack(E.prog(t, 30.80, 31.20));
+          pwRem.style.opacity = Math.min(1, pIn).toFixed(3);
+        } else {
+          pwRem.style.opacity = '0';
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
