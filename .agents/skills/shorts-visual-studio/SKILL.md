@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Shorts Visual Studio (`v0.6.15`)
+# Shorts Visual Studio (`v0.6.16`)
 
 Workflow produksi Reels tutorial admin kantor (9:16, Full-Screen Office HTML) untuk **Solo Builder (`Dhana`)** di Facebook Reels.
 Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; angka teknis, template, dan CLI di `references/production-spec.md`.
@@ -70,7 +70,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: shorts-visual-studio v0.6.15
+Skill: shorts-visual-studio v0.6.16
 ## Topik, Pilar & Rencana File Latihan Gratis
 ## Rekomendasi B-Roll CTA Akhir
 ## Script VO 1 Paragraf

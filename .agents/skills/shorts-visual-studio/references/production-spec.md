@@ -1,4 +1,4 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.6.15`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.16`)
 
 > Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
@@ -136,14 +136,16 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 * `## Balasan Publik Komentar (FB Reels — Tanpa Link)`
 * `## Pesan DM (Berisi Link Lynk.id — Kirim ke DM Penonton)`
 
-### Funnel Komentar → DM, Hashtag & Auto-Push Notion HP
-* **Caption FB Reels (3 Paragraf Pendek — tanpa membocorkan langkah rumus):**
+### Funnel Komentar → DM, Subscriptions, Hashtag & Auto-Push Notion HP
+* **Caption FB Reels (3 Paragraf Pendek — tanpa membocorkan langkah rumus & tanpa menyebut nominal biaya langganan):**
   1. Baris 1: Hook Pain-Point / Hasil Nyata di feed FB (jangan buka dengan *"Ketik MAU..."*).
   2. Baris 2: CTA komen kata kunci pendek 3–4 huruf — **`"MAU"`** atau **`"CEK"`** (opsi `"FILE"`/`"GAS"`; hindari kata panjang `"TEMPLATE"`/`"LATIHAN"`).
-  3. Baris 3: CTA Follow singkat + 5 hashtag pemenang Word: **`#word #belajarword #tipsword #adminkantor #kerjaadmin`** (jangan ganti `#adminkantor #kerjaadmin` ke `#microsoftword #trikword`).
+  3. Baris 3: CTA Follow + 1 kalimat halus ajakan **Berlangganan di profil** (akses semua arsip template & diskusi alur/sistem kantor — **tanpa menampilkan nominal biaya**) + 5 hashtag pemenang Word: **`#word #belajarword #tipsword #adminkantor #kerjaadmin`** (jangan ganti `#adminkantor #kerjaadmin` ke `#microsoftword #trikword`).
+* **Pinned Comment (FB Reels — Tanpa Link & Auto-Pinned Subscriptions):**
+  Karena **FB Subscriptions Auto-Pinned Comment** (`≤ 190 karakter`) sudah menggabungkan ajakan komen `"MAU"` + ajakan Berlangganan dan otomatis ter-pin di setiap Reels baru, kamu **tidak perlu copy-paste manual Pinned Comment di setiap postingan**. Heading `## Pinned Comment (FB Reels — Tanpa Link)` tetap dipertahankan di `publish-pack.md` hanya sebagai **cadangan/kompatibilitas parser `PublishPackPanel.jsx`** bila suatu saat auto-pin FB tidak muncul.
 * **Balasan Publik Komentar (Tanpa Link):**
   `"Sudah saya kirim lewat DM ya kak! 🙌 Kalau belum muncul di inbox utama, coba cek folder Permintaan Pesan (Message Requests) ya 😊"`
-* **Template Pesan DM (Judul Wajib di Baris 1):**
+* **Template Pesan DM (Judul Wajib di Baris 1 — tanpa menyebut nominal biaya langganan):**
   ```text
   📄 <Judul Singkat File / Video, mis. Template Word — Tanda Tangan Rapi (V47)>
 
@@ -153,7 +155,7 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 
   File ini 100% gratis kak, cukup isi angka 0 di kolom harga lalu klik lanjut — kalau diminta isi email, boleh diisi bebas/asal saja ya kak (misal: aku@ganteng.com), link download tetap langsung kebuka kok! 😊
 
-  Kalau dirasa bermanfaat dan berkenan, boleh juga isi seikhlasnya untuk traktir kopi biar makin semangat bikin tutorial gratis lainnya ☕🙏
+  PS: Kalau mau praktis langsung akses semua kumpulan template & file kerja kantor sekaligus (plus tanya jawab seputar alur kerja & sistem kantor), boleh cek tombol Berlangganan di profil ya 🙌
 
   Semoga makin bantu kerjaan di PC kantor ya kak! 🙌
   ```

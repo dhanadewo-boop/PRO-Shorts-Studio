@@ -1,7 +1,16 @@
 # Status & Snapshot Audit — Shorts Visual Studio
 
-> Diperbarui: **2026-12-21** (audit CSV `7–21 Des 2026`: kebangkitan `V57`/`V59`, pergeseran `V60→V61`, & backup auto-sync output final + thumbnail ke GDrive).
+> Diperbarui: **2026-12-23** (Milestone `5.000+ followers` tercapai, aktivasi Facebook Subscriptions tier terendah + funnel Caption/DM tanpa nominal harga).
 > Penanda status implementasi: ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
+
+## Snapshot Milestone `5.000+ Followers` & Aktivasi Subscriptions (`23 Des 2026`)
+
+* **First Milestone Tercapai (`5.000+ followers`):** Target awal `5.000 followers` tercapai pada `23 Des 2026`, sehingga fitur **Facebook Subscriptions (Berlangganan)** resmi aktif di profil FB Dhana (tier terendah).
+* **Aturan Funnel Subscriptions (`v0.6.16`):**
+  * **Pinned Comment** tetap **100% murni CTA komen gratis (`"MAU"`)** agar volume komentar & distribusi non-follower tidak turun.
+  * **Ajakan Berlangganan (tanpa menampilkan nominal biaya)** ditempatkan secara halus di bagian akhir **Caption FB** (paragraf ke-3 sebelum hashtag) dan/atau baris PS di **Pesan DM** untuk menawarkan akses **Gudang 1-Pintu Google Drive** (`23` aset `V41–V64` + update harian), **konsultasi ringan alur kerja & sistem kantor** (jembatan menuju ekspansi ke aplikasi kantor lain & jasa/produk sistem), serta prioritas request tutorial.
+  * **Custom Stickers (`5` PNG transparan `512×512`):** Tersimpan di `channels/solo-builder/_sticker/` untuk di-upload ke fitur Custom Sticker FB Subscriptions.
+* **Target Milestone Berikutnya:** `10.000 followers` & Goal awal **`25 Subscribers`** (hadiah pack eksklusif dokumen kantor), dengan porsi konten tetap **100% Microsoft Word (`7×/mgg`)** dan Prime Time terkunci di **Jumat & Sabtu (`19:00 WIB`)**.
 
 ## Snapshot Audit CSV `7–21 Des 2026` (`21 Des 2026`)
 
@@ -20,7 +29,7 @@
   * **Pertahankan Pemenang:** Tetap 100% Microsoft Word (`7×/mgg`), `action start 0.15s` khusus gerak konflik visual, B-Roll CTA Akhir (`2,5–3,6s`) + `bonus-card-overlay.png`, 5 hashtag pemenang (`#word #belajarword #tipsword #adminkantor #kerjaadmin`), dan 0% bocor langkah di Caption FB.
 * **Keputusan Audit 14 Des 2026 (Masih Aktif):**
   * **Porsi Pilar Reel Malam (`19:00 WIB`):** **100% Microsoft Word (`7/7` Word)** selama momentum Word masih panas (`507K+` views dalam 13 hari Des; 3 hit `100K+` seluruhnya Word). Tahan konten Excel/PPT hingga momentum Word mencapai milestone `5.000+ followers` (setelah `V46` Excel kembali mencatat AVD terendah `4,63s` / completion `2,71%`).
-  * **Target Milestone (`Update 10 Des 2026`):** First Milestone **`5.000 followers`** (posisi 9 Des: `4.004 followers`, `415K` views 90 hari, Top 3 Word = `406K+` views). Tahan promosi/produk berbayar sampai melewati `5.000 followers`.
+  * **Target Milestone (`Update 23 Des 2026`):** First Milestone **`5.000 followers`** **TERCAPAI** (`23 Des 2026`); Facebook Subscriptions aktif di tier terendah. Target berikutnya: **`10.000 followers`** & **`25 Subscribers`**.
   * **Foto Pagi:** pertahankan ringan setiap pagi untuk menjaga *streak* `58+` hari & pemanasan komentar sebelum Reel jam `19:00 WIB`.
   * **Platform Aktif:** Facebook Reels (`FB Pribadi Dhana`), tetap rutin 1 video per hari (tanpa menurunkan frekuensi produksi). TikTok ditunda sampai user siap.
 
