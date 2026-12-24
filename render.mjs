@@ -243,6 +243,21 @@ function buildGuidesScript(width, height, sz) {
 function buildLayoutQaScript(sz) {
   return `(() => {
     const violations = [];
+    // Word Native v1 layout guards (top flush & overview zoom)
+    const wnApp = document.getElementById('wn-app');
+    if (wnApp) {
+      const appRect = wnApp.getBoundingClientRect();
+      if (appRect.top > 2) {
+        violations.push(\`WORD-NATIVE-TOP-GAP (top=\${Math.round(appRect.top)}px > 0 — keep panY <= 0)\`);
+      }
+      const ovTrack = document.querySelector('#wn-pages-track.overview');
+      if (ovTrack) {
+        const ovRect = ovTrack.getBoundingClientRect();
+        if (ovRect.height > 10 && ovRect.height < 460) {
+          violations.push(\`WORD-NATIVE-OVERVIEW-TOO-SMALL (height=\${Math.round(ovRect.height)}px < 460px — zoom >= 1.55x required)\`);
+        }
+      }
+    }
     const nodes = document.querySelectorAll('body *');
     for (const el of nodes) {
       if (el.id === '__studio-guides' || el.closest('#__studio-guides')) continue;

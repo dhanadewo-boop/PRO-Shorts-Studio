@@ -277,6 +277,28 @@ async function main() {
       alignVo(outMp3, scriptPath, wordsOut, opts.lang, keepPunct);
       const dur = probeDuration(outMp3);
       console.log(`  -> Aligned words.json OK (VO dur=${dur.toFixed(2)}s)`);
+      if (fs.existsSync(wordsOut)) {
+        try {
+          const wj = JSON.parse(fs.readFileSync(wordsOut, 'utf8'));
+          const wList = Array.isArray(wj.words) ? wj.words : [];
+          const speechDur = wList.reduce((acc, w) => acc + Math.max(0, Number(w.end) - Number(w.start)), 0);
+          const totalDur = Number(wj.audio_duration || dur || 0);
+          if (wList.length > 0 && speechDur > 0 && totalDur > 0) {
+            const speechWps = wList.length / speechDur;
+            const totalWps = wList.length / totalDur;
+            const pausePct = Math.round(((totalDur - speechDur) / totalDur) * 100);
+            console.log(`  -> [PACE] words=${wList.length} | dur=${totalDur.toFixed(2)}s | speech_wps=${speechWps.toFixed(2)} w/s | total_wps=${totalWps.toFixed(2)} w/s | pause=${pausePct}%`);
+            if (!isDp && normEp.includes('solo-builder')) {
+              if (speechWps < 3.25) {
+                console.warn(`  [GUARD - PACE PELAN] speech_wps=${speechWps.toFixed(2)} < 3.25 (benchmark V49 = 3.42 w/s). Pertimbangkan percepat tempo MP3 (ffmpeg atempo ~1.07-1.10) + re-align sebelum menyusun scene!`);
+              }
+              if (totalDur < 28.0 || totalDur > 33.0) {
+                console.warn(`  [GUARD - DURASI] durasi VO ${totalDur.toFixed(2)}s di luar target 28.0–32.5s (cek kelengkapan Hook + Solusi + Live Proof + CTA).`);
+              }
+            }
+          }
+        } catch { /* ignore pace metric parse error */ }
+      }
     }
 
     // Update project.json audioPath

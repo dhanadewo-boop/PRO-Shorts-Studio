@@ -27,10 +27,12 @@
 - Semua perbaikan visual dilakukan pada komponen bersama tersebut, bukan ditambal terpisah per scene.
 - Jangan membuat komponen spekulatif yang belum dibutuhkan oleh video yang sedang diproduksi.
 
-### b. SAFE ZONE SAAT AKSI
+### b. SAFE ZONE SAAT AKSI & ANTI-RUANG KOSONG
 - Target kursor, ring klik, item tersorot, dropdown terbuka, isi dialog aktif, dan hasil yang sedang dibahas wajib berada di area `x 70–930`, `y 250–1660`.
 - Elemen Word yang pasif boleh berada di luar area safe zone.
 - Jendela Word wajib tetap menempel di tepi atas kanvas tanpa celah abu-abu (`panY <= 0`); bawa target ke dalam safe zone menggunakan **zoom dan pan horizontal** (serta pan negatif bila sedang zoom penuh), bukan menurunkan jendela ke bawah `y = 0`.
+- **Anti-Ruang Kosong pada Overview Multi-Halaman:** Saat menampilkan mode `overview` beberapa halaman di kanvas `9:16`, **dilarang** menahan kamera di `zoom: 1.0` sehingga kertas terlihat kecil (< `460px` tinggi terender, dicek otomatis oleh `render.mjs` QA). Gunakan `zoom >= 1.55x` (ideal `2.15x–2.50x` dengan `panY < 0` atau *pan sweep* antarhalaman).
+- **Anti-Statis > 1,5 Detik:** Setiap segmen narasi aktif yang berdurasi lebih dari `1,5 detik` wajib memiliki gerak kamera (*pan/zoom*), aksi kursor/dokumen, atau overlay penjelas tutor yang berubah mengikuti VO agar visual tidak terasa diam/membosankan.
 
 ### c. DAFTAR KOMPONEN LOLOS
 | Nama Komponen | File | Video Pertama yang Memakai | Catatan |

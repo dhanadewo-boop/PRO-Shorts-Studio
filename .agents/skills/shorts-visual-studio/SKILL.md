@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Shorts Visual Studio (`v0.6.16`)
+# Shorts Visual Studio (`v0.6.19`)
 
 Workflow produksi Reels tutorial admin kantor (9:16, Full-Screen Office HTML) untuk **Solo Builder (`Dhana`)** di Facebook Reels.
 Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; angka teknis, template, dan CLI di `references/production-spec.md`.
@@ -26,8 +26,8 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 4. **Hook Konflik, Zona Emas Klik Pertama & Live Proof:** Buka frame `0.00` dengan dokumen berantakan full-screen, teks konflik besar, dan aksi gagal + SFX awal di rentang detik pembuka, lalu tuntaskan narasi agitasi konflik + 1 kalimat pemutus pendek (*"Stop..."*) sebelum klik solusi pertama masuk di zona emas (`production-spec.md` §5.5); tutup solusi dengan Live Proof (*ketik ulang/edit*) dan B-Roll wajah Dhana + `bonus-card-overlay.png` di CTA akhir (`0%` B-Roll di awal), serta **DILARANG** membocorkan langkah solusi di Caption FB.
 5. **100% Data Dummy & File Latihan Gratis:** Seluruh data visual wajib fiktif (`PT. ONE PIECE INDONESIA`, `production-spec.md` §3.5), dan setiap episode menghasilkan file latihan asli di `_shared-files/` (`.xlsx` 3 tab untuk Excel atau `.docx` untuk Word) yang tersinkron ke Google Drive.
 6. **Guard API ElevenLabs & Funnel Tanpa Link Publik (WAJIB):** Jika `tools/gen-short-vo.mjs` gagal pada akun default (`HTTP 402`/kuota habis), berhenti dan tanyakan user — **DILARANG** pindah ke `--account` lain sepihak. **DILARANG** menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik; kirim link hanya lewat Pesan DM dengan judul file di Baris 1 (`production-spec.md` §5.5).
-7. **VO-First, 2-Layer Layout & Frekuensi Upload:** Sinkronkan seluruh klik/animasi/SFX ke `words.json`, patuhi pemisahan Full-Bleed vs Strict Safe Zone + Zoom-Hold (`production-spec.md` §2), dan batasi upload maksimal 1 video per hari untuk mencegah kanibalisasi.
-8. **Acuan Visual Word Native (`V66+`):** Setiap produksi video Word wajib membaca `channels/solo-builder/_brand/ATURAN-NATIVE.md` (cek Daftar Komponen Lolos, aturan safe zone saat aksi `x 70–930, y 250–1660` tanpa celah atas, dan acuan Word asli) sebelum menyusun scene.
+7. **VO-First, Pace Guard, 2-Layer Layout & Frekuensi Upload:** Sinkronkan seluruh klik/animasi/SFX ke `words.json`, pastikan pace bicara VO memenuhi batas minimal (`production-spec.md` §5.5 & `tools/gen-short-vo.mjs` `[PACE]` guard) sebelum menyusun scene, patuhi pemisahan Full-Bleed vs Strict Safe Zone + Zoom-Hold (`production-spec.md` §2), dan batasi upload maksimal 1 video per hari untuk mencegah kanibalisasi.
+8. **Acuan Visual Word Native (`V66+`):** Setiap produksi video Word wajib membaca `channels/solo-builder/_brand/ATURAN-NATIVE.md` (cek Daftar Komponen Lolos, aturan safe zone saat aksi `x 70–930, y 250–1660` tanpa celah atas, larangan overview terlalu kecil & segmen statis > `1,5s`, dan acuan Word asli) sebelum menyusun scene.
 
 ## Alur Produksi
 
@@ -36,9 +36,9 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 * **GATE 0:** Ajukan 3 kandidat ide 100% Microsoft Word (lulus Tes Universalitas Admin, prioritaskan klaster Dokumen/Surat/Laporan Resmi 3–4 langkah dengan kontras visual tinggi + hadiah Template siap pakai, non-Mail Merge/Label, hindari utility 1-klik kecil) + rencana file `.docx` fiktifnya → tunggu user memilih 1 ide (lewati ke GATE 1 jika user sudah menunjuk ide).
 * **GATE 1:** Susun paket teks lengkap sesuai format serah-terima di bawah, cek kesesuaian durasi & target (`production-spec.md` §5.5), lalu berhenti untuk ACC sebelum mencatat `episode-log.md`.
 
-### Langkah 2 — File Latihan, Cover `1:1` & Draf `publish-pack.md`
+### Langkah 2 — File Latihan, Cover Terpadu & Draf `publish-pack.md`
 * Baca `references/production-spec.md` §1 & §5.5 saat menjalankan Langkah 2 (dikerjakan segera setelah GATE 1 ACC agar user bisa menyiapkan blok Lynk.id secara paralel).
-* Buat file latihan asli di `_shared-files/` (auto-sync ke Google Drive) + Cover Produk Lynk.id `1080×1080` (`1:1`) ke `channels/solo-builder/_brand/`.
+* Buat file latihan asli di `_shared-files/` (auto-sync ke Google Drive) + **1 file Cover Terpadu (Cover Produk Lynk.id = Cover Reels FB)** ke `channels/solo-builder/_brand/` menggunakan subagent **`image-generator`** (Nano Banana, gaya visual Word biru cerah ber-glow & kartu miring 3D; fallback HTML `tools/html-shot.mjs` hanya bila server `image-generator` gagal/503) mengikuti kerangka tetap & aturan teks di `production-spec.md` §5.6.
 * Tulis draf `publish-pack.md` mengikuti heading baku parser `PublishPackPanel.jsx` dengan placeholder `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]`.
 
 ### Langkah 3 — Generate VO & Forced Alignment
@@ -51,27 +51,27 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 * Salin SFX non-nol ke `project.json → sfxCues`, auto-isi `project.json → thumbnail`, sertakan blok **Rekomendasi Volume BGM & SFX**, lalu tampilkan preview PNG ke user dan berhenti untuk ACC GATE 2.
 
 ### Langkah 5 — Render Clean MP4 & Finishing Final
-* Setelah GATE 2 ACC, render Clean MP4 (`render.mjs`) dan jalankan `engine/finish.mjs` untuk menghasilkan `Final_NoBGM_9x16.mp4` dan/atau `Final_WithBGM_9x16.mp4` (otomatis menyalin MP4 final + `thumbnail_9x16.png` + `publish-pack.md` ke folder GDrive `paths.finalExportsDriveDir` via `engine/export-sync.mjs`).
+* Setelah GATE 2 ACC, render Clean MP4 (`render.mjs`) dan jalankan `engine/finish.mjs` untuk menghasilkan `Final_NoBGM_9x16.mp4` dan/atau `Final_WithBGM_9x16.mp4`, lalu salin Cover Terpadu `_brand/video-<NN>-product-cover.png` menjadi `thumbnail_9x16.png` agar otomatis tersalin bersama MP4 final + `publish-pack.md` ke folder GDrive `paths.finalExportsDriveDir` via `engine/export-sync.mjs`.
 
 ### Langkah 6 — GDrive → Lynk.id → Publish Pack & Notion HP (`GATE 3`)
 * Baca `references/production-spec.md` §5.5 untuk template Caption, Pinned Comment, Balasan Publik, Pesan DM, dan target Notion HP.
 * **1.** User membagikan file GDrive (`Anyone with the link = Viewer`), mengonversi Direct Link & men-duplicate blok produk di tab `Publish Pack` Studio (`PSS-start.bat`), lalu memasukkan link final `lynk.id/dhana_mulya/...` (atau mengirimnya di chat).
 * **2.** Finalisasi 4 blok copy-paste (`Caption`, `Pinned Comment`, `Balasan Publik`, `Pesan DM` dengan judul di Baris 1) ke `publish-pack.md` sesuai standar Funnel Komentar → DM tanpa link publik.
-* **3.** Auto-upload cover `1:1` via `notion-create-file-upload` dan push 1 kartu toggle 1-tap Copy paling atas ke halaman Notion HP (`production-spec.md` §5.5).
+* **3.** Auto-upload Cover Terpadu via `notion-create-file-upload` dan push 1 kartu toggle 1-tap Copy paling atas ke halaman Notion HP (`production-spec.md` §5.5).
 
 ## Gerbang Produksi
 
 | Gerbang | Fokus | Bisa di Chat? | Butuh Agent? |
 | :--- | :--- | :--- | :--- |
 | **GATE 0** | Pilih 1 dari 3 ide Word universal | Parsial (cek log manual) | Ya (*live-scan* `scenes/` & `channels/solo-builder/`) |
-| **GATE 1** | ACC Script VO, Keyword Visual, Jalur Klik, Banner, B-Roll & Rencana File | **Ya** (susun paket teks lengkap) | Untuk tulis file `.docx`, cover `1:1`, & draf `publish-pack.md` |
+| **GATE 1** | ACC Script VO, Keyword Visual, Jalur Klik, Banner, B-Roll & Rencana File | **Ya** (susun paket teks lengkap) | Untuk tulis file `.docx`, Cover Terpadu, & draf `publish-pack.md` |
 | **GATE 2** | ACC Preview PNG (`--guides`), `sfxCues`, `thumbnail`, & Rekomendasi Mix | Tidak | **Ya** (VO, `render.mjs --preview --guides`, audit visual) |
-| **GATE 3** | Final `publish-pack.md` (link GDrive/Lynk.id) & Push Notion HP | Parsial (susun teks DM/caption) | Ya (upload cover `1:1` & push Notion HP) |
+| **GATE 3** | Final `publish-pack.md` (link GDrive/Lynk.id) & Push Notion HP | Parsial (susun teks DM/caption) | Ya (upload Cover Terpadu & push Notion HP) |
 
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: shorts-visual-studio v0.6.16
+Skill: shorts-visual-studio v0.6.19
 ## Topik, Pilar & Rencana File Latihan Gratis
 ## Rekomendasi B-Roll CTA Akhir
 ## Script VO 1 Paragraf

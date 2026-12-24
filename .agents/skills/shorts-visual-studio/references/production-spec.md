@@ -1,4 +1,4 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.6.16`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.19`)
 
 > Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
@@ -18,7 +18,7 @@
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
 * **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence` + `--keep-punct`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`, `...\tools\gen-short-vo.mjs`.
 * **Stok B-Roll CTA Akhir:** `...\channels\solo-builder\_broll\` + overlay wajib `assets\bonus-card-overlay.png` (`project.json → overlays`).
-* **Cover Produk Lynk.id (`1080×1080`, `1:1`):** `...\channels\solo-builder\_brand\video-<NN>-product-cover.png`.
+* **Cover Terpadu (Cover Produk Lynk.id = Cover Reels FB):** `...\channels\solo-builder\_brand\video-<NN>-product-cover.png` (`1080×1920`, seluruh isi penting di kotak tengah `1080×1080` dengan margin X `96 px` — juga disalin menjadi `thumbnail_9x16.png` untuk sinkronisasi `export-sync.mjs`).
 * **Penamaan Folder Episode:** `...\channels\solo-builder\video-<NN>-<slug>\` dan file latihan `...\channels\solo-builder\_shared-files\video-<NN>_<Nama_File>.<ext>`.
 
 ## 2. Canvas & Zona (`1080 × 1920`, 9:16) — Standar 2-Layer (`v0.6.5`)
@@ -114,7 +114,7 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 ## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.12`) ✅
 
 ### Durasi & Struktur Segmen
-* **Durasi Target:** **`31–32 detik`** (maks keras **`32 detik`**; jangan dipotong ke `27–28 detik` agar ritme tidak terburu-buru — seluruh pemenang `V43/V47/V49/V51` berada di `31–32 detik`).
+* **Durasi & Pace VO Target:** **`31–32 detik`** (maks keras **`32 detik`**; jangan dipotong ke `27–28 detik` agar ritme tidak terburu-buru — seluruh pemenang `V43/V47/V49/V51` berada di `31–32 detik`). Kecepatan bicara murni VO (`speech_wps` di `tools/gen-short-vo.mjs`) wajib **`≥ 3,25` kata/detik** (benchmark `V49 = 3,42` kata/dtk); jika di bawah `3,25`, percepat tempo MP3 (`ffmpeg atempo`) dan re-align `words.json` sebelum menyusun scene. Panjang naskah GATE 1 ideal: **`~74–82` kata (`450–500` karakter)** mencakup Hook, Solusi, Live Proof, dan CTA.
 * **Hook & Agitasi Konflik (`0.00–4.60s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** (gerak konflik/bubar, **bukan** klik solusi) paralel dengan VO. Tuntaskan narasi **agitasi konsekuensi + 1 kalimat pemutus pendek** (*"bubar semua! Stop pakai spasi!"* / *"langsung bubar! Stop atur manual!"*) — **DILARANG** memotong hook menjadi 1 kalimat datar `< 2 detik` lalu langsung masuk instruksi menu.
 * **Klik Solusi Pertama (Zona Emas Pemenang `V47/V49`):** terjadi pada rentang **`4,8–5,8 detik`** (batas toleransi keras **`4,5–6,5 detik`**; dilarang terlalu cepat `< 3,5s` seperti `V54/V55` yang memutus agitasi hook, maupun terlalu lambat `> 7,0s` seperti `V53`).
 * **Struktur Isi & Klaster Topik (`v0.6.12`):** prioritaskan klaster **Dokumen / Surat / Laporan Resmi (`3–4 langkah` berurutan)** dengan kontras visual "berantakan → rapi total" + hadiah **Template siap pakai** (`.docx`); hindari topik *utility* 1-klik kecil yang selesai terlalu cepat.
@@ -159,8 +159,39 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 
   Semoga makin bantu kerjaan di PC kantor ya kak! 🙌
   ```
-* **Auto-Push Notion HP:** upload cover `1080×1080` via `notion-create-file-upload` + tambahkan 1 kartu toggle 1-tap Copy paling atas di halaman Notion HP **`4295466f-b5d4-8177-9416-e96f710fc994`** (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
+* **Auto-Push Notion HP:** upload Cover Terpadu via `notion-create-file-upload` + tambahkan 1 kartu toggle 1-tap Copy paling atas di halaman Notion HP **`4295466f-b5d4-8177-9416-e96f710fc994`** (`https://app.notion.com/p/4295466fb5d481779416e96f710fc994`).
 * **Auto-Sync GDrive → Lynk.id:** simpan file di `_shared-files/` → otomatis tersalin ke `G:\My Drive\File Latihan Admin - Dhana\` (folder `Restricted`, share per-file `Anyone with the link = Viewer`) → konversi Direct Link di tab `Publish Pack` Studio → Duplicate blok produk di `lynk.id/dhana_mulya`.
+
+## 5.6 Spesifikasi Cover Terpadu (Produk Brand = Cover Reels FB, `v0.6.19`) ✅
+
+* **Pembuatan Utama via Subagent `image-generator` (Nano Banana):** Gunakan `invoke_subagent` (`TypeName: "image-generator"`) dengan gaya visual seri Word biru cerah ber-glow, kartu dokumen miring 3D berbayang lembut, panah kuning melengkung, dan pill mengkilap (acuan gaya `V51`/`V52`), dengan instruksi tegas memberi ruang margin kiri-kanan bersih `~9%` langsung dari gambarnya, lalu konversi lurus ke PNG `1080×1920` (`scale=1080:1920:flags=lanczos` tanpa efek blur tepi) di `_brand/video-<NN>-product-cover.png` (dan salin ke `thumbnail_9x16.png`). Gunakan HTML `tools/html-shot.mjs` bergaya sama hanya sebagai fallback bila `image-generator` gagal/server `503`.
+* **Kanvas & Margin Aman:** Kanvas total **`1080×1920`** (`9:16`), dengan seluruh isi penting dikunci di kotak tengah **`1080×1080`** (`y = 420–1500`; area atas `0–420` dan bawah `1500–1920` hanya latar biru gradien bersih tanpa teks penting). Margin kiri-kanan kotak tengah wajib **`96 px`** (`~9%`, lebar konten aktif **`888 px`**) agar tidak terpotong di preview FB Reels maupun crop `1:1` Lynk.id. Sisa **`40 px`** vertikal di dalam kotak `1080×1080` menjadi margin atas dan bawah (`20 px + 20 px`).
+* **Identitas Seri Terkunci:** Warna biru Word cerah/navy, kuning, hijau, merah, font, tata letak 5 blok, dan posisi brand wajib selalu sama antar-episode (yang berganti per topik hanya isinya) agar dikenali sebagai satu seri.
+
+### Kerangka Tetap (Di Dalam Kotak Tengah `1080×1080` — `1040 px` Konten + `40 px` Margin Atas/Bawah)
+
+| Urutan | Blok | Tinggi | Isi |
+| :---: | :--- | :---: | :--- |
+| **1** | **Label** | `100 px` | `GRATIS • FILE LATIHAN` |
+| **2** | **Judul** | `250 px` | Masalah (besar, memicu *"ini yang sering saya alami"*) dan solusi (kotak kuning) |
+| **3** | **Visual** | `520 px` | Satu gambar utama (pilih pola sesuai jenis topik di bawah) |
+| **4** | **Penutup** | `110 px` | Apa yang didapat |
+| **5** | **Brand** | `60 px` | `Dhana • Tips Praktis Microsoft Word` |
+
+### Pola Visual Sesuai Jenis Topik (Blok 3 — `520 px`)
+
+| Jenis Topik | Pola Visual | Contoh |
+| :--- | :--- | :--- |
+| **Memperbaiki masalah** | `Sebelum ❌ → Sesudah ✅` | Tabel terpotong |
+| **Urutan proses** | `3 langkah bernomor` | Membuat daftar isi |
+| **Shortcut** | `Tombol keyboard besar → hasil` | `Ctrl + Shift + V` |
+| **Fitur otomatis** | `Input → hasil jadi` | Mail Merge |
+
+### Aturan Teks Cover Terpadu
+* Masalah maksimal **`3 kata`**, solusi maksimal **`6 kata`**.
+* Label di dalam visual maksimal **`2 kata`**.
+* Satu pesan tidak ditulis dua kali.
+* Tidak ada teks penting di bawah **`32 px`**.
 
 ## 6. Perintah CLI
 
@@ -209,3 +240,5 @@ node "d:\PROYEK\PRO-Shorts-Studio\render.mjs" `
 * **v0.6.11 (2026-12-15):** Sinkronisasi spesifikasi aktif (`sfx/office-kit/` & kalibrasi pasca-`loudnorm`, Formula Word & B-Roll CTA akhir + `bonus-card-overlay.png`, template funnel DM/Notion HP, serta perintah `gen-short-vo.mjs`) ke dalam `production-spec.md`, dan penguncian durasi target `30–32 detik` (maks keras `32 detik`).
 * **v0.6.12 (2026-12-16):** Koreksi *over-correction* `v0.6.10` pasca audit CSV `7–16 Des`: kembalikan Hook Agitasi + kalimat pemutus (`0.00–4.60s`) & Zona Emas Klik Solusi Pertama **`4,8–5,8s`** (`4,5–6,5s` toleransi), kunci durasi **`31–32s`**, prioritaskan topik Dokumen/Surat Resmi `3–4 langkah` bernilai Template, serta tegaskan larangan membocorkan langkah di Caption FB.
 * **v0.6.13 (2026-12-16):** Kalibrasi **Bottom Safe Zone** berdasarkan tangkapan layar nyata aplikasi FB Reels HP (`y 250–1660`, `heroBottom: 1640`, `#office-banner-layer` turun ke `top: 1415px`, `.wd-page min-height: 1520px`, `targetY: 820`) untuk menghilangkan ruang kosong berlebih di bawah banner dan memaksimalkan ruang tampilan dokumen (`+180px`).
+* **v0.6.18 (2026-12-24):** Penyatuan **Cover Terpadu** (`Produk Brand = Cover Reels FB`, `1080×1920` dengan konten inti di kotak tengah `1080×1080`, margin X `96 px`, kerangka tetap 5 blok `100/250/520/110/60 px`, 4 pola visual berbasis jenis topik, serta batas teks masalah `≤3` kata / solusi `≤6` kata / label `≤2` kata / font penting `≥32 px`).
+* **v0.6.19 (2026-12-24):** Menjadikan subagent **`image-generator`** (Nano Banana gaya visual biru Word 3D `V51/V52`) sebagai generator utama **Cover Terpadu** di Langkah 2 (dengan konversi/pad `96 px` ke PNG `1080×1920` & fallback HTML hanya saat server `503`).
