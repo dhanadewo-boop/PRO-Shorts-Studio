@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V66 Test — 1 Halaman Landscape di Tengah Portrait (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV66Test() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 21.0;
+
+      // Exact match to channels/solo-builder/_shared-files/video-66_Latihan_Landscape_Satu_Halaman_Word.docx (3 pages, 189 words)
+      const PAGES_HTML = `
+        <!-- Halaman 1: Portrait -->
+        <div class="wn-a4 portrait" id="pg-1">
+          <div class="wn-doc-h">PT. ONE PIECE INDONESIA</div>
+          <div class="wn-doc-sub">LAPORAN OPERASIONAL &amp; PENGADAAN BULANAN — AREA EAST BLUE (EBL)</div>
+          <div class="wn-doc-p">
+            Dokumen ringkasan pengadaan barang reguler untuk mitra resmi CV. Grand Line Jaya,
+            UD. Alabasta Makmur, dan PT. Wano Sejahtera. Halaman pertama berisi narasi pengantar
+            dalam orientasi tegak (Portrait).
+          </div>
+          <div class="wn-doc-p" style="font-style:italic;">
+            Catatan Latihan: Blok seluruh isi Halaman 2 (judul, tabel, dan paragraf penjelas),
+            lalu buka tab Layout -&gt; Page Setup -&gt; Landscape -&gt; Apply to: Selected text -&gt; OK.
+          </div>
+        </div>
+
+        <!-- Halaman 2: Target Selection -> Berubah ke Landscape -->
+        <div class="wn-a4 portrait" id="pg-2">
+          <div class="wn-doc-h wn-sel-target">TABEL REKAP PENGADAAN LINTAS CABANG (HALAMAN 2)</div>
+          <div class="wn-doc-p wn-sel-target">
+            Tabel rekapitulasi pengiriman produk Gomu Agro Plus 1L, Mera Nutrisi Max 500ml, dan Haki Booster Granular 25kg:
+          </div>
+          <table class="wn-doc-tbl wn-sel-target">
+            <thead>
+              <tr>
+                <th style="width:9%; white-space:nowrap;">No</th>
+                <th style="width:22%;">Kode SO</th>
+                <th style="width:19%;">Pelanggan</th>
+                <th style="width:21%;">Produk</th>
+                <th style="width:12%;">Qty</th>
+                <th style="width:17%;">Total (Rp)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>048/XII/26/EBL</td><td>CV. Grand Line Jaya</td><td>Gomu Agro Plus 1L</td><td>120 Dus</td><td>15.000.000</td></tr>
+              <tr><td>2</td><td>049/XII/26/GRL</td><td>UD. Alabasta Makmur</td><td>Mera Nutrisi Max 500ml</td><td>85 Dus</td><td>9.350.000</td></tr>
+              <tr><td>3</td><td>050/XII/26/ALB</td><td>PT. Wano Sejahtera</td><td>Haki Booster Granular 25kg</td><td>50 Sak</td><td>6.250.000</td></tr>
+              <tr><td>4</td><td>051/XII/26/WNO</td><td>Toko Water Seven</td><td>Sunny Grow Konsentrat</td><td>90 Botol</td><td>8.100.000</td></tr>
+            </tbody>
+          </table>
+          <div class="wn-doc-p wn-sel-target">
+            Ringkasan di atas perlu ditampilkan melebar (Landscape) khusus pada halaman kedua saja.
+          </div>
+        </div>
+
+        <!-- Halaman 3: Portrait -->
+        <div class="wn-a4 portrait" id="pg-3">
+          <div class="wn-doc-h">BAB III — PENUTUP &amp; REKOMENDASI (HALAMAN 3)</div>
+          <div class="wn-doc-p">
+            Seluruh data pengadaan telah diverifikasi oleh Nico Robin dan disetujui oleh Monkey D. Luffy.
+            Halaman penutup kembali menggunakan orientasi tegak (Portrait).
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-66_Latihan_Landscape_Satu_Halaman_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      const elTrack = document.getElementById('wn-pages-track');
+      const elPg1 = document.getElementById('pg-1');
+      const elPg2 = document.getElementById('pg-2');
+      const elPg3 = document.getElementById('pg-3');
+
+      const elTabLayout = document.querySelector('.wn-tab[data-tab="Layout"]');
+      const elLauncher = document.getElementById('wn-btn-ps-launcher');
+      const elDlg = document.getElementById('wn-dlg-pagesetup');
+      const elTilePort = document.getElementById('wn-tile-portrait');
+      const elTileLand = document.getElementById('wn-tile-landscape');
+      const elDlgPreview = document.getElementById('wn-dlg-preview');
+      const elApplyBtn = document.getElementById('wn-dlg-apply-btn');
+      const elApplyVal = document.getElementById('wn-dlg-apply-val');
+      const elApplyList = document.getElementById('wn-dlg-apply-list');
+      const elOptWhole = document.getElementById('wn-opt-whole');
+      const elOptSel = document.getElementById('wn-opt-sel');
+      const elBtnOk = document.getElementById('wn-dlg-ok');
+
+      // Exact 1x native coordinates measured via Chromium DOM (relative to .wn-app)
+      const PT = {
+        docStart:  { x: 112, y: 270 },
+        docEnd:    { x: 375, y: 455 },
+        tabLayout: { x: 251.2, y: 63 },
+        launcher:  { x: 349.5, y: 160.5 },
+        tileLand:  { x: 142.8, y: 374 },
+        applyBtn:  { x: 158.6, y: 615 },
+        optSel:    { x: 158, y: 657 },
+        btnOk:     { x: 358, y: 654 },
+      };
+
+      // Camera Pan/Zoom (panY <= 0 always so titlebar stays flush at top edge; targets brought into x 70..930, y 250..1660)
+      dir.addCamera(0.0,  { panX: 0, panY: 0, zoom: 1.0 });
+      dir.addCamera(2.5,  { panX: 0, panY: 0, zoom: 1.0 });
+      // Zoom 2.40x onto Ribbon Layout tab with panY=0 -> center y=302.4 (>=290), ring y=265..339, panX=-353 -> x=500
+      dir.addCamera(3.2,  { panX: -353, panY: 0, zoom: 2.40 });
+      dir.addCamera(4.6,  { panX: -353, panY: 0, zoom: 2.40 });
+      // Pan & zoom 2.00x onto Page Setup launcher with panY=0 -> x=698, y=642
+      dir.addCamera(5.3,  { panX: -350, panY: 0, zoom: 2.00 });
+      dir.addCamera(6.80, { panX: -350, panY: 0, zoom: 2.00 });
+      // Page Setup Dialog at 1.0x (effScale=2.0, panY=0 -> titlebar flush y=0, all controls + dropdown inside x 70..930, y 250..1660)
+      dir.addCamera(7.45, { panX: 0, panY: 0, zoom: 1.0 });
+      dir.addCamera(14.78, { panX: 0, panY: 0, zoom: 1.0 });
+      // Hold full 3-page overview inside x 81..919, y 604..938 for ~1.2s (15.3..16.5s)
+      dir.addCamera(15.3, { panX: 0, panY: 0, zoom: 1.0 });
+      dir.addCamera(16.5, { panX: 0, panY: 0, zoom: 1.0 });
+      // Zoom 2.50x into Landscape Page 2 (x 82.5..917.5, y 500..1090 — strictly in safe zone & above banner)
+      dir.addCamera(17.5, { panX: -375, panY: -566.25, zoom: 2.50 });
+      dir.addCamera(DURATION, { panX: -375, panY: -566.25, zoom: 2.50 });
+
+      // Cursor Choreography (I-Beam inside doc -> Arrow on Ribbon & Dialog)
+      dir.addCursorMode(0.0, 2.50, 'ibeam');
+      dir.addCursorMode(2.50, DURATION, 'arrow');
+
+      dir.addCursorMove(0.20, 1.80, PT.docStart.x, PT.docStart.y, PT.docEnd.x, PT.docEnd.y);
+      dir.addCursorMove(2.60, 3.45, PT.docEnd.x, PT.docEnd.y, PT.tabLayout.x, PT.tabLayout.y);
+      dir.addClick(3.70, PT.tabLayout.x, PT.tabLayout.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(5.10, 6.20, PT.tabLayout.x, PT.tabLayout.y, PT.launcher.x, PT.launcher.y);
+      dir.addClick(6.50, PT.launcher.x, PT.launcher.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+
+      dir.addCursorMove(7.40, 8.90, PT.launcher.x, PT.launcher.y, PT.tileLand.x, PT.tileLand.y);
+      dir.addClick(9.20, PT.tileLand.x, PT.tileLand.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+
+      dir.addCursorMove(10.60, 11.40, PT.tileLand.x, PT.tileLand.y, PT.applyBtn.x, PT.applyBtn.y);
+      dir.addClick(11.60, PT.applyBtn.x, PT.applyBtn.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      // Move cursor to dead center of "Selected text", pause while highlighted, click, hold "Selected text" ~1.0s before OK
+      dir.addCursorMove(11.75, 12.25, PT.applyBtn.x, PT.applyBtn.y, PT.optSel.x, PT.optSel.y);
+      dir.addClick(13.00, PT.optSel.x, PT.optSel.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+
+      dir.addCursorMove(13.85, 14.45, PT.optSel.x, PT.optSel.y, PT.btnOk.x, PT.btnOk.y);
+      dir.addClick(14.65, PT.btnOk.x, PT.btnOk.y, { sfx: 'office-kit/mouse-click_3', vol: 0.24 });
+
+      // Tutor Banners (Isolated layer, bottom safe zone — never covers open menus or zoomed table)
+      dir.addBanner(0.10, 2.50, 'Blok seluruh isi halaman kedua');
+      dir.addBanner(2.60, 5.10, '1. Buka tab <mark>Layout</mark>');
+      dir.addBanner(5.15, 7.20, '2. Klik launcher <mark>Page Setup</mark>');
+      dir.addBanner(7.25, 10.40, '3. Pilih <mark>Landscape</mark>');
+      dir.addBanner(10.45, 14.75, '4. Apply to: <mark>Selected text</mark> → <mark>OK</mark>');
+      dir.addBanner(14.85, 20.90, 'Hasil: Halaman 2 <mark>Landscape</mark> di tengah Portrait!');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 1. Tab & Ribbon state
+        const inLayout = t >= 3.70;
+        dir.setRibbonTab(inLayout ? 'Layout' : 'Home');
+        elTabLayout.classList.toggle('hover', t >= 3.35 && t < 3.70);
+        elLauncher.classList.toggle('hover', t >= 6.05 && t < 6.60);
+
+        // 2. Document pages & selection state (matches 189 total words, 92 selected words)
+        const inOverview = t >= 14.82;
+        elTrack.classList.toggle('overview', inOverview);
+        if (inOverview) {
+          elPg1.style.display = 'block';
+          elPg3.style.display = 'block';
+          elPg2.className = 'wn-a4 landscape';
+          elTrack.style.transform = 'translateY(0px)';
+          dir.setRulerOrientation(true);
+          dir.setStatus({ page: 'Page 1 of 3', words: '189 words', zoom: '44%', thumbLeft: 14 });
+        } else {
+          elPg1.style.display = 'none';
+          elPg3.style.display = 'none';
+          elPg2.className = t >= 14.75 ? 'wn-a4 landscape' : 'wn-a4 portrait';
+          elPg2.classList.toggle('wn-sel-active', t >= 1.50);
+          elTrack.style.transform = 'translateY(0px)';
+          dir.setRulerOrientation(t >= 14.75);
+          dir.setStatus({
+            page: 'Page 2 of 3',
+            words: t >= 1.50 ? '92 of 189 words' : '189 words',
+            zoom: '95%',
+            thumbLeft: 36,
+          });
+        }
+
+        // 3. Page Setup Dialog state (opens 6.80..14.78s so 6.50s launcher click ring is fully visible first)
+        const dlgOpen = t >= 6.80 && t < 14.78;
+        elDlg.style.display = dlgOpen ? 'block' : 'none';
+        if (dlgOpen) {
+          const isLand = t >= 9.20;
+          elTilePort.classList.toggle('selected', !isLand);
+          elTileLand.classList.toggle('selected', isLand);
+          elTileLand.classList.toggle('hover', t >= 8.70 && t < 9.20);
+          elDlgPreview.innerHTML = isLand ? api.ICONS.previewLandscape : api.ICONS.previewPortrait;
+
+          const ddOpen = t >= 11.60 && t < 13.00;
+          const hoverSel = t >= 12.15 && t < 13.00;
+          const chosenSel = t >= 13.00;
+          elApplyList.style.display = ddOpen ? 'block' : 'none';
+          elApplyBtn.classList.toggle('hover', t >= 11.20 && t < 11.60);
+          elApplyBtn.classList.toggle('focused-val', chosenSel && t < 14.20);
+          elApplyVal.textContent = chosenSel ? 'Selected text' : 'Whole document';
+          elOptWhole.classList.toggle('selected', ddOpen && !hoverSel);
+          elOptSel.classList.toggle('selected', hoverSel);
+          elBtnOk.classList.toggle('hover', t >= 14.30 && t < 14.68);
+        }
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

@@ -27,6 +27,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 5. **100% Data Dummy & File Latihan Gratis:** Seluruh data visual wajib fiktif (`PT. ONE PIECE INDONESIA`, `production-spec.md` §3.5), dan setiap episode menghasilkan file latihan asli di `_shared-files/` (`.xlsx` 3 tab untuk Excel atau `.docx` untuk Word) yang tersinkron ke Google Drive.
 6. **Guard API ElevenLabs & Funnel Tanpa Link Publik (WAJIB):** Jika `tools/gen-short-vo.mjs` gagal pada akun default (`HTTP 402`/kuota habis), berhenti dan tanyakan user — **DILARANG** pindah ke `--account` lain sepihak. **DILARANG** menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik; kirim link hanya lewat Pesan DM dengan judul file di Baris 1 (`production-spec.md` §5.5).
 7. **VO-First, 2-Layer Layout & Frekuensi Upload:** Sinkronkan seluruh klik/animasi/SFX ke `words.json`, patuhi pemisahan Full-Bleed vs Strict Safe Zone + Zoom-Hold (`production-spec.md` §2), dan batasi upload maksimal 1 video per hari untuk mencegah kanibalisasi.
+8. **Acuan Visual Word Native (`V66+`):** Setiap produksi video Word wajib membaca `channels/solo-builder/_brand/ATURAN-NATIVE.md` (cek Daftar Komponen Lolos, aturan safe zone saat aksi `x 70–930, y 250–1660` tanpa celah atas, dan acuan Word asli) sebelum menyusun scene.
 
 ## Alur Produksi
 

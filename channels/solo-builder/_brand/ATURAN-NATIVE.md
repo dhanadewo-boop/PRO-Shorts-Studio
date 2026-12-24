@@ -1,0 +1,41 @@
+# Aturan Visual Word Native v1 (Untuk V66 dst)
+
+> Berlaku mulai `V66` (`scenes/_lib/office/office-word-native.js` + `scenes/_lib/office/office-word-native.css`). Scene lama (`V65` dan sebelumnya) serta `office-word.js` tidak diubah.
+
+1. **Wajib Acuan Word Asli:** Jangan menggambar tab, menu, dialog, ruler, atau halaman tanpa acuan screenshot dan pengukuran UI Automation dari Microsoft Word asli di PC produksi (`Microsoft Office ProPlus2024Volume x64`, `16.0.20625.20206`).
+2. **Skala Asli + Faktor Tunggal:** UI digambar pada ukuran piksel asli Word (`96 DPI / 100%`), lalu diperbesar dengan satu faktor seragam (awal `2×`). Ribbon boleh terpotong di sisi kanan kanvas `1080×1920`; target klik yang berada di luar layar atau tepi kanan dibawa oleh kamera virtual ke dalam Strict Safe Zone (`x 70–930`, `y 250–1660`).
+3. **Tipografi, Ikon SVG Garis & Warna Akurat:**
+   - Gunakan `Segoe UI`; font tebal (`bold`/`semibold`) hanya dipakai jika aslinya tebal.
+   - Seluruh ikon UI menggunakan **SVG gaya garis (Fluent UI System Icons)**, **0% emoji** pada antarmuka Word.
+   - Seluruh palet warna diambil langsung dari piksel acuan screenshot Word asli (`channels/solo-builder/_brand/referensi-word/`).
+4. **Struktur Shell Word Mengikuti Asli:** Title bar, ribbon tabs, ribbon toolbar (ukuran tombol, pemisah grup, nama grup, tombol dialog launcher `↘`), horizontal ruler, dan status bar mengikuti struktur, proporsi, serta label asli Microsoft Word.
+5. **Menu & Dialog Lengkap:** Dropdown dan dialog harus digambar lengkap sesuai aslinya, termasuk item/kontrol yang tidak diklik dalam tutorial maupun item yang sedang redup (*disabled*).
+6. **Perilaku Interaksi Otentik:**
+   - Kursor bergerak ke target → item tersorot (*hover*) → klik → menu/dialog langsung muncul.
+   - Di dalam area teks dokumen, kursor berubah menjadi I-Beam (`I`), sedangkan di ribbon/menu/dialog menjadi Panah (`↖`).
+   - Status bar (nomor halaman, jumlah kata) dan ruler (lebar/margin halaman aktif) ikut berubah sesuai kondisi dokumen.
+7. **Halaman A4 Murni:** Halaman dokumen memiliki proporsi A4 dan margin asli Word, bersih tanpa badge tambahan atau hiasan di atas kertas.
+8. **Pemisahan Lapisan Tutor:** Caption, banner instruksi, dan ring klik kuning berada di lapisan tutor terpisah dan tidak boleh menutupi menu atau dialog yang sedang terbuka.
+
+*Catatan acuan:* Abaikan add-on **Office Tab** dan **taskbar Windows** saat mengambil maupun meniru tampilan Word asli.
+
+---
+
+### a. SIMPAN DAN PAKAI ULANG
+- Komponen UI yang sudah lolos penilaian visual wajib disimpan sebagai komponen bersama di `scenes/_lib/office/` (bukan ditulis *inline* di file scene).
+- Sebelum membuat komponen baru, cek **Daftar Komponen Lolos** di bawah terlebih dahulu.
+- Semua perbaikan visual dilakukan pada komponen bersama tersebut, bukan ditambal terpisah per scene.
+- Jangan membuat komponen spekulatif yang belum dibutuhkan oleh video yang sedang diproduksi.
+
+### b. SAFE ZONE SAAT AKSI
+- Target kursor, ring klik, item tersorot, dropdown terbuka, isi dialog aktif, dan hasil yang sedang dibahas wajib berada di area `x 70–930`, `y 250–1660`.
+- Elemen Word yang pasif boleh berada di luar area safe zone.
+- Jendela Word wajib tetap menempel di tepi atas kanvas tanpa celah abu-abu (`panY <= 0`); bawa target ke dalam safe zone menggunakan **zoom dan pan horizontal** (serta pan negatif bila sedang zoom penuh), bukan menurunkan jendela ke bawah `y = 0`.
+
+### c. DAFTAR KOMPONEN LOLOS
+| Nama Komponen | File | Video Pertama yang Memakai | Catatan |
+| :--- | :--- | :--- | :--- |
+| Shell Word Native v1 (Title Bar, Tabs, Ruler, Status Bar, Pure A4 Pages, Tutor Layer) | `scenes/_lib/office/office-word-native.js` + `scenes/_lib/office/office-word-native.css` | `V66` (`scenes/word-landscape-satu-halaman-v66-test.html`) | Skala `1x` asli Word 2024 × `2.0`, Segoe UI, ikon SVG garis |
+| Ribbon Tab `Layout` (Grup `Page Setup`, `Paragraph`, `Arrange` + Launcher) | `scenes/_lib/office/office-word-native.js` + `scenes/_lib/office/office-word-native.css` | `V66` (`scenes/word-landscape-satu-halaman-v66-test.html`) | Mengikuti acuan `a_tab_layout.png` |
+| Dialog `Page Setup` (Tab `Margins`, Tile `Portrait/Landscape`, Preview, Dropdown `Apply to`) | `scenes/_lib/office/office-word-native.js` + `scenes/_lib/office/office-word-native.css` | `V66` (`scenes/word-landscape-satu-halaman-v66-test.html`) | Mengikuti acuan `d_dialog_pagesetup_margins_landscape.png` & `e_dialog_pagesetup_applyto_dropdown.png` |
+| Dropdown `Orientation` (Ribbon `Layout`) | `scenes/_lib/office/office-word-native.js` + `scenes/_lib/office/office-word-native.css` | `V66` (`scenes/word-landscape-satu-halaman-v66-test.html`) | Mengikuti acuan `c_menu_orientation.png` |

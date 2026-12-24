@@ -1,0 +1,1085 @@
+/* ==========================================================================
+   PRO-Shorts-Studio — Word Native v1 Component Stylesheet (V66+)
+   Built 1:1 at native 96-DPI Word 2024 ProPlus pixel dimensions, scaled 2x.
+   Colors sampled directly from channels/solo-builder/_brand/referensi-word/
+   Rules: Segoe UI only, SVG line icons (0% emoji), A4 pure pages, isolated tutor layer.
+   ========================================================================== */
+
+:root {
+  --wn-canvas-w: 1080px;
+  --wn-canvas-h: 1920px;
+
+  /* Sampled Word 2024 ProPlus (16.0.20625.20206) Palette */
+  --wn-titlebar-bg: #E9EEF2;
+  --wn-tabs-bg: #E9EEF2;
+  --wn-ribbon-bg: #FFFFFF;
+  --wn-ribbon-border: #D4DCE2;
+  --wn-group-sep: #E0E4E8;
+  --wn-workspace-bg: #EAEEF2;
+  --wn-page-bg: #FFFFFF;
+  --wn-page-border: #C6C6C6;
+  --wn-status-bg: #F5F5F5;
+  --wn-status-border: #E0E4E8;
+
+  --wn-ink: #1F1F1F;
+  --wn-ink-muted: #5E5E5E;
+  --wn-ink-dim: #9CA3AF;
+  --wn-word-blue: #1651AA;
+  --wn-accent-blue: #0078D4;
+  --wn-accent-soft: #EDF5FC;
+  --wn-hover-bg: #F3F6FA;
+  --wn-sel-gray: #C6C6C6;
+
+  --wn-dlg-header: #EFF4F9;
+  --wn-dlg-body: #F9F9F9;
+  --wn-dlg-border: #B6BBBE;
+  --wn-ctrl-border: #ABADB3;
+
+  --wn-font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --wn-font-doc: 'Calibri', 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: var(--wn-canvas-w);
+  height: var(--wn-canvas-h);
+  overflow: hidden;
+  background: var(--wn-workspace-bg);
+  font-family: var(--wn-font-ui);
+  color: var(--wn-ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+#wn-stage {
+  position: relative;
+  width: var(--wn-canvas-w);
+  height: var(--wn-canvas-h);
+  overflow: hidden;
+  background: var(--wn-workspace-bg);
+}
+
+/* Camera wrapper: combines base 2x scale + pan/zoom transforms (no will-change so glyphs rasterize sharply at any zoom) */
+#wn-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1120px;
+  height: 960px;
+  transform-origin: 0 0;
+}
+
+/* ==========================================================================
+   1. WORD SHELL (1x Native Pixel Geometry — 960px base height -> 1920px @ 2x)
+   ========================================================================== */
+.wn-app {
+  position: relative;
+  width: 540px;
+  height: 960px;
+  display: flex;
+  flex-direction: column;
+  background: var(--wn-titlebar-bg);
+  font-family: var(--wn-font-ui);
+}
+
+/* Title Bar (48px native height) */
+.wn-titlebar {
+  height: 48px;
+  background: var(--wn-titlebar-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+.wn-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wn-word-app-ico {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wn-autosave {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--wn-ink);
+}
+
+.wn-toggle-pill {
+  width: 34px;
+  height: 17px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #8A8A8A;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 2px;
+  font-size: 9px;
+  color: #5E5E5E;
+}
+
+.wn-toggle-knob {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #616161;
+}
+
+.wn-qat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 4px;
+  padding-right: 6px;
+}
+
+.wn-doc-title {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--wn-ink);
+  margin-left: 6px;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wn-tb-search {
+  width: 110px;
+  height: 26px;
+  background: #FFFFFF;
+  border: 1px solid #D4DCE2;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  color: var(--wn-ink-muted);
+  flex-shrink: 0;
+}
+
+.wn-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wn-signin-pill {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 4px;
+  background: #242424;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* Ribbon Tabs Strip (30px native height) */
+.wn-ribbon-tabs {
+  height: 30px;
+  background: var(--wn-tabs-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.wn-tab {
+  height: 30px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #242424;
+  position: relative;
+  border-radius: 4px;
+}
+
+.wn-tab.hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.wn-tab.active {
+  font-weight: 600;
+  color: #000000;
+}
+
+.wn-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--wn-word-blue);
+}
+
+/* Modern Office 2024 Ribbon Bar Container (100px native height) */
+.wn-ribbon-wrap {
+  height: 100px;
+  background: var(--wn-tabs-bg);
+  padding: 1px 8px 6px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.wn-ribbon-card {
+  width: max-content;
+  height: 93px;
+  background: var(--wn-ribbon-bg);
+  border: 1px solid var(--wn-ribbon-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: stretch;
+  padding: 4px 8px 2px;
+}
+
+.wn-rib-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 10px 1px 8px;
+  border-right: 1px solid var(--wn-group-sep);
+  flex-shrink: 0;
+}
+
+.wn-rib-group:last-child {
+  border-right: none;
+}
+
+.wn-rib-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  height: 70px;
+}
+
+.wn-rib-foot {
+  position: relative;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--wn-ink-muted);
+}
+
+.wn-launcher {
+  position: absolute;
+  right: -5px;
+  bottom: 0px;
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wn-launcher.hover {
+  background: #E1EAF4;
+  outline: 1px solid #8BB6E8;
+}
+
+/* Ribbon Big & Small Buttons */
+.wn-btn-big {
+  min-width: 44px;
+  height: 68px;
+  padding: 4px 5px 2px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 1.15;
+  color: var(--wn-ink);
+  text-align: center;
+}
+
+.wn-btn-big.hover, .wn-btn-sm.hover {
+  background: var(--wn-hover-bg);
+  outline: 1px solid #D0D9E2;
+}
+
+.wn-btn-big.open {
+  background: #E6EFF8;
+  outline: 1px solid #95B8E0;
+}
+
+.wn-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.wn-btn-sm {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--wn-ink);
+  white-space: nowrap;
+}
+
+.wn-btn-sm.disabled, .wn-btn-big.disabled {
+  color: var(--wn-ink-dim);
+  opacity: 0.7;
+}
+
+.wn-chev-down {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* Paragraph Group Spinners */
+.wn-para-cols {
+  display: flex;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.wn-para-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wn-para-title {
+  font-size: 11px;
+  color: var(--wn-ink);
+  margin-bottom: 1px;
+}
+
+.wn-spin-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--wn-ink);
+}
+
+.wn-spin-lbl {
+  width: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wn-spin-box {
+  width: 52px;
+  height: 19px;
+  background: #FFFFFF;
+  border: 1px solid var(--wn-ctrl-border);
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
+  font-size: 11px;
+  color: var(--wn-ink);
+}
+
+.wn-spin-arrows {
+  width: 12px;
+  height: 17px;
+  border-left: 1px solid #D4D4D4;
+  background: #F4F4F4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 7px;
+  line-height: 7px;
+  color: #555;
+}
+
+/* ==========================================================================
+   2. HORIZONTAL RULER (24px native height)
+   ========================================================================== */
+.wn-ruler-row {
+  height: 24px;
+  background: var(--wn-workspace-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  transition: none;
+}
+
+.wn-ruler-tab-btn {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  background: #FFFFFF;
+  border: 1px solid #B6BBBE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wn-ruler-strip {
+  height: 16px;
+  background: #FFFFFF;
+  border-top: 1px solid #C8CFD6;
+  border-bottom: 1px solid #C8CFD6;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.wn-ruler-margin-l, .wn-ruler-margin-r {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #D8DFE6;
+}
+
+.wn-ruler-margin-l { left: 0; width: 48px; }
+.wn-ruler-margin-r { right: 0; width: 48px; }
+
+.wn-ruler-ticks {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 54px;
+  font-size: 9px;
+  color: #444444;
+  z-index: 2;
+}
+
+.wn-indent-top {
+  position: absolute;
+  left: 44px;
+  top: 0px;
+  width: 9px;
+  height: 6px;
+  background: #FFFFFF;
+  border: 1px solid #555;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 3;
+}
+
+.wn-indent-bot {
+  position: absolute;
+  left: 44px;
+  bottom: 0px;
+  width: 9px;
+  height: 6px;
+  background: #FFFFFF;
+  border: 1px solid #555;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  z-index: 3;
+}
+
+/* ==========================================================================
+   3. WORKSPACE & PURE A4 PAGES (210:297 Portrait & 297:210 Landscape)
+   ========================================================================== */
+.wn-workspace {
+  flex: 1;
+  background: var(--wn-workspace-bg);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10px;
+}
+
+.wn-scrollbar-v {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 13px;
+  background: #EAEEF2;
+  border-left: 1px solid #DDE2E7;
+  z-index: 5;
+}
+
+.wn-scrollbar-thumb {
+  width: 7px;
+  height: 120px;
+  margin: 24px auto 0;
+  border-radius: 4px;
+  background: #8E9297;
+}
+
+.wn-pages-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.wn-pages-track.overview {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 90px;
+  padding-right: 40px;
+}
+
+.wn-pages-track.overview .wn-a4.portrait {
+  width: 118px;
+  height: 167px;
+  padding: 13px 13px;
+}
+
+.wn-pages-track.overview .wn-a4.landscape {
+  width: 167px;
+  height: 118px;
+  padding: 13px 13px;
+}
+
+.wn-pages-track.overview .wn-doc-h { font-size: 4.5px; margin-bottom: 2px; }
+.wn-pages-track.overview .wn-doc-sub { font-size: 3.6px; margin-bottom: 2.5px; }
+.wn-pages-track.overview .wn-doc-p { font-size: 3.5px; line-height: 1.25; margin-bottom: 2.5px; }
+.wn-pages-track.overview .wn-doc-tbl { font-size: 3.4px; margin: 2px 0 2.5px; width: 100%; }
+.wn-pages-track.overview .wn-doc-tbl th,
+.wn-pages-track.overview .wn-doc-tbl td { padding: 1.2px 1.8px; border-width: 0.5px; }
+
+/* Pure A4 Page (Portrait: 420x594 native px; Landscape: 594x420 native px) */
+.wn-a4 {
+  background: var(--wn-page-bg);
+  border: 1px solid var(--wn-page-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  font-family: var(--wn-font-doc);
+  color: #111111;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.wn-a4.portrait {
+  width: 420px;
+  height: 594px;
+  padding: 50px 50px; /* 2.54 cm authentic Word margins */
+}
+
+.wn-a4.landscape {
+  width: 594px;
+  height: 420px;
+  padding: 50px 50px;
+}
+
+.wn-doc-h {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 6px;
+}
+
+.wn-doc-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: #111111;
+  margin-bottom: 8px;
+}
+
+.wn-doc-p {
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: #111111;
+  margin-bottom: 8px;
+}
+
+.wn-doc-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5px;
+  margin: 6px 0 8px;
+  table-layout: fixed;
+}
+
+.wn-doc-tbl th, .wn-doc-tbl td {
+  border: 1px solid #333333;
+  padding: 4px 5px;
+  text-align: left;
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+.wn-doc-tbl th {
+  font-weight: 700;
+}
+
+/* Word Text Selection Highlight (#C6C6C6 sampled from b_teks_halaman2_diblok.png) */
+.wn-sel-active .wn-sel-target {
+  background: var(--wn-sel-gray);
+}
+
+.wn-sel-active .wn-doc-tbl.wn-sel-target th,
+.wn-sel-active .wn-doc-tbl.wn-sel-target td {
+  background: var(--wn-sel-gray);
+}
+
+/* ==========================================================================
+   4. STATUS BAR (32px native height)
+   ========================================================================== */
+.wn-statusbar {
+  height: 32px;
+  background: var(--wn-status-bg);
+  border-top: 1px solid var(--wn-status-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 9.8px;
+  color: #333333;
+  flex-shrink: 0;
+  z-index: 6;
+}
+
+.wn-sb-left, .wn-sb-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wn-sb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.wn-sb-view {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+}
+
+.wn-sb-view.active {
+  background: #E2E6EA;
+  border: 1px solid #C8CFD6;
+}
+
+.wn-zoom-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wn-zoom-track {
+  width: 50px;
+  height: 2px;
+  background: #8A8A8A;
+  position: relative;
+}
+
+.wn-zoom-thumb {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 10px;
+  background: #444444;
+  border-radius: 1px;
+}
+
+/* ==========================================================================
+   5. ORIENTATION DROPDOWN & PAGE SETUP DIALOG (Exact Real Geometry)
+   ========================================================================== */
+.wn-dropdown-orient {
+  position: absolute;
+  left: 77px;
+  top: 162px;
+  width: 126px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  padding: 5px 4px;
+  z-index: 30;
+  display: none;
+}
+
+.wn-dd-item {
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--wn-ink);
+}
+
+.wn-dd-item.selected {
+  background: #EBEBEB;
+}
+
+.wn-dd-item.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+/* Page Setup Dialog (524 x 554 native px sampled from UIA) */
+.wn-dlg-pagesetup {
+  position: absolute;
+  left: 20px;
+  top: 132px;
+  width: 472px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+  z-index: 40;
+  display: none;
+  overflow: visible;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dlg-titlebar {
+  height: 36px;
+  background: var(--wn-dlg-header);
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 14px;
+  font-size: 13px;
+  color: #1F1F1F;
+}
+
+.wn-dlg-winbtns {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #333333;
+  font-size: 13px;
+}
+
+.wn-dlg-body {
+  padding: 10px 14px 12px;
+  background: var(--wn-dlg-body);
+  border-radius: 0 0 8px 8px;
+}
+
+.wn-dlg-tabs {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid #D0D4D8;
+  margin-bottom: 10px;
+}
+
+.wn-dlg-tab {
+  padding: 5px 12px;
+  font-size: 12px;
+  color: #333333;
+  background: #F0F0F0;
+  border: 1px solid #D0D4D8;
+  border-bottom: none;
+  margin-right: 2px;
+}
+
+.wn-dlg-tab.active {
+  background: #FFFFFF;
+  color: #000000;
+  padding-top: 6px;
+  margin-bottom: -1px;
+  border-bottom: 1px solid #FFFFFF;
+}
+
+.wn-dlg-sec {
+  margin-bottom: 10px;
+}
+
+.wn-dlg-sec-hdr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #1F1F1F;
+  margin-bottom: 7px;
+}
+
+.wn-dlg-sec-hdr::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #DCDCDC;
+}
+
+.wn-dlg-margins-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 26px;
+  padding-left: 14px;
+}
+
+.wn-dlg-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #1F1F1F;
+}
+
+.wn-dlg-input {
+  width: 82px;
+  height: 21px;
+  background: #FFFFFF;
+  border: 1px solid var(--wn-ctrl-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 6px;
+  font-size: 11.5px;
+  color: #1F1F1F;
+}
+
+.wn-dlg-combo {
+  width: 116px;
+  height: 22px;
+  background: #FFFFFF;
+  border: 1px solid var(--wn-ctrl-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  font-size: 11.5px;
+  color: #1F1F1F;
+  position: relative;
+}
+
+.wn-dlg-combo.hover {
+  border-color: var(--wn-accent-blue);
+  background: #EDF5FC;
+}
+
+.wn-dlg-combo.focused-val > span:first-child {
+  background: var(--wn-accent-blue);
+  color: #FFFFFF;
+  padding: 1px 4px;
+}
+
+.wn-orient-tiles {
+  display: flex;
+  gap: 16px;
+  padding-left: 16px;
+}
+
+.wn-orient-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #1F1F1F;
+}
+
+.wn-orient-box {
+  width: 48px;
+  height: 48px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wn-orient-tile.selected .wn-orient-box {
+  border: 1.5px solid var(--wn-accent-blue);
+  background: #EDF5FC;
+}
+
+.wn-orient-tile.hover .wn-orient-box {
+  border: 1.5px solid #60A5FA;
+}
+
+.wn-preview-box {
+  padding-left: 44px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+}
+
+.wn-apply-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 8px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  position: relative;
+}
+
+.wn-apply-list {
+  position: absolute;
+  left: 65px;
+  top: 22px;
+  width: 116px;
+  background: #FFFFFF;
+  border: 1px solid #7A7A7A;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  z-index: 50;
+  display: none;
+}
+
+.wn-apply-opt {
+  height: 20px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: #1F1F1F;
+}
+
+.wn-apply-opt.selected {
+  background: var(--wn-accent-blue);
+  color: #FFFFFF;
+}
+
+.wn-dlg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.wn-dlg-btn {
+  min-width: 74px;
+  height: 24px;
+  padding: 0 12px;
+  background: #FDFDFD;
+  border: 1px solid #ADADAD;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #1F1F1F;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wn-dlg-btn.primary {
+  border: 1.5px solid var(--wn-accent-blue);
+}
+
+.wn-dlg-btn.hover {
+  background: #E5F1FB;
+  border-color: var(--wn-accent-blue);
+}
+
+/* ==========================================================================
+   6. CURSOR & TUTOR LAYER (Isolated from UI, Never Covers Open Menus!)
+   ========================================================================== */
+#wn-cursor-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+}
+
+#wn-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+#wn-tutor-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 80;
+}
+
+#wn-click-ring {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  margin-left: -37px;
+  margin-top: -37px;
+  border-radius: 50%;
+  border: 6px solid #FACC15;
+  background: rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+  opacity: 0;
+}
+
+#wn-banner-box {
+  position: absolute;
+  left: 72px;
+  top: 1475px;
+  width: 856px;
+  padding: 18px 26px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 3px solid #FACC15;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  color: #FFFFFF;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.28;
+  text-align: center;
+  opacity: 0;
+}
+
+#wn-banner-box mark {
+  background: #FDE047;
+  color: #0F172A;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.wn-watermark {
+  position: absolute;
+  left: 50%;
+  top: 1612px;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #E2E8F0;
+  font-size: 17px;
+  font-weight: 700;
+}

@@ -1,0 +1,487 @@
+/**
+ * PRO-Shorts-Studio — Word Native v1 Component Builder (V66+)
+ *
+ * Renders Microsoft Word ProPlus 2024 UI at native 96-DPI pixel proportions,
+ * scaled uniformly by `baseScale` (default 2x) with deterministic camera pan/zoom,
+ * Fluent UI System Icons (SVG strokes, 0% emoji), native I-Beam <-> Arrow cursor,
+ * dynamic Ruler & Status Bar, and separated Tutor overlay layer.
+ *
+ * Pure deterministic function of time `t` (no rAF, no CSS @keyframes, no Math.random).
+ */
+(function initOfficeWordNative(global) {
+  'use strict';
+
+  function getEngine() {
+    if (!global.StudioEngine) {
+      throw new Error('OfficeWordNative requires scenes/_lib/engine.js to be loaded first.');
+    }
+    return global.StudioEngine;
+  }
+
+  // Fluent UI style SVG line icons (0% emoji!)
+  const ICONS = {
+    wordLogo: `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="3" width="18" height="18" rx="3" fill="#185ABD"/><path d="M6.8 8L9 16.5L11.2 10L13.4 16.5L15.6 8" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    save: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#444" stroke-width="1.4"><path d="M4 3h10l3 3v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M6 3v5h7V3"/><rect x="6" y="12" width="8" height="5"/></svg>`,
+    undo: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"><path d="M7 5L3.5 8.5L7 12"/><path d="M4 8.5h8a4.5 4.5 0 1 1 0 9H9"/></svg>`,
+    redo: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-linecap="round"><path d="M13 5l3.5 3.5L13 12"/><path d="M16 8.5H8a4.5 4.5 0 1 0 0 9h3"/></svg>`,
+    print: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#444" stroke-width="1.4"><path d="M6 7V3h8v4"/><rect x="3" y="7" width="14" height="7" rx="1.5"/><rect x="6" y="11" width="8" height="6" fill="#FFF"/></svg>`,
+    search: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="#666" stroke-width="1.6"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>`,
+    chevDown: `<svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="#555" stroke-width="1.4" stroke-linecap="round"><path d="M3 4.5L6 7.5L9 4.5"/></svg>`,
+    launcher: `<svg viewBox="0 0 14 14" width="11" height="11" fill="none" stroke="#555" stroke-width="1.3"><path d="M3 3h6v6" opacity="0.25"/><path d="M4 4l6 6M10 6v4H6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    margins: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.4"/><path d="M10 4v24M22 4v24M6 9h20M6 23h20" stroke="#185ABD" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg>`,
+    orientation: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="4" width="14" height="18" rx="1" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="13" y="12" width="14" height="15" rx="1" fill="#FFF" stroke="#185ABD" stroke-width="1.4"/><path d="M16 16h8M16 19h8M16 22h5" stroke="#666" stroke-width="1.2"/></svg>`,
+    size: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="8" y="6" width="16" height="20" rx="1" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M4 6v20M2 8l2-2 2 2M2 24l2 2 2-2M8 3h16M10 1L8 3l2 2M22 1l2 2-2 2" stroke="#185ABD" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    columns: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="4" width="22" height="24" rx="1" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M9 9h5M9 13h5M9 17h5M9 21h5M18 9h5M18 13h5M18 17h5M18 21h5" stroke="#185ABD" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    breaks: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="2" width="12" height="5" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="3" y="11" width="12" height="5" fill="#FFF" stroke="#444" stroke-width="1.2"/><path d="M2 9h14" stroke="#185ABD" stroke-width="1.4" stroke-dasharray="2.2 1.5"/></svg>`,
+    lineNums: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><text x="1" y="7" font-size="6" fill="#185ABD" font-family="Segoe UI">1</text><text x="1" y="14" font-size="6" fill="#185ABD" font-family="Segoe UI">2</text><path d="M7 5h9M7 9h9M7 13h9" stroke="#555" stroke-width="1.3"/></svg>`,
+    hyphen: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><text x="1" y="9" font-size="7" fill="#185ABD" font-family="Segoe UI">a-</text><text x="1" y="16" font-size="7" fill="#444" font-family="Segoe UI">bc</text><path d="M10 7h6M10 14h6" stroke="#555" stroke-width="1.3"/></svg>`,
+    indentL: `<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#444" stroke-width="1.2"><path d="M2 4l3 3-3 3" stroke="#185ABD"/><path d="M7 3h5M7 7h5M7 11h5"/></svg>`,
+    indentR: `<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#444" stroke-width="1.2"><path d="M12 4L9 7l3 3" stroke="#185ABD"/><path d="M2 3h5M2 7h5M2 11h5"/></svg>`,
+    spBefore: `<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#444" stroke-width="1.2"><path d="M3 2v4M1.5 3.5L3 2l1.5 1.5" stroke="#185ABD"/><path d="M7 5h5M7 9h5M7 12h5"/></svg>`,
+    spAfter: `<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#444" stroke-width="1.2"><path d="M3 8v4M1.5 10.5L3 12l1.5-1.5" stroke="#185ABD"/><path d="M7 2h5M7 5h5M7 9h5"/></svg>`,
+    position: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" fill="#FFF" stroke="#999" stroke-width="1.2"/><rect x="9" y="8" width="8" height="7" fill="#D5E4F7" stroke="#185ABD" stroke-width="1.2"/><path d="M19 9h4M19 13h4M9 18h14M9 22h14" stroke="#777" stroke-width="1.2"/></svg>`,
+    wrapText: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M6 7h20M6 12h6M20 12h6M6 17h6M20 17h6M6 22h20" stroke="#444" stroke-width="1.4"/><path d="M13 18c0-3 6-3 6 0" stroke="#185ABD" stroke-width="1.5"/></svg>`,
+    selPane: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="5" width="20" height="22" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="16" y="6" width="9" height="20" fill="#FDE68A" stroke="#D97706" stroke-width="1.2"/><path d="M9 11h5M9 15h5M9 19h5" stroke="#555" stroke-width="1.3"/></svg>`,
+    tilePortrait: `<svg viewBox="0 0 34 38" width="28" height="32" fill="none"><rect x="4" y="2" width="26" height="34" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="17" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
+    tileLandscape: `<svg viewBox="0 0 38 34" width="32" height="28" fill="none"><rect x="2" y="4" width="34" height="26" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="19" y="22" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
+    previewPortrait: `<svg viewBox="0 0 64 84" width="58" height="76" fill="none"><rect x="2" y="2" width="60" height="80" fill="#FFF" stroke="#333" stroke-width="1.5"/><path d="M10 14h44M10 20h44M10 26h44M10 32h44M10 38h44M10 44h36M10 52h44M10 58h44M10 64h28" stroke="#666" stroke-width="1.6"/></svg>`,
+    previewLandscape: `<svg viewBox="0 0 84 64" width="76" height="58" fill="none"><rect x="2" y="2" width="80" height="60" fill="#FFF" stroke="#333" stroke-width="1.5"/><path d="M10 14h64M10 20h64M10 26h64M10 32h64M10 38h64M10 44h48" stroke="#666" stroke-width="1.6"/></svg>`,
+    sbBook: `<svg viewBox="0 0 18 16" width="15" height="14" fill="none" stroke="#444" stroke-width="1.2"><path d="M2 3h6c.6 0 1 .4 1 1v9H2V3zM16 3h-6c-.6 0-1 .4-1 1v9h7V3z"/><path d="M11 8l1.5 1.5L15 6.5" stroke="#16A34A" stroke-width="1.4"/></svg>`,
+    sbAcc: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#444" stroke-width="1.2"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l1.8 1.8L11 6" stroke="#16A34A" stroke-width="1.4"/></svg>`,
+    sbPrintLayout: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#333" stroke-width="1.2"><rect x="3" y="2" width="10" height="12"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>`,
+    sbReadMode: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#555" stroke-width="1.2"><path d="M2 3h6v10H2zM8 3h6v10H8z"/></svg>`,
+    sbWebLayout: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#555" stroke-width="1.2"><rect x="2" y="3" width="12" height="10"/><circle cx="8" cy="8" r="2.8"/></svg>`,
+    cursorArrow: `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2 L4 19 L8.5 15 L11.5 21 L14 19.8 L11 13.8 L17 13.8 Z" fill="#FFFFFF" stroke="#1B1A19" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+    cursorIBeam: `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 4h8M12 4v16M8 20h8" stroke="#1B1A19" stroke-width="1.9" stroke-linecap="round"/><path d="M8 4h8M12 4v16M8 20h8" stroke="#FFFFFF" stroke-width="0.6" opacity="0.25"/></svg>`,
+  };
+
+  function mountWordNative(stageEl, {
+    filename = 'Document1 - Word',
+    baseScale = 2.0,
+    watermark = 'Tutor by Dhana',
+    pagesHtml = '',
+  } = {}) {
+    const root = typeof stageEl === 'string' ? document.querySelector(stageEl) : stageEl;
+    if (!root) throw new Error('mountWordNative: stage not found');
+
+    const tabs = ['File', 'Home', 'Insert', 'Design', 'Layout', 'References', 'Mailings', 'Review', 'View', 'Help'];
+    const tabsHtml = tabs
+      .map((n) => `<div class="wn-tab${n === 'Home' ? ' active' : ''}" data-tab="${n}">${n}</div>`)
+      .join('');
+
+    const rulerNums = [];
+    for (let i = 1; i <= 24; i++) {
+      rulerNums.push(`<span class="wn-rnum" data-cm="${i}" style="display:${i <= 15 ? 'inline' : 'none'}">${i}</span>`);
+    }
+
+    root.innerHTML = `
+      <div id="wn-camera">
+        <div class="wn-app" id="wn-app" data-qa-ignore="1">
+          <!-- 1. Title Bar (48px native) -->
+          <div class="wn-titlebar">
+            <div class="wn-tb-left">
+              <span class="wn-word-app-ico">${ICONS.wordLogo}</span>
+              <span class="wn-autosave">AutoSave <span class="wn-toggle-pill"><span class="wn-toggle-knob"></span>Off</span></span>
+              <span class="wn-qat">${ICONS.save}${ICONS.undo}${ICONS.redo}${ICONS.print}</span>
+              <span class="wn-doc-title">${filename}</span>
+            </div>
+            <div class="wn-tb-search">${ICONS.search}<span>Search</span></div>
+            <div class="wn-tb-right">
+              <span class="wn-signin-pill">Sign in</span>
+            </div>
+          </div>
+
+          <!-- 2. Ribbon Tabs (30px native) -->
+          <div class="wn-ribbon-tabs" id="wn-ribbon-tabs">${tabsHtml}</div>
+
+          <!-- 3. Ribbon Toolbar Card (100px native) -->
+          <div class="wn-ribbon-wrap">
+            <!-- Home Ribbon -->
+            <div class="wn-ribbon-card" id="wn-rib-home">
+              <div class="wn-rib-group" style="width:92px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big">${ICONS.orientation}<span>Paste</span></div>
+                </div>
+                <div class="wn-rib-foot">Clipboard</div>
+              </div>
+              <div class="wn-rib-group" style="width:210px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:6px; padding-top:4px;">
+                  <div style="display:flex; gap:4px;">
+                    <span class="wn-dlg-combo" style="width:120px; height:22px;">Calibri ${ICONS.chevDown}</span>
+                    <span class="wn-dlg-combo" style="width:44px; height:22px;">11 ${ICONS.chevDown}</span>
+                  </div>
+                  <div style="display:flex; gap:10px; font-size:12px; padding-left:4px;">
+                    <b>B</b><i>I</i><u>U</u><span style="text-decoration:line-through;">abc</span>
+                  </div>
+                </div>
+                <div class="wn-rib-foot">Font<span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:180px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:6px; padding-top:4px; font-size:12px;">
+                  <div>•≡ &nbsp; 1≡ &nbsp; ¶</div>
+                  <div>≡ &nbsp; ≣ &nbsp; ⇕</div>
+                </div>
+                <div class="wn-rib-foot">Paragraph<span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+            </div>
+
+            <!-- Layout Ribbon (Matches a_tab_layout.png 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-layout" style="display:none;">
+              <!-- Page Setup Group (346px) -->
+              <div class="wn-rib-group" style="width:346px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" id="wn-btn-margins">${ICONS.margins}<span>Margins<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" id="wn-btn-orient">${ICONS.orientation}<span>Orientation<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" id="wn-btn-size">${ICONS.size}<span>Size<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" id="wn-btn-cols">${ICONS.columns}<span>Columns<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-stack">
+                    <div class="wn-btn-sm">${ICONS.breaks}<span>Breaks</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.lineNums}<span>Line Numbers</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.hyphen}<span>Hyphenation</span>${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot">
+                  <span>Page Setup</span>
+                  <span class="wn-launcher" id="wn-btn-ps-launcher" title="Page Setup">${ICONS.launcher}</span>
+                </div>
+              </div>
+
+              <!-- Paragraph Group (276px) -->
+              <div class="wn-rib-group" style="width:276px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-para-cols">
+                    <div class="wn-para-col">
+                      <div class="wn-para-title">Indent</div>
+                      <div class="wn-spin-row"><span class="wn-spin-lbl">${ICONS.indentL}Left:</span><span class="wn-spin-box">0 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                      <div class="wn-spin-row"><span class="wn-spin-lbl">${ICONS.indentR}Right:</span><span class="wn-spin-box">0 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                    </div>
+                    <div class="wn-para-col">
+                      <div class="wn-para-title">Spacing</div>
+                      <div class="wn-spin-row"><span class="wn-spin-lbl">${ICONS.spBefore}Before:</span><span class="wn-spin-box">0 pt<span class="wn-spin-arrows">▴▾</span></span></div>
+                      <div class="wn-spin-row"><span class="wn-spin-lbl">${ICONS.spAfter}After:</span><span class="wn-spin-box">8 pt<span class="wn-spin-arrows">▴▾</span></span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot">
+                  <span>Paragraph</span>
+                  <span class="wn-launcher">${ICONS.launcher}</span>
+                </div>
+              </div>
+
+              <!-- Arrange Group (naturally extends right past 540px at 2x) -->
+              <div class="wn-rib-group" style="width:360px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big disabled">${ICONS.position}<span>Position</span></div>
+                  <div class="wn-btn-big disabled">${ICONS.wrapText}<span>Wrap<br>Text</span></div>
+                  <div class="wn-btn-big">${ICONS.selPane}<span>Selection<br>Pane</span></div>
+                  <div class="wn-btn-stack">
+                    <div class="wn-btn-sm">Align ${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm disabled">Group ${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm disabled">Rotate ${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Arrange</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Horizontal Ruler (24px native) -->
+          <div class="wn-ruler-row">
+            <div class="wn-ruler-tab-btn"><span style="width:6px;height:6px;border-left:1.5px solid #222;border-bottom:1.5px solid #222;"></span></div>
+            <div class="wn-ruler-strip" id="wn-ruler-strip" style="width:420px;">
+              <div class="wn-ruler-margin-l"></div>
+              <div class="wn-ruler-margin-r"></div>
+              <div class="wn-indent-top"></div>
+              <div class="wn-indent-bot"></div>
+              <div class="wn-ruler-ticks" id="wn-ruler-ticks">${rulerNums.join('')}</div>
+            </div>
+          </div>
+
+          <!-- 5. Workspace & Pure A4 Pages -->
+          <div class="wn-workspace" id="wn-workspace">
+            <div class="wn-scrollbar-v"><div class="wn-scrollbar-thumb"></div></div>
+            <div class="wn-pages-track" id="wn-pages-track">${pagesHtml}</div>
+          </div>
+
+          <!-- 6. Status Bar (32px native) -->
+          <div class="wn-statusbar">
+            <div class="wn-sb-left">
+              <span class="wn-sb-item" id="wn-sb-page">Page 2 of 3</span>
+              <span class="wn-sb-item" id="wn-sb-words">161 words</span>
+              <span class="wn-sb-item">${ICONS.sbBook}</span>
+              <span class="wn-sb-item">English (Indonesia)</span>
+              <span class="wn-sb-item">${ICONS.sbAcc}<span>Accessibility: Good to go</span></span>
+            </div>
+            <div class="wn-sb-right">
+              <span class="wn-sb-view">${ICONS.sbReadMode}</span>
+              <span class="wn-sb-view active">${ICONS.sbPrintLayout}</span>
+              <span class="wn-sb-view">${ICONS.sbWebLayout}</span>
+              <span class="wn-zoom-bar">
+                <span>−</span>
+                <span class="wn-zoom-track"><span class="wn-zoom-thumb" id="wn-zoom-thumb" style="left:36px;"></span></span>
+                <span>+</span>
+                <span id="wn-sb-zoom">95%</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Orientation Dropdown (Complete) -->
+          <div class="wn-dropdown-orient" id="wn-dd-orient">
+            <div class="wn-dd-item selected" id="wn-dd-portrait">${ICONS.tilePortrait}<span>Portrait</span></div>
+            <div class="wn-dd-item" id="wn-dd-landscape">${ICONS.tileLandscape}<span>Landscape</span></div>
+          </div>
+
+          <!-- Page Setup Dialog (Complete Margins tab matching d_dialog_pagesetup_margins_landscape.png) -->
+          <div class="wn-dlg-pagesetup" id="wn-dlg-pagesetup">
+            <div class="wn-dlg-titlebar">
+              <span>Page Setup</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-body">
+              <div class="wn-dlg-tabs">
+                <div class="wn-dlg-tab active">Margins</div>
+                <div class="wn-dlg-tab">Paper</div>
+                <div class="wn-dlg-tab">Layout</div>
+              </div>
+
+              <div class="wn-dlg-sec">
+                <div class="wn-dlg-sec-hdr">Margins</div>
+                <div class="wn-dlg-margins-grid">
+                  <div class="wn-dlg-field"><span>Top:</span><span class="wn-dlg-input">2,54 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-dlg-field"><span>Bottom:</span><span class="wn-dlg-input">2,54 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-dlg-field"><span>Left:</span><span class="wn-dlg-input">2,54 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-dlg-field"><span>Right:</span><span class="wn-dlg-input">2,54 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-dlg-field"><span>Gutter:</span><span class="wn-dlg-input">0 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-dlg-field"><span>Gutter position:</span><span class="wn-dlg-combo" style="width:82px;">Left ${ICONS.chevDown}</span></div>
+                </div>
+              </div>
+
+              <div class="wn-dlg-sec">
+                <div class="wn-dlg-sec-hdr">Orientation</div>
+                <div class="wn-orient-tiles">
+                  <div class="wn-orient-tile selected" id="wn-tile-portrait">
+                    <div class="wn-orient-box">${ICONS.tilePortrait}</div>
+                    <span>Portrait</span>
+                  </div>
+                  <div class="wn-orient-tile" id="wn-tile-landscape">
+                    <div class="wn-orient-box">${ICONS.tileLandscape}</div>
+                    <span>Landscape</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wn-dlg-sec">
+                <div class="wn-dlg-sec-hdr">Pages</div>
+                <div style="display:flex; align-items:center; gap:18px; padding-left:14px; font-size:12px;">
+                  <span>Multiple pages:</span>
+                  <span class="wn-dlg-combo" style="width:128px;">Normal ${ICONS.chevDown}</span>
+                </div>
+              </div>
+
+              <div class="wn-dlg-sec">
+                <div class="wn-dlg-sec-hdr">Preview</div>
+                <div class="wn-preview-box" id="wn-dlg-preview">${ICONS.previewPortrait}</div>
+                <div class="wn-apply-row">
+                  <span>Apply to:</span>
+                  <div class="wn-dlg-combo" id="wn-dlg-apply-btn"><span id="wn-dlg-apply-val">Whole document</span>${ICONS.chevDown}</div>
+                  <div class="wn-apply-list" id="wn-dlg-apply-list">
+                    <div class="wn-apply-opt" id="wn-opt-whole">Whole document</div>
+                    <div class="wn-apply-opt selected" id="wn-opt-sel">Selected text</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wn-dlg-footer">
+                <div class="wn-dlg-btn" style="padding:0 14px;">Set As Default</div>
+                <div style="display:flex; gap:8px;">
+                  <div class="wn-dlg-btn primary" id="wn-dlg-ok">OK</div>
+                  <div class="wn-dlg-btn">Cancel</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="wn-cursor-layer" data-qa-ignore="1">
+          <div id="wn-cursor">${ICONS.cursorArrow}</div>
+        </div>
+      </div>
+
+      <!-- Isolated Tutor Layer (outside camera zoom — never covers open menus!) -->
+      <div id="wn-tutor-layer">
+        <div id="wn-click-ring" data-qa-ignore="1"></div>
+        <div id="wn-banner-box"><div id="wn-banner-text"></div></div>
+        <div class="wn-watermark">${watermark}</div>
+      </div>
+    `;
+
+    const E = getEngine();
+    const elCam = document.getElementById('wn-camera');
+    const elCur = document.getElementById('wn-cursor');
+    const elRing = document.getElementById('wn-click-ring');
+    const elBannerBox = document.getElementById('wn-banner-box');
+    const elBannerText = document.getElementById('wn-banner-text');
+
+    const elTabs = Array.from(document.querySelectorAll('#wn-ribbon-tabs .wn-tab'));
+    const elRibHome = document.getElementById('wn-rib-home');
+    const elRibLayout = document.getElementById('wn-rib-layout');
+    const elRulerStrip = document.getElementById('wn-ruler-strip');
+    const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
+    const elSbPage = document.getElementById('wn-sb-page');
+    const elSbWords = document.getElementById('wn-sb-words');
+    const elSbZoom = document.getElementById('wn-sb-zoom');
+    const elZoomThumb = document.getElementById('wn-zoom-thumb');
+
+    // Controller state
+    const camKeyframes = []; // { t, panX, panY, zoom } in 1x native space; final CSS scale = baseScale * zoom
+    const cursorMoves = [];
+    const cursorModes = [];
+    const clickPulses = [];
+    const banners = [];
+    const sfxCues = [];
+    let lastCursorMode = '';
+    let lastBannerHtml = '';
+
+    function createDirector({ duration = 30.0 } = {}) {
+      function addCamera(t, { panX = 0, panY = 0, zoom = 1.0 } = {}) {
+        camKeyframes.push({ t: Number(t), x: Number(panX), y: Number(panY), scale: Number(zoom) });
+      }
+      function addCursorMove(start, end, fromX, fromY, toX, toY) {
+        cursorMoves.push({ start, end, fromX, fromY, toX, toY });
+      }
+      function addCursorMode(start, end, mode = 'arrow') {
+        cursorModes.push({ start, end, mode });
+      }
+      function addClick(at, x, y, { sfx = 'office-kit/mouse-click_1', vol = 0.22, dur = 0.65 } = {}) {
+        clickPulses.push({ at, x, y, dur });
+        if (sfx) sfxCues.push({ time: at, name: sfx, vol });
+      }
+      function addBanner(start, end, html) {
+        banners.push({ start, end, html });
+      }
+      function addSfx(time, name, vol = 0.22) {
+        sfxCues.push({ time, name, vol });
+      }
+      function commitSfx() {
+        camKeyframes.sort((a, b) => a.t - b.t);
+        cursorMoves.sort((a, b) => a.start - b.start);
+        sfxCues.sort((a, b) => a.time - b.time);
+        E.defineSfx(sfxCues);
+      }
+
+      function setRibbonTab(name) {
+        elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
+        elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
+        elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
+      }
+
+      function setRulerOrientation(landscape) {
+        elRulerStrip.style.width = landscape ? '496px' : '420px';
+        elRulerNums.forEach((el) => {
+          const cm = Number(el.dataset.cm);
+          el.style.display = cm <= (landscape ? 22 : 15) ? 'inline' : 'none';
+        });
+      }
+
+      function setStatus({ page = 'Page 2 of 3', words = '161 words', zoom = '95%', thumbLeft = 36 } = {}) {
+        elSbPage.textContent = page;
+        elSbWords.textContent = words;
+        elSbZoom.textContent = zoom;
+        elZoomThumb.style.left = `${thumbLeft}px`;
+      }
+
+      function update(t) {
+        const rig = E.cameraRig(t, camKeyframes.length ? camKeyframes : [{ t: 0, x: 0, y: 0, scale: 1 }]);
+        const effScale = baseScale * rig.scale;
+        elCam.style.transform = `translate3d(${(rig.x * baseScale).toFixed(1)}px, ${(rig.y * baseScale).toFixed(1)}px, 0) scale(${effScale.toFixed(4)})`;
+
+        let cx = 270;
+        let cy = 300;
+        if (cursorMoves.length) {
+          cx = cursorMoves[0].fromX;
+          cy = cursorMoves[0].fromY;
+          for (const m of cursorMoves) {
+            if (t >= m.start && t <= m.end) {
+              const p = E.easeInOutCubic(E.prog(t, m.start, m.end));
+              cx = E.lerp(m.fromX, m.toX, p);
+              cy = E.lerp(m.fromY, m.toY, p);
+              break;
+            } else if (t > m.end) {
+              cx = m.toX;
+              cy = m.toY;
+            }
+          }
+        }
+        elCur.style.left = `${cx.toFixed(1)}px`;
+        elCur.style.top = `${cy.toFixed(1)}px`;
+
+        let mode = 'arrow';
+        for (const r of cursorModes) {
+          if (t >= r.start && t < r.end) { mode = r.mode; break; }
+        }
+        if (lastCursorMode !== mode) {
+          elCur.innerHTML = mode === 'ibeam' ? ICONS.cursorIBeam : ICONS.cursorArrow;
+          elCur.style.marginLeft = mode === 'ibeam' ? '-11px' : '-4px';
+          elCur.style.marginTop = mode === 'ibeam' ? '-11px' : '-2px';
+          lastCursorMode = mode;
+        }
+
+        // Tutor click ring in screen space (1080x1920)
+        let activeClick = null;
+        for (const cp of clickPulses) {
+          if (t >= cp.at && t <= cp.at + cp.dur) { activeClick = cp; break; }
+        }
+        if (activeClick) {
+          const p = E.prog(t, activeClick.at, activeClick.at + activeClick.dur);
+          const sc = E.lerp(0.68, 1.32, E.easeOutCubic(Math.min(1, p * 1.45)));
+          const op = p < 0.15 ? E.prog(p, 0, 0.15) : (p < 0.72 ? 1 : 1 - E.prog(p, 0.72, 1));
+          const sx = (rig.x * baseScale) + activeClick.x * effScale;
+          const sy = (rig.y * baseScale) + activeClick.y * effScale;
+          elRing.style.left = `${sx.toFixed(1)}px`;
+          elRing.style.top = `${sy.toFixed(1)}px`;
+          elRing.style.opacity = op.toFixed(3);
+          elRing.style.transform = `scale(${sc.toFixed(3)})`;
+        } else {
+          elRing.style.opacity = '0';
+        }
+
+        // Tutor instruction banner (strict safe zone, outside camera)
+        let actB = null;
+        for (const b of banners) {
+          if (t >= b.start && t < b.end) { actB = b; break; }
+        }
+        if (actB) {
+          const pIn = E.easeOutCubic(E.prog(t, actB.start, actB.start + 0.18));
+          const pOut = 1 - E.prog(t, actB.end - 0.15, actB.end);
+          elBannerBox.style.opacity = Math.min(pIn, pOut).toFixed(3);
+          if (lastBannerHtml !== actB.html) {
+            elBannerText.innerHTML = actB.html;
+            lastBannerHtml = actB.html;
+          }
+        } else {
+          elBannerBox.style.opacity = '0';
+        }
+      }
+
+      return {
+        duration,
+        addCamera,
+        addCursorMove,
+        addCursorMode,
+        addClick,
+        addBanner,
+        addSfx,
+        commitSfx,
+        setRibbonTab,
+        setRulerOrientation,
+        setStatus,
+        update,
+        ICONS,
+      };
+    }
+
+    return { createDirector, ICONS };
+  }
+
+  global.OfficeWordNative = { mountWordNative, ICONS };
+})(window);
