@@ -1,6 +1,6 @@
 # Status & Snapshot Audit — Shorts Visual Studio
 
-> Diperbarui: **2026-12-23** (Milestone `5.000+ followers` tercapai, aktivasi Facebook Subscriptions tier terendah + funnel Caption/DM tanpa nominal harga).
+> Diperbarui: **2026-12-24** (Milestone `5.000+ followers` tercapai, tambah slot libur `28 Des`, dan jadwal evaluasi berikutnya dimulai `Selasa, 29 Des 2026`).
 > Penanda status implementasi: ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
 
 ## Snapshot Milestone `5.000+ Followers` & Aktivasi Subscriptions (`23 Des 2026`)
@@ -11,6 +11,7 @@
   * **Ajakan Berlangganan (tanpa menampilkan nominal biaya)** ditempatkan secara halus di bagian akhir **Caption FB** (paragraf ke-3 sebelum hashtag) dan/atau baris PS di **Pesan DM** untuk menawarkan akses **Gudang 1-Pintu Google Drive** (`23` aset `V41–V64` + update harian), **konsultasi ringan alur kerja & sistem kantor** (jembatan menuju ekspansi ke aplikasi kantor lain & jasa/produk sistem), serta prioritas request tutorial.
   * **Custom Stickers (`5` PNG transparan `512×512`):** Tersimpan di `channels/solo-builder/_sticker/` untuk di-upload ke fitur Custom Sticker FB Subscriptions.
 * **Target Milestone Berikutnya:** `10.000 followers` & Goal awal **`25 Subscribers`** (hadiah pack eksklusif dokumen kantor), dengan porsi konten tetap **100% Microsoft Word (`7×/mgg`)** dan Prime Time terkunci di **Jumat & Sabtu (`19:00 WIB`)**.
+* **Jadwal Produksi Libur & Evaluasi (`24 Des 2026`):** Tambah slot produksi **`V68` (Senin, `28 Des 2026 | 19:00 WIB`)** karena user libur pada tanggal tersebut (melanjutkan **`V67` Minggu, `27 Des 2026`**), dan **evaluasi performa berikutnya dimulai Selasa, `29 Des 2026`**.
 
 ## Snapshot Audit CSV `7–21 Des 2026` (`21 Des 2026`)
 
