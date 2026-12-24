@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>Video 65 — Nomor Halaman Word Beda Format Romawi &amp; Angka (v0.6.16)</title>
+  <link rel="stylesheet" href="_lib/office/office-base.css" />
+  <style>
+    #office-cursor-layer, #office-cursor, #office-click-ring {
+      z-index: 95 !important;
+    }
+
+    .xl-tab-item.lit {
+      background: #DBEAFE !important;
+      color: #185ABD !important;
+      border-radius: 6px;
+      outline: 2.5px solid #185ABD;
+    }
+    .xl-tab-item.ctx-hf {
+      color: #185ABD;
+      font-weight: 800;
+      background: #EFF6FF;
+      border-radius: 6px 6px 0 0;
+      border-top: 3px solid #185ABD;
+      padding: 4px 10px;
+    }
+
+    /* Authentic Word "Layout" & "Header & Footer" Ribbons */
+    #wd-ribbon-layout, #wd-ribbon-hf { display: none; }
+    .wd-rib-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      height: 76px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: "Segoe UI", var(--font-office);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1E293B;
+      text-align: center;
+      line-height: 1.12;
+      gap: 4px;
+    }
+    .wd-rib-btn.lit {
+      background: #DBEAFE !important;
+      border-color: #185ABD !important;
+      outline: 3px solid #185ABD !important;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.24);
+      color: #185ABD !important;
+    }
+    .wd-rib-btn.toggled {
+      background: #DBEAFE;
+      border-color: #60A5FA;
+      color: #185ABD;
+      box-shadow: inset 0 2px 4px rgba(24, 90, 189, 0.22);
+    }
+    .wd-rib-btn.off-clean {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      color: #475569;
+    }
+
+    /* Multi-Page Document Workspace */
+    .wd-workspace {
+      background: #CBD5E1 !important;
+      padding: 16px 0 36px 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      overflow: hidden !important;
+    }
+    .wd-page {
+      width: 900px !important;
+      min-width: 900px !important;
+      max-width: 900px !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border: none !important;
+      font-family: "Calibri", "Segoe UI", var(--font-office);
+      position: relative;
+      left: -18px;
+    }
+    #doc-scroll-track {
+      position: relative;
+      width: 100%;
+      will-change: transform;
+    }
+    .doc-sheet {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #94A3B8;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      position: relative;
+      padding: 20px 34px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 3px;
+    }
+    .doc-sheet.dim-body .sheet-body {
+      opacity: 0.45;
+      transition: none;
+    }
+    .sheet-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #64748B;
+    }
+    .sec-chip {
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+    }
+    .sec-chip.s1 { background: #DBEAFE; color: #185ABD; border-color: #93C5FD; }
+    .sec-chip.s2 { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+    .sec-chip.err { background: #FEE2E2; color: #DC2626; border-color: #FCA5A5; }
+
+    .doc-h1 {
+      font-size: 21px;
+      font-weight: 900;
+      color: #0F294A;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #1E293B;
+      margin-bottom: 10px;
+    }
+    .toc-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .toc-dots {
+      flex: 1;
+      border-bottom: 2px dotted #94A3B8;
+      margin: 0 6px;
+    }
+    .toc-pg { font-weight: 800; color: #0F172A; min-width: 26px; text-align: right; }
+    .doc-p {
+      font-size: 15px;
+      line-height: 1.48;
+      color: #334155;
+      margin-bottom: 8px;
+      text-align: justify;
+    }
+    .doc-sub {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F294A;
+      margin: 6px 0 4px;
+    }
+
+    /* Caret at start of BAB I */
+    .bab-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    #bab-caret {
+      display: inline-block;
+      width: 3.5px;
+      height: 26px;
+      background: #185ABD;
+      border-radius: 2px;
+      opacity: 0;
+      margin-right: 2px;
+    }
+
+    /* Authentic Word Footer Zone */
+    .wd-footer-zone {
+      margin-top: 12px;
+      padding: 10px 14px 8px;
+      border-top: 1.5px dashed #CBD5E1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      background: #FFFFFF;
+      border-radius: 6px;
+    }
+    .wd-footer-zone.editing {
+      border: 2px dashed #185ABD;
+      background: #F8FAFC;
+    }
+    .wd-footer-zone.lit-err {
+      border: 2.5px solid #DC2626;
+      background: #FEF2F2;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2);
+    }
+    .wd-footer-zone.lit-ok {
+      border: 3px solid #16A34A;
+      background: #F0FDF4;
+      box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.24);
+    }
+    .ft-label-left {
+      position: absolute;
+      left: 10px;
+      top: -13px;
+      background: #185ABD;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 4px;
+      opacity: 0;
+    }
+    .ft-label-right {
+      position: absolute;
+      right: 10px;
+      top: -13px;
+      background: #F59E0B;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 4px;
+      opacity: 0;
+    }
+    .ft-num-pill {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F172A;
+      padding: 3px 18px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      min-width: 56px;
+      text-align: center;
+    }
+    .ft-num-pill.err {
+      background: #FEE2E2;
+      border-color: #DC2626;
+      color: #DC2626;
+    }
+    .ft-num-pill.ok {
+      background: #16A34A;
+      border-color: #15803D;
+      color: #FFFFFF;
+    }
+    .ft-num-pill.rom {
+      background: #185ABD;
+      border-color: #1E40AF;
+      color: #FFFFFF;
+    }
+
+    /* Seam / Break Markers between Pages */
+    .page-seam {
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    #sec-break-marker {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: #EFF6FF;
+      border: 1.5px dashed #185ABD;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #185ABD;
+      margin: 4px 0;
+    }
+
+    /* Blank Page Caused by Old Page Break (13.72-16.40s) */
+    #blank-page-wrap {
+      overflow: hidden;
+      height: 0px;
+      opacity: 0;
+    }
+    .blank-sheet {
+      height: 215px;
+      background: #FFFFFF;
+      border: 2.5px dashed #F59E0B;
+      border-radius: 4px;
+      padding: 18px 28px;
+      margin: 8px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    #old-page-break-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px dashed #DC2626;
+      background: #FEF2F2;
+      color: #DC2626;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    #old-page-break-line.selected {
+      background: #DBEAFE;
+      border-color: #185ABD;
+      color: #185ABD;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.22);
+    }
+
+    /* Hook Stamps & Badges inside Strict Safe Zone */
+    #hook-x-stamp {
+      position: fixed;
+      left: 485px;
+      top: 935px;
+      transform: translate(-50%, -50%) rotate(-3deg);
+      background: rgba(220, 38, 38, 0.96);
+      color: #FFFFFF;
+      font-size: 31px;
+      font-weight: 900;
+      padding: 14px 28px;
+      border-radius: 16px;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 18px 40px rgba(220, 38, 38, 0.5);
+      z-index: 88;
+      opacity: 0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    /* Fast-Paced Section-Link Bracket (3.60-6.55s: "Itu karena Word menganggapnya masih satu bagian") */
+    #same-section-rail {
+      position: fixed;
+      left: 72px;
+      top: 720px;
+      width: 24px;
+      height: 590px;
+      border: 4px solid #DC2626;
+      border-right: none;
+      border-radius: 14px 0 0 14px;
+      z-index: 86;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: -6px 0 18px rgba(220, 38, 38, 0.25);
+    }
+    #same-section-pill {
+      position: fixed;
+      left: 108px;
+      top: 985px;
+      background: #DC2626;
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      border-radius: 14px;
+      padding: 9px 16px;
+      font-size: 18.5px;
+      font-weight: 900;
+      box-shadow: 0 14px 32px rgba(220, 38, 38, 0.42);
+      z-index: 88;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Fast Split Cut Line (6.75-8.05s: "Jadi pisahkan!") */
+    #split-cut-bar {
+      position: fixed;
+      left: 84px;
+      top: 792px;
+      width: 800px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 89;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .scb-line {
+      flex: 1;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #185ABD 0 18px, transparent 18px 28px);
+    }
+    .scb-pill {
+      background: #185ABD;
+      color: #FFFFFF;
+      border: 3px solid #FACC15;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 14px 32px rgba(24, 90, 189, 0.48);
+      white-space: nowrap;
+    }
+
+    /* Authentic Word "Breaks" Dropdown Menu */
+    #wd-breaks-menu {
+      position: absolute;
+      left: 410px;
+      top: 214px;
+      width: 315px;
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 8px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.36);
+      padding: 6px 0;
+      z-index: 75;
+      opacity: 0;
+      pointer-events: none;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .bm-hdr {
+      background: #F1F5F9;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      border-top: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .bm-item {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bm-item.active {
+      background: #DBEAFE;
+      outline: 2.5px solid #185ABD;
+    }
+    .bm-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      border: 1.5px solid #64748B;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #185ABD;
+      flex-shrink: 0;
+    }
+    .bm-name { font-size: 15.5px; font-weight: 800; color: #0F172A; line-height: 1.15; }
+    .bm-desc { font-size: 12px; font-weight: 600; color: #64748B; line-height: 1.2; }
+
+    /* Authentic Word "Page Number" Dropdown Menu */
+    #wd-pgnum-menu {
+      position: absolute;
+      left: 196px;
+      top: 214px;
+      width: 292px;
+      background: #FFFFFF;
+      border: 1.5px solid #94A3B8;
+      border-radius: 8px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.36);
+      padding: 6px 0;
+      z-index: 75;
+      opacity: 0;
+      pointer-events: none;
+      font-family: "Segoe UI", var(--font-office);
+    }
+    .pm-item {
+      height: 40px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .pm-item.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 900;
+      outline: 2px solid #185ABD;
+    }
+    .pm-div { height: 1px; background: #E2E8F0; margin: 4px 10px; }
+
+    /* Authentic Word "Page Number Format" Dialog Popup */
+    #dlg-pgnum-format {
+      position: absolute;
+      left: 195px;
+      top: 365px;
+      width: 520px;
+      background: #F3F3F3;
+      border: 2px solid #185ABD;
+      border-radius: 10px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.48);
+      font-family: "Segoe UI", var(--font-office);
+      z-index: 80;
+      opacity: 0;
+      overflow: visible;
+    }
+    .dlg-tb {
+      background: #FFFFFF;
+      padding: 11px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #CBD5E1;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0F172A;
+      border-radius: 8px 8px 0 0;
+    }
+    .dlg-body {
+      background: #FFFFFF;
+      padding: 18px 22px 20px;
+      border-radius: 0 0 8px 8px;
+    }
+    .pnf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .pnf-lbl { font-size: 16px; font-weight: 700; color: #1E293B; }
+    .pnf-select {
+      width: 260px;
+      height: 38px;
+      padding: 0 12px;
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .pnf-select.lit {
+      border-color: #185ABD;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 4px rgba(24, 90, 189, 0.2);
+    }
+    #pnf-fmt-dropdown {
+      position: absolute;
+      right: 0;
+      top: 40px;
+      width: 260px;
+      background: #FFFFFF;
+      border: 1.5px solid #185ABD;
+      border-radius: 6px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+      z-index: 84;
+      display: none;
+    }
+    .pnf-opt {
+      padding: 7px 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .pnf-opt.active {
+      background: #DBEAFE;
+      color: #185ABD;
+      font-weight: 900;
+    }
+    .pnf-group-box {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 10px;
+      background: #F8FAFC;
+    }
+    .pnf-group-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    .pnf-radio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 9px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .pnf-radio.lit {
+      background: #DBEAFE;
+      outline: 2px solid #185ABD;
+      color: #185ABD;
+    }
+    .rad-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #64748B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+    }
+    .rad-dot.on {
+      border-color: #185ABD;
+    }
+    .rad-dot.on::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #185ABD;
+    }
+    .pnf-start-inp {
+      width: 74px;
+      height: 32px;
+      border: 2px solid #185ABD;
+      border-radius: 5px;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-left: 8px;
+    }
+    .dlg-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid #E2E8F0;
+    }
+    .dlg-btn {
+      padding: 8px 26px;
+      border-radius: 6px;
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .dlg-btn.primary {
+      background: #185ABD;
+      border-color: #185ABD;
+      color: #FFFFFF;
+    }
+    .dlg-btn.lit {
+      outline: 3px solid #FACC15;
+      box-shadow: 0 0 0 5px rgba(24, 90, 189, 0.25);
+    }
+
+    /* Final Proof Comparison Pill (Safe Zone) */
+    #ok-proof-pill {
+      position: fixed;
+      left: 490px;
+      top: 310px;
+      transform: translate(-50%, 0);
+      background: #F0FDF4;
+      border: 3px solid #16A34A;
+      border-radius: 16px;
+      padding: 12px 24px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 89;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .opp-tag {
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 10px;
+    }
+    .opp-txt {
+      font-size: 20px;
+      font-weight: 900;
+      color: #14532D;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="office-stage">
+    <div id="office-camera">
+      <div class="xl-app wd-app" data-qa-ignore="1">
+        <!-- Title Bar -->
+        <div class="xl-titlebar">
+          <div class="xl-tb-left">
+            <div class="xl-app-icon" style="background:#185ABD;">W</div>
+            <div class="xl-autosave">AutoSave <span class="xl-toggle"></span></div>
+            <div class="xl-filename">Laporan_Tahunan_OnePiece.docx<span>• Saved</span></div>
+          </div>
+          <div class="xl-tb-right">
+            <div class="xl-search-pill">🔍 Search</div>
+            <div class="xl-avatar">DH</div>
+          </div>
+        </div>
+
+        <!-- Ribbon Tabs -->
+        <div class="xl-ribbon-tabs" id="wd-ribbon-tabs" style="gap: 14px; font-size: 17.5px;">
+          <div class="xl-tab-item" data-tab="File">File</div>
+          <div class="xl-tab-item active" data-tab="Home">Home</div>
+          <div class="xl-tab-item" data-tab="Insert">Insert</div>
+          <div class="xl-tab-item" data-tab="Design">Design</div>
+          <div class="xl-tab-item" data-tab="Layout">Layout</div>
+          <div class="xl-tab-item" data-tab="References">References</div>
+          <div class="xl-tab-item" data-tab="Review">Review</div>
+          <div class="xl-tab-item" data-tab="View">View</div>
+          <div class="xl-tab-item ctx-hf" id="tab-hf" data-tab="HeaderFooter" style="display:none;">Header &amp; Footer</div>
+        </div>
+
+        <!-- Ribbon: Home -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-home" style="display: flex;">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="xl-btn-big"><span style="font-size:24px">📋</span><span>Paste</span></div>
+            </div>
+            <div class="xl-rib-label">Clipboard</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls" style="flex-direction:column; align-items:flex-start; gap:6px;">
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-chip" style="width:140px; justify-content:space-between;">Calibri <small>▾</small></span>
+                <span class="xl-btn-chip" style="width:46px;">11</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <span class="xl-btn-icon"><b>B</b></span>
+                <span class="xl-btn-icon"><i>I</i></span>
+                <span class="xl-btn-icon"><u>U</u></span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Font</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls" style="flex-direction:column; gap:6px;">
+              <div style="display:flex; gap:8px;">
+                <span class="xl-btn-icon">•≡</span>
+                <span class="xl-btn-icon">1≡</span>
+                <span class="xl-btn-icon" id="wd-btn-pilcrow" style="background:#EFF6FF; color:#185ABD; font-weight:900;">¶</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <span class="xl-btn-icon" style="background:#EFF6FF; color:#185ABD;">≡</span>
+                <span class="xl-btn-icon">≣</span>
+                <span class="xl-btn-icon">⇕</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Paragraph</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-style-chip active"><span>AaBbCc</span><small>Normal</small></div>
+              <div class="wd-style-chip"><b>AaBb</b><small>Heading 1</small></div>
+            </div>
+            <div class="xl-rib-label">Styles</div>
+          </div>
+        </div>
+
+        <!-- Ribbon: Layout -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-layout">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-rib-btn"><span style="font-size:24px">📐</span><span>Margins ▾</span></div>
+              <div class="wd-rib-btn"><span style="font-size:24px">📄</span><span>Orientation ▾</span></div>
+              <div class="wd-rib-btn"><span style="font-size:24px">📏</span><span>Size ▾</span></div>
+              <div class="wd-rib-btn"><span style="font-size:24px">▥</span><span>Columns ▾</span></div>
+              <div class="wd-rib-btn" id="btn-breaks" style="min-width:96px; background:#F8FAFC; border-color:#CBD5E1;">
+                <span style="font-size:24px">📑</span><span>Breaks ▾</span>
+              </div>
+              <div class="wd-rib-btn"><span style="font-size:22px">123</span><span>Line<br>Numbers</span></div>
+            </div>
+            <div class="xl-rib-label">Page Setup</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-rib-btn"><span style="font-size:22px">⇥</span><span>Indent<br>0 cm</span></div>
+              <div class="wd-rib-btn"><span style="font-size:22px">↕</span><span>Spacing<br>6 pt</span></div>
+            </div>
+            <div class="xl-rib-label">Paragraph</div>
+          </div>
+        </div>
+
+        <!-- Ribbon: Header & Footer -->
+        <div class="xl-ribbon-bar" id="wd-ribbon-hf">
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-rib-btn"><span style="font-size:22px">🗂</span><span>Header ▾</span></div>
+              <div class="wd-rib-btn"><span style="font-size:22px">⬇</span><span>Footer ▾</span></div>
+              <div class="wd-rib-btn" id="btn-page-number" style="min-width:104px; background:#F8FAFC; border-color:#CBD5E1;">
+                <span style="font-size:22px">#️⃣</span><span>Page<br>Number ▾</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Header &amp; Footer</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-rib-btn"><span style="font-size:22px">⬆</span><span>Go to<br>Header</span></div>
+              <div class="wd-rib-btn toggled" id="btn-link-prev" style="min-width:118px;">
+                <span style="font-size:22px">🔗</span><span>Link to<br>Previous</span>
+              </div>
+            </div>
+            <div class="xl-rib-label">Navigation</div>
+          </div>
+          <div class="xl-rib-group">
+            <div class="xl-rib-controls">
+              <div class="wd-rib-btn"><span style="font-size:22px">☑</span><span>Different<br>First Page</span></div>
+              <div class="wd-rib-btn"><span style="font-size:22px; color:#DC2626;">✖</span><span>Close</span></div>
+            </div>
+            <div class="xl-rib-label">Options</div>
+          </div>
+        </div>
+
+        <!-- Document Workspace -->
+        <div class="wd-workspace">
+          <div class="wd-page" id="wd-page">
+            <div id="doc-scroll-track">
+
+              <!-- PAGE: DAFTAR ISI (Section 1 -> Halaman iii) -->
+              <div class="doc-sheet" id="sheet-di" style="min-height: 550px;">
+                <div class="sheet-body">
+                  <div class="sheet-top-meta">
+                    <span>PT. ONE PIECE INDONESIA — Laporan Pengadaan 2026</span>
+                    <span class="sec-chip s1" id="chip-di">Section 1</span>
+                  </div>
+                  <div class="doc-h1">DAFTAR ISI</div>
+                  <div class="toc-list">
+                    <div class="toc-row"><span>Halaman Judul &amp; Pengesahan</span><span class="toc-dots"></span><span class="toc-pg">i</span></div>
+                    <div class="toc-row"><span>Kata Pengantar (Nico Robin)</span><span class="toc-dots"></span><span class="toc-pg">ii</span></div>
+                    <div class="toc-row"><span>Daftar Isi</span><span class="toc-dots"></span><span class="toc-pg">iii</span></div>
+                    <div class="toc-row"><span>BAB I — PENDAHULUAN</span><span class="toc-dots"></span><span class="toc-pg">1</span></div>
+                    <div class="toc-row"><span>BAB II — REKAP PENGADAAN EBL &amp; GRL</span><span class="toc-dots"></span><span class="toc-pg">2</span></div>
+                    <div class="toc-row"><span>BAB III — PENUTUP &amp; REKOMENDASI</span><span class="toc-dots"></span><span class="toc-pg">3</span></div>
+                  </div>
+                </div>
+                <div class="wd-footer-zone" id="footer-di">
+                  <span class="ft-label-left" id="ft-lbl-di">Footer -Section 1-</span>
+                  <span class="ft-num-pill" id="ft-num-di">1</span>
+                </div>
+              </div>
+
+              <!-- Seam / Section Break Marker -->
+              <div id="sec-break-marker">
+                <span>══════════ Section Break (Next Page) ══════════</span>
+              </div>
+
+              <!-- Temporary Blank Page from Old Page Break (13.72-16.40s) -->
+              <div id="blank-page-wrap">
+                <div class="blank-sheet">
+                  <div style="font-size:14px; font-weight:800; color:#D97706;">⚠ Halaman Kosong Muncul di Atas BAB I</div>
+                  <div id="old-page-break-line">······· Page Break (Lama) ·······</div>
+                  <div style="font-size:13px; font-weight:700; color:#64748B;">Hapus Page Break lamanya dengan Delete / Backspace</div>
+                </div>
+              </div>
+
+              <div class="page-seam" id="seam-mid"></div>
+
+              <!-- PAGE: BAB I PENDAHULUAN (Section 2 -> Halaman 1) -->
+              <div class="doc-sheet" id="sheet-b1" style="min-height: 550px;">
+                <div class="sheet-body">
+                  <div class="sheet-top-meta">
+                    <span>PT. ONE PIECE INDONESIA — Laporan Pengadaan 2026</span>
+                    <span class="sec-chip s1" id="chip-b1">Section 1</span>
+                  </div>
+                  <div class="bab-title-wrap">
+                    <span id="bab-caret"></span>
+                    <div class="doc-h1" style="margin-bottom:0;">BAB I — PENDAHULUAN</div>
+                  </div>
+                  <div class="doc-sub">1.1 Latar Belakang</div>
+                  <div class="doc-p">
+                    Distribusi produk <b>Gomu Agro Plus 1L</b> dan <b>Mera Nutrisi Max 500ml</b> untuk mitra
+                    <b>CV. Grand Line Jaya</b> serta <b>UD. Alabasta Makmur</b> meningkat pesat sepanjang triwulan IV.
+                  </div>
+                  <div class="doc-sub">1.2 Tujuan Laporan</div>
+                  <div class="doc-p">
+                    Menyajikan ringkasan pengiriman area East Blue (EBL) dan Grand Line (GRL) yang disusun oleh
+                    <b>Nico Robin</b> dan disetujui oleh <b>Monkey D. Luffy</b> sebagai standar arsip resmi kantor.
+                  </div>
+                </div>
+                <div class="wd-footer-zone" id="footer-b1">
+                  <span class="ft-label-left" id="ft-lbl-b1">Footer -Section 2-</span>
+                  <span class="ft-label-right" id="ft-same-prev">Same as Previous</span>
+                  <span class="ft-num-pill" id="ft-num-b1">2</span>
+                </div>
+              </div>
+
+              <div class="page-seam"></div>
+
+              <!-- PAGE: BAB II (Section 2 -> Halaman 2) -->
+              <div class="doc-sheet" id="sheet-b2" style="min-height: 460px;">
+                <div class="sheet-body">
+                  <div class="sheet-top-meta">
+                    <span>PT. ONE PIECE INDONESIA — Laporan Pengadaan 2026</span>
+                    <span class="sec-chip s1" id="chip-b2">Section 1</span>
+                  </div>
+                  <div class="doc-h1">BAB II — REKAP PENGADAAN</div>
+                  <div class="doc-p">
+                    Rekapitulasi faktur INV-048 dan INV-049 wilayah Wano (WNO) serta Water Seven (W7N) telah
+                    diverifikasi oleh Nami (Keuangan) tanpa selisih stok gudang.
+                  </div>
+                </div>
+                <div class="wd-footer-zone" id="footer-b2">
+                  <span class="ft-num-pill" id="ft-num-b2">3</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Dropdown: Breaks -->
+        <div id="wd-breaks-menu">
+          <div class="bm-hdr">Page Breaks</div>
+          <div class="bm-item"><div class="bm-ico">📄</div><div><div class="bm-name">Page</div><div class="bm-desc">Mark point where one page ends</div></div></div>
+          <div class="bm-item"><div class="bm-ico">▥</div><div><div class="bm-name">Column</div><div class="bm-desc">Text following begins in next column</div></div></div>
+          <div class="bm-item"><div class="bm-ico">↩</div><div><div class="bm-name">Text Wrapping</div><div class="bm-desc">Separate text around objects</div></div></div>
+          <div class="bm-hdr">Section Breaks</div>
+          <div class="bm-item" id="bm-next-page"><div class="bm-ico" style="border-color:#185ABD; background:#EFF6FF;">📑</div><div><div class="bm-name">Next Page</div><div class="bm-desc">Insert section break on next page</div></div></div>
+          <div class="bm-item"><div class="bm-ico">⬇</div><div><div class="bm-name">Continuous</div><div class="bm-desc">Section break on same page</div></div></div>
+          <div class="bm-item"><div class="bm-ico">2</div><div><div class="bm-name">Even Page</div><div class="bm-desc">Start new section on even page</div></div></div>
+        </div>
+
+        <!-- Dropdown: Page Number -->
+        <div id="wd-pgnum-menu">
+          <div class="pm-item"><span>Top of Page</span><span>▸</span></div>
+          <div class="pm-item"><span>Bottom of Page</span><span>▸</span></div>
+          <div class="pm-item"><span>Page Margins</span><span>▸</span></div>
+          <div class="pm-item"><span>Current Position</span><span>▸</span></div>
+          <div class="pm-div"></div>
+          <div class="pm-item" id="pm-format-pg"><span>Format Page Numbers...</span><span></span></div>
+          <div class="pm-item"><span>Remove Page Numbers</span><span></span></div>
+        </div>
+
+        <!-- Dialog: Page Number Format -->
+        <div id="dlg-pgnum-format">
+          <div class="dlg-tb"><span>Page Number Format</span><span style="color:#64748B;">✕</span></div>
+          <div class="dlg-body">
+            <div class="pnf-row">
+              <span class="pnf-lbl">Number format:</span>
+              <div class="pnf-select" id="pnf-fmt-box">
+                <span id="pnf-fmt-val">1, 2, 3, ...</span><span>▾</span>
+              </div>
+              <div id="pnf-fmt-dropdown">
+                <div class="pnf-opt" id="opt-123">1, 2, 3, ...</div>
+                <div class="pnf-opt">- 1 -, - 2 -, - 3 -</div>
+                <div class="pnf-opt">a, b, c, ...</div>
+                <div class="pnf-opt">A, B, C, ...</div>
+                <div class="pnf-opt" id="opt-rom">i, ii, iii, ...</div>
+                <div class="pnf-opt">I, II, III, ...</div>
+              </div>
+            </div>
+            <div class="pnf-group-box">
+              <div class="pnf-group-title">Page numbering</div>
+              <div class="pnf-radio" id="rad-continue">
+                <span class="rad-dot" id="dot-cont"></span>
+                <span>Continue from previous section</span>
+              </div>
+              <div class="pnf-radio" id="rad-start">
+                <span class="rad-dot" id="dot-start"></span>
+                <span>Start at:</span>
+                <span class="pnf-start-inp" id="pnf-start-val">1</span>
+              </div>
+            </div>
+            <div class="dlg-footer">
+              <div class="dlg-btn primary" id="dlg-pnf-ok">OK</div>
+              <div class="dlg-btn">Cancel</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="xl-status-bar">
+          <span id="wd-status-left">Page 3 of 5 &nbsp;·&nbsp; Section 1 &nbsp;·&nbsp; Indonesian</span>
+          <span>📖 &nbsp; 📄 &nbsp; ───●─── &nbsp; 100%</span>
+        </div>
+      </div>
+
+      <div id="office-cursor-layer" data-qa-ignore="1">
+        <div id="office-click-ring"></div>
+        <div id="office-cursor"></div>
+      </div>
+    </div>
+
+    <!-- Safe-Zone Overlays (Outside Camera Zoom) -->
+    <div id="hook-x-stamp">❌ BAB I IKUT BERUBAH!</div>
+    <div id="same-section-rail"></div>
+    <div id="same-section-pill">🔗 SAMA-SAMA SECTION 1 — MASIH SATU BAGIAN!</div>
+    <div id="split-cut-bar">
+      <span class="scb-line"></span>
+      <span class="scb-pill">✂ PISAHKAN DENGAN SECTION BREAK!</span>
+      <span class="scb-line"></span>
+    </div>
+    <div id="ok-proof-pill">
+      <span class="opp-tag">✓ TERPISAH RAPI</span>
+      <span class="opp-txt">Hal iii (Romawi) &nbsp;→&nbsp; Hal 1 (Angka)</span>
+    </div>
+
+    <div id="office-banner-layer">
+      <div id="office-banner-box">
+        <div id="office-banner-text"></div>
+      </div>
+      <div class="office-watermark">Tutor by Dhana</div>
+    </div>
+  </div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-core.js"></script>
+  <script>
+    (function initV65() {
+      const E = window.StudioEngine;
+      const D = window.OfficeDirector;
+      const TOTAL_DUR = 38.45;
+
+      const dir = D.createDirector({
+        duration: TOTAL_DUR,
+        defaultCursorMode: 'arrow',
+        autoArrowAboveY: 272,
+        bannerTheme: 'dark-slate-neon',
+      });
+
+      const elTabs = Array.from(document.querySelectorAll('#wd-ribbon-tabs .xl-tab-item'));
+      const elTabHf = document.getElementById('tab-hf');
+      const elRibHome = document.getElementById('wd-ribbon-home');
+      const elRibLayout = document.getElementById('wd-ribbon-layout');
+      const elRibHf = document.getElementById('wd-ribbon-hf');
+      const elScrollTrack = document.getElementById('doc-scroll-track');
+
+      const elSheetDi = document.getElementById('sheet-di');
+      const elSheetB1 = document.getElementById('sheet-b1');
+      const elChipDi = document.getElementById('chip-di');
+      const elChipB1 = document.getElementById('chip-b1');
+      const elChipB2 = document.getElementById('chip-b2');
+      const elBabCaret = document.getElementById('bab-caret');
+
+      const elFootDi = document.getElementById('footer-di');
+      const elFootB1 = document.getElementById('footer-b1');
+      const elFtLblDi = document.getElementById('ft-lbl-di');
+      const elFtLblB1 = document.getElementById('ft-lbl-b1');
+      const elFtSamePrev = document.getElementById('ft-same-prev');
+      const elFtNumDi = document.getElementById('ft-num-di');
+      const elFtNumB1 = document.getElementById('ft-num-b1');
+      const elFtNumB2 = document.getElementById('ft-num-b2');
+      const elCursorLayer = document.getElementById('office-cursor-layer');
+
+      const elSecMarker = document.getElementById('sec-break-marker');
+      const elBlankWrap = document.getElementById('blank-page-wrap');
+      const elOldBreak = document.getElementById('old-page-break-line');
+
+      const elBtnBreaks = document.getElementById('btn-breaks');
+      const elBreaksMenu = document.getElementById('wd-breaks-menu');
+      const elBmNext = document.getElementById('bm-next-page');
+
+      const elBtnPgNum = document.getElementById('btn-page-number');
+      const elBtnLinkPrev = document.getElementById('btn-link-prev');
+      const elPgNumMenu = document.getElementById('wd-pgnum-menu');
+      const elPmFmt = document.getElementById('pm-format-pg');
+
+      const elDlg = document.getElementById('dlg-pgnum-format');
+      const elPnfFmtBox = document.getElementById('pnf-fmt-box');
+      const elPnfFmtVal = document.getElementById('pnf-fmt-val');
+      const elPnfFmtDrop = document.getElementById('pnf-fmt-dropdown');
+      const elOptRom = document.getElementById('opt-rom');
+      const elRadCont = document.getElementById('rad-continue');
+      const elRadStart = document.getElementById('rad-start');
+      const elDotCont = document.getElementById('dot-cont');
+      const elDotStart = document.getElementById('dot-start');
+      const elPnfStartVal = document.getElementById('pnf-start-val');
+      const elDlgOk = document.getElementById('dlg-pnf-ok');
+
+      const elHookX = document.getElementById('hook-x-stamp');
+      const elSameRail = document.getElementById('same-section-rail');
+      const elSamePill = document.getElementById('same-section-pill');
+      const elSplitCut = document.getElementById('split-cut-bar');
+      const elOkProofPill = document.getElementById('ok-proof-pill');
+      const elStatusLeft = document.getElementById('wd-status-left');
+
+      // Exact Visual Element Coordinates (1080x1920)
+      const PT = {
+        footerDiInit: { x: 432, y: 745 },
+        babStart:     { x: 266, y: 896 },
+        tabLayout:    { x: 355, y: 82 },
+        btnBreaks:    { x: 465, y: 158 },
+        optNextPage:  { x: 560, y: 422 },
+        oldBreakLine: { x: 432, y: 874 },
+        footerB1:     { x: 432, y: 1335 },
+        btnLinkPrev:  { x: 428, y: 158 },
+        btnPgNum:     { x: 245, y: 158 },
+        optFmtPg:     { x: 325, y: 406 },
+        radStart:     { x: 330, y: 586 },
+        dlgOk:        { x: 565, y: 656 },
+        footerDiEdit: { x: 432, y: 745 },
+        fmtBox:       { x: 552, y: 448 },
+        optRom:       { x: 552, y: 642 },
+      };
+
+      // Step Banners (Strict Safe Zone y=1415, x=70..930)
+      dir.addBanner(8.25, 13.55, '1. Klik depan Bab I → <mark>Layout</mark> → <mark>Breaks</mark> → <mark>Next Page</mark>');
+      dir.addBanner(13.70, 16.65, '2. Muncul halaman kosong? Hapus <mark>Page Break</mark> lama');
+      dir.addBanner(16.85, 20.40, '3. Klik 2× footer Bab I → Matikan <mark>Link to Previous</mark>');
+      dir.addBanner(20.65, 25.80, '4. <mark>Page Number</mark> → <mark>Format Page Numbers</mark> → Start at: <mark>1</mark>');
+      dir.addBanner(25.95, 31.35, '5. Klik footer Daftar Isi → <mark>Format Page Numbers</mark> → <mark>i, ii, iii</mark>');
+      dir.addBanner(31.45, 34.70, '✓ <mark>Romawi (iii)</mark> &amp; <mark>Angka (1)</mark> terpisah otomatis!');
+
+      // FAST-PACED HOOK (0.00-8.10s): Real Format Dialog -> Zoom Footer Daftar Isi -> Fast Pan Footer BAB I Error -> Real Section-1 Link -> Split Cut
+      dir.addCameraFocus(0.0, 455, 510, 1.32, 490, 640);
+      dir.addCursorMove(0.08, 0.42, 552, 448, PT.optRom.x, PT.optRom.y);
+      dir.addClick(0.45, PT.optRom.x, PT.optRom.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.32 });
+      dir.addCursorMove(0.55, 0.90, PT.optRom.x, PT.optRom.y, PT.dlgOk.x, PT.dlgOk.y);
+      dir.addClick(0.92, PT.dlgOk.x, PT.dlgOk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.28 });
+
+      // Zoom to Daftar Isi Footer turning 'i' (1.05-1.75s)
+      dir.addCameraFocus(1.22, PT.footerDiInit.x, PT.footerDiInit.y, 1.75, 490, 780);
+      dir.addCameraFocus(1.68, PT.footerDiInit.x, PT.footerDiInit.y, 1.75, 490, 780);
+
+      // Fast Whip-Pan straight down to BAB I Footer turning 'ii' in red! (1.75-3.45s)
+      dir.addCameraFocus(2.05, PT.footerB1.x, PT.footerB1.y, 1.85, 490, 820);
+      dir.addCameraFocus(3.35, PT.footerB1.x, PT.footerB1.y, 1.85, 490, 820);
+      dir.addSfx(2.12, 'office-kit/error-slam_1', 0.25); // Bab Satu ikut berubah!
+
+      // Pull back to full 2-page view showing real Section 1 link across both footers (3.70-6.60s)
+      dir.addCameraReset(3.75);
+      dir.addCameraReset(6.60);
+      dir.addSfx(3.95, 'office-kit/card-pop_1', 0.22);   // Masih satu bagian
+      dir.addSfx(5.30, 'office-kit/key-tap_1', 0.19);    // Pulse rhythm on "masih satu bagian"
+
+      // Fast Split Cut + mini-zoom on seam between Daftar Isi & BAB I ("Jadi pisahkan!" 6.75-8.10s)
+      dir.addCameraFocus(7.05, 450, 810, 1.25, 490, 800);
+      dir.addCameraFocus(7.85, 450, 810, 1.25, 490, 800);
+      dir.addSfx(6.90, 'office-kit/card-pop_2', 0.22);
+      dir.addSfx(7.18, 'office-kit/delete-snip', 0.20);  // Snip visual cut!
+
+      // Step 1: Klik depan judul Bab Satu (8.30-9.76s)
+      dir.addClickZoomHold(8.90, PT.babStart.x, PT.babStart.y, {
+        scale: 1.75, hold: 0.65, fromX: PT.dlgOk.x, fromY: PT.dlgOk.y, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, resetAfter: true, resetDur: 0.25,
+      });
+
+      // Buka Layout (10.30-10.72s)
+      dir.addCursorMove(9.95, 10.42, PT.babStart.x, PT.babStart.y, PT.tabLayout.x, PT.tabLayout.y);
+      dir.addClick(10.45, PT.tabLayout.x, PT.tabLayout.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      // Klik Breaks (11.28-11.86s) — hold full view so dropdown is crystal-clear before zooming to Next Page
+      dir.addCameraReset(12.15);
+      dir.addCursorMove(10.95, 11.42, PT.tabLayout.x, PT.tabLayout.y, PT.btnBreaks.x, PT.btnBreaks.y);
+      dir.addClick(11.45, PT.btnBreaks.x, PT.btnBreaks.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addSfx(11.50, 'office-kit/menu-open_1', 0.21);
+
+      // Pilih Next Page (12.38-13.28s)
+      dir.addClickZoomHold(12.68, PT.optNextPage.x, PT.optNextPage.y, {
+        scale: 1.80, hold: 0.62, fromX: PT.btnBreaks.x, fromY: PT.btnBreaks.y, moveDur: 0.42,
+        sfx: 'office-kit/mouse-click_3', vol: 0.24, resetAfter: true, resetDur: 0.25,
+      });
+
+      // Blank page warning & delete old page break (13.72-16.40s) with gentle focus on Page Break line
+      dir.addCameraFocus(14.05, 450, 880, 1.40, 490, 800);
+      dir.addCameraFocus(16.05, 450, 880, 1.40, 490, 800);
+      dir.addSfx(13.95, 'office-kit/error-slam_2', 0.22);
+      dir.addCursorMove(14.85, 15.28, PT.optNextPage.x, PT.optNextPage.y, PT.oldBreakLine.x, PT.oldBreakLine.y);
+      dir.addClick(15.30, PT.oldBreakLine.x, PT.oldBreakLine.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+      dir.addSfx(15.72, 'office-kit/delete-snip', 0.23);
+
+      // Step 2: Klik 2x footer Bab Satu (16.92-18.65s) — STRONG ZOOM FOCUS ON FOOTER BAB I (shows Section 2 + ii + Same as Previous)!
+      dir.addCameraFocus(17.15, PT.footerB1.x, PT.footerB1.y, 1.32, 490, 780);
+      dir.addCameraFocus(18.55, PT.footerB1.x, PT.footerB1.y, 1.32, 490, 780);
+      dir.addCursorMove(16.95, 17.45, PT.oldBreakLine.x, PT.oldBreakLine.y, PT.footerB1.x, PT.footerB1.y);
+      dir.addClick(17.50, PT.footerB1.x, PT.footerB1.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+      dir.addClick(17.68, PT.footerB1.x, PT.footerB1.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+
+      // Matikan Link to Previous (18.92-20.10s)
+      dir.addClickZoomHold(19.45, PT.btnLinkPrev.x, PT.btnLinkPrev.y, {
+        scale: 1.85, hold: 0.72, fromX: PT.footerB1.x, fromY: PT.footerB1.y, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_1', vol: 0.24, resetAfter: true, resetDur: 0.25,
+      });
+
+      // Step 3: Klik Page Number (20.82-21.62s)
+      dir.addCursorMove(20.65, 21.10, PT.btnLinkPrev.x, PT.btnLinkPrev.y, PT.btnPgNum.x, PT.btnPgNum.y);
+      dir.addClick(21.14, PT.btnPgNum.x, PT.btnPgNum.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+      dir.addSfx(21.20, 'office-kit/menu-open_2', 0.21);
+
+      // Klik Format Page Numbers (22.12-23.04s)
+      dir.addCursorMove(21.95, 22.42, PT.btnPgNum.x, PT.btnPgNum.y, PT.optFmtPg.x, PT.optFmtPg.y);
+      dir.addClick(22.45, PT.optFmtPg.x, PT.optFmtPg.y, { sfx: 'office-kit/mouse-click_3', vol: 0.23 });
+      dir.addSfx(22.52, 'office-kit/card-pop_1', 0.21);
+
+      // Isi Start at 1 -> OK (23.60-25.56s)
+      dir.addCursorMove(23.50, 23.95, PT.optFmtPg.x, PT.optFmtPg.y, PT.radStart.x, PT.radStart.y);
+      dir.addClick(23.98, PT.radStart.x, PT.radStart.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(24.42, 'office-kit/key-tap_2', 0.20);
+      dir.addCursorMove(24.80, 25.18, PT.radStart.x, PT.radStart.y, PT.dlgOk.x, PT.dlgOk.y);
+      dir.addClick(25.22, PT.dlgOk.x, PT.dlgOk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.24 });
+
+      // Step 4: Klik footer Daftar Isi (25.96-27.60s) — ZOOM FOCUS ON FOOTER DAFTAR ISI!
+      dir.addClickZoomHold(26.56, PT.footerDiEdit.x, PT.footerDiEdit.y, {
+        scale: 1.34, hold: 0.65, fromX: PT.dlgOk.x, fromY: PT.dlgOk.y, moveDur: 0.45,
+        sfx: 'office-kit/mouse-click_3', vol: 0.22, resetAfter: true, resetDur: 0.25,
+      });
+
+      // Buka Format Page Numbers lagi -> pilih i, ii, iii (27.96-31.28s)
+      dir.addCursorMove(27.55, 28.00, PT.footerDiEdit.x, PT.footerDiEdit.y, PT.btnPgNum.x, PT.btnPgNum.y);
+      dir.addClick(28.04, PT.btnPgNum.x, PT.btnPgNum.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addCursorMove(28.25, 28.58, PT.btnPgNum.x, PT.btnPgNum.y, PT.optFmtPg.x, PT.optFmtPg.y);
+      dir.addClick(28.62, PT.optFmtPg.x, PT.optFmtPg.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addCursorMove(29.10, 29.55, PT.optFmtPg.x, PT.optFmtPg.y, PT.fmtBox.x, PT.fmtBox.y);
+      dir.addClick(29.58, PT.fmtBox.x, PT.fmtBox.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addCursorMove(29.85, 30.28, PT.fmtBox.x, PT.fmtBox.y, PT.optRom.x, PT.optRom.y);
+      dir.addClick(30.32, PT.optRom.x, PT.optRom.y, { sfx: 'office-kit/mouse-click_1', vol: 0.24 });
+      dir.addCursorMove(30.55, 30.92, PT.optRom.x, PT.optRom.y, PT.dlgOk.x, PT.dlgOk.y);
+      dir.addClick(30.96, PT.dlgOk.x, PT.dlgOk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.24 });
+
+      // Visual Proof: Fast scroll from Hal iii -> Hal 1 and ZOOM to Footers (31.28-34.65s)
+      dir.addSfx(31.45, 'office-kit/card-pop_2', 0.20);
+      dir.addCamera(31.28, { x: 0, y: 0, scale: 1.0 });
+      // Focus Footer iii first (31.55-32.15s) then fast scroll & zoom to Footer 1 (32.75-34.65s)
+      dir.addCameraFocus(31.55, 450, 725, 1.55, 490, 760);
+      dir.addCameraFocus(32.00, 450, 725, 1.55, 490, 760);
+      dir.addCameraFocus(32.68, 450, 960, 1.80, 490, 820);
+      dir.addCameraFocus(34.65, 450, 960, 1.80, 490, 820);
+      dir.addSfx(33.20, 'office-kit/success-chime', 0.26);
+
+      // B-Roll transition at 34.74s
+      dir.addSfx(34.72, 'office-kit/broll-whoosh_1', 0.20);
+
+      dir.commitSfx();
+
+      function setActiveRibbon(tabName) {
+        elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === tabName));
+        elRibHome.style.display = tabName === 'Home' ? 'flex' : 'none';
+        elRibLayout.style.display = tabName === 'Layout' ? 'flex' : 'none';
+        elRibHf.style.display = tabName === 'HeaderFooter' ? 'flex' : 'none';
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 1. Ribbon Tabs & Header/Footer Contextual Tab
+        const hfTabVisible = t >= 17.52 && t < 31.25;
+        elTabHf.style.display = hfTabVisible ? 'inline-flex' : 'none';
+        if (hfTabVisible) {
+          setActiveRibbon('HeaderFooter');
+        } else if (t >= 10.45 && t < 17.52) {
+          setActiveRibbon('Layout');
+        } else {
+          setActiveRibbon('Home');
+        }
+        elTabs.forEach((el) => el.classList.remove('lit'));
+        if (t >= 10.0 && t < 10.55) {
+          const layTab = elTabs.find((x) => x.dataset.tab === 'Layout');
+          if (layTab) layTab.classList.add('lit');
+        }
+
+        // 2. Document Scroll Offset (fast scroll during Live Proof 31.95 -> 32.68s)
+        let scrollY = 0;
+        if (t >= 31.95) {
+          const pScroll = E.easeInOutCubic(E.prog(t, 31.95, 32.68));
+          scrollY = E.lerp(0, -370, pScroll);
+        }
+        elScrollTrack.style.transform = `translateY(${scrollY.toFixed(1)}px)`;
+
+        // 3. Hook Numbers & Section States
+        const isSectionSplit = t >= 12.68;
+        const isLinkOff = t >= 19.45;
+        const isBabStart1 = t >= 25.22;
+        const isDiRoman = t >= 30.96;
+
+        // Footer numbers
+        if (t < 0.45) {
+          elFtNumDi.textContent = '1';
+          elFtNumDi.className = 'ft-num-pill';
+          elFtNumB1.textContent = '2';
+          elFtNumB1.className = 'ft-num-pill';
+          elFtNumB2.textContent = '3';
+          elFtNumB2.className = 'ft-num-pill';
+        } else if (t < 1.95) {
+          elFtNumDi.textContent = 'i';
+          elFtNumDi.className = 'ft-num-pill rom';
+          elFtNumB1.textContent = '2';
+          elFtNumB1.className = 'ft-num-pill';
+          elFtNumB2.textContent = '3';
+          elFtNumB2.className = 'ft-num-pill';
+        } else if (!isBabStart1) {
+          elFtNumDi.textContent = isDiRoman ? 'iii' : 'i';
+          elFtNumDi.className = 'ft-num-pill rom';
+          elFtNumB1.textContent = 'ii';
+          elFtNumB1.className = t < 8.2 ? 'ft-num-pill err' : 'ft-num-pill';
+          elFtNumB2.textContent = 'iii';
+          elFtNumB2.className = t < 8.2 ? 'ft-num-pill err' : 'ft-num-pill';
+        } else {
+          elFtNumDi.textContent = isDiRoman ? 'iii' : 'i';
+          elFtNumDi.className = isDiRoman ? 'ft-num-pill rom' : 'ft-num-pill';
+          elFtNumB1.textContent = '1';
+          elFtNumB1.className = 'ft-num-pill ok';
+          elFtNumB2.textContent = '2';
+          elFtNumB2.className = 'ft-num-pill ok';
+        }
+
+        elCursorLayer.style.opacity = t >= 31.28 ? '0' : '1';
+
+        // Hook footer red blink & fast-paced Section-1 link visuals (0-8s)
+        const hookErrActive = t >= 1.95 && t < 6.75;
+        elFootDi.classList.toggle('lit-err', (t >= 3.70 && t < 6.75));
+        elFootB1.classList.toggle('lit-err', hookErrActive);
+
+        const xOp = t >= 2.12 && t < 3.55 ? E.prog(t, 2.12, 2.25) * (1 - E.prog(t, 3.38, 3.55)) : 0;
+        elHookX.style.opacity = xOp.toFixed(3);
+
+        // 3.70-6.60s: Show REAL Section-1 link rail + Footer -Section 1- labels glowing on BOTH pages!
+        const sameActive = t >= 3.70 && t < 6.65;
+        const sameOp = sameActive ? E.prog(t, 3.70, 3.90) * (1 - E.prog(t, 6.45, 6.65)) : 0;
+        elSameRail.style.opacity = sameOp.toFixed(3);
+        elSamePill.style.opacity = sameOp.toFixed(3);
+
+        // 6.75-8.05s: Fast Split Cut bar slicing between Daftar Isi & BAB I!
+        const splitActive = t >= 6.75 && t < 8.05;
+        const splitOp = splitActive ? E.prog(t, 6.75, 6.95) * (1 - E.prog(t, 7.85, 8.05)) : 0;
+        elSplitCut.style.opacity = splitOp.toFixed(3);
+
+        // Section chips & Section Break Marker
+        if (isSectionSplit) {
+          elChipB1.textContent = 'Section 2';
+          elChipB1.className = 'sec-chip s2';
+          elChipB2.textContent = 'Section 2';
+          elChipB2.className = 'sec-chip s2';
+          elSecMarker.style.display = 'flex';
+        } else {
+          elChipB1.textContent = t >= 3.85 && t < 6.75 ? 'MASIH Section 1!' : 'Section 1';
+          elChipB1.className = t >= 3.85 && t < 6.75 ? 'sec-chip err' : 'sec-chip s1';
+          elChipB2.textContent = t >= 3.85 && t < 6.75 ? 'MASIH Section 1!' : 'Section 1';
+          elChipB2.className = t >= 3.85 && t < 6.75 ? 'sec-chip err' : 'sec-chip s1';
+          elSecMarker.style.display = 'none';
+        }
+
+        // Blinking caret in front of BAB I
+        const caretVisible = t >= 8.90 && t < 12.75 && Math.floor(t * 2.5) % 2 === 0;
+        elBabCaret.style.opacity = caretVisible ? '1' : '0';
+
+        // Breaks Dropdown
+        elBtnBreaks.classList.toggle('lit', t >= 11.20 && t < 12.75);
+        const breaksOpen = t >= 11.45 && t < 12.75;
+        elBreaksMenu.style.opacity = breaksOpen ? '1' : '0';
+        elBmNext.classList.toggle('active', t >= 12.15 && t < 12.75);
+
+        // Blank page caused by old Page Break (13.65-16.25s)
+        let blankH = 0;
+        let blankOp = 0;
+        if (t >= 13.65 && t < 16.25) {
+          if (t < 14.00) {
+            const p = E.easeOutCubic(E.prog(t, 13.65, 14.00));
+            blankH = 230 * p;
+            blankOp = p;
+          } else if (t < 15.72) {
+            blankH = 230;
+            blankOp = 1;
+          } else {
+            const p = 1 - E.easeInOutCubic(E.prog(t, 15.72, 16.25));
+            blankH = 230 * p;
+            blankOp = p;
+          }
+        }
+        elBlankWrap.style.height = `${blankH.toFixed(1)}px`;
+        elBlankWrap.style.opacity = blankOp.toFixed(3);
+        elOldBreak.classList.toggle('selected', t >= 15.30 && t < 15.75);
+
+        // Footer editing mode & Link to Previous state (also show Footer -Section 1- labels during 3.70-6.65s!)
+        const b1FootEditing = t >= 17.50 && t < 26.56;
+        const diFootEditing = t >= 26.56 && t < 31.25;
+        elFootB1.classList.toggle('editing', b1FootEditing);
+        elFootDi.classList.toggle('editing', diFootEditing);
+        elSheetB1.classList.toggle('dim-body', b1FootEditing);
+        elSheetDi.classList.toggle('dim-body', diFootEditing);
+
+        elFtLblB1.textContent = (t >= 3.70 && t < 12.68) ? 'Footer -Section 1-' : 'Footer -Section 2-';
+        elFtLblB1.style.background = (t >= 3.70 && t < 6.65) ? '#DC2626' : '#185ABD';
+        elFtLblDi.style.background = (t >= 3.70 && t < 6.65) ? '#DC2626' : '#185ABD';
+        elFtLblB1.style.opacity = (b1FootEditing || (t >= 3.70 && t < 6.65)) ? '1' : '0';
+        elFtLblDi.style.opacity = (diFootEditing || (t >= 3.70 && t < 6.65)) ? '1' : '0';
+        elFtSamePrev.style.opacity = ((b1FootEditing && !isLinkOff) || (t >= 3.70 && t < 6.65)) ? '1' : '0';
+
+        // Link to Previous button toggle
+        elBtnLinkPrev.classList.toggle('toggled', !isLinkOff);
+        elBtnLinkPrev.classList.toggle('off-clean', isLinkOff);
+        elBtnLinkPrev.classList.toggle('lit', t >= 18.90 && t < 19.85);
+
+        // Page Number dropdown (opens twice: 21.14-22.50s and 28.04-28.66s)
+        const pgMenuOpen = (t >= 21.14 && t < 22.50) || (t >= 28.04 && t < 28.66);
+        elBtnPgNum.classList.toggle('lit', (t >= 20.95 && t < 22.50) || (t >= 27.85 && t < 28.66));
+        elPgNumMenu.style.opacity = pgMenuOpen ? '1' : '0';
+        elPmFmt.classList.toggle('active', (t >= 22.05 && t < 22.50) || (t >= 28.32 && t < 28.66));
+
+        // Page Number Format Dialog (opens in hook 0.00-0.95s + twice during solution: 22.50-25.25s and 28.66-31.00s)
+        const dlgHook = t >= 0.00 && t < 0.96;
+        const dlg1 = t >= 22.50 && t < 25.25;
+        const dlg2 = t >= 28.66 && t < 31.00;
+        elDlg.style.opacity = (dlgHook || dlg1 || dlg2) ? '1' : '0';
+
+        if (dlgHook) {
+          const dropOpen = t < 0.48;
+          const romChosen = t >= 0.45;
+          elPnfFmtVal.textContent = romChosen ? 'i, ii, iii, ...' : '1, 2, 3, ...';
+          elPnfFmtBox.classList.toggle('lit', t < 0.55);
+          elPnfFmtDrop.style.display = dropOpen ? 'block' : 'none';
+          elOptRom.classList.toggle('active', t >= 0.25 && t < 0.48);
+          elDotCont.classList.toggle('on', false);
+          elDotStart.classList.toggle('on', true);
+          elRadStart.classList.remove('lit');
+          elPnfStartVal.textContent = 'i';
+          elDlgOk.classList.toggle('lit', t >= 0.65 && t < 0.96);
+        } else if (dlg1) {
+          elPnfFmtVal.textContent = '1, 2, 3, ...';
+          elPnfFmtBox.classList.remove('lit');
+          elPnfFmtDrop.style.display = 'none';
+          const startOn = t >= 23.98;
+          elDotCont.classList.toggle('on', !startOn);
+          elDotStart.classList.toggle('on', startOn);
+          elRadStart.classList.toggle('lit', t >= 23.70 && t < 24.75);
+          elPnfStartVal.textContent = '1';
+          elDlgOk.classList.toggle('lit', t >= 24.90 && t < 25.25);
+        } else if (dlg2) {
+          const dropOpen = t >= 29.58 && t < 30.35;
+          const romChosen = t >= 30.32;
+          elPnfFmtVal.textContent = romChosen ? 'i, ii, iii, ...' : '1, 2, 3, ...';
+          elPnfFmtBox.classList.toggle('lit', t >= 29.20 && t < 30.40);
+          elPnfFmtDrop.style.display = dropOpen ? 'block' : 'none';
+          elOptRom.classList.toggle('active', t >= 29.95 && t < 30.35);
+          elDotCont.classList.toggle('on', false);
+          elDotStart.classList.toggle('on', true);
+          elRadStart.classList.remove('lit');
+          elPnfStartVal.textContent = 'i';
+          elDlgOk.classList.toggle('lit', t >= 30.60 && t < 31.00);
+        }
+
+        // Live Proof Footer Highlights & Pill (31.30-34.70s)
+        elFootDi.classList.toggle('lit-ok', t >= 31.30 && t < 34.70);
+        elFootB1.classList.toggle('lit-ok', t >= 31.30 && t < 34.70);
+        const proofOp = t >= 32.75 && t < 34.70 ? E.prog(t, 32.75, 32.95) * (1 - E.prog(t, 34.50, 34.70)) : 0;
+        elOkProofPill.style.opacity = proofOp.toFixed(3);
+
+        // Status bar text
+        if (t < 12.68) {
+          elStatusLeft.innerHTML = 'Page 3 of 5 &nbsp;·&nbsp; Section 1 &nbsp;·&nbsp; Indonesian';
+        } else if (t < 26.56) {
+          elStatusLeft.innerHTML = 'Page 4 of 5 &nbsp;·&nbsp; Section 2 &nbsp;·&nbsp; Indonesian';
+        } else if (t < 31.95) {
+          elStatusLeft.innerHTML = 'Page iii of 5 &nbsp;·&nbsp; Section 1 &nbsp;·&nbsp; Indonesian';
+        } else {
+          elStatusLeft.innerHTML = 'Page 1 of 5 &nbsp;·&nbsp; Section 2 &nbsp;·&nbsp; Indonesian';
+        }
+      };
+
+      window.__targets = {
+        babStart: PT.babStart,
+        btnBreaks: PT.btnBreaks,
+        optNextPage: PT.optNextPage,
+        btnLinkPrev: PT.btnLinkPrev,
+        btnPgNum: PT.btnPgNum,
+        optFmtPg: PT.optFmtPg,
+        dlgOk: PT.dlgOk,
+      };
+    })();
+  </script>
+</body>
+</html>
