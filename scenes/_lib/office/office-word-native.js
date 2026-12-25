@@ -42,6 +42,19 @@
     position: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" fill="#FFF" stroke="#999" stroke-width="1.2"/><rect x="9" y="8" width="8" height="7" fill="#D5E4F7" stroke="#185ABD" stroke-width="1.2"/><path d="M19 9h4M19 13h4M9 18h14M9 22h14" stroke="#777" stroke-width="1.2"/></svg>`,
     wrapText: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M6 7h20M6 12h6M20 12h6M6 17h6M20 17h6M6 22h20" stroke="#444" stroke-width="1.4"/><path d="M13 18c0-3 6-3 6 0" stroke="#185ABD" stroke-width="1.5"/></svg>`,
     selPane: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="5" width="20" height="22" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="16" y="6" width="9" height="20" fill="#FDE68A" stroke="#D97706" stroke-width="1.2"/><path d="M9 11h5M9 15h5M9 19h5" stroke="#555" stroke-width="1.3"/></svg>`,
+    themes: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="4" width="24" height="24" rx="2" fill="#FFF" stroke="#185ABD" stroke-width="1.4"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#185ABD" font-family="Segoe UI">Aa</text></svg>`,
+    colors: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="5" width="10" height="10" fill="#2B579A"/><rect x="17" y="5" width="10" height="10" fill="#D24726"/><rect x="5" y="17" width="10" height="10" fill="#217346"/><rect x="17" y="17" width="10" height="10" fill="#F2C811"/></svg>`,
+    fonts: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="4" width="24" height="24" rx="2" fill="#FFF" stroke="#555" stroke-width="1.2"/><text x="12" y="22" font-size="15" font-weight="700" fill="#1F1F1F" font-family="Georgia">A</text><text x="20" y="22" font-size="11" font-weight="600" fill="#555" font-family="Segoe UI">a</text></svg>`,
+    paraSpacing: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M3 2v12M1.5 4L3 2l1.5 2M1.5 12L3 14l1.5-2" stroke="#185ABD" stroke-width="1.2" stroke-linecap="round"/><path d="M7 4h7M7 8h7M7 12h7" stroke="#555" stroke-width="1.3"/></svg>`,
+    effects: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" fill="#D5E4F7" stroke="#185ABD" stroke-width="1.2"/><path d="M5 11l3-6 3 6" stroke="#185ABD" stroke-width="1.2"/></svg>`,
+    setDefault: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><circle cx="8" cy="8" r="6" stroke="#16A34A" stroke-width="1.3"/><path d="M5.5 8l1.8 1.8L11 6" stroke="#16A34A" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    watermark: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M7 4h12l6 6v18H7V4z" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M19 4v6h6" stroke="#444" stroke-width="1.2"/><text x="16" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#C43E1C" font-family="Segoe UI" transform="rotate(-24 16 18)">A</text></svg>`,
+    pageColor: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M7 4h12l6 6v18H7V4z" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M12 18l5-5 4 4-5 5-4-4z" fill="#93C5FD" stroke="#185ABD" stroke-width="1.2"/><path d="M21 18c1.2 1.2 1.8 2.2 1.8 3a1.8 1.8 0 1 1-3.6 0c0-.8.6-1.8 1.8-3z" fill="#185ABD"/></svg>`,
+    pageBorders: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" fill="#FFF" stroke="#D97706" stroke-width="1.8"/><path d="M10 10h12M10 15h12M10 20h8" stroke="#666" stroke-width="1.3"/></svg>`,
+    wmGlobe: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#185ABD" stroke-width="1.2"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2.2 2 9.8 0 12M8 2c-2 2.2-2 9.8 0 12"/></svg>`,
+    wmCustom: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#FFF" stroke="#555" stroke-width="1.2"/><text x="7" y="10.5" text-anchor="middle" font-size="7" font-weight="700" fill="#C43E1C" font-family="Segoe UI">A</text><path d="M10 10l4 4" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    wmRemove: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#FFF" stroke="#555" stroke-width="1.2"/><path d="M9.5 9.5l4 4M13.5 9.5l-4 4" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    wmSaveDisabled: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/><path d="M4 5h6M4 8h6M4 11h4" stroke="#9CA3AF" stroke-width="1.1"/></svg>`,
     tilePortrait: `<svg viewBox="0 0 34 38" width="28" height="32" fill="none"><rect x="4" y="2" width="26" height="34" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="17" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
     tileLandscape: `<svg viewBox="0 0 38 34" width="32" height="28" fill="none"><rect x="2" y="4" width="34" height="26" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="19" y="22" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
     previewPortrait: `<svg viewBox="0 0 64 84" width="58" height="76" fill="none"><rect x="2" y="2" width="60" height="80" fill="#FFF" stroke="#333" stroke-width="1.5"/><path d="M10 14h44M10 20h44M10 26h44M10 32h44M10 38h44M10 44h36M10 52h44M10 58h44M10 64h28" stroke="#666" stroke-width="1.6"/></svg>`,
@@ -122,6 +135,40 @@
                   <div>≡ &nbsp; ≣ &nbsp; ⇕</div>
                 </div>
                 <div class="wn-rib-foot">Paragraph<span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+            </div>
+
+            <!-- Design Ribbon (Matches g_tab_design.png 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-design" style="display:none;">
+              <!-- Document Formatting Group -->
+              <div class="wn-rib-group" style="width:454px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:46px;">${ICONS.themes}<span>Themes<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-style-strip">
+                    <div class="wn-style-card active"><span class="wn-sc-t">Title</span><span class="wn-sc-h">Heading 1</span><span class="wn-sc-p">AaBbCc</span></div>
+                    <div class="wn-style-card"><span class="wn-sc-t" style="font-weight:400;">TITLE</span><span class="wn-sc-h">Heading 1</span><span class="wn-sc-p">AaBbCc</span></div>
+                    <div class="wn-style-card"><span class="wn-sc-t">Title</span><span class="wn-sc-h" style="color:#D97706;">Heading 1</span><span class="wn-sc-p">AaBbCc</span></div>
+                    <div class="wn-style-more">${ICONS.chevDown}</div>
+                  </div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.colors}<span>Colors<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:40px;">${ICONS.fonts}<span>Fonts<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-stack">
+                    <div class="wn-btn-sm">${ICONS.paraSpacing}<span>Paragraph Spacing</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.effects}<span>Effects</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.setDefault}<span>Set as Default</span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Document Formatting</span></div>
+              </div>
+
+              <!-- Page Background Group (170px matching UIA) -->
+              <div class="wn-rib-group" style="width:170px;">
+                <div class="wn-rib-controls" style="gap:2px;">
+                  <div class="wn-btn-big" id="wn-btn-watermark" style="min-width:60px;">${ICONS.watermark}<span>Watermark<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:44px;">${ICONS.pageColor}<span>Page<br>Color${ICONS.chevDown}</span></div>
+                  <div class="wn-btn-big" style="min-width:44px;">${ICONS.pageBorders}<span>Page<br>Borders</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Page Background</span></div>
               </div>
             </div>
 
@@ -225,6 +272,102 @@
             </div>
           </div>
 
+          <!-- Watermark Gallery Dropdown (Matches h_menu_watermark.png) -->
+          <div class="wn-dropdown-watermark" id="wn-dd-watermark">
+            <div class="wn-wm-sec-hdr">Confidential</div>
+            <div class="wn-wm-grid">
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-diag">CONFIDENTIAL</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>CONFIDENTIAL 1</span>
+              </div>
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-horiz">CONFIDENTIAL</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>CONFIDENTIAL 2</span>
+              </div>
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-diag">DO NOT COPY</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>DO NOT COPY 1</span>
+              </div>
+            </div>
+            <div class="wn-wm-sec-hdr">Disclaimers</div>
+            <div class="wn-wm-grid">
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-diag">DRAFT</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>DRAFT 1</span>
+              </div>
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-horiz">DRAFT</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>DRAFT 2</span>
+              </div>
+              <div class="wn-wm-card">
+                <div class="wn-wm-thumb"><span class="wn-wm-diag">SAMPLE</span><div class="wn-wm-lines"><span></span><span></span><span></span><span></span></div></div>
+                <span>SAMPLE 1</span>
+              </div>
+            </div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item">${ICONS.wmGlobe}<span>More Watermarks from Office.com</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item" id="wn-wm-custom">${ICONS.wmCustom}<span>Custom Watermark...</span></div>
+            <div class="wn-wm-menu-item">${ICONS.wmRemove}<span>Remove Watermark</span></div>
+            <div class="wn-wm-menu-item disabled">${ICONS.wmSaveDisabled}<span>Save Selection to Watermark Gallery...</span></div>
+          </div>
+
+          <!-- Printed Watermark Dialog (410 x 324 native px matching i_dialog_printed_watermark.png) -->
+          <div class="wn-dlg-watermark" id="wn-dlg-watermark">
+            <div class="wn-dlg-titlebar">
+              <span>Printed Watermark</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-wm-body">
+              <div class="wn-wm-radio-row"><span class="wn-radio" id="wn-wm-r-none"></span><span>No watermark</span></div>
+
+              <div class="wn-wm-radio-row" style="margin-top:4px;"><span class="wn-radio" id="wn-wm-r-pic"></span><span>Picture watermark</span></div>
+              <div class="wn-wm-indent">
+                <div><span class="wn-dlg-btn wm-sel-btn disabled" id="wn-wm-btn-pic">Select Picture...</span></div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl disabled" id="wn-wm-lbl-scale">Scale:</span>
+                  <span class="wn-dlg-combo disabled" id="wn-wm-cbo-scale" style="width:126px;">Auto ${ICONS.chevDown}</span>
+                  <span class="wn-chk-wrap disabled" id="wn-wm-chk-wash"><span class="wn-chk checked">✓</span><span>Washout</span></span>
+                </div>
+              </div>
+
+              <div class="wn-wm-radio-row" style="margin-top:6px;"><span class="wn-radio selected" id="wn-wm-r-text"></span><span>Text watermark</span></div>
+              <div class="wn-wm-indent">
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-lang">Language:</span>
+                  <span class="wn-dlg-combo" style="width:236px;">English (Indonesia) ${ICONS.chevDown}</span>
+                </div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-text">Text:</span>
+                  <span class="wn-dlg-combo" id="wn-wm-cbo-text" style="width:236px;"><span id="wn-wm-text-val">ASAP</span>${ICONS.chevDown}</span>
+                </div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-font">Font:</span>
+                  <span class="wn-dlg-combo" id="wn-wm-cbo-font" style="width:236px;">Calibri ${ICONS.chevDown}</span>
+                </div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-size">Size:</span>
+                  <span class="wn-dlg-combo" id="wn-wm-cbo-size" style="width:118px;">Auto ${ICONS.chevDown}</span>
+                </div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-color">Color:</span>
+                  <span class="wn-dlg-combo" id="wn-wm-cbo-color" style="width:118px;"><span class="wn-color-swatch"></span>${ICONS.chevDown}</span>
+                  <span class="wn-chk-wrap" id="wn-wm-chk-semi"><span class="wn-chk checked" id="wn-wm-chk-semi-box">✓</span><span>Semitransparent</span></span>
+                </div>
+                <div class="wn-wm-form-row">
+                  <span class="wn-wm-lbl" id="wn-wm-lbl-layout">Layout:</span>
+                  <span class="wn-wm-radio-inline" id="wn-wm-opt-diag"><span class="wn-radio selected" id="wn-wm-r-diag"></span><span>Diagonal</span></span>
+                  <span class="wn-wm-radio-inline" id="wn-wm-opt-horiz"><span class="wn-radio" id="wn-wm-r-horiz"></span><span>Horizontal</span></span>
+                </div>
+              </div>
+
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:12px;">
+                <div class="wn-dlg-btn" id="wn-wm-apply">Apply</div>
+                <div class="wn-dlg-btn primary" id="wn-wm-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Orientation Dropdown (Complete) -->
           <div class="wn-dropdown-orient" id="wn-dd-orient">
             <div class="wn-dd-item selected" id="wn-dd-portrait">${ICONS.tilePortrait}<span>Portrait</span></div>
@@ -324,6 +467,7 @@
 
     const elTabs = Array.from(document.querySelectorAll('#wn-ribbon-tabs .wn-tab'));
     const elRibHome = document.getElementById('wn-rib-home');
+    const elRibDesign = document.getElementById('wn-rib-design');
     const elRibLayout = document.getElementById('wn-rib-layout');
     const elRulerStrip = document.getElementById('wn-ruler-strip');
     const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
@@ -372,6 +516,7 @@
       function setRibbonTab(name) {
         elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
+        if (elRibDesign) elRibDesign.style.display = name === 'Design' ? 'flex' : 'none';
         elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
       }
 

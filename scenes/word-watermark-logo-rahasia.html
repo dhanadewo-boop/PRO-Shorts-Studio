@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V67 — Watermark Logo Instansi &amp; Tulisan RAHASIA Transparan (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    /* Pure A4 Page Watermark Layer (real Word header watermark, behind text) */
+    .v67-wm-text {
+      font-family: 'Calibri', 'Segoe UI', sans-serif;
+      font-size: 62px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: rgba(148, 163, 184, 0.42);
+      transform: rotate(-42deg);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .wn-pages-track.overview .v67-wm-text {
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .v67-wm-logo {
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.22;
+      user-select: none;
+    }
+
+    /* Manual broken picture box in Hook (0..6.9s) — sits ON TOP of text */
+    .v67-manual-pic {
+      position: absolute;
+      left: 72px;
+      top: 175px;
+      width: 268px;
+      padding: 16px 14px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 2px solid #DC2626;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 6;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+      transform-origin: center center;
+    }
+
+    .v67-manual-pic-txt {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #F8FAFC;
+    }
+
+    .v67-manual-pic-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #FCA5A5;
+    }
+
+    .wn-pages-track.overview .v67-manual-pic {
+      left: 16px;
+      top: 46px;
+      width: 84px;
+      padding: 5px 4px;
+      gap: 2px;
+      border-width: 1px;
+    }
+    .wn-pages-track.overview .v67-manual-pic-txt { font-size: 10px; letter-spacing: 1px; }
+    .wn-pages-track.overview .v67-manual-pic-sub { font-size: 3.5px; }
+    .wn-pages-track.overview .v67-sel-handle { width: 3px; height: 3px; border-width: 0.7px; }
+
+    .v67-sel-handle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #FFFFFF;
+      border: 1.5px solid #2563EB;
+      border-radius: 50%;
+    }
+
+    /* Scene-local Tutor Overlays (strictly inside #wn-tutor-layer) */
+    #v67-hook-badge {
+      position: absolute;
+      left: 50%;
+      top: 320px;
+      transform: translateX(-50%);
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.95);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 16px 36px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v67-why-callout {
+      position: absolute;
+      left: 95px;
+      top: 1050px;
+      width: 810px;
+      padding: 18px 24px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #DC2626;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      opacity: 0;
+    }
+
+    .v67-wc-lbl { font-size: 20px; font-weight: 700; color: #B91C1C; }
+    .v67-wc-val { font-size: 26px; font-weight: 800; color: #0F172A; }
+    .v67-wc-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #FEE2E2;
+      border: 2px solid #EF4444;
+      color: #B91C1C;
+      font-size: 22px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    #v67-logo-badge {
+      position: absolute;
+      left: 50%;
+      top: 1250px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #60A5FA;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.32);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v67-result-pill {
+      position: absolute;
+      left: 50%;
+      top: 300px;
+      transform: translateX(-50%);
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.95);
+      border: 2.5px solid #86EFAC;
+      box-shadow: 0 14px 30px rgba(21, 128, 61, 0.35);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV67Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 29.40;
+
+      const LOGO_SVG = `
+        <svg viewBox="0 0 120 120" width="160" height="160">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#185ABD" stroke-width="6"/>
+          <circle cx="60" cy="60" r="40" fill="#185ABD" opacity="0.15"/>
+          <path d="M34 72 L48 44 L60 64 L72 44 L86 72 Z" fill="#185ABD"/>
+          <text x="60" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#185ABD" font-family="Segoe UI">OPI CORP</text>
+        </svg>
+      `;
+
+      const PAGES_HTML = `
+        <!-- Halaman 1: Surat Edaran PT. ONE PIECE INDONESIA -->
+        <div class="wn-a4 portrait" id="pg-1">
+          <div class="wn-a4-wm-layer" id="pg1-wm" style="display:none;">
+            <div class="v67-wm-text" id="pg1-wm-text">RAHASIA</div>
+            <div class="v67-wm-logo" id="pg1-wm-logo" style="display:none;">${LOGO_SVG}</div>
+          </div>
+
+          <!-- Hook manual picture box blocking text -->
+          <div class="v67-manual-pic" id="pg1-manual-pic">
+            <span class="v67-sel-handle" style="left:-4px;top:-4px;"></span>
+            <span class="v67-sel-handle" style="right:-4px;top:-4px;"></span>
+            <span class="v67-sel-handle" style="left:-4px;bottom:-4px;"></span>
+            <span class="v67-sel-handle" style="right:-4px;bottom:-4px;"></span>
+            <div class="v67-manual-pic-txt">RAHASIA</div>
+            <div class="v67-manual-pic-sub">Gambar Manual — Menutupi Teks</div>
+          </div>
+
+          <div class="wn-a4-content">
+            <div class="wn-doc-h" style="color:#185ABD;">PT. ONE PIECE INDONESIA</div>
+            <div class="wn-doc-sub" style="border-bottom:1.5px solid #185ABD; padding-bottom:4px;">
+              SURAT EDARAN KEBIJAKAN ANGGARAN Q1 2027 • No: 067/DIR-OPI/XII/2026
+            </div>
+            <div class="wn-doc-p">
+              Kepada Yth. Seluruh Kepala Cabang &amp; Tim Keuangan PT. ONE PIECE INDONESIA.
+              Bersama ini disampaikan batas plafon operasional cabang yang bersifat internal:
+            </div>
+            <table class="wn-doc-tbl">
+              <thead>
+                <tr>
+                  <th style="width:16%;">Kode</th>
+                  <th style="width:28%;">Cabang</th>
+                  <th style="width:28%;">PIC</th>
+                  <th style="width:28%;">Plafon</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>EBL</td><td>East Blue</td><td>Monkey D. Luffy</td><td>Rp 240.000.000</td></tr>
+                <tr><td>GRL</td><td>Grand Line</td><td>Nami</td><td>Rp 315.000.000</td></tr>
+                <tr><td>ALB</td><td>Alabasta</td><td>Roronoa Zoro</td><td>Rp 185.000.000</td></tr>
+                <tr><td>W7N</td><td>Water Seven</td><td>Franky</td><td>Rp 270.000.000</td></tr>
+              </tbody>
+            </table>
+            <div class="wn-doc-p" id="pg1-live-p">
+              Dokumen internal ini bersifat rahasia dan hanya untuk distribusi resmi.
+              <span id="pg1-live-typed" style="color:#185ABD; font-weight:600;"></span>
+            </div>
+            <div class="wn-doc-p" style="margin-top:14px;">
+              Surabaya, 27 Desember 2026<br/>
+              <strong>Nami, S.E., M.M.</strong> — Manajer Keuangan
+            </div>
+          </div>
+        </div>
+
+        <!-- Halaman 2: Berita Acara (Membuktikan Watermark Muncul Otomatis di Semua Halaman) -->
+        <div class="wn-a4 portrait" id="pg-2">
+          <div class="wn-a4-wm-layer" id="pg2-wm" style="display:none;">
+            <div class="v67-wm-text">RAHASIA</div>
+          </div>
+          <div class="wn-a4-content">
+            <div class="wn-doc-h" style="color:#185ABD;">LAMPIRAN II — BERITA ACARA SERAH TERIMA</div>
+            <div class="wn-doc-sub" style="border-bottom:1.5px solid #185ABD; padding-bottom:4px;">
+              Nomor: 068/BAST-OPI/XII/2026 • PT. ONE PIECE INDONESIA
+            </div>
+            <div class="wn-doc-p">
+              Serah terima arsip kontrak distribusi barang antara Nico Robin (Admin Analitik)
+              dan Usopp (Koordinator Gudang Cabang Water Seven):
+            </div>
+            <div class="wn-doc-p">
+              1. Daftar Harga Khusus Distributor (Lampiran Rahasia)<br/>
+              2. Rekap Piutang Jatuh Tempo Area East Blue &amp; Grand Line<br/>
+              3. Jadwal Pengiriman Gomu Agro Plus 1L &amp; Sunny Grow
+            </div>
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-67_Template_Surat_Watermark_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v67-hook-badge">❌ Nutupin teks, kegeser &amp; Hal 2 kosong!</div>
+        <div id="v67-why-callout">
+          <div>
+            <div class="v67-wc-lbl">Penyebab gambar bergeser saat diketik:</div>
+            <div class="v67-wc-val">Menempel di <span style="color:#DC2626;">lapisan teks</span>, bukan latar halaman</div>
+          </div>
+          <div class="v67-wc-pill">Bukan Watermark ❌</div>
+        </div>
+        <div id="v67-logo-badge">💡 Opsi Logo Kantor: Picture watermark → ☑ Washout</div>
+        <div id="v67-result-pill">✅ Semua halaman otomatis ber-watermark &amp; anti-geser!</div>
+      `);
+
+      const elHookBadge = document.getElementById('v67-hook-badge');
+      const elWhyCallout = document.getElementById('v67-why-callout');
+      const elLogoBadge = document.getElementById('v67-logo-badge');
+      const elResultPill = document.getElementById('v67-result-pill');
+
+      const elTrack = document.getElementById('wn-pages-track');
+      const elPg1 = document.getElementById('pg-1');
+      const elPg2 = document.getElementById('pg-2');
+      const elPg1ManualPic = document.getElementById('pg1-manual-pic');
+      const elPg1Wm = document.getElementById('pg1-wm');
+      const elPg1WmText = document.getElementById('pg1-wm-text');
+      const elPg1WmLogo = document.getElementById('pg1-wm-logo');
+      const elPg2Wm = document.getElementById('pg2-wm');
+      const elLiveTyped = document.getElementById('pg1-live-typed');
+
+      const elTabDesign = document.querySelector('.wn-tab[data-tab="Design"]');
+      const elBtnWatermark = document.getElementById('wn-btn-watermark');
+      const elDdWatermark = document.getElementById('wn-dd-watermark');
+      const elWmCustom = document.getElementById('wn-wm-custom');
+
+      const elDlgWm = document.getElementById('wn-dlg-watermark');
+      const elRbPic = document.getElementById('wn-wm-r-pic');
+      const elBtnPic = document.getElementById('wn-wm-btn-pic');
+      const elLblScale = document.getElementById('wn-wm-lbl-scale');
+      const elCboScale = document.getElementById('wn-wm-cbo-scale');
+      const elChkWash = document.getElementById('wn-wm-chk-wash');
+      const elRbText = document.getElementById('wn-wm-r-text');
+      const elCboText = document.getElementById('wn-wm-cbo-text');
+      const elTextVal = document.getElementById('wn-wm-text-val');
+      const elChkSemi = document.getElementById('wn-wm-chk-semi');
+      const elBtnOk = document.getElementById('wn-wm-ok');
+      const textOnlyCtrls = [
+        'wn-wm-lbl-lang', 'wn-wm-lbl-text', 'wn-wm-cbo-text', 'wn-wm-lbl-font',
+        'wn-wm-cbo-font', 'wn-wm-lbl-size', 'wn-wm-cbo-size', 'wn-wm-lbl-color',
+        'wn-wm-cbo-color', 'wn-wm-chk-semi', 'wn-wm-lbl-layout', 'wn-wm-opt-diag', 'wn-wm-opt-horiz'
+      ].map((id) => document.getElementById(id));
+      const elCboLang = document.getElementById('wn-wm-lbl-lang')?.nextElementSibling;
+      if (elCboLang) textOnlyCtrls.push(elCboLang);
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // Exact 1x native coordinates measured from DOM inside .wn-app
+      const PT = {
+        picBox:     { x: 250, y: 405 },
+        tabDesign:  { x: 189.6, y: 63 },
+        btnWm:      { x: 509, y: 118 },
+        wmCustom:   { x: 438, y: 482.5 },
+        rbText:     { x: 85.5, y: 322.5 },
+        txtInput:   { x: 291, y: 375 },
+        chkSemi:    { x: 353.5, y: 459 },
+        btnOk:      { x: 340, y: 526 },
+        rbPic:      { x: 85.5, y: 240.5 },
+        chkWash:    { x: 342.3, y: 295 },
+        liveType:   { x: 270, y: 502.9 },
+      };
+
+      // Camera Choreography synced to 29.10s aligned VO (panY <= 0 always!)
+      dir.addCamera(0.0,   { panX: -32,  panY: -85,  zoom: 1.15 });
+      dir.addCamera(3.40,  { panX: -32,  panY: -135, zoom: 1.18 });
+      // 3.64..6.90s: Overview Pages 1 & 2 showing Page 1 blocked & Page 2 empty (zoom 2.15x >= 1.55x)
+      dir.addCamera(3.85,  { panX: -120, panY: -410, zoom: 2.15 });
+      dir.addCamera(6.60,  { panX: -360, panY: -410, zoom: 2.15 });
+      // 6.96..8.30s: Reset to clean Page 1
+      dir.addCamera(7.05,  { panX: 0,    panY: 0,    zoom: 1.00 });
+      dir.addCamera(8.15,  { panX: 0,    panY: 0,    zoom: 1.00 });
+      // 8.40..9.60s: Zoom 2.40x onto Design tab
+      dir.addCamera(8.48,  { panX: -220, panY: 0,    zoom: 2.40 });
+      dir.addCamera(9.45,  { panX: -220, panY: 0,    zoom: 2.40 });
+      // 9.65..10.35s: Zoom 1.85x onto Page Background -> Watermark button
+      dir.addCamera(9.75,  { panX: -680, panY: 0,    zoom: 1.85 });
+      dir.addCamera(10.25, { panX: -680, panY: 0,    zoom: 1.85 });
+      // 10.35..11.85s: Frame full Watermark gallery dropdown cleanly in safe zone (zoom 1.15x)
+      dir.addCamera(10.50, { panX: -215, panY: 0,    zoom: 1.15 });
+      dir.addCamera(11.80, { panX: -215, panY: 0,    zoom: 1.15 });
+      // 12.00..21.00s: Printed Watermark Dialog centered cleanly in safe zone
+      dir.addCamera(12.05, { panX: -28,  panY: 0,    zoom: 1.04 });
+      dir.addCamera(16.35, { panX: -28,  panY: 0,    zoom: 1.04 });
+      // Brief 16.45..17.15s reveal of Page 1 with RAHASIA before showing Picture watermark tip
+      dir.addCamera(16.55, { panX: -20,  panY: -45,  zoom: 1.10 });
+      dir.addCamera(17.10, { panX: -28,  panY: 0,    zoom: 1.04 });
+      dir.addCamera(20.95, { panX: -28,  panY: 0,    zoom: 1.04 });
+      // 21.15..23.70s: Overview dual-page (zoom 2.25x >= 1.55x, horizontal sweep Page 1 -> Page 2)
+      dir.addCamera(21.25, { panX: -125, panY: -450, zoom: 2.25 });
+      dir.addCamera(23.60, { panX: -395, panY: -450, zoom: 2.25 });
+      // 23.75..29.40s: Zoom into Page 1 Live Proof typing over watermark
+      dir.addCamera(23.95, { panX: -45,  panY: -185, zoom: 1.25 });
+      dir.addCamera(DURATION, { panX: -45, panY: -185, zoom: 1.25 });
+
+      // Cursor Modes
+      dir.addCursorMode(0.0,   23.80, 'arrow');
+      dir.addCursorMode(23.80, 26.40, 'ibeam');
+      dir.addCursorMode(26.40, DURATION, 'arrow');
+
+      // Hook: Click manual picture box & drag awkwardly (0.20..2.20s)
+      dir.addCursorMove(0.05, 0.35, 290, 280, PT.picBox.x, PT.picBox.y);
+      dir.addClick(0.38, PT.picBox.x, PT.picBox.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.45 });
+      dir.addCursorMove(0.50, 1.55, PT.picBox.x, PT.picBox.y, PT.picBox.x + 56, PT.picBox.y + 34);
+      dir.addSfx(1.80, 'office-kit/error-slam_1', 0.25);
+      dir.addSfx(3.72, 'office-kit/card-pop_1', 0.21);
+      dir.addSfx(7.10, 'office-kit/delete-snip', 0.22);
+
+      // Step 1: Design Tab (8.66..9.38s)
+      dir.addCursorMove(8.10, 8.75, 280, 260, PT.tabDesign.x, PT.tabDesign.y);
+      dir.addClick(8.95, PT.tabDesign.x, PT.tabDesign.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      // Step 2: Watermark button (9.86..10.44s)
+      dir.addCursorMove(9.50, 9.95, PT.tabDesign.x, PT.tabDesign.y, PT.btnWm.x, PT.btnWm.y);
+      dir.addClick(10.05, PT.btnWm.x, PT.btnWm.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(10.07, 'office-kit/menu-open_1', 0.21);
+
+      // Step 3: Custom Watermark... (10.82..11.90s)
+      dir.addCursorMove(10.55, 11.25, PT.btnWm.x, PT.btnWm.y, PT.wmCustom.x, PT.wmCustom.y);
+      dir.addClick(11.45, PT.wmCustom.x, PT.wmCustom.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(11.75, 'office-kit/card-pop_2', 0.21);
+
+      // Step 4: Printed Watermark -> Text watermark -> RAHASIA -> Semitransparent -> OK (12.16..16.54s)
+      dir.addCursorMove(12.00, 12.42, PT.wmCustom.x, PT.wmCustom.y, PT.rbText.x, PT.rbText.y);
+      dir.addClick(12.55, PT.rbText.x, PT.rbText.y, { sfx: 'office-kit/mouse-click_2', vol: 0.21 });
+
+      dir.addCursorMove(13.00, 13.45, PT.rbText.x, PT.rbText.y, PT.txtInput.x, PT.txtInput.y);
+      dir.addClick(13.55, PT.txtInput.x, PT.txtInput.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21 });
+      dir.addSfx(13.85, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(14.08, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(14.32, 'office-kit/key-tap_3', 0.19);
+
+      dir.addCursorMove(14.65, 15.05, PT.txtInput.x, PT.txtInput.y, PT.chkSemi.x, PT.chkSemi.y);
+      dir.addClick(15.20, PT.chkSemi.x, PT.chkSemi.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(15.75, 16.15, PT.chkSemi.x, PT.chkSemi.y, PT.btnOk.x, PT.btnOk.y);
+      dir.addClick(16.28, PT.btnOk.x, PT.btnOk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.24 });
+
+      // Step 5: Picture watermark + Washout (17.00..20.82s)
+      dir.addSfx(17.15, 'office-kit/card-pop_1', 0.21);
+      dir.addCursorMove(17.40, 18.25, PT.btnOk.x, PT.btnOk.y, PT.rbPic.x, PT.rbPic.y);
+      dir.addClick(18.45, PT.rbPic.x, PT.rbPic.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+
+      dir.addCursorMove(19.00, 19.65, PT.rbPic.x, PT.rbPic.y, PT.chkWash.x, PT.chkWash.y);
+      dir.addClick(19.85, PT.chkWash.x, PT.chkWash.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(20.65, 'office-kit/mouse-click_2', 0.23);
+
+      // Overview Result Chime (21.20s)
+      dir.addSfx(21.28, 'office-kit/success-chime', 0.26);
+      dir.addCursorMove(21.25, 22.80, PT.chkWash.x, PT.chkWash.y, 260, 365);
+
+      // Live Proof typing over watermark (23.82..26.18s)
+      dir.addCursorMove(23.70, 24.02, 260, 365, PT.liveType.x, PT.liveType.y);
+      dir.addClick(24.08, PT.liveType.x, PT.liveType.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21, dur: 0.42 });
+      dir.addSfx(24.42, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(24.78, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(25.15, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(25.65, 'office-kit/card-pop_2', 0.22);
+
+      // B-Roll transition whoosh (26.32s)
+      dir.addSfx(26.30, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Tutor Banners (Isolated layer)
+      dir.addBanner(0.10,  3.50, 'Jangan tempel gambar <mark>manual</mark> di atas teks ❌');
+      dir.addBanner(3.55,  6.95, 'Gambar menempel di <mark>lapisan teks</mark>, bukan latar');
+      dir.addBanner(7.00,  8.35, 'Hapus dulu → pakai <mark>fitur Watermark</mark> asli');
+      dir.addBanner(8.40,  11.85, '1. Tab <mark>Design</mark> → <mark>Watermark</mark> → <mark>Custom Watermark...</mark>');
+      dir.addBanner(11.90, 16.35, '2. <mark>Text watermark</mark> → ketik <mark>RAHASIA</mark> → ☑ <mark>Semitransparent</mark> → <mark>OK</mark>');
+      dir.addBanner(16.38, 17.15, '✅ Watermark <mark>RAHASIA</mark> langsung terpasang!');
+      dir.addBanner(17.18, 21.05, '3. Logo kantor: <mark>Picture watermark</mark> → ☑ <mark>Washout</mark>');
+      dir.addBanner(21.10, 23.70, 'Hasil: Semua halaman otomatis ada <mark>watermark</mark>!');
+      dir.addBanner(23.75, 26.30, 'Live Proof: Ketik teks bebas, watermark <mark>aman anti-geser</mark> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 0. Tutor Overlays
+        const hookBadgeOp = t >= 1.75 && t < 3.55
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.75, 1.95)), 1 - E.prog(t, 3.35, 3.55))
+          : 0;
+        elHookBadge.style.opacity = hookBadgeOp.toFixed(3);
+
+        const whyOp = t >= 3.70 && t < 6.80
+          ? Math.min(E.easeOutCubic(E.prog(t, 3.70, 3.92)), 1 - E.prog(t, 6.60, 6.80))
+          : 0;
+        elWhyCallout.style.opacity = whyOp.toFixed(3);
+
+        elLogoBadge.style.opacity = '0';
+
+        const resOp = t >= 21.25 && t < 23.70
+          ? Math.min(E.easeOutCubic(E.prog(t, 21.25, 21.48)), 1 - E.prog(t, 23.50, 23.70))
+          : 0;
+        elResultPill.style.opacity = resOp.toFixed(3);
+
+        // 1. Tab & Ribbon State
+        const inDesign = t >= 8.95;
+        dir.setRibbonTab(inDesign ? 'Design' : 'Home');
+        elTabDesign.classList.toggle('hover', t >= 8.45 && t < 8.95);
+        elBtnWatermark.classList.toggle('hover', t >= 9.75 && t < 10.05);
+        elBtnWatermark.classList.toggle('open', t >= 10.05 && t < 11.85);
+
+        // 2. Watermark Dropdown State (10.05..11.80s)
+        const ddOpen = t >= 10.05 && t < 11.80;
+        elDdWatermark.style.display = ddOpen ? 'block' : 'none';
+        elWmCustom.classList.toggle('hover', ddOpen && t >= 10.95);
+
+        // 3. Printed Watermark Dialog State (11.80..16.35s & 17.15..20.95s)
+        const dlgPhase1 = t >= 11.80 && t < 16.35;
+        const dlgPhase2 = t >= 17.15 && t < 20.95;
+        const dlgOpen = dlgPhase1 || dlgPhase2;
+        elDlgWm.style.display = dlgOpen ? 'block' : 'none';
+
+        if (dlgOpen) {
+          const picMode = dlgPhase2 && t >= 18.45;
+          elRbText.classList.toggle('selected', !picMode);
+          elRbPic.classList.toggle('selected', picMode);
+
+          elBtnPic.classList.toggle('disabled', !picMode);
+          elLblScale.classList.toggle('disabled', !picMode);
+          elCboScale.classList.toggle('disabled', !picMode);
+          elChkWash.classList.toggle('disabled', !picMode);
+          textOnlyCtrls.forEach((el) => { if (el) el.classList.toggle('disabled', picMode); });
+
+          if (!picMode) {
+            const pTxt = E.prog(t, 13.75, 14.55);
+            const typed = 'RAHASIA'.slice(0, Math.round(pTxt * 7));
+            elTextVal.textContent = t >= 13.75 ? (typed || ' ') : 'ASAP';
+            elCboText.classList.toggle('hover', t >= 13.20 && t < 13.75);
+            elChkSemi.classList.toggle('hover', t >= 14.80 && t < 15.50);
+            elBtnOk.classList.toggle('hover', t >= 15.95 && t < 16.35);
+          } else {
+            elCboText.classList.remove('hover');
+            elChkSemi.classList.remove('hover');
+            elChkWash.classList.toggle('hover', t >= 19.35 && t < 20.20);
+            elBtnOk.classList.toggle('hover', t >= 20.30 && t < 20.95);
+          }
+        }
+
+        // 4. Document Pages & Watermark State
+        const showOverview = (t >= 3.60 && t < 6.95) || (t >= 21.10 && t < 23.75);
+        elTrack.classList.toggle('overview', showOverview);
+
+        // Hook manual picture box (0..7.10s)
+        const showManualPic = t < 7.10;
+        elPg1ManualPic.style.display = showManualPic ? 'flex' : 'none';
+        if (showManualPic) {
+          const dragP = E.easeInOutCubic(E.prog(t, 0.50, 1.55));
+          const dx = E.lerp(0, 56, dragP);
+          const dy = E.lerp(0, 34, dragP);
+          const rot = E.lerp(-2, 7, dragP);
+          elPg1ManualPic.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+        }
+
+        // Applied native Watermark (after OK at 16.28s)
+        const wmApplied = t >= 16.28;
+        elPg1Wm.style.display = wmApplied ? 'flex' : 'none';
+        elPg2Wm.style.display = wmApplied ? 'flex' : 'none';
+        const showLogoPrev = t >= 20.55 && t < 21.10;
+        elPg1WmText.style.display = showLogoPrev ? 'none' : 'block';
+        elPg1WmLogo.style.display = showLogoPrev ? 'flex' : 'none';
+
+        elPg2.style.display = showOverview ? 'block' : 'none';
+        elTrack.style.transform = 'translateY(0px)';
+
+        // Live Proof typing over watermark (24.15..26.35s)
+        const targetStr = ' Dokumen terkunci rapi & bebas diketik.';
+        if (t >= 24.15) {
+          const pLive = E.prog(t, 24.15, 25.85);
+          const nChars = Math.round(pLive * targetStr.length);
+          const caret = t < 26.20 && (Math.floor(t * 3) % 2 === 0) ? '|' : '';
+          elLiveTyped.textContent = targetStr.slice(0, nChars) + caret;
+        } else {
+          elLiveTyped.textContent = '';
+        }
+
+        dir.setStatus({
+          page: showOverview ? 'Page 1 of 2' : 'Page 1 of 2',
+          words: t >= 25.50 ? '148 words' : '142 words',
+          zoom: showOverview ? '48%' : '95%',
+          thumbLeft: showOverview ? 16 : 36,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

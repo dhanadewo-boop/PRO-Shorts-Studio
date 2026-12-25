@@ -1008,6 +1008,313 @@ html, body {
 }
 
 /* ==========================================================================
+   5B. DESIGN RIBBON, WATERMARK DROPDOWN & PRINTED WATERMARK DIALOG (V67+)
+   ========================================================================== */
+.wn-style-strip {
+  width: 224px;
+  height: 68px;
+  background: #F6F8FA;
+  border: 1px solid #D4DCE2;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.wn-style-card {
+  width: 64px;
+  height: 58px;
+  background: #FFFFFF;
+  border: 1px solid #D4DCE2;
+  border-radius: 3px;
+  padding: 4px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.wn-style-card.active {
+  border: 1.5px solid var(--wn-word-blue);
+}
+
+.wn-sc-t { font-size: 10px; font-weight: 700; color: #1F1F1F; line-height: 1.1; }
+.wn-sc-h { font-size: 8px; font-weight: 600; color: #185ABD; line-height: 1.1; }
+.wn-sc-p { font-size: 7.5px; color: #666666; line-height: 1.1; }
+
+.wn-style-more {
+  width: 14px;
+  height: 58px;
+  background: #FFFFFF;
+  border: 1px solid #D4DCE2;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wn-dropdown-watermark {
+  position: absolute;
+  left: 266px;
+  top: 168px;
+  width: 344px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.20);
+  z-index: 35;
+  display: none;
+  overflow: hidden;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-wm-sec-hdr {
+  height: 22px;
+  background: #F3F4F6;
+  border-bottom: 1px solid #E5E7EB;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #333333;
+}
+
+.wn-wm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.wn-wm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  color: #333333;
+}
+
+.wn-wm-thumb {
+  width: 68px;
+  height: 82px;
+  background: #FFFFFF;
+  border: 1px solid #9CA3AF;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.wn-wm-lines {
+  width: 78%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.22;
+}
+
+.wn-wm-lines span {
+  height: 2px;
+  background: #64748B;
+  display: block;
+}
+
+.wn-wm-diag {
+  position: absolute;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #9CA3AF;
+  transform: rotate(-42deg);
+  white-space: nowrap;
+}
+
+.wn-wm-horiz {
+  position: absolute;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #9CA3AF;
+  white-space: nowrap;
+}
+
+.wn-wm-menu-sep {
+  height: 1px;
+  background: #E5E7EB;
+}
+
+.wn-wm-menu-item {
+  height: 27px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #1F1F1F;
+}
+
+.wn-wm-menu-item.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+.wn-wm-menu-item.disabled {
+  color: #9CA3AF;
+}
+
+.wn-wm-arr {
+  margin-left: auto;
+  color: #555555;
+  font-size: 13px;
+}
+
+/* Printed Watermark Dialog (410 x 324 native px) */
+.wn-dlg-watermark {
+  position: absolute;
+  left: 64px;
+  top: 158px;
+  width: 410px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+  z-index: 42;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dlg-wm-body {
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  color: #1F1F1F;
+}
+
+.wn-wm-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 21px;
+}
+
+.wn-wm-indent {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.wn-wm-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+}
+
+.wn-wm-lbl {
+  width: 66px;
+  font-size: 12px;
+  color: #1F1F1F;
+  flex-shrink: 0;
+}
+
+.wn-wm-lbl.disabled,
+.wn-dlg-combo.disabled,
+.wn-dlg-btn.disabled,
+.wn-chk-wrap.disabled {
+  color: #9CA3AF;
+  opacity: 0.72;
+}
+
+.wn-radio {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid #6B7280;
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wn-radio.selected {
+  border-color: var(--wn-accent-blue);
+}
+
+.wn-radio.selected::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wn-accent-blue);
+}
+
+.wn-chk-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  margin-left: 4px;
+}
+
+.wn-chk {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #6B7280;
+  border-radius: 2px;
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.wn-chk.checked {
+  background: var(--wn-accent-blue);
+  border-color: var(--wn-accent-blue);
+}
+
+.wn-color-swatch {
+  width: 90px;
+  height: 13px;
+  background: #C0C7D1;
+  border: 1px solid #8A8A8A;
+  display: inline-block;
+}
+
+.wn-wm-radio-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 12px;
+}
+
+/* Native Pure A4 Watermark Layer (sits behind text content inside .wn-a4) */
+.wn-a4-wm-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.wn-a4-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
    6. CURSOR & TUTOR LAYER (Isolated from UI, Never Covers Open Menus!)
    ========================================================================== */
 #wn-cursor-layer {
@@ -1049,15 +1356,15 @@ html, body {
 #wn-banner-box {
   position: absolute;
   left: 72px;
-  top: 1475px;
+  top: 1462px;
   width: 856px;
-  padding: 18px 26px;
+  padding: 14px 22px;
   border-radius: 18px;
   background: rgba(15, 23, 42, 0.94);
   border: 3px solid #FACC15;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   color: #FFFFFF;
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 800;
   line-height: 1.28;
   text-align: center;
