@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V68 — Daftar Isi Otomatis di Word Tanpa Ketik Titik Manual (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    /* Pure A4 TOC Styling inside Word document */
+    .v68-toc-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+    }
+    .v68-toc-box.active {
+      border-color: #93C5FD;
+      background: rgba(239, 246, 255, 0.35);
+    }
+    .v68-toc-hdr {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2F5496;
+      margin-bottom: 8px;
+    }
+    .v68-toc-row {
+      display: flex;
+      align-items: baseline;
+      font-size: 10.5px;
+      line-height: 1.75;
+      color: #111111;
+    }
+    .v68-toc-row.sub {
+      padding-left: 16px;
+      font-size: 10px;
+    }
+    .v68-toc-dots {
+      flex: 1;
+      border-bottom: 1.5px dotted #475569;
+      margin: 0 5px;
+    }
+    .v68-toc-num {
+      font-weight: 700;
+      min-width: 12px;
+      text-align: right;
+    }
+    .v68-toc-num.updated {
+      color: #16A34A;
+      background: #DCFCE7;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    /* Broken manual TOC lines in Hook */
+    .v68-bad-row {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 10.5px;
+      line-height: 1.85;
+      color: #111111;
+      white-space: nowrap;
+    }
+    .wn-pages-track.overview .v68-bad-row {
+      font-size: 3.4px;
+      line-height: 1.55;
+    }
+    .wn-pages-track.overview .v68-bad-err {
+      text-decoration: none;
+      padding: 0 1.5px;
+      border-bottom: 0.7px solid #DC2626;
+    }
+    .v68-doc-subh {
+      font-size: 11.5px;
+      margin-top: 6px;
+    }
+    .wn-pages-track.overview .v68-doc-subh {
+      font-size: 3.9px !important;
+      margin-top: 2px !important;
+    }
+    .v68-bad-err {
+      color: #DC2626;
+      font-weight: 800;
+      background: #FEE2E2;
+      padding: 0 4px;
+      border-radius: 3px;
+      text-decoration: underline wavy #DC2626;
+    }
+
+    /* Heading 1 styling when applied */
+    .v68-h1-applied {
+      color: #185ABD !important;
+      font-size: 14px !important;
+    }
+
+    /* Scene-local Tutor Overlays (strictly inside #wn-tutor-layer) */
+    #v68-hook-badge {
+      position: absolute;
+      left: 50%;
+      top: 320px;
+      transform: translateX(-50%);
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.95);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 16px 36px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v68-why-callout {
+      position: absolute;
+      left: 72px;
+      top: 1205px;
+      width: 856px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #DC2626;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      opacity: 0;
+    }
+    .v68-wc-lbl { font-size: 20px; font-weight: 700; color: #B91C1C; }
+    .v68-wc-val { font-size: 25px; font-weight: 800; color: #0F172A; }
+    .v68-wc-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #FEE2E2;
+      border: 2px solid #EF4444;
+      color: #B91C1C;
+      font-size: 21px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    #v68-shift-pill {
+      position: absolute;
+      left: 50%;
+      top: 315px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 14px;
+      background: rgba(217, 119, 6, 0.96);
+      border: 2.5px solid #FDE68A;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.30);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v68-result-pill {
+      position: absolute;
+      left: 50%;
+      top: 300px;
+      transform: translateX(-50%);
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.95);
+      border: 2.5px solid #86EFAC;
+      box-shadow: 0 14px 30px rgba(21, 128, 61, 0.35);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV68Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 29.35;
+
+      const PAGES_HTML = `
+        <!-- Halaman 1: Daftar Isi -->
+        <div class="wn-a4 portrait" id="pg-1">
+          <div class="wn-doc-h" style="color:#185ABD; text-align:center;">PT. ONE PIECE INDONESIA</div>
+          <div class="wn-doc-sub" style="text-align:center; border-bottom:1.5px solid #185ABD; padding-bottom:4px;">
+            LAPORAN OPERASIONAL &amp; ANGGARAN TAHUNAN 2027
+          </div>
+          <div class="wn-doc-h" style="text-align:center; margin-top:10px; margin-bottom:10px;">DAFTAR ISI</div>
+
+          <!-- Hook Manual Broken Dots (0..7.6s) -->
+          <div id="pg1-manual-toc">
+            <div class="v68-bad-row">BAB I — PENDAHULUAN ............... <span class="v68-bad-err">1</span></div>
+            <div class="v68-bad-row">BAB II — ANGGARAN ........... <span class="v68-bad-err" id="bad-num-2">3</span></div>
+            <div class="v68-bad-row">BAB III — PENUTUP .................... <span class="v68-bad-err">2</span></div>
+            <div class="v68-bad-row" id="bad-typing-row" style="color:#475569;"></div>
+          </div>
+
+          <!-- Empty line target for inserting Auto TOC (7.6..18.25s) -->
+          <div id="pg1-empty-target" style="display:none; padding:10px 8px; border:1px dashed #93C5FD; border-radius:4px; color:#64748B; font-size:10.5px;">
+            <span id="pg1-insert-caret">|</span> Area Daftar Isi (kosong — siap pasang otomatis)
+          </div>
+
+          <!-- Generated Automatic Table 1 (18.25s+) -->
+          <div class="v68-toc-box" id="pg1-auto-toc" style="display:none;">
+            <div class="v68-toc-hdr">Contents</div>
+            <div class="v68-toc-row"><span>BAB I — PENDAHULUAN</span><span class="v68-toc-dots"></span><span class="v68-toc-num">2</span></div>
+            <div class="v68-toc-row sub"><span>1.1 Latar Belakang &amp; Ruang Lingkup</span><span class="v68-toc-dots"></span><span class="v68-toc-num">2</span></div>
+            <div class="v68-toc-row"><span>BAB II — REKAPITULASI ANGGARAN</span><span class="v68-toc-dots"></span><span class="v68-toc-num" id="toc-num-2">2</span></div>
+            <div class="v68-toc-row"><span>BAB III — RENCANA TINDAK LANJUT</span><span class="v68-toc-dots"></span><span class="v68-toc-num" id="toc-num-3">3</span></div>
+          </div>
+        </div>
+
+        <!-- Halaman 2: Isi Laporan BAB I & BAB II -->
+        <div class="wn-a4 portrait" id="pg-2">
+          <div class="wn-doc-h" id="pg2-bab1">BAB I — PENDAHULUAN</div>
+          <div class="wn-doc-p">
+            Laporan operasional PT. ONE PIECE INDONESIA disusun sebagai acuan evaluasi distribusi
+            antar wilayah East Blue (EBL), Grand Line (GRL), Alabasta (ALB), dan Water Seven (W7N).
+          </div>
+          <div class="wn-doc-h v68-doc-subh" id="pg2-sub1">1.1 Latar Belakang &amp; Ruang Lingkup</div>
+          <div class="wn-doc-p">
+            Peningkatan volume pengiriman Gomu Agro Plus 1L memerlukan standarisasi laporan bulanan.
+          </div>
+
+          <div class="wn-doc-h" id="pg2-bab2" style="margin-top:10px;">BAB II — REKAPITULASI ANGGARAN</div>
+          <table class="wn-doc-tbl">
+            <thead>
+              <tr><th>Kode</th><th>Cabang</th><th>PIC</th><th>Anggaran</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>EBL</td><td>East Blue</td><td>Monkey D. Luffy</td><td>Rp 240.000.000</td></tr>
+              <tr><td>GRL</td><td>Grand Line</td><td>Nami</td><td>Rp 315.000.000</td></tr>
+              <tr><td>ALB</td><td>Alabasta</td><td>Roronoa Zoro</td><td>Rp 185.000.000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-68_Latihan_Daftar_Isi_Mentah_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v68-hook-badge">❌ Titik miring &amp; nomor salah urutan!</div>
+        <div id="v68-why-callout">
+          <div>
+            <div class="v68-wc-lbl">Penyebab nomor berantakan saat diedit:</div>
+            <div class="v68-wc-val">Daftar isi manual <span style="color:#DC2626;">tidak tersambung</span> ke bab isi</div>
+          </div>
+          <div class="v68-wc-pill">Teks Biasa ❌</div>
+        </div>
+        <div id="v68-shift-pill">⚠️ Halaman BAB II &amp; III bergeser (Hal 2→3, Hal 3→4)</div>
+        <div id="v68-result-pill">✅ Titik lurus rapi &amp; nomor update otomatis!</div>
+      `);
+
+      const elHookBadge = document.getElementById('v68-hook-badge');
+      const elWhyCallout = document.getElementById('v68-why-callout');
+      const elShiftPill = document.getElementById('v68-shift-pill');
+      const elResultPill = document.getElementById('v68-result-pill');
+
+      const elTrack = document.getElementById('wn-pages-track');
+      const elPg1 = document.getElementById('pg-1');
+      const elPg2 = document.getElementById('pg-2');
+      const elManualToc = document.getElementById('pg1-manual-toc');
+      const elBadNum2 = document.getElementById('bad-num-2');
+      const elBadTypingRow = document.getElementById('bad-typing-row');
+      const elEmptyTarget = document.getElementById('pg1-empty-target');
+      const elAutoToc = document.getElementById('pg1-auto-toc');
+      const elTocNum2 = document.getElementById('toc-num-2');
+      const elTocNum3 = document.getElementById('toc-num-3');
+      const elBab1 = document.getElementById('pg2-bab1');
+      const elBab2 = document.getElementById('pg2-bab2');
+
+      const elStyNormal = document.getElementById('wn-sty-normal');
+      const elStyH1 = document.getElementById('wn-sty-h1');
+      const elTabRef = document.querySelector('.wn-tab[data-tab="References"]');
+      const elBtnToc = document.getElementById('wn-btn-toc');
+      const elBtnUpdToc = document.getElementById('wn-btn-update-toc');
+      const elDdToc = document.getElementById('wn-dd-toc');
+      const elTocAuto1 = document.getElementById('wn-toc-auto1');
+      const elDlgUtoc = document.getElementById('wn-dlg-utoc');
+      const elUtocOk = document.getElementById('wn-utoc-ok');
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // Exact DOM-measured 1x native coordinates
+      const PT = {
+        badDots:   { x: 245, y: 292 },
+        bab1:      { x: 112, y: 270.5 },
+        bab1End:   { x: 280, y: 270.5 },
+        styH1:     { x: 712, y: 118.5 },
+        tocLine:   { x: 220, y: 354.5 },
+        tabRef:    { x: 323.8, y: 63 },
+        btnToc:    { x: 58, y: 118 },
+        tocAuto1:  { x: 197, y: 243 },
+        btnUpdToc: { x: 143.8, y: 125 },
+        utocOk:    { x: 250, y: 393 },
+      };
+
+      // Camera Choreography synced to 29.05s aligned VO (panY <= 0 always!)
+      dir.addCamera(0.0,   { panX: -32,  panY: -80,  zoom: 1.15 });
+      dir.addCamera(3.90,  { panX: -32,  panY: -105, zoom: 1.18 });
+      // 4.10..7.40s: Overview Pages 1 & 2 (zoom 1.92x >= 1.55x, both pages side-by-side cleanly above callout)
+      dir.addCamera(4.25,  { panX: -55,  panY: -375, zoom: 1.92 });
+      dir.addCamera(7.35,  { panX: -245, panY: -375, zoom: 1.92 });
+      // 7.50..10.65s: Focus Page 2 BAB I selection (zoom 1.15x)
+      dir.addCamera(7.65,  { panX: -30,  panY: -45,  zoom: 1.15 });
+      dir.addCamera(10.65, { panX: -30,  panY: -45,  zoom: 1.15 });
+      // 10.80..12.60s: Pan right to Home -> Styles -> Heading 1 (zoom 1.65x, centered in Safe Zone)
+      dir.addCamera(10.95, { panX: -915, panY: 0,    zoom: 1.65 });
+      dir.addCamera(12.55, { panX: -915, panY: 0,    zoom: 1.65 });
+      // 12.80..14.20s: Back to Page 1 empty Daftar Isi line (zoom 1.12x)
+      dir.addCamera(12.95, { panX: -25,  panY: -45,  zoom: 1.12 });
+      dir.addCamera(14.20, { panX: -25,  panY: -45,  zoom: 1.12 });
+      // 14.30..15.70s: Zoom 2.25x onto References tab
+      dir.addCamera(14.40, { panX: -380, panY: 0,    zoom: 2.25 });
+      dir.addCamera(15.65, { panX: -380, panY: 0,    zoom: 2.25 });
+      // 15.80..17.20s: Zoom 1.90x onto Table of Contents button (left side)
+      dir.addCamera(15.95, { panX: 0,    panY: 0,    zoom: 1.90 });
+      dir.addCamera(17.15, { panX: 0,    panY: 0,    zoom: 1.90 });
+      // 17.25..18.75s: Frame full Table of Contents gallery dropdown (zoom 1.25x)
+      dir.addCamera(17.35, { panX: 0,    panY: 0,    zoom: 1.25 });
+      dir.addCamera(18.75, { panX: 0,    panY: 0,    zoom: 1.25 });
+      // 18.85..20.20s: Show Automatic Table 1 created on Page 1
+      dir.addCamera(18.95, { panX: -28,  panY: -50,  zoom: 1.15 });
+      dir.addCamera(20.15, { panX: -28,  panY: -50,  zoom: 1.15 });
+      // 20.30..21.95s: Zoom 1.75x onto Update Table + Update TOC Dialog
+      dir.addCamera(20.40, { panX: -45,  panY: 0,    zoom: 1.35 });
+      dir.addCamera(21.90, { panX: -45,  panY: 0,    zoom: 1.35 });
+      // 22.00..29.35s: Smooth zoom onto updated Contents (numbers 2 -> 3, 3 -> 4)
+      dir.addCamera(22.15, { panX: -45,  panY: -130, zoom: 1.25 });
+      dir.addCamera(25.25, { panX: -55,  panY: -155, zoom: 1.32 });
+      dir.addCamera(DURATION, { panX: -55, panY: -155, zoom: 1.32 });
+
+      // Cursor Modes
+      dir.addCursorMode(0.0,   10.70, 'ibeam');
+      dir.addCursorMode(10.70, 12.60, 'arrow');
+      dir.addCursorMode(12.60, 14.20, 'ibeam');
+      dir.addCursorMode(14.20, DURATION, 'arrow');
+
+      // Hook: typing manual dots awkwardly (0.20..2.20s)
+      dir.addCursorMove(0.05, 0.35, 290, 260, PT.badDots.x, PT.badDots.y);
+      dir.addClick(0.38, PT.badDots.x, PT.badDots.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.42 });
+      dir.addSfx(0.75, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(1.05, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(1.35, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(1.80, 'office-kit/error-slam_1', 0.25);
+      dir.addSfx(4.30, 'office-kit/card-pop_1', 0.21);
+      dir.addCursorMove(4.25, 6.80, PT.badDots.x, PT.badDots.y, 320, 395);
+      dir.addSfx(7.65, 'office-kit/delete-snip', 0.22);
+
+      // Step 1: Select BAB I (9.72..10.65s) -> click Heading 1 (11.88s)
+      dir.addCursorMove(8.30, 9.50, 320, 395, PT.bab1.x, PT.bab1.y);
+      dir.addClick(9.72, PT.bab1.x, PT.bab1.y, { sfx: 'office-kit/mouse-click_2', vol: 0.20, dur: 0.40 });
+      dir.addCursorMove(9.75, 10.60, PT.bab1.x, PT.bab1.y, PT.bab1End.x, PT.bab1End.y);
+      dir.addCursorMove(10.85, 11.65, PT.bab1End.x, PT.bab1End.y, PT.styH1.x, PT.styH1.y);
+      dir.addClick(11.88, PT.styH1.x, PT.styH1.y, { sfx: 'office-kit/mouse-click_3', vol: 0.23 });
+      dir.addSfx(12.10, 'office-kit/card-pop_2', 0.21);
+
+      // Step 2: Click Page 1 empty TOC area (13.55s) -> tab References (14.90s)
+      dir.addCursorMove(12.80, 13.40, PT.styH1.x, PT.styH1.y, PT.tocLine.x, PT.tocLine.y);
+      dir.addClick(13.55, PT.tocLine.x, PT.tocLine.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+
+      dir.addCursorMove(14.20, 14.75, PT.tocLine.x, PT.tocLine.y, PT.tabRef.x, PT.tabRef.y);
+      dir.addClick(14.90, PT.tabRef.x, PT.tabRef.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      // Step 3: Click Table of Contents (16.35s) -> click Automatic Table 1 (18.25s)
+      dir.addCursorMove(15.65, 16.20, PT.tabRef.x, PT.tabRef.y, PT.btnToc.x, PT.btnToc.y);
+      dir.addClick(16.35, PT.btnToc.x, PT.btnToc.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(16.37, 'office-kit/menu-open_1', 0.21);
+
+      dir.addCursorMove(17.10, 17.95, PT.btnToc.x, PT.btnToc.y, PT.tocAuto1.x, PT.tocAuto1.y);
+      dir.addClick(18.25, PT.tocAuto1.x, PT.tocAuto1.y, { sfx: 'office-kit/mouse-click_1', vol: 0.24 });
+      dir.addSfx(18.55, 'office-kit/card-pop_1', 0.21);
+
+      // Step 4: Page shifted (19.60s) -> click Update Table (20.85s) -> OK (21.75s)
+      dir.addSfx(19.60, 'office-kit/key-tap_1', 0.19);
+      dir.addCursorMove(20.15, 20.70, PT.tocAuto1.x, PT.tocAuto1.y, PT.btnUpdToc.x, PT.btnUpdToc.y);
+      dir.addClick(20.85, PT.btnUpdToc.x, PT.btnUpdToc.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+
+      dir.addCursorMove(21.15, 21.60, PT.btnUpdToc.x, PT.btnUpdToc.y, PT.utocOk.x, PT.utocOk.y);
+      dir.addClick(21.75, PT.utocOk.x, PT.utocOk.y, { sfx: 'office-kit/mouse-click_3', vol: 0.24 });
+
+      // Result Chime (22.25s) & B-Roll transition (26.30s)
+      dir.addSfx(22.25, 'office-kit/success-chime', 0.26);
+      dir.addSfx(26.30, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Tutor Banners
+      dir.addBanner(0.10,  3.95, 'Jangan ketik <mark>titik daftar isi</mark> secara manual ❌');
+      dir.addBanner(4.00,  7.45, 'Teks biasa <mark>tidak tersambung</mark> ke halaman bab');
+      dir.addBanner(7.50,  12.70, '1. Blok judul bab → Tab <mark>Home</mark> → <mark>Heading 1</mark>');
+      dir.addBanner(12.75, 16.00, '2. Klik halaman Daftar Isi → Tab <mark>References</mark>');
+      dir.addBanner(16.05, 18.80, '3. <mark>Table of Contents</mark> → pilih <mark>Automatic Table 1</mark>');
+      dir.addBanner(18.85, 21.95, '4. Halaman berubah? Klik <mark>Update Table</mark> → <mark>OK</mark>');
+      dir.addBanner(22.00, 26.30, 'Live Proof: Titik lurus rapi &amp; <mark>nomor otomatis ikut</mark> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 0. Tutor Overlays
+        const hookBadgeOp = t >= 1.75 && t < 3.95
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.75, 1.95)), 1 - E.prog(t, 3.75, 3.95))
+          : 0;
+        elHookBadge.style.opacity = hookBadgeOp.toFixed(3);
+
+        const whyOp = t >= 4.25 && t < 7.35
+          ? Math.min(E.easeOutCubic(E.prog(t, 4.25, 4.48)), 1 - E.prog(t, 7.15, 7.35))
+          : 0;
+        elWhyCallout.style.opacity = whyOp.toFixed(3);
+
+        const shiftOp = t >= 19.35 && t < 20.90
+          ? Math.min(E.easeOutCubic(E.prog(t, 19.35, 19.55)), 1 - E.prog(t, 20.70, 20.90))
+          : 0;
+        elShiftPill.style.opacity = shiftOp.toFixed(3);
+
+        const resOp = t >= 22.15 && t < 26.30
+          ? Math.min(E.easeOutCubic(E.prog(t, 22.15, 22.38)), 1 - E.prog(t, 26.10, 26.30))
+          : 0;
+        elResultPill.style.opacity = resOp.toFixed(3);
+
+        // 1. Tab & Ribbon state
+        const inRef = t >= 14.90;
+        dir.setRibbonTab(inRef ? 'References' : 'Home');
+        if (elTabRef) elTabRef.classList.toggle('hover', t >= 14.40 && t < 14.90);
+        if (elBtnToc) {
+          elBtnToc.classList.toggle('hover', t >= 15.90 && t < 16.35);
+          elBtnToc.classList.toggle('open', t >= 16.35 && t < 18.65);
+        }
+        if (elBtnUpdToc) elBtnUpdToc.classList.toggle('hover', t >= 20.45 && t < 20.85);
+
+        const h1Active = t >= 11.88 && t < 13.00;
+        if (elStyNormal) elStyNormal.classList.toggle('active', !h1Active);
+        if (elStyH1) {
+          elStyH1.classList.toggle('hover', t >= 11.25 && t < 11.88);
+          elStyH1.classList.toggle('active', h1Active);
+        }
+
+        // 2. TOC Dropdown & Update TOC Dialog
+        const ddTocOpen = t >= 16.35 && t < 18.65;
+        if (elDdToc) elDdToc.style.display = ddTocOpen ? 'block' : 'none';
+        if (elTocAuto1) elTocAuto1.classList.toggle('hover', ddTocOpen && t >= 17.35);
+
+        const dlgUtocOpen = t >= 20.90 && t < 21.85;
+        if (elDlgUtoc) elDlgUtoc.style.display = dlgUtocOpen ? 'block' : 'none';
+        if (elUtocOk) elUtocOk.classList.toggle('hover', dlgUtocOpen && t >= 21.35);
+
+        // 3. Document Pages State
+        const showOverview = t >= 4.05 && t < 7.45;
+        const onPage2 = t >= 7.45 && t < 12.75;
+        elTrack.classList.toggle('overview', showOverview);
+
+        elPg1.style.display = onPage2 ? 'none' : 'block';
+        elPg2.style.display = (showOverview || onPage2) ? 'block' : 'none';
+
+        // Hook manual typing
+        elManualToc.style.display = t < 7.65 ? 'block' : 'none';
+        if (t < 7.65) {
+          const dotsTxt = 'Lampiran .... 5'.slice(0, Math.round(E.prog(t, 0.55, 1.70) * 15));
+          elBadTypingRow.textContent = dotsTxt;
+          elBadNum2.textContent = t >= 1.50 ? '4?' : '3';
+        }
+
+        // Empty TOC area vs Generated TOC
+        const tocCreated = t >= 18.25;
+        elEmptyTarget.style.display = (!tocCreated && t >= 7.65) ? 'block' : 'none';
+        elAutoToc.style.display = tocCreated ? 'block' : 'none';
+        elAutoToc.classList.toggle('active', t >= 18.25 && t < 22.10);
+
+        // Page 2 BAB I selection & Heading 1 applied
+        elPg2.classList.toggle('wn-sel-active', t >= 9.75 && t < 11.95);
+        elBab1.classList.toggle('wn-sel-target', t >= 9.75 && t < 11.95);
+        elBab1.classList.toggle('v68-h1-applied', t >= 11.88);
+        elBab2.classList.toggle('v68-h1-applied', t >= 12.25);
+
+        // Update Table number change at 21.80s
+        const numsUpdated = t >= 21.80;
+        elTocNum2.textContent = numsUpdated ? '3' : '2';
+        elTocNum3.textContent = numsUpdated ? '4' : '3';
+        elTocNum2.classList.toggle('updated', numsUpdated);
+        elTocNum3.classList.toggle('updated', numsUpdated);
+
+        elTrack.style.transform = 'translateY(0px)';
+
+        dir.setStatus({
+          page: onPage2 ? 'Page 2 of 3' : (numsUpdated ? 'Page 1 of 4' : 'Page 1 of 3'),
+          words: numsUpdated ? '315 words' : '284 words',
+          zoom: showOverview ? '48%' : '95%',
+          thumbLeft: showOverview ? 16 : 36,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

@@ -55,6 +55,11 @@
     wmCustom: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#FFF" stroke="#555" stroke-width="1.2"/><text x="7" y="10.5" text-anchor="middle" font-size="7" font-weight="700" fill="#C43E1C" font-family="Segoe UI">A</text><path d="M10 10l4 4" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/></svg>`,
     wmRemove: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#FFF" stroke="#555" stroke-width="1.2"/><path d="M9.5 9.5l4 4M13.5 9.5l-4 4" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round"/></svg>`,
     wmSaveDisabled: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="10" height="12" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/><path d="M4 5h6M4 8h6M4 11h4" stroke="#9CA3AF" stroke-width="1.1"/></svg>`,
+    tocIcon: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="4" width="22" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M9 9h10M9 13h14M11 17h12M9 21h14" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/><circle cx="22" cy="9" r="1.2" fill="#444"/></svg>`,
+    addText: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="2" width="12" height="12" fill="#FFF" stroke="#555" stroke-width="1.2"/><path d="M4 5h8M4 8h5M11 10v4M9 12h4" stroke="#185ABD" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    updateTable: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="2" y="3" width="10" height="10" fill="#FFF" stroke="#555" stroke-width="1.2"/><path d="M4 6h6M4 9h6" stroke="#444" stroke-width="1.1"/><path d="M13 4v5M13 11v1.5" stroke="#DC2626" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    footnote: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><text x="12" y="22" font-size="16" font-family="Georgia" fill="#1F1F1F">ab</text><text x="23" y="13" font-size="10" font-weight="700" fill="#185ABD" font-family="Segoe UI">1</text></svg>`,
+    citation: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M10 10h12M10 15h12M10 20h8" stroke="#444" stroke-width="1.3"/><path d="M14 5v8l2-1.5L18 13V5" fill="#DC2626"/></svg>`,
     tilePortrait: `<svg viewBox="0 0 34 38" width="28" height="32" fill="none"><rect x="4" y="2" width="26" height="34" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="17" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
     tileLandscape: `<svg viewBox="0 0 38 34" width="32" height="28" fill="none"><rect x="2" y="4" width="34" height="26" fill="#FFF" stroke="#555" stroke-width="1.4"/><text x="19" y="22" text-anchor="middle" font-size="14" font-weight="600" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
     previewPortrait: `<svg viewBox="0 0 64 84" width="58" height="76" fill="none"><rect x="2" y="2" width="60" height="80" fill="#FFF" stroke="#333" stroke-width="1.5"/><path d="M10 14h44M10 20h44M10 26h44M10 32h44M10 38h44M10 44h36M10 52h44M10 58h44M10 64h28" stroke="#666" stroke-width="1.6"/></svg>`,
@@ -135,6 +140,67 @@
                   <div>≡ &nbsp; ≣ &nbsp; ⇕</div>
                 </div>
                 <div class="wn-rib-foot">Paragraph<span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+              <!-- Styles Group (Matches j_tab_home_styles.png) -->
+              <div class="wn-rib-group" style="width:366px;">
+                <div class="wn-rib-controls" style="align-items:center;">
+                  <div class="wn-styles-gallery">
+                    <div class="wn-style-box active" id="wn-sty-normal">
+                      <span class="wn-sty-sample" style="font-size:11px;color:#1F1F1F;">AaBbCcDd</span>
+                      <span class="wn-sty-name">¶ Normal</span>
+                    </div>
+                    <div class="wn-style-box" id="wn-sty-nosp">
+                      <span class="wn-sty-sample" style="font-size:11px;color:#1F1F1F;">AaBbCcDd</span>
+                      <span class="wn-sty-name">¶ No Spacing</span>
+                    </div>
+                    <div class="wn-style-box" id="wn-sty-h1">
+                      <span class="wn-sty-sample" style="font-size:13px;font-weight:700;color:#185ABD;">AaBbCc</span>
+                      <span class="wn-sty-name" style="color:#185ABD;font-weight:700;">Heading 1</span>
+                    </div>
+                    <div class="wn-style-box" id="wn-sty-h2">
+                      <span class="wn-sty-sample" style="font-size:11.5px;font-weight:600;color:#2F5496;">AaBbCc</span>
+                      <span class="wn-sty-name" style="color:#2F5496;">Heading 2</span>
+                    </div>
+                    <div class="wn-style-more">${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Styles</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+            </div>
+
+            <!-- References Ribbon (Matches k_tab_references.png 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-references" style="display:none;">
+              <div class="wn-rib-group" style="width:186px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" id="wn-btn-toc" style="min-width:66px;">${ICONS.tocIcon}<span>Table of<br>Contents${ICONS.chevDown}</span></div>
+                  <div class="wn-btn-stack" style="padding-top:4px; gap:4px;">
+                    <div class="wn-btn-sm">${ICONS.addText}<span>Add Text</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm" id="wn-btn-update-toc">${ICONS.updateTable}<span>Update Table</span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Table of Contents</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:196px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:54px;">${ICONS.footnote}<span>Insert<br>Footnote</span></div>
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">Insert Endnote</div>
+                    <div class="wn-btn-sm">Next Footnote ${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm disabled">Show Notes</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Footnotes</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:220px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:54px;">${ICONS.citation}<span>Insert<br>Citation${ICONS.chevDown}</span></div>
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">Manage Sources</div>
+                    <div class="wn-btn-sm">Style: APA ${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">Bibliography ${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Citations &amp; Bibliography</span></div>
               </div>
             </div>
 
@@ -269,6 +335,59 @@
                 <span>+</span>
                 <span id="wn-sb-zoom">95%</span>
               </span>
+            </div>
+          </div>
+
+          <!-- Table of Contents Gallery Dropdown (Matches l_menu_toc_dropdown.png) -->
+          <div class="wn-dropdown-toc" id="wn-dd-toc">
+            <div class="wn-wm-sec-hdr">Built-In</div>
+            <div class="wn-toc-item" id="wn-toc-auto1">
+              <div class="wn-toc-item-title">Automatic Table 1</div>
+              <div class="wn-toc-card">
+                <div class="wn-toc-card-h">Contents</div>
+                <div class="wn-toc-card-r"><span>Heading 1</span><span class="wn-toc-dots"></span><span>1</span></div>
+                <div class="wn-toc-card-r" style="padding-left:8px;"><span>Heading 2</span><span class="wn-toc-dots"></span><span>1</span></div>
+                <div class="wn-toc-card-r" style="padding-left:16px;"><span>Heading 3</span><span class="wn-toc-dots"></span><span>1</span></div>
+              </div>
+            </div>
+            <div class="wn-toc-item" id="wn-toc-auto2">
+              <div class="wn-toc-item-title">Automatic Table 2</div>
+              <div class="wn-toc-card">
+                <div class="wn-toc-card-h">Table of Contents</div>
+                <div class="wn-toc-card-r"><span>Heading 1</span><span class="wn-toc-dots"></span><span>1</span></div>
+                <div class="wn-toc-card-r" style="padding-left:8px;"><span>Heading 2</span><span class="wn-toc-dots"></span><span>1</span></div>
+              </div>
+            </div>
+            <div class="wn-toc-item">
+              <div class="wn-toc-item-title">Manual Table</div>
+              <div class="wn-toc-card">
+                <div class="wn-toc-card-h">Table of Contents</div>
+                <div class="wn-toc-card-r"><span>Type chapter title (level 1)</span><span class="wn-toc-dots"></span><span>1</span></div>
+              </div>
+            </div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item">${ICONS.wmGlobe}<span>More Tables of Contents from Office.com</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item">${ICONS.tocIcon}<span>Custom Table of Contents...</span></div>
+            <div class="wn-wm-menu-item">${ICONS.wmRemove}<span>Remove Table of Contents</span></div>
+            <div class="wn-wm-menu-item disabled">${ICONS.wmSaveDisabled}<span>Save Selection to Table of Contents Gallery...</span></div>
+          </div>
+
+          <!-- Update Table of Contents Dialog (Matches l_menu_toc.png) -->
+          <div class="wn-dlg-utoc" id="wn-dlg-utoc">
+            <div class="wn-dlg-titlebar">
+              <span>Update Table of Contents</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-wm-body">
+              <div style="font-size:11.5px; line-height:1.35; margin-bottom:10px;">
+                Word is updating the table of contents. Select one of the following options:
+              </div>
+              <div class="wn-wm-radio-row"><span class="wn-radio selected" id="wn-utoc-r-nums"></span><span>Update page numbers only</span></div>
+              <div class="wn-wm-radio-row" style="margin-top:3px;"><span class="wn-radio" id="wn-utoc-r-all"></span><span>Update entire table</span></div>
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:14px;">
+                <div class="wn-dlg-btn primary" id="wn-utoc-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
             </div>
           </div>
 
@@ -469,6 +588,7 @@
     const elRibHome = document.getElementById('wn-rib-home');
     const elRibDesign = document.getElementById('wn-rib-design');
     const elRibLayout = document.getElementById('wn-rib-layout');
+    const elRibRef = document.getElementById('wn-rib-references');
     const elRulerStrip = document.getElementById('wn-ruler-strip');
     const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
     const elSbPage = document.getElementById('wn-sb-page');
@@ -518,6 +638,7 @@
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
         if (elRibDesign) elRibDesign.style.display = name === 'Design' ? 'flex' : 'none';
         elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
+        if (elRibRef) elRibRef.style.display = name === 'References' ? 'flex' : 'none';
       }
 
       function setRulerOrientation(landscape) {

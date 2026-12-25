@@ -1315,6 +1315,122 @@ html, body {
 }
 
 /* ==========================================================================
+   5C. HOME STYLES GALLERY, REFERENCES TOC DROPDOWN & UPDATE TOC DIALOG (V68+)
+   ========================================================================== */
+.wn-styles-gallery {
+  height: 62px;
+  background: #F6F8FA;
+  border: 1px solid #D4DCE2;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+}
+
+.wn-style-box {
+  width: 78px;
+  height: 54px;
+  background: #FFFFFF;
+  border: 1px solid #D4DCE2;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px;
+}
+
+.wn-style-box.active {
+  border: 1.5px solid #95B8E0;
+  background: #F4F8FD;
+}
+
+.wn-style-box.hover {
+  background: #E5F0FA;
+  border-color: var(--wn-accent-blue);
+}
+
+.wn-sty-sample { line-height: 1.05; white-space: nowrap; }
+.wn-sty-name { font-size: 9.5px; color: #444444; line-height: 1.1; white-space: nowrap; }
+
+.wn-dropdown-toc {
+  position: absolute;
+  left: 38px;
+  top: 168px;
+  width: 318px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.20);
+  z-index: 36;
+  display: none;
+  overflow: hidden;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-toc-item {
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.wn-toc-item.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+.wn-toc-item-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1F1F1F;
+  margin-bottom: 4px;
+}
+
+.wn-toc-card {
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  padding: 6px 10px;
+}
+
+.wn-toc-card-h {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2F5496;
+  margin-bottom: 4px;
+}
+
+.wn-toc-card-r {
+  display: flex;
+  align-items: baseline;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #1F1F1F;
+  line-height: 1.45;
+}
+
+.wn-toc-dots {
+  flex: 1;
+  border-bottom: 1.5px dotted #64748B;
+  margin: 0 4px;
+}
+
+/* Update Table of Contents Dialog (272px native) */
+.wn-dlg-utoc {
+  position: absolute;
+  left: 110px;
+  top: 230px;
+  width: 274px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.24);
+  z-index: 44;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+/* ==========================================================================
    6. CURSOR & TUTOR LAYER (Isolated from UI, Never Covers Open Menus!)
    ========================================================================== */
 #wn-cursor-layer {
