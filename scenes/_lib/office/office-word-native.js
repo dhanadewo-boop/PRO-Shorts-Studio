@@ -85,6 +85,13 @@
     hfLinkPrev: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><path d="M6 10l-1.5 1.5a2 2 0 1 1-2.8-2.8L4 6.5M10 6l1.5-1.5a2 2 0 1 1 2.8 2.8L12 9.5M6 10l4-4" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/></svg>`,
     hfAlignTab: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><rect x="2" y="3" width="12" height="10" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M4 8h7M9 6l2 2-2 2" stroke="#185ABD" stroke-width="1.2" stroke-linecap="round"/></svg>`,
     hfCloseX: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="6" width="20" height="20" rx="2" fill="#FFF" stroke="#C42B1C" stroke-width="1.5"/><path d="M11.5 11.5l9 9M20.5 11.5l-9 9" stroke="#C42B1C" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    insCover: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="2" width="12" height="14" rx="1" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="5" y="4" width="8" height="4" fill="#93C5FD"/></svg>`,
+    insTable: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" rx="1" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M5 12h22M5 18h22M12.5 6v20M19.5 6v20" stroke="#555" stroke-width="1.2"/><rect x="5" y="6" width="22" height="6" fill="#D5E4F7" opacity="0.7"/></svg>`,
+    insPics: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><circle cx="11.5" cy="12" r="2.2" fill="#F59E0B"/><path d="M6.5 23l5.5-5.5 4 4 3.5-3.5 6 5" fill="none" stroke="#16A34A" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    insShapes: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><circle cx="6" cy="6" r="4" fill="#93C5FD" stroke="#185ABD" stroke-width="1.1"/><rect x="6" y="6" width="8" height="8" fill="#FFF" stroke="#444" stroke-width="1.1"/></svg>`,
+    tblConvert: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><path d="M2 4h5M2 8h5M2 12h5" stroke="#185ABD" stroke-width="1.3"/><path d="M8 9l2.5 2L8 13" stroke="#16A34A" stroke-width="1.3" stroke-linecap="round"/><rect x="11.5" y="4" width="5" height="10" fill="#FFF" stroke="#444" stroke-width="1.1"/><path d="M11.5 7.5h5M11.5 11h5M14 4v10" stroke="#555" stroke-width="0.9"/></svg>`,
+    tblDraw: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="4" width="10" height="10" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M9 13l5-5-2-2-5 5v2h2z" fill="#FDE047" stroke="#444" stroke-width="1"/></svg>`,
+    tblExcel: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="3" width="12" height="12" rx="1" fill="#107C41"/><text x="9" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#FFF" font-family="Segoe UI">X</text></svg>`,
   };
 
   function mountWordNative(stageEl, {
@@ -179,6 +186,50 @@
                   </div>
                 </div>
                 <div class="wn-rib-foot"><span>Styles</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+            </div>
+
+            <!-- Insert Ribbon (Matches q0_tab_insert.png 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-insert" style="display:none;">
+              <div class="wn-rib-group" style="width:108px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:3px; padding-top:2px; align-items:flex-start;">
+                  <div class="wn-btn-sm">${ICONS.insCover}<span>Cover Page</span>${ICONS.chevDown}</div>
+                  <div class="wn-btn-sm">${ICONS.insCover}<span>Blank Page</span></div>
+                  <div class="wn-btn-sm">${ICONS.breaks}<span>Page Break</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Pages</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:74px;">
+                <div class="wn-rib-controls" style="justify-content:center;">
+                  <div class="wn-btn-big" id="wn-btn-table" style="min-width:56px;">${ICONS.insTable}<span>Table<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Tables</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:270px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:52px;">${ICONS.insPics}<span>Pictures<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">${ICONS.insShapes}<span>Shapes</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.hfPictures}<span>Icons</span></div>
+                    <div class="wn-btn-sm">${ICONS.themes}<span>3D Models</span>${ICONS.chevDown}</div>
+                  </div>
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">${ICONS.hfQuickParts}<span>SmartArt</span></div>
+                    <div class="wn-btn-sm">${ICONS.columns}<span>Chart</span></div>
+                    <div class="wn-btn-sm">${ICONS.selPane}<span>Screenshot</span>${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Illustrations</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:160px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">${ICONS.wmGlobe}<span>Link</span>${ICONS.chevDown}</div>
+                    <div class="wn-btn-sm">${ICONS.citation}<span>Bookmark</span></div>
+                    <div class="wn-btn-sm">${ICONS.addText}<span>Cross-reference</span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Links</span></div>
               </div>
             </div>
 
@@ -405,6 +456,53 @@
                 <span>+</span>
                 <span id="wn-sb-zoom">95%</span>
               </span>
+            </div>
+          </div>
+
+          <!-- Table Dropdown (Matches q1_menu_table.png 1:1) -->
+          <div class="wn-dropdown-table" id="wn-dd-table">
+            <div class="wn-wm-sec-hdr">Insert Table</div>
+            <div class="wn-tbl-grid">${'<span class="wn-tbl-cell"></span>'.repeat(80)}</div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item">${ICONS.insTable}<span>Insert Table...</span></div>
+            <div class="wn-wm-menu-item">${ICONS.tblDraw}<span>Draw Table</span></div>
+            <div class="wn-wm-menu-item" id="wn-tbl-convert">${ICONS.tblConvert}<span>Convert Text to Table...</span></div>
+            <div class="wn-wm-menu-item">${ICONS.tblExcel}<span>Excel Spreadsheet</span></div>
+            <div class="wn-wm-menu-item">${ICONS.insCover}<span>Quick Tables</span><span class="wn-wm-arr">›</span></div>
+          </div>
+
+          <!-- Convert Text to Table Dialog (263 x 316 native px matching r_dialog_convert_text_to_table.png) -->
+          <div class="wn-dlg-ctt" id="wn-dlg-ctt">
+            <div class="wn-dlg-titlebar">
+              <span>Convert Text to Table</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-ctt-body">
+              <div class="wn-opt-sec" style="margin-top:0;">Table size</div>
+              <div class="wn-ctt-row"><span>Number of columns:</span><span class="wn-spin-box" id="wn-ctt-cols" style="width:62px;">5<span class="wn-spin-arrows">▴▾</span></span></div>
+              <div class="wn-ctt-row disabled"><span>Number of rows:</span><span class="wn-spin-box disabled" style="width:62px;">5<span class="wn-spin-arrows">▴▾</span></span></div>
+
+              <div class="wn-opt-sec" style="margin-top:8px;">AutoFit behavior</div>
+              <div class="wn-ctt-row"><span class="wn-wm-radio-inline"><span class="wn-radio selected"></span><span>Fixed column width:</span></span><span class="wn-spin-box" style="width:62px;">Auto<span class="wn-spin-arrows">▴▾</span></span></div>
+              <div class="wn-ctt-row"><span class="wn-wm-radio-inline"><span class="wn-radio"></span><span>AutoFit to contents</span></span></div>
+              <div class="wn-ctt-row"><span class="wn-wm-radio-inline"><span class="wn-radio"></span><span>AutoFit to window</span></span></div>
+
+              <div class="wn-opt-sec" style="margin-top:8px;">Separate text at</div>
+              <div class="wn-ctt-sep-grid">
+                <span class="wn-wm-radio-inline" id="wn-ctt-r-para"><span class="wn-radio" id="wn-ctt-dot-para"></span><span>Paragraphs</span></span>
+                <span class="wn-wm-radio-inline" id="wn-ctt-r-semi"><span class="wn-radio" id="wn-ctt-dot-semi"></span><span>Semicolons</span></span>
+                <span class="wn-wm-radio-inline" id="wn-ctt-r-tabs"><span class="wn-radio" id="wn-ctt-dot-tabs"></span><span>Tabs</span></span>
+                <span class="wn-wm-radio-inline" id="wn-ctt-r-other">
+                  <span class="wn-radio" id="wn-ctt-dot-other"></span>
+                  <span>Other:</span>
+                  <span class="wn-ctt-other-box" id="wn-ctt-other-val"></span>
+                </span>
+              </div>
+
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:12px;">
+                <div class="wn-dlg-btn primary" id="wn-ctt-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
             </div>
           </div>
 
@@ -801,6 +899,7 @@
 
     const elTabs = Array.from(document.querySelectorAll('#wn-ribbon-tabs .wn-tab'));
     const elRibHome = document.getElementById('wn-rib-home');
+    const elRibInsert = document.getElementById('wn-rib-insert');
     const elRibDesign = document.getElementById('wn-rib-design');
     const elRibLayout = document.getElementById('wn-rib-layout');
     const elRibRef = document.getElementById('wn-rib-references');
@@ -902,6 +1001,7 @@
       function setRibbonTab(name) {
         elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
+        if (elRibInsert) elRibInsert.style.display = name === 'Insert' ? 'flex' : 'none';
         if (elRibDesign) elRibDesign.style.display = name === 'Design' ? 'flex' : 'none';
         elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
         if (elRibRef) elRibRef.style.display = name === 'References' ? 'flex' : 'none';

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V71 — Ubah Teks Daftar dari WA Jadi Tabel Rapi di Word (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    /* Full-Screen Light Mode WhatsApp Conversation Stage (0.00..1.55s — NOT an overlay covering Word) */
+    #v71-wa-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 62;
+      background-color: #EFEAE2;
+      background-image: radial-gradient(rgba(17, 27, 33, 0.045) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    .v71-wa-topbar {
+      height: 365px;
+      background: #075E54;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 70px 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+    .v71-wa-contact {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: #FFFFFF;
+    }
+    .v71-wa-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #25D366;
+      color: #052E16;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .v71-wa-name { font-size: 32px; font-weight: 800; line-height: 1.15; }
+    .v71-wa-status { font-size: 22px; color: #D1FAE5; font-weight: 600; }
+
+    .v71-wa-chat {
+      padding: 46px 76px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .v71-wa-bubble {
+      align-self: flex-start;
+      max-width: 830px;
+      background: #FFFFFF;
+      border-radius: 6px 22px 22px 22px;
+      padding: 20px 26px 24px;
+      box-shadow: 0 4px 14px rgba(17, 27, 33, 0.10);
+      color: #111B21;
+      font-size: 28px;
+      line-height: 1.42;
+      position: relative;
+    }
+    .v71-wa-bubble.wide {
+      font-size: 25px;
+      line-height: 1.52;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .v71-wa-time {
+      position: absolute;
+      right: 18px;
+      bottom: 8px;
+      font-size: 17px;
+      color: #667781;
+    }
+    .v71-wa-line {
+      display: block;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .v71-wa-line.sel {
+      background: #BAE6FD;
+    }
+    #v71-wa-copy-pill {
+      position: absolute;
+      right: 84px;
+      top: 845px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: #0F172A;
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+    }
+    .v71-wa-key {
+      padding: 3px 10px;
+      border-radius: 7px;
+      background: #FDE047;
+      color: #0F172A;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    /* Word Page Typography & Tables */
+    .v71-kop-wrap {
+      width: 100%;
+      border-bottom: 2px solid #0F294A;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .v71-kop-row { display: flex; align-items: center; gap: 10px; }
+    .v71-kop-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+    .v71-kop-txt { flex: 1; text-align: center; }
+    .v71-kop-title { font-size: 10.5px; font-weight: 800; color: #0F294A; line-height: 1.15; }
+    .v71-kop-sub { font-size: 6.4px; font-weight: 700; color: #185ABD; line-height: 1.2; }
+    .v71-kop-addr { font-size: 5.5px; color: #64748B; line-height: 1.2; }
+
+    .v71-sec-h {
+      font-size: 9px;
+      font-weight: 700;
+      color: #1651AA;
+      margin: 6px 0 4px;
+    }
+    .v71-raw-block {
+      font-size: 8.1px;
+      line-height: 1.52;
+      color: #1E293B;
+      margin-bottom: 8px;
+    }
+    .v71-raw-block.sel {
+      background: #C6C6C6;
+      padding: 2px 4px;
+      border-radius: 2px;
+    }
+    .v71-raw-block.sel-blue {
+      background: #DBEAFE;
+      outline: 1px dashed #2563EB;
+      padding: 3px 5px;
+      border-radius: 2px;
+    }
+
+    .v71-word-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.6px;
+      margin-bottom: 8px;
+    }
+    .v71-word-tbl th {
+      background: #1651AA;
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 3.5px 4px;
+      border: 0.7px solid #1651AA;
+      text-align: left;
+    }
+    .v71-word-tbl td {
+      padding: 3px 4px;
+      border: 0.7px solid #94A3B8;
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+    .v71-word-tbl.manual td {
+      border-color: #DC2626;
+      background: #FEF2F2;
+    }
+
+    /* Tutor Overlays */
+    #v71-hook-badge {
+      position: absolute;
+      left: 50%;
+      top: 332px;
+      transform: translateX(-50%);
+      padding: 13px 26px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 16px 36px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v71-decimal-callout {
+      position: absolute;
+      left: 70px;
+      top: 1185px;
+      width: 860px;
+      padding: 16px 24px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #1651AA;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      opacity: 0;
+    }
+    .v71-dc-left { font-size: 23px; font-weight: 800; color: #0F172A; line-height: 1.3; }
+    .v71-dc-badges { display: flex; gap: 10px; flex-shrink: 0; }
+    .v71-dc-ok { padding: 8px 14px; border-radius: 10px; background: #DCFCE7; border: 2px solid #16A34A; color: #166534; font-size: 21px; font-weight: 900; }
+    .v71-dc-no { padding: 8px 14px; border-radius: 10px; background: #FEE2E2; border: 2px solid #DC2626; color: #B91C1C; font-size: 21px; font-weight: 900; }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV71Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 29.00;
+
+      const RAW_STRIP_LINES = [
+        'No - Kode SO - Toko - Produk - Qty',
+        '1 - 048/EBL - CV. Grand Line - Gomu Agro - 120 Dus',
+        '2 - 049/GRL - UD. Alabasta - Mera Max - 85 Dus',
+        '3 - 050/ALB - PT. Wano Jaya - Haki Booster - 50 Sak',
+        '4 - 051/WNO - Toko Water 7 - Sunny Grow - 90 Btl',
+      ];
+
+      const RAW_SEMI_LINES = [
+        'No; Area; PIC; Berat (Kg)',
+        '1; East Blue; Monkey D. Luffy; 125,5',
+        '2; Grand Line; Roronoa Zoro; 98,25',
+        '3; Alabasta; Vinsmoke Sanji; 210,8',
+      ];
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait" id="pg-1" style="height:560px; min-height:560px;">
+          <div class="v71-kop-wrap">
+            <div class="v71-kop-row">
+              <img class="v71-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v71-kop-txt">
+                <div class="v71-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v71-kop-sub">REKAP ORDER HARIAN CABANG WILAYAH</div>
+                <div class="v71-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Dokumen Resmi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v71-sec-h">A. Daftar Pesanan Cabang (Paste dari WhatsApp)</div>
+
+          <div class="v71-raw-block" id="v71-raw-strip">
+            ${RAW_STRIP_LINES.map((l) => `<div>${l}</div>`).join('')}
+          </div>
+
+          <!-- Hook manual typing table (shown 1.55..5.25s) -->
+          <div id="v71-manual-wrap" style="display:none;">
+            <div class="v71-sec-h" style="color:#DC2626;">Ketik Manual ke Tabel Satu per Satu ❌</div>
+            <table class="v71-word-tbl manual">
+              <thead>
+                <tr><th>No</th><th>Kode SO</th><th>Toko</th><th>Produk</th><th>Qty</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>048/EBL</td><td>CV. Grand Line</td><td id="v71-man-cell">Gomu...</td><td></td></tr>
+                <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Auto-converted Table 1 (shown >= 14.62s) -->
+          <div id="v71-tbl-strip" style="display:none;">
+            <table class="v71-word-tbl">
+              <thead>
+                <tr><th style="width:9%;">No</th><th style="width:19%;">Kode SO</th><th style="width:27%;">Toko</th><th style="width:27%;">Produk</th><th style="width:18%;">Qty</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>048/EBL</td><td>CV. Grand Line</td><td>Gomu Agro</td><td>120 Dus</td></tr>
+                <tr><td>2</td><td>049/GRL</td><td>UD. Alabasta</td><td>Mera Max</td><td>85 Dus</td></tr>
+                <tr><td>3</td><td>050/ALB</td><td>PT. Wano Jaya</td><td>Haki Booster</td><td>50 Sak</td></tr>
+                <tr><td>4</td><td>051/WNO</td><td>Toko Water 7</td><td>Sunny Grow</td><td>90 Btl</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Live Proof Section B: Semicolon + Decimal (shown >= 17.50s) -->
+          <div id="v71-live-sec" style="display:none;">
+            <div class="v71-sec-h">B. Live Proof — Pemisah Titik Koma (;) Aman Angka Desimal</div>
+            <div class="v71-raw-block" id="v71-raw-semi">
+              ${RAW_SEMI_LINES.map((l) => `<div>${l}</div>`).join('')}
+            </div>
+            <div id="v71-tbl-semi" style="display:none;">
+              <table class="v71-word-tbl">
+                <thead>
+                  <tr><th style="width:11%;">No</th><th style="width:27%;">Area</th><th style="width:36%;">PIC</th><th style="width:26%;">Berat (Kg)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>East Blue</td><td>Monkey D. Luffy</td><td><b>125,5</b></td></tr>
+                  <tr><td>2</td><td>Grand Line</td><td>Roronoa Zoro</td><td><b>98,25</b></td></tr>
+                  <tr><td>3</td><td>Alabasta</td><td>Vinsmoke Sanji</td><td><b>210,8</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-71_Latihan_Daftar_Teks_WA_Jadi_Tabel_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elStage = document.getElementById('wn-stage');
+      elStage.insertAdjacentHTML('beforeend', `
+        <div id="v71-wa-screen" data-qa-ignore="1">
+          <div class="v71-wa-topbar">
+            <div class="v71-wa-contact">
+              <div class="v71-wa-avatar">VS</div>
+              <div>
+                <div class="v71-wa-name">Vinsmoke Sanji — Grand Line</div>
+                <div class="v71-wa-status">online • WhatsApp Kantor</div>
+              </div>
+            </div>
+          </div>
+          <div class="v71-wa-chat">
+            <div class="v71-wa-bubble">
+              Pagi kak, ini daftar order cabang hari ini ya:
+              <span class="v71-wa-time">08:41 ✓✓</span>
+            </div>
+            <div class="v71-wa-bubble wide" id="v71-wa-msg">
+              ${RAW_STRIP_LINES.map((l, idx) => `<span class="v71-wa-line" id="v71-wl-${idx}">${l}</span>`).join('')}
+              <div style="height:18px;"></div>
+              <span class="v71-wa-time">08:42 ✓✓</span>
+            </div>
+            <div class="v71-wa-bubble">
+              Tolong dirapikan jadi tabel di surat Word ya 🙏
+              <span class="v71-wa-time">08:42 ✓✓</span>
+            </div>
+          </div>
+          <div id="v71-wa-copy-pill"><span class="v71-wa-key">Ctrl + C</span><span>Copy Daftar WA</span></div>
+        </div>
+      `);
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v71-hook-badge">❌ Ketik ulang satu-satu bikin kerja 2×!</div>
+        <div id="v71-decimal-callout">
+          <div class="v71-dc-left">Syarat kolom presisi: pemisah konsisten tiap baris</div>
+          <div class="v71-dc-badges">
+            <span class="v71-dc-no">✕ Koma (,) jika desimal</span>
+            <span class="v71-dc-ok">✓ ;  -  Tab</span>
+          </div>
+        </div>
+      `);
+
+      const elWaScreen = document.getElementById('v71-wa-screen');
+      const elWaLines = RAW_STRIP_LINES.map((_, idx) => document.getElementById(`v71-wl-${idx}`));
+      const elWaCopyPill = document.getElementById('v71-wa-copy-pill');
+
+      const elRawStrip = document.getElementById('v71-raw-strip');
+      const elManualWrap = document.getElementById('v71-manual-wrap');
+      const elManCell = document.getElementById('v71-man-cell');
+      const elTblStrip = document.getElementById('v71-tbl-strip');
+      const elLiveSec = document.getElementById('v71-live-sec');
+      const elRawSemi = document.getElementById('v71-raw-semi');
+      const elTblSemi = document.getElementById('v71-tbl-semi');
+      const elHookBadge = document.getElementById('v71-hook-badge');
+      const elDecimalCallout = document.getElementById('v71-decimal-callout');
+
+      const elTabInsert = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="Insert"]');
+      const elBtnTable = document.getElementById('wn-btn-table');
+      const elDdTable = document.getElementById('wn-dd-table');
+      const elTblConvert = document.getElementById('wn-tbl-convert');
+      const elDlgCtt = document.getElementById('wn-dlg-ctt');
+      const elCttDotPara = document.getElementById('wn-ctt-dot-para');
+      const elCttDotOther = document.getElementById('wn-ctt-dot-other');
+      const elCttOtherVal = document.getElementById('wn-ctt-other-val');
+      const elCttOk = document.getElementById('wn-ctt-ok');
+
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prev = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prev;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      api.createDirector({ duration: DURATION });
+      document.getElementById('wn-rib-home').style.display = 'none';
+      document.getElementById('wn-rib-insert').style.display = 'flex';
+      elDdTable.style.display = 'block';
+      elDlgCtt.style.display = 'block';
+
+      const PT = {
+        rawStart:   { x: 105, y: 295 },
+        rawEnd:     { x: 405, y: 348 },
+        manCell:    measureNativeCenter(elManCell),
+        tabInsert:  measureNativeCenter(elTabInsert),
+        btnTable:   measureNativeCenter(elBtnTable),
+        tblConvert: measureNativeCenter(elTblConvert),
+        cttOther:   measureNativeCenter(elCttDotOther),
+        cttInput:   measureNativeCenter(elCttOtherVal),
+        cttOk:      measureNativeCenter(elCttOk),
+      };
+
+      elDlgCtt.style.display = 'none';
+      elDdTable.style.display = 'none';
+      document.getElementById('wn-rib-insert').style.display = 'none';
+      document.getElementById('wn-rib-home').style.display = 'flex';
+
+      function camForTarget(pt, zoom, desiredSx, desiredSy) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        panX = Math.max(-540 * (zoom - 1), Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // Camera choreography (Word camera below WA screen at 0..1.50s, takes over cleanly at 1.50s!)
+      // 0.00..5.45s: Word shows pasted WA raw text + manual table typing fail
+      dir.addCamera(0.00, { panX: -12, panY: -20, zoom: 1.08 });
+      dir.addCamera(1.50, { panX: -95, panY: -240, zoom: 1.38 });
+      dir.addCamera(5.35, { panX: -102, panY: -252, zoom: 1.42 });
+
+      // 5.45..6.85s: Golden Zone Click 1 — Select raw WA lines cleanly
+      dir.addCamera(5.68, { panX: -98, panY: -240, zoom: 1.40 });
+      dir.addCamera(6.80, { panX: -98, panY: -240, zoom: 1.40 });
+
+      // 6.85..8.00s: Click Tab Insert (zoomed into top-left Ribbon!)
+      const camIns = camForTarget(PT.tabInsert, 2.25, 290, 290);
+      dir.addCamera(7.02, camIns);
+      dir.addCamera(7.95, camIns);
+
+      // 8.00..10.60s: Table dropdown open + highlight Convert Text to Table... (keep bottom cleanly above banner!)
+      const camTbl = camForTarget({ x: PT.tblConvert.x, y: PT.btnTable.y + 72 }, 1.56, 450, 560);
+      dir.addCamera(8.18, camTbl);
+      dir.addCamera(10.55, camTbl);
+
+      // 10.60..14.80s: Zoom sharply onto Convert Text to Table dialog (Separate text at -> Other -> '-' -> OK)
+      const camDlg = camForTarget({ x: (PT.cttOther.x + PT.cttOk.x) / 2 - 12, y: PT.cttOther.y - 25 }, 1.98, 480, 740);
+      dir.addCamera(10.78, camDlg);
+      dir.addCamera(14.78, camDlg);
+
+      // 14.80..17.45s: Clean Table 1 reveal zoomed on body (Ruler-only crisp contrast!)
+      dir.addCamera(14.98, { panX: -96, panY: -242, zoom: 1.40 });
+      dir.addCamera(17.40, { panX: -102, panY: -250, zoom: 1.42 });
+
+      // 17.45..24.85s: Live Proof section B (semicolon & Tab safe with decimals)
+      dir.addCamera(17.65, { panX: -98, panY: -290, zoom: 1.40 });
+      dir.addCamera(21.20, { panX: -98, panY: -290, zoom: 1.40 });
+      dir.addCamera(21.60, { panX: -88, panY: -230, zoom: 1.35 });
+      dir.addCamera(DURATION, { panX: -94, panY: -240, zoom: 1.38 });
+
+      // Cursor modes
+      dir.addCursorMode(0.00, 1.50, 'arrow');
+      dir.addCursorMode(1.50, 6.80, 'ibeam');
+      dir.addCursorMode(6.80, DURATION, 'arrow');
+
+      // Sounds & Actions synced to words.json
+      dir.addSfx(0.30, 'office-kit/mouse-click_1', 0.20);
+      dir.addSfx(0.95, 'office-kit/card-pop_1', 0.21);
+      dir.addSfx(1.55, 'office-kit/card-pop_2', 0.20);
+
+      // Hook manual fail SFX inside Word
+      dir.addCursorMove(1.60, 2.20, 200, 350, PT.manCell.x, PT.manCell.y);
+      dir.addSfx(2.35, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(2.70, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(3.05, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(4.15, 'office-kit/error-slam_1', 0.24);
+
+      // Golden Zone Step 1: Drag-select WA text (5.85..6.75s) -> Click Insert (7.45s)
+      dir.addCursorMove(5.45, 5.85, PT.manCell.x, PT.manCell.y, PT.rawStart.x, PT.rawStart.y);
+      dir.addCursorMove(5.88, 6.72, PT.rawStart.x, PT.rawStart.y, PT.rawEnd.x, PT.rawEnd.y);
+      dir.addSfx(5.90, 'office-kit/mouse-click_2', 0.21);
+
+      dir.addCursorMove(6.82, 7.35, PT.rawEnd.x, PT.rawEnd.y, PT.tabInsert.x, PT.tabInsert.y);
+      dir.addClick(7.45, PT.tabInsert.x, PT.tabInsert.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+
+      // Table (8.35s) -> Convert Text to Table... (9.55s)
+      dir.addCursorMove(7.80, 8.25, PT.tabInsert.x, PT.tabInsert.y, PT.btnTable.x, PT.btnTable.y);
+      dir.addClick(8.35, PT.btnTable.x, PT.btnTable.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(8.42, 'office-kit/menu-open_1', 0.20);
+
+      dir.addCursorMove(8.75, 9.42, PT.btnTable.x, PT.btnTable.y, PT.tblConvert.x, PT.tblConvert.y);
+      dir.addClick(9.55, PT.tblConvert.x, PT.tblConvert.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addSfx(9.65, 'office-kit/card-pop_1', 0.21);
+
+      // Dialog: Other (12.40s) -> '-' (13.55s) -> OK (14.58s) -> Result Chime (15.35s)
+      dir.addCursorMove(11.40, 12.25, PT.tblConvert.x, PT.tblConvert.y, PT.cttOther.x, PT.cttOther.y);
+      dir.addClick(12.40, PT.cttOther.x, PT.cttOther.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22, dur: 0.45 });
+
+      dir.addCursorMove(12.85, 13.35, PT.cttOther.x, PT.cttOther.y, PT.cttInput.x, PT.cttInput.y);
+      dir.addSfx(13.55, 'office-kit/key-tap_1', 0.21);
+
+      dir.addCursorMove(13.95, 14.45, PT.cttInput.x, PT.cttInput.y, PT.cttOk.x, PT.cttOk.y);
+      dir.addClick(14.58, PT.cttOk.x, PT.cttOk.y, { sfx: 'office-kit/mouse-click_1', vol: 0.24 });
+      dir.addSfx(15.35, 'office-kit/success-chime', 0.26);
+
+      // Live Proof semicolon + decimal (18.4s highlight -> 19.2s convert -> 21.4s decimal callout)
+      dir.addSfx(18.45, 'office-kit/mouse-click_2', 0.20);
+      dir.addSfx(19.22, 'office-kit/card-pop_2', 0.22);
+      dir.addSfx(21.45, 'office-kit/card-pop_1', 0.21);
+
+      // B-Roll CTA transition (replaces starts 24.85s)
+      dir.addSfx(24.78, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Tutor Banners (clean 2 lines @ 38px)
+      dir.addBanner(0.10,  1.52, 'Masalah: Salin daftar dari <mark>WhatsApp</mark><br/>untuk dipindah ke tabel Word');
+      dir.addBanner(1.55,  5.55, 'Stop ketik manual satu-satu<br/>ke tabel — <mark>kerja dua kali!</mark> ❌');
+      dir.addBanner(5.60,  7.10, '1. <mark>Blok semua teks</mark> daftar WA<br/>yang sudah ditempel di Word');
+      dir.addBanner(7.12, 10.65, '2. Tab <mark>Insert</mark> → <mark>Table</mark> ▾<br/>pilih <mark>Convert Text to Table...</mark>');
+      dir.addBanner(10.68, 14.70, '3. Di Separate text at: <mark>Other (-)</mark><br/>lalu klik tombol <mark>OK</mark>');
+      dir.addBanner(14.75, 17.50, 'Hasil: Teks WA langsung berubah<br/>jadi <mark>tabel rapi otomatis</mark> ✅');
+      dir.addBanner(17.52, 24.82, 'Live Proof: Pemisah <mark>;</mark> atau <mark>Tab</mark><br/>tetap rapi, hindari koma desimal ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 0. Full-Screen WA Chat stage (0.00..1.55s) with smooth slide/fade reveal into Word
+        if (t < 1.62) {
+          elWaScreen.style.display = 'block';
+          const outP = t >= 1.38 ? E.easeInOutCubic(E.prog(t, 1.38, 1.62)) : 0;
+          elWaScreen.style.opacity = (1 - outP).toFixed(3);
+          elWaScreen.style.transform = `translateX(${(-120 * outP).toFixed(1)}px)`;
+
+          const selLinesCount = t < 0.25 ? 0 : Math.min(5, Math.ceil(E.prog(t, 0.25, 0.90) * 5));
+          elWaLines.forEach((ln, i) => ln.classList.toggle('sel', i < selLinesCount));
+
+          elWaCopyPill.style.opacity = t >= 0.92 && t < 1.45 ? '1' : '0';
+        } else {
+          elWaScreen.style.display = 'none';
+        }
+
+        // 1. Word Hook (manual table typing 1.55..5.25s)
+        const showManual = t >= 1.55 && t < 5.25;
+        elManualWrap.style.display = showManual ? 'block' : 'none';
+        if (showManual) {
+          const typed = 'Gomu Agro';
+          const n = Math.floor(E.prog(t, 2.25, 3.60) * typed.length);
+          elManCell.textContent = typed.slice(0, n) + (n < typed.length ? '|' : '');
+        }
+
+        const hookBadgeOp = t >= 3.95 && t < 5.30
+          ? Math.min(E.easeOutCubic(E.prog(t, 3.95, 4.15)), 1 - E.prog(t, 5.10, 5.30))
+          : 0;
+        elHookBadge.style.opacity = hookBadgeOp.toFixed(3);
+
+        // 2. Strip list -> Table 1 conversion at OK (14.58s)
+        const converted1 = t >= 14.58;
+        elRawStrip.style.display = converted1 ? 'none' : 'block';
+        elRawStrip.classList.toggle('sel', t >= 5.90 && t < 14.58);
+        elTblStrip.style.display = converted1 ? 'block' : 'none';
+
+        // 3. Ribbon, Table Dropdown, and Convert Text to Table Dialog
+        const inInsertTab = t >= 7.45 && t < 14.58;
+        dir.setRibbonTab(inInsertTab ? 'Insert' : 'Home');
+        if (elTabInsert) elTabInsert.classList.toggle('hover', t >= 7.05 && t < 7.45);
+        if (elBtnTable) elBtnTable.classList.toggle('hover', t >= 7.95 && t < 8.35);
+
+        const ddOpen = t >= 8.35 && t < 9.55;
+        elDdTable.style.display = ddOpen ? 'block' : 'none';
+        if (elTblConvert) elTblConvert.classList.toggle('hover', t >= 9.05 && t < 9.55);
+
+        const dlgOpen = t >= 9.55 && t < 14.58;
+        elDlgCtt.style.display = dlgOpen ? 'block' : 'none';
+        const otherSelected = t >= 12.40;
+        const dashTyped = t >= 13.55;
+        elCttDotPara.classList.toggle('selected', !otherSelected);
+        elCttDotOther.classList.toggle('selected', otherSelected);
+        elCttOtherVal.textContent = dashTyped ? '-' : '';
+        elCttOtherVal.classList.toggle('active', otherSelected && t >= 13.10);
+        elCttOk.classList.toggle('hover', t >= 14.15 && t < 14.58);
+
+        // 4. Live Proof Section B (17.50s+)
+        const showLive = t >= 17.50;
+        elLiveSec.style.display = showLive ? 'block' : 'none';
+        if (showLive) {
+          const converted2 = t >= 19.22;
+          elRawSemi.style.display = converted2 ? 'none' : 'block';
+          elRawSemi.classList.toggle('sel-blue', t >= 18.25 && t < 19.22);
+          elTblSemi.style.display = converted2 ? 'block' : 'none';
+        }
+
+        const decOp = t >= 21.40 && t < 24.80
+          ? Math.min(E.easeOutCubic(E.prog(t, 21.40, 21.65)), 1 - E.prog(t, 24.55, 24.80))
+          : 0;
+        elDecimalCallout.style.opacity = decOp.toFixed(3);
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: converted1 ? (t >= 19.22 ? '84 words' : '58 words') : '46 words',
+          zoom: '100%',
+          thumbLeft: 38,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
