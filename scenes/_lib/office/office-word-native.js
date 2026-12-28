@@ -870,6 +870,16 @@
           <div class="wn-banner-badge" id="wn-banner-badge"><span>TIP</span><b>★</b></div>
           <div id="wn-banner-text"></div>
         </div>
+        <div id="wn-stop-overlay" data-qa-ignore="1">
+          <div class="wn-stop-scrim"></div>
+          <div class="wn-stop-center" id="wn-stop-center">
+            <svg viewBox="0 0 120 120" width="256" height="256" class="wn-stop-svg">
+              <circle cx="60" cy="60" r="54" fill="rgba(220, 38, 38, 0.34)" stroke="rgba(220, 38, 38, 0.82)" stroke-width="5"/>
+              <path d="M36 36 L84 84 M84 36 L36 84" stroke="rgba(255, 255, 255, 0.86)" stroke-width="14" stroke-linecap="round"/>
+            </svg>
+            <div class="wn-stop-pill" id="wn-stop-pill">STOP!</div>
+          </div>
+        </div>
         <div class="wn-watermark">${watermark}</div>
       </div>
     `;
@@ -882,6 +892,9 @@
     const elBannerText = document.getElementById('wn-banner-text');
     const elBannerBadge = document.getElementById('wn-banner-badge');
     const elBannerChip = document.getElementById('wn-banner-chip');
+    const elStopOverlay = document.getElementById('wn-stop-overlay');
+    const elStopCenter = document.getElementById('wn-stop-center');
+    const elStopPill = document.getElementById('wn-stop-pill');
 
     function extractBannerMeta(html) {
       const plain = String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -992,6 +1005,19 @@
         if (elOptCatProofing) elOptCatProofing.classList.toggle('active', isProofing);
         if (elOptPaneGeneral) elOptPaneGeneral.style.display = isProofing ? 'none' : 'block';
         if (elOptPaneProofing) elOptPaneProofing.style.display = isProofing ? 'block' : 'none';
+      }
+
+      function setStopOverlay(visible, text = 'STOP!', progress = 1, topPx = 620) {
+        if (!elStopOverlay) return;
+        elStopOverlay.style.opacity = visible ? '1' : '0';
+        if (!visible) return;
+        if (elStopPill && elStopPill.textContent !== text) elStopPill.textContent = text;
+        if (elStopCenter) {
+          elStopCenter.style.marginTop = `${Number(topPx)}px`;
+          const p = Math.max(0, Math.min(1, Number(progress)));
+          const s = p < 0.6 ? E.lerp(1.55, 0.94, E.easeOutCubic(p / 0.6)) : E.lerp(0.94, 1.0, (p - 0.6) / 0.4);
+          elStopCenter.style.transform = `scale(${s.toFixed(3)})`;
+        }
       }
 
       function setHeaderFooterTab(visible) {
@@ -1110,6 +1136,7 @@
         commitSfx,
         setBackstage,
         setOptionsDialog,
+        setStopOverlay,
         setHeaderFooterTab,
         setRibbonTab,
         setRulerOrientation,
