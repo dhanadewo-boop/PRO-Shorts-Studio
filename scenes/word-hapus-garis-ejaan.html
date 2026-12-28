@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V70 — Hilangkan Garis Keriting Merah &amp; Biru Ejaan di Word (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v70-kop-wrap {
+      width: 100%;
+      border-bottom: 2px solid #0F294A;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .v70-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .v70-kop-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .v70-kop-txt {
+      flex: 1;
+      text-align: center;
+    }
+    .v70-kop-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F294A;
+      line-height: 1.15;
+    }
+    .v70-kop-sub {
+      font-size: 6.6px;
+      font-weight: 700;
+      color: #185ABD;
+      line-height: 1.2;
+    }
+    .v70-kop-addr {
+      font-size: 5.8px;
+      color: #64748B;
+      line-height: 1.2;
+    }
+    .v70-meta-line {
+      font-size: 8.6px;
+      line-height: 1.38;
+      color: #1E293B;
+    }
+    .v70-doc-p {
+      font-size: 9px;
+      line-height: 1.62;
+      color: #1F1F1F;
+      margin-bottom: 8px;
+      text-align: justify;
+    }
+    .v70-ttd-box {
+      margin-top: 12px;
+      margin-left: 200px;
+      font-size: 8.6px;
+      line-height: 1.4;
+      color: #1F1F1F;
+    }
+    .v70-live-row {
+      min-height: 26px;
+      font-size: 8.8px;
+      line-height: 1.48;
+      color: #185ABD;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .v70-caret {
+      display: inline-block;
+      width: 1.2px;
+      height: 10px;
+      background: #1E293B;
+      vertical-align: -1.5px;
+      margin-left: 1px;
+    }
+
+    /* Native Right-Click Spelling Context Menu inside 1x App Space */
+    #v70-ctx-menu {
+      position: absolute;
+      left: 192px;
+      top: 382px;
+      width: 144px;
+      background: #FFFFFF;
+      border: 1px solid #C8C8C8;
+      border-radius: 6px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.20);
+      padding: 4px 3px;
+      z-index: 44;
+      display: none;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .v70-ctx-item {
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.2px;
+      color: #1F1F1F;
+    }
+    .v70-ctx-item.dim { color: #64748B; font-style: italic; }
+    .v70-ctx-item.hover {
+      background: #E5F0FA;
+      outline: 1px solid #95C2EC;
+    }
+    .v70-ctx-sep {
+      height: 1px;
+      background: #E5E7EB;
+      margin: 3px 6px;
+    }
+
+    /* Tutor Layer Overlays */
+    #v70-hook-badge {
+      position: absolute;
+      left: 50%;
+      top: 268px;
+      transform: translateX(-50%);
+      padding: 13px 26px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 16px 36px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v70-result-pill {
+      position: absolute;
+      left: 50%;
+      top: 298px;
+      transform: translateX(-50%);
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.96);
+      border: 2.5px solid #86EFAC;
+      box-shadow: 0 14px 30px rgba(21, 128, 61, 0.35);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV70Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 30.00;
+
+      function sq(word, cls = 'wn-sq-red') {
+        return `<span class="${cls}">${word}</span>`;
+      }
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait wn-sq-on" id="pg-1" style="height:560px; min-height:560px;">
+          <div class="v70-kop-wrap">
+            <div class="v70-kop-row">
+              <img class="v70-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v70-kop-txt">
+                <div class="v70-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v70-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL PUSAT</div>
+                <div class="v70-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Telp. (031) 555-0192</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v70-meta-line"><b>Nomor</b>&nbsp;&nbsp;&nbsp;&nbsp;: 070/ADM-OP/XII/2026</div>
+          <div class="v70-meta-line"><b>Lampiran</b> : 1 (Satu) ${sq('Berkas')} ${sq('Jadwal')} ${sq('Kerja', 'wn-sq-blue')}</div>
+          <div class="v70-meta-line" style="margin-bottom:8px;"><b>Perihal</b>&nbsp;&nbsp;: ${sq('Undangan')} ${sq('Rapat')} ${sq('Evaluasi')} ${sq('Operasional')} ${sq('Awal')} ${sq('Tahun')} 2027</div>
+
+          <div class="v70-doc-p">
+            ${sq('Kepada')} ${sq('Yth.', 'wn-sq-blue')}<br/>
+            <b>${sq('Seluruh')} ${sq('Kepala')} ${sq('Divisi')} &amp; ${sq('Staf')} ${sq('Administrasi')}</b><br/>
+            Di ${sq('Tempat')}
+          </div>
+
+          <div class="v70-doc-p">
+            ${sq('Dengan')} ${sq('hormat,')}
+          </div>
+
+          <div class="v70-doc-p">
+            ${sq('Sehubungan')} ${sq('dengan')} ${sq('persiapan')} ${sq('laporan')} ${sq('tutup')} ${sq('tahun')} ${sq('dan')}
+            ${sq('penyusunan')} ${sq('target')} ${sq('operasional')} ${sq('triwulan')} ${sq('pertama')} 2027,
+            ${sq('kami')} ${sq('mengundang')} ${sq('seluruh')} ${sq('kepala')} ${sq('bagian')} ${sq('serta')}
+            ${sq('tim')} ${sq('administrasi')} ${sq('cabang', 'wn-sq-blue')} East Blue ${sq('dan')} Grand Line
+            ${sq('untuk')} ${sq('hadir')} ${sq('dalam')}
+            <span id="v70-target-word" class="wn-sq-red">rapat</span>
+            <span id="v70-hook-type" style="color:#0F172A;"></span><span class="v70-caret" id="v70-hook-caret" style="display:none;"></span>
+          </div>
+
+          <div class="v70-doc-p">
+            ${sq('Adapun')} ${sq('pembahasan')} ${sq('meliputi')} ${sq('penertiban')} ${sq('arsip')} ${sq('surat')}
+            ${sq('dinas')}, ${sq('penyeragaman')} ${sq('formulir')} ${sq('laporan')} ${sq('bulanan', 'wn-sq-blue')},
+            ${sq('serta')} ${sq('jadwal')} ${sq('piket')} ${sq('administrasi')} ${sq('selama')} ${sq('pergantian')}
+            ${sq('awal')} ${sq('tahun')}.
+          </div>
+
+          <div class="v70-live-row" id="v70-live-row">
+            <span id="v70-live-text"></span><span class="v70-caret" id="v70-live-caret" style="display:none;"></span>
+          </div>
+
+          <div class="v70-ttd-box">
+            Surabaya, 30 ${sq('Desember')} 2026<br/>
+            ${sq('Mengetahui,')}<br/>
+            <b>Area Manager ${sq('Operasional')}</b><br/><br/>
+            <b>Monkey D. Luffy</b>
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-70_Latihan_Surat_Penuh_Garis_Ejaan_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elApp = document.getElementById('wn-app');
+      elApp.insertAdjacentHTML('beforeend', `
+        <div id="v70-ctx-menu">
+          <div class="v70-ctx-item dim"><span>No spelling suggestions</span></div>
+          <div class="v70-ctx-sep"></div>
+          <div class="v70-ctx-item" id="v70-ctx-ignore"><span>Ignore All</span></div>
+          <div class="v70-ctx-item"><span>Add to Dictionary</span></div>
+          <div class="v70-ctx-sep"></div>
+          <div class="v70-ctx-item"><span>Copy</span><span style="color:#64748B;">Ctrl+C</span></div>
+        </div>
+      `);
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v70-hook-badge">❌ Klik Ignore cuma hapus 1 kata!</div>
+        <div id="v70-result-pill">✅ Permanen bersih di semua file Word barumu!</div>
+      `);
+
+      const elPg1 = document.getElementById('pg-1');
+      const elTargetWord = document.getElementById('v70-target-word');
+      const elHookType = document.getElementById('v70-hook-type');
+      const elHookCaret = document.getElementById('v70-hook-caret');
+      const elLiveText = document.getElementById('v70-live-text');
+      const elLiveCaret = document.getElementById('v70-live-caret');
+      const elCtxMenu = document.getElementById('v70-ctx-menu');
+      const elCtxIgnore = document.getElementById('v70-ctx-ignore');
+      const elHookBadge = document.getElementById('v70-hook-badge');
+      const elResultPill = document.getElementById('v70-result-pill');
+
+      const elTabFile = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="File"]');
+      const elBsOptions = document.getElementById('wn-bs-options');
+      const elOptProofing = document.getElementById('wn-opt-cat-proofing');
+      const elRowChkSpell = document.getElementById('wn-row-chk-spell');
+      const elChkSpell = document.getElementById('wn-chk-spell');
+      const elRowChkGram = document.getElementById('wn-row-chk-gram');
+      const elChkGram = document.getElementById('wn-chk-gram');
+      const elOptOk = document.getElementById('wn-opt-ok');
+      const elBackstage = document.getElementById('wn-backstage');
+      const elDlgOptions = document.getElementById('wn-dlg-options');
+
+      // Measure exact 1x native coordinates directly from mounted DOM
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prevTrans = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prevTrans;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      elBackstage.style.display = 'flex';
+      elDlgOptions.style.display = 'block';
+      document.getElementById('wn-opt-pane-general').style.display = 'none';
+      document.getElementById('wn-opt-pane-proofing').style.display = 'block';
+      elCtxMenu.style.display = 'block';
+
+      const PT = {
+        tabFile:     measureNativeCenter(elTabFile),
+        bsOptions:   measureNativeCenter(elBsOptions),
+        optProofing: measureNativeCenter(elOptProofing),
+        chkSpell:    { x: measureNativeCenter(elChkSpell).x + 2, y: measureNativeCenter(elChkSpell).y },
+        chkGram:     { x: measureNativeCenter(elChkGram).x + 2, y: measureNativeCenter(elChkGram).y },
+        optOk:       measureNativeCenter(elOptOk),
+        ctxTarget:   measureNativeCenter(elTargetWord),
+        ctxIgnore:   measureNativeCenter(elCtxIgnore),
+        liveRow:     { x: 145, y: measureNativeCenter(elLiveText).y },
+      };
+
+      elCtxMenu.style.display = 'none';
+      elDlgOptions.style.display = 'none';
+      elBackstage.style.display = 'none';
+      document.getElementById('wn-opt-pane-general').style.display = 'block';
+      document.getElementById('wn-opt-pane-proofing').style.display = 'none';
+
+      // Helper to keep Word flush top/bottom while targeting (nx, ny) around desired screen position
+      function camForTarget(pt, zoom, desiredSx, desiredSy) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        const maxNegPanX = -540 * (zoom - 1);
+        const maxNegPanY = -960 * (zoom - 1);
+        panX = Math.max(maxNegPanX, Math.min(0, panX));
+        panY = Math.max(maxNegPanY, Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // 0.00..6.55s: TEXT-ONLY + RULER HOOK (Ribbon completely off-top via panY=-255, 100% text inside x 85-920 safe zone!)
+      dir.addCamera(0.00, { panX: -102, panY: -252, zoom: 1.40 });
+      dir.addCamera(1.60, { panX: -108, panY: -268, zoom: 1.44 });
+      dir.addCamera(4.05, { panX: -106, panY: -262, zoom: 1.42 });
+      dir.addCamera(6.50, { panX: -106, panY: -262, zoom: 1.42 });
+
+      // 6.65..8.45s: Click Tab File (top-left) — "Klik tab File di kiri atas" (File @ 7.22-7.58s)
+      const camFile = camForTarget(PT.tabFile, 2.45, 145, 310);
+      dir.addCamera(6.75, camFile);
+      dir.addCamera(8.35, camFile);
+
+      // 8.45..9.75s: File Backstage open -> pan smoothly to Options bottom-left ("pilih Options" @ 9.02-9.32s)
+      const camOpt = camForTarget(PT.bsOptions, 1.85, 220, 1240);
+      dir.addCamera(8.62, camOpt);
+      dir.addCamera(9.75, camOpt);
+
+      // 9.85..11.50s: Word Options dialog open -> pan & zoom onto Proofing category ("menu Proofing" @ 10.68-11.08s)
+      const camProof = camForTarget(PT.optProofing, 1.58, 250, 440);
+      dir.addCamera(10.00, camProof);
+      dir.addCamera(11.45, camProof);
+
+      // 11.55..14.30s: Zoom cleanly onto "When correcting spelling and grammar in Word" 2 checkboxes
+      const midChk = { x: (PT.chkSpell.x + PT.chkGram.x) / 2 + 55, y: (PT.chkSpell.y + PT.chkGram.y) / 2 };
+      const camChks = camForTarget(midChk, 1.65, 500, 920);
+      dir.addCamera(11.72, camChks);
+      dir.addCamera(14.25, camChks);
+
+      // 14.30..15.55s: Pan to bottom-right OK button ("lalu klik OK" @ 14.98-15.18s)
+      const camOk = camForTarget(PT.optOk, 1.65, 760, 1080);
+      dir.addCamera(14.48, camOk);
+      dir.addCamera(15.48, camOk);
+
+      // 15.55..18.45s: Instant clean letter reveal (same Ruler+Text framing so Before->After contrast hits instantly!)
+      dir.addCamera(15.68, { panX: -104, panY: -255, zoom: 1.42 });
+      dir.addCamera(18.35, { panX: -108, panY: -265, zoom: 1.44 });
+
+      // 18.45..22.20s: Live Proof zoom onto bottom typing row (100% text inside safe zone!)
+      dir.addCamera(18.62, { panX: -104, panY: -295, zoom: 1.44 });
+      dir.addCamera(22.15, { panX: -108, panY: -295, zoom: 1.44 });
+
+      // 22.25..26.05s: Pull back slightly to clean letter + permanent payoff before B-Roll
+      dir.addCamera(22.45, { panX: -94,  panY: -235, zoom: 1.38 });
+      dir.addCamera(DURATION, { panX: -98, panY: -245, zoom: 1.40 });
+
+      // Cursor modes (I-beam inside doc typing, Arrow in menus/dialogs)
+      dir.addCursorMode(0.00, 2.40, 'ibeam');
+      dir.addCursorMode(2.40, 18.55, 'arrow');
+      dir.addCursorMode(18.55, 22.25, 'ibeam');
+      dir.addCursorMode(22.25, DURATION, 'arrow');
+
+      // Hook actions & SFX synced to words.json
+      dir.addSfx(0.32, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(0.58, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(0.84, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(1.38, 'office-kit/error-slam_1', 0.24);
+
+      dir.addCursorMove(2.20, 3.85, 200, 360, PT.ctxTarget.x, PT.ctxTarget.y);
+      dir.addClick(4.05, PT.ctxTarget.x, PT.ctxTarget.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.40 });
+      dir.addSfx(4.12, 'office-kit/menu-open_1', 0.19);
+      dir.addCursorMove(4.20, 4.75, PT.ctxTarget.x, PT.ctxTarget.y, PT.ctxIgnore.x, PT.ctxIgnore.y);
+      dir.addClick(4.88, PT.ctxIgnore.x, PT.ctxIgnore.y, { sfx: 'office-kit/mouse-click_2', vol: 0.21, dur: 0.42 });
+      dir.addSfx(5.05, 'office-kit/error-slam_2', 0.24);
+
+      // Step 1: Tab File (7.28s)
+      dir.addCursorMove(6.50, 7.12, PT.ctxIgnore.x, PT.ctxIgnore.y, PT.tabFile.x, PT.tabFile.y);
+      dir.addClick(7.28, PT.tabFile.x, PT.tabFile.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(7.38, 'office-kit/menu-open_2', 0.20);
+
+      // Step 2: Options (9.08s)
+      dir.addCursorMove(8.35, 8.95, PT.tabFile.x, PT.tabFile.y, PT.bsOptions.x, PT.bsOptions.y);
+      dir.addClick(9.08, PT.bsOptions.x, PT.bsOptions.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(9.18, 'office-kit/card-pop_1', 0.21);
+
+      // Step 3: Proofing (10.75s)
+      dir.addCursorMove(9.90, 10.58, PT.bsOptions.x, PT.bsOptions.y, PT.optProofing.x, PT.optProofing.y);
+      dir.addClick(10.75, PT.optProofing.x, PT.optProofing.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+
+      // Step 4: Uncheck both Proofing checkboxes (12.35s & 13.38s)
+      dir.addCursorMove(11.65, 12.20, PT.optProofing.x, PT.optProofing.y, PT.chkSpell.x, PT.chkSpell.y);
+      dir.addClick(12.35, PT.chkSpell.x, PT.chkSpell.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22, dur: 0.45 });
+
+      dir.addCursorMove(12.75, 13.22, PT.chkSpell.x, PT.chkSpell.y, PT.chkGram.x, PT.chkGram.y);
+      dir.addClick(13.38, PT.chkGram.x, PT.chkGram.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22, dur: 0.45 });
+
+      // Step 5: OK (14.98s) & Result Chime (15.85s) -> park cursor gently beside clean paragraph
+      dir.addCursorMove(14.30, 14.82, PT.chkGram.x, PT.chkGram.y, PT.optOk.x, PT.optOk.y);
+      dir.addClick(14.98, PT.optOk.x, PT.optOk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.24 });
+      dir.addCursorMove(15.55, 16.30, PT.optOk.x, PT.optOk.y, 355, 385);
+      dir.addSfx(15.85, 'office-kit/success-chime', 0.26);
+
+      // Live Proof typing SFX + cursor glide along typed sentence
+      dir.addCursorMove(18.50, 18.88, 355, 385, 125, PT.liveRow.y);
+      dir.addCursorMove(18.90, 21.70, 125, PT.liveRow.y, 345, PT.liveRow.y);
+      dir.addSfx(19.05, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(19.48, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(19.95, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(20.45, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(20.95, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(22.42, 'office-kit/card-pop_2', 0.21);
+
+      // B-Roll transition whoosh (B-Roll clip starts at 25.95s)
+      dir.addSfx(25.88, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Tutor Banners (2 crisp balanced lines @ 38px)
+      dir.addBanner(0.10,  4.40, 'Masalah: Garis keriting <mark>merah &amp; biru</mark><br/>penuh satu halaman surat ❌');
+      dir.addBanner(4.42,  6.70, 'Klik <mark>Ignore All</mark> cuma hapus 1 kata,<br/>sisanya masih penuh merah!');
+      dir.addBanner(6.75,  8.50, '1. Klik tab <mark>File</mark><br/>di pojok kiri atas layar');
+      dir.addBanner(8.52,  9.85, '2. Pilih menu <mark>Options</mark><br/>di pojok kiri bawah Backstage');
+      dir.addBanner(9.88, 11.60, '3. Pada jendela Word Options,<br/>pilih kategori <mark>Proofing</mark>');
+      dir.addBanner(11.62, 14.32, '4. Hapus 2 centang <mark>cek ejaan</mark><br/>&amp; <mark>grammar</mark> saat mengetik');
+      dir.addBanner(14.35, 15.05, '5. Klik tombol <mark>OK</mark><br/>untuk simpan permanen');
+      dir.addBanner(15.08, 18.45, 'Hasil: Semua garis merah &amp; biru<br/><mark>langsung bersih total</mark> ✅');
+      dir.addBanner(18.48, 25.95, 'Live Proof: Ketik kalimat baru<br/><mark>tetap mulus bebas garis</mark> ✅');
+
+      dir.commitSfx();
+
+      const HOOK_ADD = ' koordinasi resmi.';
+      const LIVE_SENTENCE = 'Jadwal piket operasional awal tahun berlaku mulai hari Senin.';
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // Hook typing in paragraph 1 (0.20..1.35s)
+        if (t < 1.35) {
+          const p = E.prog(t, 0.20, 1.15);
+          const n = Math.floor(p * HOOK_ADD.length);
+          elHookType.textContent = HOOK_ADD.slice(0, n);
+          elHookCaret.style.display = t >= 0.15 && t < 1.35 ? 'inline-block' : 'none';
+          elHookType.className = '';
+        } else {
+          elHookType.textContent = HOOK_ADD;
+          elHookCaret.style.display = 'none';
+          elHookType.className = t < 14.98 ? 'wn-sq-red' : '';
+        }
+
+        // Right-click Ignore All on 1 word (4.05..6.45s)
+        elCtxMenu.style.display = t >= 4.05 && t < 4.95 ? 'block' : 'none';
+        elCtxIgnore.classList.toggle('hover', t >= 4.45 && t < 4.95);
+        elTargetWord.classList.toggle('wn-sq-red', t < 4.88);
+
+        const hookBadgeOp = t >= 5.00 && t < 6.55
+          ? Math.min(E.easeOutCubic(E.prog(t, 5.00, 5.20)), 1 - E.prog(t, 6.35, 6.55))
+          : 0;
+        elHookBadge.style.opacity = hookBadgeOp.toFixed(3);
+
+        // Ribbon Tab & Backstage & Options Dialog states
+        const inBackstage = t >= 7.28 && t < 9.08;
+        const inOptions = t >= 9.08 && t < 14.98;
+        const optCat = t >= 10.75 ? 'Proofing' : 'General';
+        const spellUnchecked = t >= 12.35;
+        const gramUnchecked = t >= 13.38;
+
+        dir.setRibbonTab(inBackstage ? 'File' : 'Home');
+        if (elTabFile) elTabFile.classList.toggle('hover', t >= 6.85 && t < 7.28);
+
+        dir.setBackstage(inBackstage);
+        if (elBsOptions) elBsOptions.classList.toggle('hover', t >= 8.65 && t < 9.08);
+
+        dir.setOptionsDialog(inOptions, optCat);
+        if (elOptProofing) elOptProofing.classList.toggle('hover', t >= 10.20 && t < 10.75);
+
+        if (elChkSpell) {
+          elChkSpell.classList.toggle('checked', !spellUnchecked);
+          elChkSpell.textContent = spellUnchecked ? '' : '✓';
+        }
+        if (elRowChkSpell) {
+          elRowChkSpell.classList.toggle('hover', t >= 11.90 && t < 12.35);
+          elRowChkSpell.classList.toggle('changed', spellUnchecked);
+        }
+
+        if (elChkGram) {
+          elChkGram.classList.toggle('checked', !gramUnchecked);
+          elChkGram.textContent = gramUnchecked ? '' : '✓';
+        }
+        if (elRowChkGram) {
+          elRowChkGram.classList.toggle('hover', t >= 12.95 && t < 13.38);
+          elRowChkGram.classList.toggle('changed', gramUnchecked);
+        }
+
+        if (elOptOk) elOptOk.classList.toggle('hover', t >= 14.50 && t < 14.98);
+
+        // Squiggles vanish globally when OK is clicked at 14.98s!
+        elPg1.classList.toggle('wn-sq-on', t < 14.98);
+
+        // Live Proof typing cleanly without squiggles (18.90..21.85s)
+        if (t >= 18.90) {
+          const p = E.prog(t, 18.90, 21.70);
+          const n = Math.floor(p * LIVE_SENTENCE.length);
+          elLiveText.textContent = LIVE_SENTENCE.slice(0, n);
+          elLiveCaret.style.display = t < 22.25 && ((Math.floor(t * 2) % 2) === 0) ? 'inline-block' : 'none';
+        } else {
+          elLiveText.textContent = '';
+          elLiveCaret.style.display = 'none';
+        }
+
+        // Permanent result pill (22.40..25.95s)
+        const resOp = t >= 22.40 && t < 25.95
+          ? Math.min(E.easeOutCubic(E.prog(t, 22.40, 22.65)), 1 - E.prog(t, 25.75, 25.95))
+          : 0;
+        elResultPill.style.opacity = resOp.toFixed(3);
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: t >= 21.00 ? '98 words' : (t >= 1.10 ? '89 words' : '87 words'),
+          zoom: '100%',
+          thumbLeft: 38,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

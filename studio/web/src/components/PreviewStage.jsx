@@ -301,33 +301,40 @@ export default function PreviewStage({
     }
   }, [volume, muted, activeVideoSrc, previewSource]);
 
-  // Live 0ms Guide Style (Banner Theme) swap directly inside HTML Scene iframe — zero reload flicker!
-  const applyBannerThemeToIframe = (win, themeId) => {
+  // Live 0ms Guide Color & Guide Shape swap directly inside HTML Scene iframe — zero reload flicker!
+  const applyBannerThemeToIframe = (win, themeId, shapeId) => {
     if (!win?.document) return;
     const box = win.document.getElementById('office-banner-box') || win.document.getElementById('wn-banner-box');
     if (!box) return;
     if (box.dataset.defaultBannerClasses === undefined) {
       box.dataset.defaultBannerClasses = Array.from(box.classList)
-        .filter((c) => c.startsWith('banner-theme-'))
+        .filter((c) => c.startsWith('banner-theme-') || c.startsWith('banner-shape-'))
         .join(' ');
     }
     Array.from(box.classList)
-      .filter((c) => c.startsWith('banner-theme-'))
+      .filter((c) => c.startsWith('banner-theme-') || c.startsWith('banner-shape-'))
       .forEach((c) => box.classList.remove(c));
     const tId = String(themeId || '').trim();
+    const sId = String(shapeId || '').trim();
     if (!tId) {
-      const def = (box.dataset.defaultBannerClasses || '').split(/\s+/).filter(Boolean);
+      const def = (box.dataset.defaultBannerClasses || '').split(/\s+/).filter((c) => c.startsWith('banner-theme-'));
       def.forEach((c) => box.classList.add(c));
     } else if (tId !== 'classic-navy') {
       box.classList.add(`banner-theme-${tId}`);
+    }
+    if (!sId) {
+      const def = (box.dataset.defaultBannerClasses || '').split(/\s+/).filter((c) => c.startsWith('banner-shape-'));
+      def.forEach((c) => box.classList.add(c));
+    } else if (sId !== 'default-card') {
+      box.classList.add(`banner-shape-${sId}`);
     }
   };
 
   useEffect(() => {
     if (previewSource !== 'scene') return;
     const win = iframeRef.current?.contentWindow;
-    if (win) applyBannerThemeToIframe(win, project?.bannerTheme);
-  }, [project?.bannerTheme, previewSource]);
+    if (win) applyBannerThemeToIframe(win, project?.bannerTheme, project?.bannerShape);
+  }, [project?.bannerTheme, project?.bannerShape, previewSource]);
 
   // Sync HTML Scene iframe renderFrame(t) for Solo Builder live scrub
   useEffect(() => {
@@ -600,7 +607,7 @@ export default function PreviewStage({
                 onLoad={() => {
                   const win = iframeRef.current?.contentWindow;
                   if (win) {
-                    applyBannerThemeToIframe(win, project?.bannerTheme);
+                    applyBannerThemeToIframe(win, project?.bannerTheme, project?.bannerShape);
                     if (typeof win.renderFrame === 'function') {
                       win.renderFrame(currentTime);
                     }

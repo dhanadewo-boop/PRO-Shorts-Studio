@@ -1087,10 +1087,62 @@ export default function App() {
                   </select>
                   {project.scenePath && (
                     <div className="space-y-2 pt-0.5">
-                      {/* Guide Style (Banner Langkah) Visual Picker */}
+                      {/* Guide Shape (Bentuk Box) Picker */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[10px] text-slate-400">
-                          <span className="font-semibold text-slate-300">Guide Style (Banner Langkah)</span>
+                          <span className="font-semibold text-slate-300">Guide Shape (Bentuk Box)</span>
+                          <span className="text-cyan-300 font-semibold">
+                            {({
+                              '': 'Default Card',
+                              'default-card': 'Default Card',
+                              'split-duo': 'Split Duo-Tone',
+                              'bevel-cut': 'Bevel Cut',
+                              'pointer-up': 'Speech Pointer',
+                              'stacked-3d': 'Stacked 3D',
+                              'floating-chip': 'Floating Chip',
+                              'bracket-hud': 'Corner Bracket',
+                              'pill': 'Floating Pill',
+                            }[project.bannerShape || '']) || project.bannerShape}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-1">
+                          {[
+                            { id: '', label: 'Default (Card)' },
+                            { id: 'split-duo', label: 'Split Duo-Tone' },
+                            { id: 'bevel-cut', label: 'Bevel Cut' },
+                            { id: 'pointer-up', label: 'Speech Pointer' },
+                            { id: 'stacked-3d', label: 'Stacked 3D' },
+                            { id: 'floating-chip', label: 'Floating Chip' },
+                            { id: 'bracket-hud', label: 'Corner Bracket' },
+                            { id: 'pill', label: 'Floating Pill' },
+                          ].map((sh) => {
+                            const active = (project.bannerShape || '') === sh.id;
+                            return (
+                              <button
+                                key={sh.id || 'default-shape'}
+                                type="button"
+                                onClick={() => {
+                                  setProject({ ...project, bannerShape: sh.id });
+                                  setIsDirty(true);
+                                  if (previewSource !== 'scene') setPreviewSource('scene');
+                                }}
+                                className={`flex items-center justify-between px-2 py-1 rounded-lg text-[10px] font-bold border transition cursor-pointer ${
+                                  active
+                                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400 ring-1 ring-cyan-400/50'
+                                    : 'bg-[#0a0f1a] text-slate-300 border-slate-800 hover:border-slate-600'
+                                }`}
+                              >
+                                <span className="truncate">{sh.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Guide Color (Warna Banner Langkah) Visual Picker */}
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[10px] text-slate-400">
+                          <span className="font-semibold text-slate-300">Guide Color (Warna)</span>
                           <span className="text-cyan-300 font-semibold">
                             {({
                               '': 'Default Scene',
@@ -1101,6 +1153,10 @@ export default function App() {
                               'word-ribbon-glass': 'Word Royal',
                               'emerald-pro': 'Emerald Pro',
                               'coral-studio': 'Coral Studio',
+                              'midnight-gold': 'Midnight Gold',
+                              'royal-indigo': 'Royal Indigo',
+                              'teal-modern': 'Teal Modern',
+                              'sunset-orange': 'Sunset Alert',
                             }[project.bannerTheme || '']) || project.bannerTheme}
                           </span>
                         </div>
@@ -1114,6 +1170,10 @@ export default function App() {
                             { id: 'word-ribbon-glass', label: 'Word Royal', bg: '#185abd', border: '#93c5fd', fg: '#ffffff', dot: '#fef08a' },
                             { id: 'emerald-pro', label: 'Emerald Pro', bg: '#107c41', border: '#86efac', fg: '#ffffff', dot: '#fef08a' },
                             { id: 'coral-studio', label: 'Coral Studio', bg: '#ffffff', border: '#dc2626', fg: '#1e293b', dot: '#dc2626' },
+                            { id: 'midnight-gold', label: 'Midnight Gold', bg: '#0b1120', border: '#f59e0b', fg: '#f9fafb', dot: '#fbbf24' },
+                            { id: 'royal-indigo', label: 'Royal Indigo', bg: '#312e81', border: '#818cf8', fg: '#eef2ff', dot: '#fde047' },
+                            { id: 'teal-modern', label: 'Teal Modern', bg: '#ffffff', border: '#0d9488', fg: '#0f172a', dot: '#0d9488' },
+                            { id: 'sunset-orange', label: 'Sunset Alert', bg: '#18181b', border: '#f97316', fg: '#fafafa', dot: '#ea580c' },
                           ].map((st) => {
                             const active = (project.bannerTheme || '') === st.id;
                             return (
@@ -1167,6 +1227,7 @@ export default function App() {
                             runJob('render-clean', {
                               duration: project?.renderDuration,
                               bannerTheme: project?.bannerTheme || '',
+                              bannerShape: project?.bannerShape || '',
                             })
                           }
                           disabled={Boolean(busyJob)}
@@ -1683,6 +1744,7 @@ export default function App() {
               runJob('render-clean', {
                 duration: project?.renderDuration,
                 bannerTheme: project?.bannerTheme || '',
+                bannerShape: project?.bannerShape || '',
               })
             }
             onRenderFinal={() => runRenderFinalPipeline()}

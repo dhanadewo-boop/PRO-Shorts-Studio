@@ -646,12 +646,21 @@ html, body {
 }
 
 #office-banner-box {
+  --bn-bg: linear-gradient(135deg, #0F2942 0%, #16406B 100%);
+  --bn-solid-bg: #0F2942;
+  --bn-border: var(--banner-border, #FACC15);
+  --bn-text: #FFFFFF;
+  --bn-hl-bg: transparent;
+  --bn-hl-text: var(--banner-hl, #FDE047);
+  --bn-accent-text: #0F172A;
+
+  position: relative;
   width: 100%;
   min-height: 126px;
   padding: 24px 32px;
   border-radius: 26px;
-  background: linear-gradient(135deg, #0F2942 0%, #16406B 100%);
-  border: 4px solid var(--banner-border);
+  background: var(--bn-bg);
+  border: 4px solid var(--bn-border);
   box-shadow:
     0 18px 46px rgba(15, 23, 42, 0.34),
     0 0 0 2px rgba(255, 255, 255, 0.14) inset;
@@ -662,16 +671,21 @@ html, body {
   opacity: 0;
 }
 
+#office-banner-box .wn-banner-badge,
+#office-banner-box .wn-banner-chip {
+  display: none;
+}
+
 #office-banner-text {
   font-size: 38px;
   font-weight: 800;
   line-height: 1.25;
-  color: #FFFFFF;
+  color: var(--bn-text);
   letter-spacing: -0.2px;
 }
 
 #office-banner-text .hl {
-  color: var(--banner-hl);
+  color: var(--bn-hl-text);
 }
 
 .office-watermark {
@@ -687,6 +701,13 @@ html, body {
 /* === GUIDE BOX THEME VARIATIONS (v0.6.7 — ANTI-MONOTON REUSABLE PRESETS) === */
 /* 1. clean-white-accent: Modern floating white card + thick Word Blue left accent bar */
 #office-banner-box.banner-theme-clean-white-accent {
+  --bn-bg: #FFFFFF;
+  --bn-solid-bg: #FFFFFF;
+  --bn-border: #185ABD;
+  --bn-text: #0F172A;
+  --bn-hl-bg: #DBEAFE;
+  --bn-hl-text: #185ABD;
+  --bn-accent-text: #FFFFFF;
   background: #FFFFFF;
   border: 2.5px solid #CBD5E1;
   border-left: 14px solid #185ABD;
@@ -709,6 +730,13 @@ html, body {
 
 /* 2. amber-bold-card: High-contrast neobrutalist yellow card + solid dark outline */
 #office-banner-box.banner-theme-amber-bold-card {
+  --bn-bg: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%);
+  --bn-solid-bg: #FEF08A;
+  --bn-border: #0F172A;
+  --bn-text: #0F172A;
+  --bn-hl-bg: #0F172A;
+  --bn-hl-text: #FDE047;
+  --bn-accent-text: #FDE047;
   background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%);
   border: 4px solid #0F172A;
   border-radius: 22px;
@@ -728,6 +756,13 @@ html, body {
 
 /* 3. dark-slate-neon: Sleek matte dark editorial card + top emerald/sky accent strip */
 #office-banner-box.banner-theme-dark-slate-neon {
+  --bn-bg: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+  --bn-solid-bg: #1E293B;
+  --bn-border: #38BDF8;
+  --bn-text: #F8FAFC;
+  --bn-hl-bg: rgba(56, 189, 248, 0.16);
+  --bn-hl-text: #38BDF8;
+  --bn-accent-text: #0F172A;
   background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
   border: 2px solid #334155;
   border-top: 7px solid #38BDF8;
@@ -743,6 +778,13 @@ html, body {
 
 /* 4. word-ribbon-glass: Vibrant Microsoft Word Royal Blue pill without yellow border */
 #office-banner-box.banner-theme-word-ribbon-glass {
+  --bn-bg: linear-gradient(135deg, #185ABD 0%, #1D4ED8 55%, #1E3A8A 100%);
+  --bn-solid-bg: #185ABD;
+  --bn-border: #93C5FD;
+  --bn-text: #FFFFFF;
+  --bn-hl-bg: #FEF08A;
+  --bn-hl-text: #0F172A;
+  --bn-accent-text: #0F172A;
   background: linear-gradient(135deg, #185ABD 0%, #1D4ED8 55%, #1E3A8A 100%);
   border: 3px solid rgba(255, 255, 255, 0.42);
   border-radius: 28px;
@@ -759,6 +801,13 @@ html, body {
 
 /* 5. emerald-pro: Crisp Office Excel green card + mint highlight */
 #office-banner-box.banner-theme-emerald-pro {
+  --bn-bg: linear-gradient(135deg, #0B5C30 0%, #107C41 100%);
+  --bn-solid-bg: #0D6B38;
+  --bn-border: #86EFAC;
+  --bn-text: #FFFFFF;
+  --bn-hl-bg: #FEF08A;
+  --bn-hl-text: #064E3B;
+  --bn-accent-text: #064E3B;
   background: linear-gradient(135deg, #0B5C30 0%, #107C41 100%);
   border: 3px solid #86EFAC;
   border-radius: 22px;
@@ -773,6 +822,13 @@ html, body {
 
 /* 6. coral-studio: Clean white card + bold PPT/PDF coral-red left accent bar */
 #office-banner-box.banner-theme-coral-studio {
+  --bn-bg: #FFFFFF;
+  --bn-solid-bg: #FFFFFF;
+  --bn-border: #DC2626;
+  --bn-text: #1E293B;
+  --bn-hl-bg: #FEE2E2;
+  --bn-hl-text: #DC2626;
+  --bn-accent-text: #FFFFFF;
   background: #FFFFFF;
   border: 2.5px solid #FECACA;
   border-left: 14px solid #DC2626;
@@ -789,6 +845,252 @@ html, body {
   border-radius: 8px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* 7. midnight-gold: Luxury obsidian + bright gold border & highlight */
+#office-banner-box.banner-theme-midnight-gold {
+  --bn-bg: linear-gradient(180deg, #111827 0%, #030712 100%);
+  --bn-solid-bg: #111827;
+  --bn-border: #F59E0B;
+  --bn-text: #F9FAFB;
+  --bn-hl-bg: #FBBF24;
+  --bn-hl-text: #0F172A;
+  --bn-accent-text: #0F172A;
+  background: linear-gradient(180deg, #111827 0%, #030712 100%);
+  border: 3px solid #F59E0B;
+  border-radius: 22px;
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 158, 11, 0.18);
+}
+#office-banner-box.banner-theme-midnight-gold #office-banner-text { color: #F9FAFB; }
+#office-banner-box.banner-theme-midnight-gold #office-banner-text .hl {
+  color: #0F172A;
+  background: #FBBF24;
+  padding: 1px 10px;
+  border-radius: 8px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 8. royal-indigo: Deep indigo gradient + lavender border + yellow highlight */
+#office-banner-box.banner-theme-royal-indigo {
+  --bn-bg: linear-gradient(135deg, #312E81 0%, #1E1B4B 100%);
+  --bn-solid-bg: #312E81;
+  --bn-border: #818CF8;
+  --bn-text: #EEF2FF;
+  --bn-hl-bg: #FDE047;
+  --bn-hl-text: #1E1B4B;
+  --bn-accent-text: #0F172A;
+  background: linear-gradient(135deg, #312E81 0%, #1E1B4B 100%);
+  border: 3px solid #818CF8;
+  border-radius: 24px;
+  box-shadow: 0 22px 50px rgba(30, 27, 75, 0.42);
+}
+#office-banner-box.banner-theme-royal-indigo #office-banner-text { color: #EEF2FF; }
+#office-banner-box.banner-theme-royal-indigo #office-banner-text .hl {
+  color: #1E1B4B;
+  background: #FDE047;
+  padding: 1px 10px;
+  border-radius: 8px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 9. teal-modern: Clean white floating card + crisp teal left accent bar */
+#office-banner-box.banner-theme-teal-modern {
+  --bn-bg: #FFFFFF;
+  --bn-solid-bg: #FFFFFF;
+  --bn-border: #0D9488;
+  --bn-text: #0F172A;
+  --bn-hl-bg: #CCFBF1;
+  --bn-hl-text: #0F766E;
+  --bn-accent-text: #FFFFFF;
+  background: #FFFFFF;
+  border: 2.5px solid #99F6E4;
+  border-left: 14px solid #0D9488;
+  border-radius: 20px;
+  box-shadow: 0 22px 50px rgba(13, 148, 136, 0.18);
+}
+#office-banner-box.banner-theme-teal-modern #office-banner-text { color: #0F172A; }
+#office-banner-box.banner-theme-teal-modern #office-banner-text .hl {
+  color: #0F766E;
+  background: #CCFBF1;
+  padding: 2px 10px;
+  border-radius: 8px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 10. sunset-orange: Charcoal dark card + energetic orange top strip */
+#office-banner-box.banner-theme-sunset-orange {
+  --bn-bg: linear-gradient(180deg, #27272A 0%, #18181B 100%);
+  --bn-solid-bg: #27272A;
+  --bn-border: #F97316;
+  --bn-text: #FAFAFA;
+  --bn-hl-bg: #EA580C;
+  --bn-hl-text: #FFFFFF;
+  --bn-accent-text: #FFFFFF;
+  background: linear-gradient(180deg, #27272A 0%, #18181B 100%);
+  border: 2.5px solid #52525B;
+  border-top: 8px solid #F97316;
+  border-radius: 22px;
+  box-shadow: 0 22px 52px rgba(24, 24, 27, 0.46);
+}
+#office-banner-box.banner-theme-sunset-orange #office-banner-text { color: #FAFAFA; }
+#office-banner-box.banner-theme-sunset-orange #office-banner-text .hl {
+  color: #FFFFFF;
+  background: #EA580C;
+  padding: 1px 10px;
+  border-radius: 8px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* === GUIDE SHAPE VARIATIONS (Combinable with any Theme Color) === */
+#office-banner-box.banner-shape-split-duo {
+  padding: 0;
+  border: 3px solid var(--bn-border);
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+}
+#office-banner-box.banner-shape-split-duo .wn-banner-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 158px;
+  padding: 12px 10px;
+  background: var(--bn-border);
+  color: var(--bn-accent-text);
+  flex-shrink: 0;
+}
+#office-banner-box.banner-shape-split-duo .wn-banner-badge span {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+#office-banner-box.banner-shape-split-duo .wn-banner-badge b {
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.02;
+}
+#office-banner-box.banner-shape-split-duo #office-banner-text {
+  flex: 1;
+  display: block;
+  align-self: center;
+  padding: 18px 26px;
+  font-size: 35px;
+  text-align: left;
+  background: var(--bn-bg);
+  color: var(--bn-text);
+}
+
+#office-banner-box.banner-shape-bevel-cut {
+  border: none;
+  border-radius: 0;
+  padding: 4px;
+  background: var(--bn-border);
+  box-shadow: none;
+  filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.28));
+  clip-path: polygon(26px 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%, 0 26px);
+}
+#office-banner-box.banner-shape-bevel-cut #office-banner-text {
+  width: 100%;
+  background: var(--bn-bg);
+  color: var(--bn-text);
+  padding: 18px 34px;
+  clip-path: polygon(23px 0, 100% 0, 100% calc(100% - 23px), calc(100% - 23px) 100%, 0 100%, 0 23px);
+}
+
+#office-banner-box.banner-shape-pointer-up {
+  border: 3px solid var(--bn-border);
+  border-radius: 22px;
+  overflow: visible;
+}
+#office-banner-box.banner-shape-pointer-up::before {
+  content: '';
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 19px solid transparent;
+  border-right: 19px solid transparent;
+  border-bottom: 19px solid var(--bn-border);
+}
+#office-banner-box.banner-shape-pointer-up::after {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 15px solid transparent;
+  border-right: 15px solid transparent;
+  border-bottom: 15px solid var(--bn-solid-bg);
+}
+
+#office-banner-box.banner-shape-stacked-3d {
+  border: 3px solid var(--bn-border);
+  border-radius: 22px;
+  box-shadow: 12px 12px 0 0 var(--bn-border), 0 22px 44px rgba(15, 23, 42, 0.28);
+}
+
+#office-banner-box.banner-shape-floating-chip {
+  border: 3px solid var(--bn-border);
+  border-radius: 22px;
+  padding: 28px 28px 18px;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: visible;
+}
+#office-banner-box.banner-shape-floating-chip .wn-banner-chip {
+  display: inline-block;
+  position: absolute;
+  top: -18px;
+  left: 26px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  background: var(--bn-border);
+  color: var(--bn-accent-text);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+#office-banner-box.banner-shape-bracket-hud {
+  border: none;
+  border-radius: 10px;
+  background: var(--bn-bg);
+  padding: 22px 34px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.26);
+}
+#office-banner-box.banner-shape-bracket-hud::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--bn-border), var(--bn-border)) top left / 34px 5px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) top left / 5px 34px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) top right / 34px 5px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) top right / 5px 34px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) bottom left / 34px 5px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) bottom left / 5px 34px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) bottom right / 34px 5px no-repeat,
+    linear-gradient(var(--bn-border), var(--bn-border)) bottom right / 5px 34px no-repeat;
+}
+
+#office-banner-box.banner-shape-pill {
+  border: 3px solid var(--bn-border);
+  border-radius: 999px;
+  padding: 20px 46px;
 }
 
 /* ==========================================================================

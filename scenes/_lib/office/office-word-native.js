@@ -632,6 +632,131 @@
               </div>
             </div>
           </div>
+
+          <!-- File Backstage Overlay (Matches o_file_backstage.png) -->
+          <div class="wn-backstage" id="wn-backstage">
+            <div class="wn-bs-nav">
+              <div class="wn-bs-top">
+                <div class="wn-bs-back">←</div>
+                <div class="wn-bs-item active"><span>Home</span></div>
+                <div class="wn-bs-item"><span>New</span></div>
+                <div class="wn-bs-item"><span>Open</span></div>
+                <div class="wn-bs-item"><span>Share</span></div>
+                <div class="wn-bs-sep"></div>
+                <div class="wn-bs-item"><span>Info</span></div>
+                <div class="wn-bs-item"><span>Save</span></div>
+                <div class="wn-bs-item"><span>Save As</span></div>
+                <div class="wn-bs-item disabled"><span>History</span></div>
+                <div class="wn-bs-item"><span>Print</span></div>
+                <div class="wn-bs-item"><span>Export</span></div>
+                <div class="wn-bs-item"><span>Close</span></div>
+              </div>
+              <div class="wn-bs-bot">
+                <div class="wn-bs-sep"></div>
+                <div class="wn-bs-item"><span>Account</span></div>
+                <div class="wn-bs-item" id="wn-bs-options"><span>Options</span></div>
+              </div>
+            </div>
+            <div class="wn-bs-main">
+              <div class="wn-bs-sec-h">New</div>
+              <div class="wn-bs-new-row">
+                <div class="wn-bs-card">
+                  <div class="wn-bs-thumb"></div>
+                  <span>Blank document</span>
+                </div>
+                <div class="wn-bs-card">
+                  <div class="wn-bs-thumb" style="border-top:16px solid #185ABD;"><span style="font-size:6px;color:#185ABD;margin-top:4px;">Take a tour</span></div>
+                  <span>Welcome to Word</span>
+                </div>
+                <div class="wn-bs-card">
+                  <div class="wn-bs-thumb"></div>
+                  <span>Single spaced (blank)</span>
+                </div>
+              </div>
+              <div class="wn-bs-tabs"><span class="active">Recent</span><span>Favorites</span></div>
+              <div class="wn-bs-recent-row">
+                <span class="wn-word-app-ico">${ICONS.wordLogo}</span>
+                <div>
+                  <div style="font-weight:600;" id="wn-bs-rec1">${filename.replace(' - Word', '')}</div>
+                  <div class="wn-bs-recent-meta">D: » PROYEK » File Latihan Admin - Dhana</div>
+                </div>
+              </div>
+              <div class="wn-bs-recent-row">
+                <span class="wn-word-app-ico">${ICONS.wordLogo}</span>
+                <div>
+                  <div>Surat_Undangan_Rapat_Resmi.docx</div>
+                  <div class="wn-bs-recent-meta">PT. ONE PIECE INDONESIA • Yesterday</div>
+                </div>
+              </div>
+              <div class="wn-bs-recent-row">
+                <span class="wn-word-app-ico">${ICONS.wordLogo}</span>
+                <div>
+                  <div>Template_Surat_Dinas_2027.docx</div>
+                  <div class="wn-bs-recent-meta">PT. ONE PIECE INDONESIA • Archive</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Word Options Dialog (Matches p_word_options_proofing.png & uia-options-proofing.json) -->
+          <div class="wn-dlg-options" id="wn-dlg-options">
+            <div class="wn-dlg-titlebar">
+              <span>Word Options</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-opt-shell">
+              <div class="wn-opt-cats" id="wn-opt-cats">
+                <div class="wn-opt-cat active" id="wn-opt-cat-general">General</div>
+                <div class="wn-opt-cat">Display</div>
+                <div class="wn-opt-cat" id="wn-opt-cat-proofing">Proofing</div>
+                <div class="wn-opt-cat">Save</div>
+                <div class="wn-opt-cat">Language</div>
+                <div class="wn-opt-cat">Accessibility</div>
+                <div class="wn-opt-cat">Advanced</div>
+                <div class="wn-opt-cat">Customize Ribbon</div>
+                <div class="wn-opt-cat">Quick Access Toolbar</div>
+                <div class="wn-opt-cat">Add-ins</div>
+                <div class="wn-opt-cat">Trust Center</div>
+              </div>
+              <div class="wn-opt-pane">
+                <!-- General tab placeholder -->
+                <div id="wn-opt-pane-general">
+                  <div class="wn-opt-hdr"><span style="font-weight:700;color:#185ABD;">General</span><span>Personalize your copy of Microsoft Office.</span></div>
+                  <div class="wn-opt-sec">User Interface options</div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Show Mini Toolbar on selection</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Show Quick Analysis options on selection</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Enable Live Preview</span></div>
+                  <div class="wn-opt-row" style="margin-top:4px;"><span>ScreenTip style:</span><span class="wn-dlg-combo" style="width:185px;">Show feature descriptions ${ICONS.chevDown}</span></div>
+                  <div class="wn-opt-sec" style="margin-top:10px;">Personalize your copy of Microsoft Office</div>
+                  <div class="wn-opt-row"><span>User name:</span><span class="wn-dlg-input" style="width:180px;">Admin Pusat</span></div>
+                  <div class="wn-opt-row"><span>Initials:</span><span class="wn-dlg-input" style="width:65px;">AP</span></div>
+                </div>
+                <!-- Proofing tab (Matches p_word_options_proofing.png) -->
+                <div id="wn-opt-pane-proofing" style="display:none;">
+                  <div class="wn-opt-hdr"><span style="font-weight:700;color:#16A34A;font-size:12px;">abc✓</span><span>Change how Word corrects and formats your text.</span></div>
+                  <div class="wn-opt-sec">AutoCorrect options</div>
+                  <div class="wn-opt-row" style="justify-content:space-between; gap:4px;"><span style="font-size:9.8px;">Change how Word corrects text:</span><span class="wn-opt-btn-inline" style="white-space:nowrap;flex-shrink:0;">AutoCorrect Options...</span></div>
+                  <div class="wn-opt-sec">When correcting spelling in Microsoft Office programs</div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Ignore words in UPPERCASE</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Ignore words that contain numbers</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Ignore Internet and file addresses</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Flag repeated words</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk"></span><span>Suggest from main dictionary only</span></div>
+                  <div class="wn-opt-row" style="margin-top:2px;"><span class="wn-opt-btn-inline">Custom Dictionaries...</span></div>
+                  <div class="wn-opt-sec" style="margin-top:6px;">When correcting spelling and grammar in Word</div>
+                  <div class="wn-opt-row" id="wn-row-chk-spell"><span class="wn-chk checked" id="wn-chk-spell">✓</span><span>Check spelling as you type</span></div>
+                  <div class="wn-opt-row" id="wn-row-chk-gram"><span class="wn-chk checked" id="wn-chk-gram">✓</span><span>Mark grammar errors as you type</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Frequently confused words</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Check grammar with spelling</span></div>
+                  <div class="wn-opt-row"><span class="wn-chk"></span><span>Show readability statistics</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="wn-opt-footer">
+              <div class="wn-dlg-btn primary" id="wn-opt-ok">OK</div>
+              <div class="wn-dlg-btn">Cancel</div>
+            </div>
+          </div>
         </div>
 
         <div id="wn-cursor-layer" data-qa-ignore="1">
@@ -642,7 +767,11 @@
       <!-- Isolated Tutor Layer (outside camera zoom — never covers open menus!) -->
       <div id="wn-tutor-layer">
         <div id="wn-click-ring" data-qa-ignore="1"></div>
-        <div id="wn-banner-box"><div id="wn-banner-text"></div></div>
+        <div id="wn-banner-box">
+          <div class="wn-banner-chip" id="wn-banner-chip">TIPS WORD</div>
+          <div class="wn-banner-badge" id="wn-banner-badge"><span>TIP</span><b>★</b></div>
+          <div id="wn-banner-text"></div>
+        </div>
         <div class="wn-watermark">${watermark}</div>
       </div>
     `;
@@ -653,6 +782,22 @@
     const elRing = document.getElementById('wn-click-ring');
     const elBannerBox = document.getElementById('wn-banner-box');
     const elBannerText = document.getElementById('wn-banner-text');
+    const elBannerBadge = document.getElementById('wn-banner-badge');
+    const elBannerChip = document.getElementById('wn-banner-chip');
+
+    function extractBannerMeta(html) {
+      const plain = String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const numM = plain.match(/^(\d{1,2})\.\s+/);
+      if (numM) {
+        const n = numM[1].padStart(2, '0');
+        return { tag: 'LANGKAH', num: n, chip: `LANGKAH ${n} • WORD` };
+      }
+      if (/^masalah\b/i.test(plain)) return { tag: 'MASALAH', num: '✕', chip: 'MASALAH UTAMA' };
+      if (/^stop\b|bubar|gagal/i.test(plain)) return { tag: 'STOP', num: '!', chip: 'STOP MANUAL' };
+      if (/^live\s*proof\b/i.test(plain)) return { tag: 'LIVE', num: '✓', chip: 'LIVE PROOF' };
+      if (/^hasil\b|selesai|rapi|bersih/i.test(plain)) return { tag: 'HASIL', num: '✓', chip: 'HASIL RAPI' };
+      return { tag: 'TIP WORD', num: '★', chip: 'TIPS WORD' };
+    }
 
     const elTabs = Array.from(document.querySelectorAll('#wn-ribbon-tabs .wn-tab'));
     const elRibHome = document.getElementById('wn-rib-home');
@@ -678,22 +823,29 @@
     let lastCursorMode = '';
     let lastBannerHtml = '';
 
-    function createDirector({ duration = 30.0, bannerTheme = '' } = {}) {
+    function createDirector({ duration = 30.0, bannerTheme = '', bannerShape = '' } = {}) {
       let urlBannerTheme = '';
+      let urlBannerShape = '';
       try {
         if (typeof window !== 'undefined' && window.location && window.location.search) {
-          urlBannerTheme = new URLSearchParams(window.location.search).get('bannerTheme') || '';
+          const qs = new URLSearchParams(window.location.search);
+          urlBannerTheme = qs.get('bannerTheme') || '';
+          urlBannerShape = qs.get('bannerShape') || '';
         }
       } catch {
         // ignore invalid URL search
       }
       const resolvedTheme = String(urlBannerTheme || global.__bannerThemeOverride || bannerTheme || '').trim();
+      const resolvedShape = String(urlBannerShape || global.__bannerShapeOverride || bannerShape || '').trim();
       if (elBannerBox) {
         Array.from(elBannerBox.classList)
-          .filter((c) => c.startsWith('banner-theme-'))
+          .filter((c) => c.startsWith('banner-theme-') || c.startsWith('banner-shape-'))
           .forEach((c) => elBannerBox.classList.remove(c));
         if (resolvedTheme && resolvedTheme !== 'classic-navy') {
           elBannerBox.classList.add(`banner-theme-${resolvedTheme}`);
+        }
+        if (resolvedShape && resolvedShape !== 'default-card') {
+          elBannerBox.classList.add(`banner-shape-${resolvedShape}`);
         }
       }
       function addCamera(t, { panX = 0, panY = 0, zoom = 1.0 } = {}) {
@@ -720,6 +872,27 @@
         cursorMoves.sort((a, b) => a.start - b.start);
         sfxCues.sort((a, b) => a.time - b.time);
         E.defineSfx(sfxCues);
+      }
+
+      const elBackstage = document.getElementById('wn-backstage');
+      const elDlgOptions = document.getElementById('wn-dlg-options');
+      const elOptCatGeneral = document.getElementById('wn-opt-cat-general');
+      const elOptCatProofing = document.getElementById('wn-opt-cat-proofing');
+      const elOptPaneGeneral = document.getElementById('wn-opt-pane-general');
+      const elOptPaneProofing = document.getElementById('wn-opt-pane-proofing');
+
+      function setBackstage(visible) {
+        if (elBackstage) elBackstage.style.display = visible ? 'flex' : 'none';
+      }
+
+      function setOptionsDialog(visible, category = 'General') {
+        if (elDlgOptions) elDlgOptions.style.display = visible ? 'block' : 'none';
+        if (!visible) return;
+        const isProofing = category === 'Proofing';
+        if (elOptCatGeneral) elOptCatGeneral.classList.toggle('active', !isProofing);
+        if (elOptCatProofing) elOptCatProofing.classList.toggle('active', isProofing);
+        if (elOptPaneGeneral) elOptPaneGeneral.style.display = isProofing ? 'none' : 'block';
+        if (elOptPaneProofing) elOptPaneProofing.style.display = isProofing ? 'block' : 'none';
       }
 
       function setHeaderFooterTab(visible) {
@@ -816,6 +989,9 @@
           elBannerBox.style.opacity = Math.min(pIn, pOut).toFixed(3);
           if (lastBannerHtml !== actB.html) {
             elBannerText.innerHTML = actB.html;
+            const meta = extractBannerMeta(actB.html);
+            if (elBannerBadge) elBannerBadge.innerHTML = `<span>${meta.tag}</span><b>${meta.num}</b>`;
+            if (elBannerChip) elBannerChip.textContent = meta.chip;
             lastBannerHtml = actB.html;
           }
         } else {
@@ -832,6 +1008,8 @@
         addBanner,
         addSfx,
         commitSfx,
+        setBackstage,
+        setOptionsDialog,
         setHeaderFooterTab,
         setRibbonTab,
         setRulerOrientation,

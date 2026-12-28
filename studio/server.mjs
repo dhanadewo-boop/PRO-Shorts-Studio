@@ -349,6 +349,7 @@ function defaultProject(channel, slug, epDir) {
     title: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     scenePath: '',
     bannerTheme: '',
+    bannerShape: '',
     renderDuration: 23.0,
     videoPath: '',
     useVideoAudio: false,
@@ -1818,6 +1819,7 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       }
       const dur = Number(req.body?.duration || project.renderDuration || state.wordsData?.audio_duration || 23.0);
       const bannerTheme = String(req.body?.bannerTheme ?? project.bannerTheme ?? '').trim();
+      const bannerShape = String(req.body?.bannerShape ?? project.bannerShape ?? '').trim();
       const outFile = path.join(outDir, `${slug}_Clean_9x16.mp4`);
       const args = [
         path.join(STUDIO_ROOT, 'render.mjs'),
@@ -1828,6 +1830,9 @@ app.post('/api/projects/:channel/:slug/jobs/:type', (req, res) => {
       ];
       if (bannerTheme) {
         args.push('--banner-theme', bannerTheme);
+      }
+      if (bannerShape) {
+        args.push('--banner-shape', bannerShape);
       }
       const job = createJob('render-clean', channel, slug, process.execPath, args, (code) => {
         if (code === 0 && fs.existsSync(outFile)) {

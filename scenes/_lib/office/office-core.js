@@ -193,7 +193,8 @@
     duration = 26.0,
     defaultCursorMode = 'cross',
     autoArrowAboveY = 272, // Auto-switch to Arrow pointer when cursor enters Office Ribbon/Menus!
-    bannerTheme = '',      // Optional: 'clean-white-accent' | 'amber-bold-card' | 'dark-slate-neon' | 'word-ribbon-glass' | 'emerald-pro' | 'coral-studio'
+    bannerTheme = '',      // Optional: 'clean-white-accent' | 'amber-bold-card' | ...
+    bannerShape = '',      // Optional: 'split-duo' | 'bevel-cut' | 'pointer-up' | 'stacked-3d' | 'floating-chip' | 'bracket-hud' | 'pill'
     cameraEl = '#office-camera',
     cursorEl = '#office-cursor',
     clickRingEl = '#office-click-ring',
@@ -211,16 +212,37 @@
     let elRowCounter = document.getElementById('office-row-counter');
 
     let urlBannerTheme = '';
+    let urlBannerShape = '';
     try {
       if (typeof window !== 'undefined' && window.location && window.location.search) {
-        urlBannerTheme = new URLSearchParams(window.location.search).get('bannerTheme') || '';
+        const qs = new URLSearchParams(window.location.search);
+        urlBannerTheme = qs.get('bannerTheme') || '';
+        urlBannerShape = qs.get('bannerShape') || '';
       }
     } catch {
       // ignore invalid URL search
     }
     const resolvedTheme = String(urlBannerTheme || global.__bannerThemeOverride || bannerTheme || '').trim();
+    const resolvedShape = String(urlBannerShape || global.__bannerShapeOverride || bannerShape || '').trim();
     if (elBannerBox && resolvedTheme && resolvedTheme !== 'classic-navy') {
       elBannerBox.classList.add(`banner-theme-${resolvedTheme}`);
+    }
+    if (elBannerBox && resolvedShape && resolvedShape !== 'default-card') {
+      elBannerBox.classList.add(`banner-shape-${resolvedShape}`);
+    }
+    let elBannerBadge = elBannerBox ? elBannerBox.querySelector('.wn-banner-badge') : null;
+    let elBannerChip = elBannerBox ? elBannerBox.querySelector('.wn-banner-chip') : null;
+    if (elBannerBox && !elBannerChip) {
+      elBannerChip = document.createElement('div');
+      elBannerChip.className = 'wn-banner-chip';
+      elBannerChip.textContent = 'TIPS OFFICE';
+      elBannerBox.insertBefore(elBannerChip, elBannerBox.firstChild);
+    }
+    if (elBannerBox && !elBannerBadge) {
+      elBannerBadge = document.createElement('div');
+      elBannerBadge.className = 'wn-banner-badge';
+      elBannerBadge.innerHTML = '<span>TIP</span><b>★</b>';
+      elBannerBox.insertBefore(elBannerBadge, elBannerText);
     }
 
     const camKeyframes = [];
@@ -487,6 +509,18 @@
           elBannerBox.style.transform = `translateY(${ty.toFixed(1)}px)`;
           if (lastBannerHtml !== activeBanner.html) {
             elBannerText.innerHTML = activeBanner.html;
+            const plain = String(activeBanner.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            const numM = plain.match(/^(\d{1,2})\.\s+/);
+            let meta = { tag: 'TIP OFFICE', num: '★', chip: 'TIPS OFFICE' };
+            if (numM) {
+              const n = numM[1].padStart(2, '0');
+              meta = { tag: 'LANGKAH', num: n, chip: `LANGKAH ${n}` };
+            } else if (/^masalah\b/i.test(plain)) meta = { tag: 'MASALAH', num: '✕', chip: 'MASALAH UTAMA' };
+            else if (/^stop\b|bubar|gagal/i.test(plain)) meta = { tag: 'STOP', num: '!', chip: 'STOP MANUAL' };
+            else if (/^live\s*proof\b/i.test(plain)) meta = { tag: 'LIVE', num: '✓', chip: 'LIVE PROOF' };
+            else if (/^hasil\b|selesai|rapi|bersih/i.test(plain)) meta = { tag: 'HASIL', num: '✓', chip: 'HASIL RAPI' };
+            if (elBannerBadge) elBannerBadge.innerHTML = `<span>${meta.tag}</span><b>${meta.num}</b>`;
+            if (elBannerChip) elBannerChip.textContent = meta.chip;
             lastBannerHtml = activeBanner.html;
           }
         } else {
