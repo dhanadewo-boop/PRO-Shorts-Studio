@@ -361,7 +361,13 @@ function extractGDriveFileId(input) {
 }
 
 function toGDriveDirectUrl(input) {
-  const id = extractGDriveFileId(input);
+  const s = String(input || '').trim();
+  if (!s) return '';
+  const folderM = s.match(/\/folders\/([a-zA-Z0-9_-]{15,})/);
+  if (folderM) {
+    return `https://drive.google.com/drive/folders/${folderM[1]}?usp=sharing`;
+  }
+  const id = extractGDriveFileId(s);
   return id ? `https://drive.google.com/uc?export=download&id=${id}` : '';
 }
 
@@ -1028,14 +1034,14 @@ export default function PublishPackPanel({
                 {/* Step 1: Paste GDrive Share Link -> Instant Direct Download */}
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-slate-300 block">
-                    1. Paste Link Share GDrive (View/Edit Docs/Sheets/File) → Auto Direct Download
+                    1. Paste Link Share GDrive (File atau Folder `/folders/...`) → Auto Siap Pakai
                   </label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={gdriveInput}
                       onChange={(e) => setGdriveInput(e.target.value)}
-                      placeholder="https://docs.google.com/... atau https://drive.google.com/file/d/..."
+                      placeholder="https://drive.google.com/drive/folders/... atau .../file/d/..."
                       className="flex-1 rounded-lg bg-[#080d19] border border-slate-700 px-3 py-2 text-xs font-mono-num text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-sky-400"
                     />
                     <button
