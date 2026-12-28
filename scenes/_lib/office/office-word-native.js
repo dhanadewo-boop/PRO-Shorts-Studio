@@ -71,6 +71,20 @@
     sbWebLayout: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#555" stroke-width="1.2"><rect x="2" y="3" width="12" height="10"/><circle cx="8" cy="8" r="2.8"/></svg>`,
     cursorArrow: `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2 L4 19 L8.5 15 L11.5 21 L14 19.8 L11 13.8 L17 13.8 Z" fill="#FFFFFF" stroke="#1B1A19" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
     cursorIBeam: `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 4h8M12 4v16M8 20h8" stroke="#1B1A19" stroke-width="1.9" stroke-linecap="round"/><path d="M8 4h8M12 4v16M8 20h8" stroke="#FFFFFF" stroke-width="0.6" opacity="0.25"/></svg>`,
+    hfHeader: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="9" y="7" width="14" height="4.5" fill="#E67E22" stroke="#C2410C" stroke-width="0.9"/><path d="M9 15h14M9 19h14M9 23h10" stroke="#9CA3AF" stroke-width="1.2"/></svg>`,
+    hfFooter: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M9 9h14M9 13h14M9 17h10" stroke="#9CA3AF" stroke-width="1.2"/><rect x="9" y="20.5" width="14" height="4.5" fill="#E67E22" stroke="#C2410C" stroke-width="0.9"/></svg>`,
+    hfPageNum: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><text x="16" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#185ABD" font-family="Segoe UI">#</text></svg>`,
+    hfDateTime: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="6" width="18" height="18" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M4 11h18" stroke="#185ABD" stroke-width="1.4"/><circle cx="22" cy="22" r="6" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M22 19v3l2 1.2" stroke="#185ABD" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    hfDocInfo: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="18" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><circle cx="21" cy="21" r="6" fill="#EFF6FF" stroke="#185ABD" stroke-width="1.4"/><path d="M21 18.5v.4M21 20.5v3.5" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    hfQuickParts: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="5" width="20" height="22" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="10" y="9" width="12" height="5" fill="#93C5FD" stroke="#185ABD" stroke-width="1.1"/><path d="M10 18h12M10 22h8" stroke="#666" stroke-width="1.2"/></svg>`,
+    hfPictures: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.3"/><circle cx="11.5" cy="12" r="2.2" fill="#F59E0B"/><path d="M6.5 23l5.5-5.5 4 4 3.5-3.5 6 5" fill="none" stroke="#16A34A" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    hfGoHeader: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#666" stroke-width="1.2"/><rect x="9" y="7" width="14" height="4" fill="#E67E22"/><path d="M16 21v-7M13 17l3-3 3 3" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    hfGoFooter: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="4" width="20" height="24" rx="1.5" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="9" y="21" width="14" height="4" fill="#E67E22"/><path d="M16 10v7M13 14l3 3 3-3" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    hfPrev: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><rect x="2" y="2" width="12" height="12" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M10 8H5M7 5.5L4.5 8 7 10.5" stroke="#185ABD" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    hfNext: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><rect x="2" y="2" width="12" height="12" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M5 8h6M9 5.5L11.5 8 9 10.5" stroke="#185ABD" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    hfLinkPrev: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><path d="M6 10l-1.5 1.5a2 2 0 1 1-2.8-2.8L4 6.5M10 6l1.5-1.5a2 2 0 1 1 2.8 2.8L12 9.5M6 10l4-4" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    hfAlignTab: `<svg viewBox="0 0 16 16" width="13" height="13" fill="none"><rect x="2" y="3" width="12" height="10" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M4 8h7M9 6l2 2-2 2" stroke="#185ABD" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    hfCloseX: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="6" width="20" height="20" rx="2" fill="#FFF" stroke="#C42B1C" stroke-width="1.5"/><path d="M11.5 11.5l9 9M20.5 11.5l-9 9" stroke="#C42B1C" stroke-width="1.9" stroke-linecap="round"/></svg>`,
   };
 
   function mountWordNative(stageEl, {
@@ -110,7 +124,7 @@
           </div>
 
           <!-- 2. Ribbon Tabs (30px native) -->
-          <div class="wn-ribbon-tabs" id="wn-ribbon-tabs">${tabsHtml}</div>
+          <div class="wn-ribbon-tabs" id="wn-ribbon-tabs">${tabsHtml}<div class="wn-tab contextual" id="wn-tab-hf" data-tab="Header & Footer" style="display:none;">Header &amp; Footer</div></div>
 
           <!-- 3. Ribbon Toolbar Card (100px native) -->
           <div class="wn-ribbon-wrap">
@@ -235,6 +249,62 @@
                   <div class="wn-btn-big" style="min-width:44px;">${ICONS.pageBorders}<span>Page<br>Borders</span></div>
                 </div>
                 <div class="wn-rib-foot"><span>Page Background</span></div>
+              </div>
+            </div>
+
+            <!-- Header & Footer Contextual Ribbon (Matches m_tab_header_footer.png & uia-header-footer.json 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-hf" style="display:none;">
+              <div class="wn-rib-group" style="width:163px;">
+                <div class="wn-rib-controls" style="gap:2px;">
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.hfHeader}<span>Header<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.hfFooter}<span>Footer<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:56px;">${ICONS.hfPageNum}<span>Page<br>Number${ICONS.chevDown}</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Header &amp; Footer</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:248px;">
+                <div class="wn-rib-controls" style="gap:2px;">
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.hfDateTime}<span>Date &amp;<br>Time</span></div>
+                  <div class="wn-btn-big" style="min-width:56px;">${ICONS.hfDocInfo}<span>Document<br>Info${ICONS.chevDown}</span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.hfQuickParts}<span>Quick<br>Parts${ICONS.chevDown}</span></div>
+                  <div class="wn-btn-big" style="min-width:44px;">${ICONS.hfPictures}<span>Pictures</span></div>
+                  <div class="wn-btn-big" style="min-width:44px;">${ICONS.hfPictures}<span>Online<br>Pictures</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Insert</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:210px;">
+                <div class="wn-rib-controls" style="gap:3px;">
+                  <div class="wn-btn-big disabled" style="min-width:42px;">${ICONS.hfGoHeader}<span>Go to<br>Header</span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.hfGoFooter}<span>Go to<br>Footer</span></div>
+                  <div class="wn-btn-stack" style="padding-top:2px;">
+                    <div class="wn-btn-sm">${ICONS.hfPrev}<span>Previous</span></div>
+                    <div class="wn-btn-sm">${ICONS.hfNext}<span>Next</span></div>
+                    <div class="wn-btn-sm disabled">${ICONS.hfLinkPrev}<span>Link to Previous</span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Navigation</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:186px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:3px; padding-top:2px; align-items:flex-start;">
+                  <div class="wn-hf-chk-row" id="wn-hf-diff-first"><span class="wn-chk" id="wn-hf-diff-chk"></span><span>Different First Page</span></div>
+                  <div class="wn-hf-chk-row"><span class="wn-chk"></span><span>Different Odd &amp; Even Pages</span></div>
+                  <div class="wn-hf-chk-row"><span class="wn-chk checked">✓</span><span>Show Document Text</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Options</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:222px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:3px; padding-top:2px; align-items:flex-start;">
+                  <div class="wn-spin-row"><span style="width:102px;font-size:11px;white-space:nowrap;">Header from Top:</span><span class="wn-spin-box" style="width:58px;white-space:nowrap;">1 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-spin-row"><span style="width:102px;font-size:11px;white-space:nowrap;">Footer from Bottom:</span><span class="wn-spin-box" style="width:58px;white-space:nowrap;">1,27 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                  <div class="wn-btn-sm">${ICONS.hfAlignTab}<span>Insert Alignment Tab</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Position</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:92px;">
+                <div class="wn-rib-controls" style="justify-content:center;">
+                  <div class="wn-btn-big" id="wn-hf-close" style="min-width:74px;">${ICONS.hfCloseX}<span>Close Header<br>and Footer</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Close</span></div>
               </div>
             </div>
 
@@ -589,6 +659,8 @@
     const elRibDesign = document.getElementById('wn-rib-design');
     const elRibLayout = document.getElementById('wn-rib-layout');
     const elRibRef = document.getElementById('wn-rib-references');
+    const elRibHf = document.getElementById('wn-rib-hf');
+    const elTabHf = document.getElementById('wn-tab-hf');
     const elRulerStrip = document.getElementById('wn-ruler-strip');
     const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
     const elSbPage = document.getElementById('wn-sb-page');
@@ -606,7 +678,24 @@
     let lastCursorMode = '';
     let lastBannerHtml = '';
 
-    function createDirector({ duration = 30.0 } = {}) {
+    function createDirector({ duration = 30.0, bannerTheme = '' } = {}) {
+      let urlBannerTheme = '';
+      try {
+        if (typeof window !== 'undefined' && window.location && window.location.search) {
+          urlBannerTheme = new URLSearchParams(window.location.search).get('bannerTheme') || '';
+        }
+      } catch {
+        // ignore invalid URL search
+      }
+      const resolvedTheme = String(urlBannerTheme || global.__bannerThemeOverride || bannerTheme || '').trim();
+      if (elBannerBox) {
+        Array.from(elBannerBox.classList)
+          .filter((c) => c.startsWith('banner-theme-'))
+          .forEach((c) => elBannerBox.classList.remove(c));
+        if (resolvedTheme && resolvedTheme !== 'classic-navy') {
+          elBannerBox.classList.add(`banner-theme-${resolvedTheme}`);
+        }
+      }
       function addCamera(t, { panX = 0, panY = 0, zoom = 1.0 } = {}) {
         camKeyframes.push({ t: Number(t), x: Number(panX), y: Number(panY), scale: Number(zoom) });
       }
@@ -633,12 +722,17 @@
         E.defineSfx(sfxCues);
       }
 
+      function setHeaderFooterTab(visible) {
+        if (elTabHf) elTabHf.style.display = visible ? 'inline-flex' : 'none';
+      }
+
       function setRibbonTab(name) {
         elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
         if (elRibDesign) elRibDesign.style.display = name === 'Design' ? 'flex' : 'none';
         elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
         if (elRibRef) elRibRef.style.display = name === 'References' ? 'flex' : 'none';
+        if (elRibHf) elRibHf.style.display = name === 'Header & Footer' ? 'flex' : 'none';
       }
 
       function setRulerOrientation(landscape) {
@@ -738,6 +832,7 @@
         addBanner,
         addSfx,
         commitSfx,
+        setHeaderFooterTab,
         setRibbonTab,
         setRulerOrientation,
         setStatus,

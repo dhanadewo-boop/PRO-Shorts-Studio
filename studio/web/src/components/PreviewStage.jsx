@@ -304,7 +304,7 @@ export default function PreviewStage({
   // Live 0ms Guide Style (Banner Theme) swap directly inside HTML Scene iframe — zero reload flicker!
   const applyBannerThemeToIframe = (win, themeId) => {
     if (!win?.document) return;
-    const box = win.document.getElementById('office-banner-box');
+    const box = win.document.getElementById('office-banner-box') || win.document.getElementById('wn-banner-box');
     if (!box) return;
     if (box.dataset.defaultBannerClasses === undefined) {
       box.dataset.defaultBannerClasses = Array.from(box.classList)

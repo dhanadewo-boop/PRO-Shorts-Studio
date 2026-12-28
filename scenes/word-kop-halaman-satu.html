@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>V69 — Kop Surat / Header Hanya Muncul di Halaman 1 (Word Native v1)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    /* Pure A4 Letterhead Kop inside Header Zone */
+    .v69-kop-wrap {
+      width: 100%;
+      border-bottom: 2px solid #0F294A;
+      padding-bottom: 4px;
+      position: relative;
+    }
+    .v69-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .v69-kop-logo {
+      width: 52px;
+      height: 36px;
+      background: #185ABD;
+      color: #FFFFFF;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 6.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .v69-kop-txt {
+      flex: 1;
+      text-align: center;
+    }
+    .v69-kop-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F294A;
+      line-height: 1.15;
+    }
+    .v69-kop-sub {
+      font-size: 6.8px;
+      font-weight: 700;
+      color: #185ABD;
+      line-height: 1.2;
+    }
+    .v69-kop-addr {
+      font-size: 6px;
+      color: #64748B;
+      line-height: 1.2;
+    }
+    .v69-kop-wrap.selected {
+      background: #C6C6C6;
+      border-radius: 2px;
+    }
+    .v69-kop-wrap.danger {
+      outline: 1.5px dashed #DC2626;
+      background: rgba(254, 226, 226, 0.55);
+    }
+
+    .v69-kop-logo-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .wn-pages-track.overview .v69-kop-logo-img {
+      width: 14px;
+      height: 14px;
+    }
+    .wn-pages-track.overview.pages-3 .v69-kop-logo-img {
+      width: 11px;
+      height: 11px;
+    }
+
+    /* Larger & Zero-Left-Gap Overview Framing for V69 */
+    .wn-pages-track.overview {
+      padding-top: 22px;
+      padding-right: 0;
+      gap: 7px;
+    }
+    .wn-pages-track.overview .wn-a4.portrait {
+      width: 136px;
+      height: 192px;
+      padding: 13px 13px;
+    }
+    .wn-pages-track.overview.pages-3 {
+      gap: 4px;
+      padding-right: 0;
+    }
+    .wn-pages-track.overview.pages-3 .wn-a4.portrait {
+      width: 101px;
+      height: 148px;
+      padding: 9px 9px;
+    }
+    .wn-pages-track.overview .wn-doc-h { font-size: 5.1px; margin-bottom: 2.5px; }
+    .wn-pages-track.overview .wn-doc-sub { font-size: 4.1px; margin-bottom: 3px; }
+    .wn-pages-track.overview .wn-doc-p { font-size: 4.0px; line-height: 1.28; margin-bottom: 2.8px; }
+    .wn-pages-track.overview .wn-doc-tbl { font-size: 3.8px; margin: 2.5px 0 3px; }
+    .wn-pages-track.overview .v69-kop-title { font-size: 4.0px; }
+    .wn-pages-track.overview .v69-kop-sub { font-size: 2.6px; }
+    .wn-pages-track.overview .v69-kop-addr { font-size: 2.2px; }
+    .wn-pages-track.overview .v69-meta-line { font-size: 3.6px; line-height: 1.28; }
+    .wn-pages-track.overview .v69-empty-hdr { font-size: 3.6px; padding-top: 2px; }
+    .wn-pages-track.overview .v69-clean-badge-inline { font-size: 3.8px; padding: 1px 4px; }
+    .wn-pages-track.overview .wn-a4-header-zone {
+      min-height: 15px;
+      margin-bottom: 11px;
+      padding-bottom: 2px;
+    }
+    .wn-pages-track.overview .wn-hf-tag { font-size: 3.5px; padding: 0.4px 2.5px; bottom: -8px; }
+
+    .v69-empty-hdr {
+      font-size: 9px;
+      color: #94A3B8;
+      font-style: italic;
+      padding-top: 6px;
+    }
+    .wn-pages-track.overview .v69-empty-hdr {
+      font-size: 3px;
+      padding-top: 2px;
+    }
+    .v69-clean-badge-inline {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: #DCFCE7;
+      border: 1px solid #16A34A;
+      color: #15803D;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .wn-pages-track.overview .v69-clean-badge-inline {
+      padding: 1px 4px;
+      border-radius: 2px;
+      border-width: 0.6px;
+      font-size: 3.8px;
+    }
+
+    .v69-meta-line {
+      font-size: 9.5px;
+      line-height: 1.38;
+      color: #111111;
+    }
+    .wn-pages-track.overview .v69-meta-line {
+      font-size: 3.1px;
+      line-height: 1.25;
+    }
+
+    /* Scene-local Tutor Overlays (strictly inside #wn-tutor-layer) */
+    #v69-hook-badge {
+      position: absolute;
+      left: 50%;
+      top: 325px;
+      transform: translateX(-50%);
+      padding: 14px 26px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 16px 36px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v69-why-callout {
+      position: absolute;
+      left: 72px;
+      top: 1215px;
+      width: 856px;
+      padding: 16px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 3px solid #DC2626;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      opacity: 0;
+    }
+    .v69-wc-lbl { font-size: 20px; font-weight: 700; color: #B91C1C; }
+    .v69-wc-val { font-size: 24px; font-weight: 800; color: #0F172A; }
+    .v69-wc-pill {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #FEE2E2;
+      border: 2px solid #EF4444;
+      color: #B91C1C;
+      font-size: 21px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    #v69-key-pill {
+      position: absolute;
+      left: 50%;
+      top: 325px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #93C5FD;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.35);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    .v69-key {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: #0F172A;
+      border-bottom: 4px solid #CBD5E1;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    #v69-result-pill {
+      position: absolute;
+      left: 50%;
+      top: 256px;
+      transform: translateX(-50%);
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(21, 128, 61, 0.96);
+      border: 2.5px solid #86EFAC;
+      box-shadow: 0 14px 30px rgba(21, 128, 61, 0.35);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV69Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 29.85;
+
+      function kopMarkup(idSuffix) {
+        return `
+          <div class="v69-kop-wrap" id="kop-${idSuffix}">
+            <div class="v69-kop-row">
+              <img class="v69-kop-logo-img" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v69-kop-txt">
+                <div class="v69-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v69-kop-sub">DISTRIBUTOR AGRO &amp; LOGISTIK WILAYAH EAST BLUE (EBL)</div>
+                <div class="v69-kop-addr">Jl. Pelabuhan Foosha No. 48, Surabaya • Telp. (031) 555-0148</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const PAGES_HTML = `
+        <!-- Halaman 1 -->
+        <div class="wn-a4 portrait" id="pg-1">
+          <div class="wn-a4-header-zone" id="hz-1">
+            <div id="pg1-kop-slot">${kopMarkup('1')}</div>
+            <div class="v69-empty-hdr" id="pg1-empty-hdr" style="display:none;">| (Area First Page Header kosong)</div>
+            <div class="wn-hf-tag" id="tag-1">Header</div>
+          </div>
+          <div class="wn-a4-body" id="body-1">
+            <div class="v69-meta-line"><b>Nomor</b>&nbsp;&nbsp;&nbsp;&nbsp;: 069/XII/2026/EBL</div>
+            <div class="v69-meta-line"><b>Lampiran</b> : 1 (Satu) Berkas Daftar Pengiriman</div>
+            <div class="v69-meta-line" style="margin-bottom:8px;"><b>Perihal</b>&nbsp;&nbsp;: Jadwal Pengiriman &amp; Stok Awal Tahun</div>
+            <div class="wn-doc-p">
+              <b>Kepada Yth.</b><br/>
+              Pimpinan CV. Grand Line Jaya<br/>
+              Di Tempat
+            </div>
+            <div class="wn-doc-p">
+              Dengan hormat,<br/>
+              Bersama surat ini kami sampaikan rincian jadwal pengiriman barang reguler PT. ONE PIECE INDONESIA
+              untuk wilayah East Blue (EBL) dan Grand Line (GRL):
+            </div>
+            <table class="wn-doc-tbl">
+              <thead>
+                <tr><th style="width:10%;">No</th><th style="width:27%;">Kode SO</th><th style="width:41%;">Produk</th><th style="width:22%;">Qty</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>048/XII/26/EBL</td><td>Gomu Agro Plus 1L</td><td>120 Dus</td></tr>
+                <tr><td>2</td><td>049/XII/26/GRL</td><td>Mera Nutrisi Max 500ml</td><td>85 Dus</td></tr>
+                <tr><td>3</td><td>050/XII/26/ALB</td><td>Haki Booster 25kg</td><td>50 Sak</td></tr>
+                <tr><td>4</td><td>051/XII/26/WNO</td><td>Sunny Grow Konsentrat</td><td>90 Botol</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Halaman 2 -->
+        <div class="wn-a4 portrait" id="pg-2">
+          <div class="wn-a4-header-zone" id="hz-2">
+            <div id="pg2-kop-slot">${kopMarkup('2')}</div>
+            <div class="v69-empty-hdr" id="pg2-empty-hdr" style="display:none;">
+              <span class="v69-clean-badge-inline">✅ Header Hal 2 Kosong Bersih</span>
+            </div>
+            <div class="wn-hf-tag" id="tag-2">Header</div>
+          </div>
+          <div class="wn-a4-body" id="body-2">
+            <div class="wn-doc-h">LAMPIRAN KETENTUAN PENERIMAAN &amp; PENUTUP</div>
+            <div class="wn-doc-p">
+              1. Penerimaan barang wajib disertai pengecekan jumlah kemasan dan nomor Surat Jalan oleh tim gudang.
+            </div>
+            <div class="wn-doc-p">
+              2. Apabila terdapat selisih atau kerusakan kemasan saat serah terima, harap dicatat pada Memo Complaint.
+            </div>
+            <div class="wn-doc-p">
+              3. Konfirmasi penjadwalan ulang pengiriman dapat menghubungi koordinator wilayah East Blue.
+            </div>
+            <div class="wn-doc-p" id="pg2-live-extra" style="display:none; color:#185ABD; font-weight:600;">
+              4. Tambahan catatan pengiriman awal Januari 2027 diteruskan otomatis ke halaman berikutnya.
+            </div>
+            <div class="wn-doc-p" style="margin-top:12px;">
+              Demikian surat pemberitahuan ini kami sampaikan. Atas kerja samanya, kami ucapkan terima kasih.
+            </div>
+            <div class="wn-doc-p" style="margin-top:16px;">
+              Hormat kami,<br/><br/>
+              <b>Nami, S.E.</b> — Keuangan &amp; Admin
+            </div>
+          </div>
+        </div>
+
+        <!-- Halaman 3 (Live Proof) -->
+        <div class="wn-a4 portrait" id="pg-3" style="display:none;">
+          <div class="wn-a4-header-zone" id="hz-3">
+            <div class="v69-empty-hdr">
+              <span class="v69-clean-badge-inline">✅ Hal 3 Tetap Bersih</span>
+            </div>
+          </div>
+          <div class="wn-a4-body">
+            <div class="wn-doc-h">HALAMAN 3 — CATATAN PENGIRIMAN TAMBAHAN</div>
+            <div class="wn-doc-p">
+              Halaman tambahan yang terbentuk otomatis setelah menekan Enter di akhir Halaman 2 tetap bersih
+              tanpa kop surat.
+            </div>
+            <div class="wn-doc-p">
+              • Area East Blue (EBL): Monkey D. Luffy<br/>
+              • Area Grand Line (GRL): Roronoa Zoro
+            </div>
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-69_Latihan_Kop_Di_Semua_Halaman_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v69-hook-badge">❌ Hapus di Hal 2, Hal 1 ikut hilang!</div>
+        <div id="v69-why-callout">
+          <div>
+            <div class="v69-wc-lbl">Penyebab kop surat ikut terhapus semua:</div>
+            <div class="v69-wc-val">Header halaman 1 &amp; 2 <span style="color:#DC2626;">masih terhubung</span> jadi satu</div>
+          </div>
+          <div class="v69-wc-pill">Header Sama ❌</div>
+        </div>
+        <div id="v69-key-pill"></div>
+        <div id="v69-result-pill">✅ Halaman 2 &amp; 3 bersih, kop terkunci di Halaman 1!</div>
+      `);
+
+      const elHookBadge = document.getElementById('v69-hook-badge');
+      const elWhyCallout = document.getElementById('v69-why-callout');
+      const elKeyPill = document.getElementById('v69-key-pill');
+      const elResultPill = document.getElementById('v69-result-pill');
+
+      const elTrack = document.getElementById('wn-pages-track');
+      const elPg1 = document.getElementById('pg-1');
+      const elPg2 = document.getElementById('pg-2');
+      const elPg3 = document.getElementById('pg-3');
+      const elHz1 = document.getElementById('hz-1');
+      const elHz2 = document.getElementById('hz-2');
+      const elTag1 = document.getElementById('tag-1');
+      const elTag2 = document.getElementById('tag-2');
+      const elBody1 = document.getElementById('body-1');
+      const elBody2 = document.getElementById('body-2');
+      const elPg1KopSlot = document.getElementById('pg1-kop-slot');
+      const elPg2KopSlot = document.getElementById('pg2-kop-slot');
+      const elPg1EmptyHdr = document.getElementById('pg1-empty-hdr');
+      const elPg2EmptyHdr = document.getElementById('pg2-empty-hdr');
+      const elKop1 = document.getElementById('kop-1');
+      const elKop2 = document.getElementById('kop-2');
+      const elPg2LiveExtra = document.getElementById('pg2-live-extra');
+
+      const elTabHf = document.getElementById('wn-tab-hf');
+      const elDiffFirstRow = document.getElementById('wn-hf-diff-first');
+      const elDiffFirstChk = document.getElementById('wn-hf-diff-chk');
+      const elBtnCloseHf = document.getElementById('wn-hf-close');
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // Exact 1x native layout coordinates (DOM-measured via Chrome)
+      const PT = {
+        pg1HdrTop:   { x: 270, y: 284 },
+        pg1KopStart: { x: 115, y: 284 },
+        pg1KopEnd:   { x: 425, y: 288 },
+        pg2HdrOver:  { x: 341.5, y: 258 },
+        tabHf:       { x: 656.5, y: 63 },
+        diffFirst:   { x: 657.5, y: 96.3 },
+        btnCloseHf:  { x: 1081, y: 118 },
+        pg2LiveEnd:  { x: 270, y: 465.4 },
+      };
+
+      // Camera Choreography synced to 29.49s aligned VO (panY <= 0 always!)
+      // 0.00..5.55s: 2-Page Overview Hal 1 & Hal 2 filling x=82..987px (zoom 1.62x >= 1.55x, h=622px)
+      dir.addCamera(0.00,  { panX: -170,  panY: -182, zoom: 1.62 });
+      dir.addCamera(2.35,  { panX: -182,  panY: -182, zoom: 1.62 });
+      dir.addCamera(4.15,  { panX: -170,  panY: -182, zoom: 1.62 });
+      dir.addCamera(5.55,  { panX: -176,  panY: -182, zoom: 1.62 });
+
+      // 5.65..9.80s: Zoom into Page 1 Header area -> 2x click + select kop + Cut (fits x 70-930!)
+      dir.addCamera(5.72,  { panX: -18,   panY: -22,  zoom: 1.08 });
+      dir.addCamera(9.75,  { panX: -18,   panY: -22,  zoom: 1.08 });
+
+      // 9.90..11.40s: Zoom 2.15x onto Header & Footer contextual tab (x=656.5, y=63 -> screen 480,271)
+      dir.addCamera(10.02, { panX: -1171, panY: 0,    zoom: 2.15 });
+      dir.addCamera(11.35, { panX: -1171, panY: 0,    zoom: 2.15 });
+
+      // 11.45..14.65s: Pan smoothly to Options -> Different First Page checkbox (screen 354..797, 376)
+      dir.addCamera(11.58, { panX: -1105, panY: 0,    zoom: 1.95 });
+      dir.addCamera(14.65, { panX: -1105, panY: 0,    zoom: 1.95 });
+
+      // 14.75..16.60s: Drop back to First Page Header -> Paste kop!
+      dir.addCamera(14.88, { panX: -18,   panY: -22,  zoom: 1.08 });
+      dir.addCamera(16.60, { panX: -18,   panY: -22,  zoom: 1.08 });
+
+      // 16.70..18.20s: 2-Page Overview Hal 1 & Hal 2 showing Page 2 Header is empty clean!
+      dir.addCamera(16.82, { panX: -170,  panY: -182, zoom: 1.62 });
+      dir.addCamera(18.18, { panX: -182,  panY: -182, zoom: 1.62 });
+
+      // 18.25..18.76s: Pan to Close Header and Footer button, then whip-pan straight back to Overview!
+      dir.addCamera(18.35, { panX: -1680, panY: 0,    zoom: 1.85 });
+      dir.addCamera(18.75, { panX: -1680, panY: 0,    zoom: 1.85 });
+
+      // 18.75..21.25s: Snappy pan (0.30s) into 2-Page Overview Hal 1 & Hal 2 clean result!
+      dir.addCamera(19.05, { panX: -170,  panY: -182, zoom: 1.62 });
+      dir.addCamera(21.25, { panX: -180,  panY: -182, zoom: 1.62 });
+
+      // 21.35..23.30s: Live Proof typing & pressing Enter at bottom of Page 2 -> triggers Page 3
+      dir.addCamera(21.45, { panX: -18,   panY: -105, zoom: 1.12 });
+      dir.addCamera(23.30, { panX: -18,   panY: -105, zoom: 1.12 });
+
+      // 23.35..29.85s: Vertical Scroll Live Proof (Menu hidden, Ruler only at top, Full-size A4 pages!)
+      dir.addCamera(23.48, { panX: 0,     panY: -178, zoom: 1.00 });
+      dir.addCamera(DURATION, { panX: 0,  panY: -178, zoom: 1.00 });
+
+      // Cursor Modes
+      dir.addCursorMode(0.00,  5.60, 'arrow');
+      dir.addCursorMode(5.60,  7.75, 'arrow');
+      dir.addCursorMode(7.75,  9.20, 'ibeam');
+      dir.addCursorMode(9.20, 14.80, 'arrow');
+      dir.addCursorMode(14.80, 16.00, 'ibeam');
+      dir.addCursorMode(16.00, 21.35, 'arrow');
+      dir.addCursorMode(21.35, 23.35, 'ibeam');
+      dir.addCursorMode(23.35, DURATION, 'arrow');
+
+      // Hook: delete kop on Page 2 -> Page 1 kop vanishes too!
+      dir.addCursorMove(0.10, 1.80, 200, 310, PT.pg2HdrOver.x, PT.pg2HdrOver.y);
+      dir.addClick(2.40, PT.pg2HdrOver.x, PT.pg2HdrOver.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21, dur: 0.45 });
+      dir.addSfx(2.72, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(2.80, 'office-kit/error-slam_1', 0.25);
+      dir.addSfx(4.35, 'office-kit/card-pop_1', 0.21);
+
+      // Step 1: Double-click top of Page 1 (Golden Zone 5.86s!) -> Select kop -> Cut (9.28s)
+      dir.addCursorMove(4.50, 5.75, PT.pg2HdrOver.x, PT.pg2HdrOver.y, PT.pg1HdrTop.x, PT.pg1HdrTop.y);
+      dir.addClick(5.86, PT.pg1HdrTop.x, PT.pg1HdrTop.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22, dur: 0.22 });
+      dir.addClick(6.08, PT.pg1HdrTop.x, PT.pg1HdrTop.y, { sfx: 'office-kit/mouse-click_3', vol: 0.23, dur: 0.55 });
+      dir.addCursorMove(7.80, 8.75, PT.pg1KopStart.x, PT.pg1KopStart.y, PT.pg1KopEnd.x, PT.pg1KopEnd.y);
+      dir.addSfx(9.28, 'office-kit/delete-snip', 0.23);
+
+      // Step 2: Header & Footer tab (10.55s) -> Check Different First Page (12.15s)
+      dir.addCursorMove(9.85, 10.45, PT.pg1KopEnd.x, PT.pg1KopEnd.y, PT.tabHf.x, PT.tabHf.y);
+      dir.addClick(10.55, PT.tabHf.x, PT.tabHf.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(11.35, 12.00, PT.tabHf.x, PT.tabHf.y, PT.diffFirst.x, PT.diffFirst.y);
+      dir.addClick(12.15, PT.diffFirst.x, PT.diffFirst.y, { sfx: 'office-kit/mouse-click_2', vol: 0.24 });
+
+      // Step 3: Paste in First Page Header (15.05s click, 15.45s Ctrl+V) -> Close Header and Footer (18.65s)
+      dir.addCursorMove(14.70, 15.00, PT.diffFirst.x, PT.diffFirst.y, PT.pg1HdrTop.x, PT.pg1HdrTop.y);
+      dir.addClick(15.05, PT.pg1HdrTop.x, PT.pg1HdrTop.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21, dur: 0.45 });
+      dir.addSfx(15.45, 'office-kit/card-pop_2', 0.22);
+
+      dir.addCursorMove(18.20, 18.55, PT.pg1HdrTop.x, PT.pg1HdrTop.y, PT.btnCloseHf.x, PT.btnCloseHf.y);
+      dir.addClick(18.65, PT.btnCloseHf.x, PT.btnCloseHf.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+
+      // Result Chime & Live Proof Vertical Scroll (Hal 1 -> Hal 2 -> Hal 3)
+      dir.addSfx(19.55, 'office-kit/success-chime', 0.26);
+      dir.addCursorMove(21.30, 21.65, PT.btnCloseHf.x, PT.btnCloseHf.y, PT.pg2LiveEnd.x, PT.pg2LiveEnd.y);
+      dir.addSfx(21.75, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(22.08, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(22.42, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(23.50, 'office-kit/card-pop_1', 0.21);
+      dir.addCursorMove(23.45, 25.55, PT.pg2LiveEnd.x, PT.pg2LiveEnd.y, 455, 360);
+
+      // B-Roll transition
+      dir.addSfx(26.18, 'office-kit/broll-whoosh_1', 0.20);
+
+      // Tutor Banners (1 line crisp!)
+      dir.addBanner(0.10,  4.10, 'Hapus kop di halaman 2 → <mark>halaman 1 ikut hilang</mark> ❌');
+      dir.addBanner(4.15,  5.60, 'Stop hapus manual! <mark>Pisahkan halaman 1</mark> di Header');
+      dir.addBanner(5.65,  9.85, '1. <mark>2× Klik</mark> atas halaman → Blok kop → <mark>Cut (Ctrl+X)</mark>');
+      dir.addBanner(9.90,  14.70, '2. Tab <mark>Header &amp; Footer</mark> → <mark>Different First Page</mark>');
+      dir.addBanner(14.75, 19.22, '3. <mark>Paste</mark> di First Page Header → cek Hal 2 → <mark>Close</mark>');
+      dir.addBanner(19.25, 26.20, 'Live Proof: Hal 2 &amp; 3 <mark>otomatis bersih tanpa kop</mark> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 0. Tutor Overlays
+        const hookBadgeOp = t >= 2.75 && t < 4.15
+          ? Math.min(E.easeOutCubic(E.prog(t, 2.75, 2.95)), 1 - E.prog(t, 3.95, 4.15))
+          : 0;
+        elHookBadge.style.opacity = hookBadgeOp.toFixed(3);
+
+        const whyOp = t >= 4.25 && t < 5.60
+          ? Math.min(E.easeOutCubic(E.prog(t, 4.25, 4.45)), 1 - E.prog(t, 5.40, 5.60))
+          : 0;
+        elWhyCallout.style.opacity = whyOp.toFixed(3);
+
+        // Shortcut / Action Key Pill (Cut / Paste / Enter)
+        let keyHtml = '';
+        let keyOp = 0;
+        if (t >= 9.05 && t < 9.80) {
+          keyHtml = `<span class="v69-key">Ctrl</span> + <span class="v69-key">X</span> <span>Cut Kop Surat</span>`;
+          keyOp = Math.min(E.easeOutCubic(E.prog(t, 9.05, 9.22)), 1 - E.prog(t, 9.65, 9.80));
+        } else if (t >= 15.20 && t < 16.45) {
+          keyHtml = `<span class="v69-key">Ctrl</span> + <span class="v69-key">V</span> <span>Paste di First Page Header</span>`;
+          keyOp = Math.min(E.easeOutCubic(E.prog(t, 15.20, 15.38)), 1 - E.prog(t, 16.25, 16.45));
+        } else if (t >= 21.70 && t < 23.25) {
+          keyHtml = `<span class="v69-key">Enter ↵</span> <span>Tambah isi ke Halaman 3</span>`;
+          keyOp = Math.min(E.easeOutCubic(E.prog(t, 21.70, 21.88)), 1 - E.prog(t, 23.05, 23.25));
+        }
+        elKeyPill.style.opacity = keyOp.toFixed(3);
+        if (keyHtml && elKeyPill.dataset.mode !== keyHtml) {
+          elKeyPill.innerHTML = keyHtml;
+          elKeyPill.dataset.mode = keyHtml;
+        }
+
+        const resOp = t >= 23.50 && t < 26.25
+          ? Math.min(E.easeOutCubic(E.prog(t, 23.50, 23.75)), 1 - E.prog(t, 26.05, 26.25))
+          : 0;
+        elResultPill.style.opacity = resOp.toFixed(3);
+
+        // 1. Header & Footer Contextual Mode State
+        const inHeaderMode = t >= 6.08 && t < 18.80;
+        const diffFirstChecked = t >= 12.15;
+        dir.setHeaderFooterTab(inHeaderMode);
+        dir.setRibbonTab(inHeaderMode ? 'Header & Footer' : 'Home');
+
+        if (elTabHf) elTabHf.classList.toggle('hover', t >= 10.10 && t < 10.55);
+        if (elDiffFirstRow) elDiffFirstRow.classList.toggle('hover', t >= 11.70 && t < 12.15);
+        if (elDiffFirstChk) {
+          elDiffFirstChk.classList.toggle('checked', diffFirstChecked);
+          elDiffFirstChk.textContent = diffFirstChecked ? '✓' : '';
+        }
+        if (elBtnCloseHf) elBtnCloseHf.classList.toggle('hover', t >= 18.30 && t < 18.65);
+
+        // 2. Pages Visibility & Overview State
+        const hookOverview = t < 5.62;
+        const checkPg2Overview = t >= 16.68 && t < 18.35;
+        const result2Overview = t >= 18.80 && t < 21.32;
+        const liveProofVertical = t >= 23.36;
+
+        const isOverview = hookOverview || checkPg2Overview || result2Overview;
+        elTrack.classList.toggle('overview', isOverview);
+        elTrack.classList.toggle('pages-3', false);
+
+        const onlyPg1 = t >= 5.62 && t < 16.68;
+        const onlyPg2 = t >= 21.32 && t < 23.36;
+
+        elPg1.style.display = onlyPg2 ? 'none' : 'block';
+        elPg2.style.display = onlyPg1 ? 'none' : 'block';
+        elPg3.style.display = liveProofVertical ? 'block' : 'none';
+
+        // 3. Header Zone & Kop Visibility Logic
+        const hookDeletedBoth = t >= 2.75 && t < 4.35;
+        const kopCutOut = t >= 9.28 && t < 15.45;
+        const kopSelectedHook = t >= 2.40 && t < 2.75;
+        const kopSelectedCut = t >= 7.85 && t < 9.28;
+
+        // Page 1 Kop: hidden if deleted in hook OR cut before paste OR during moment right after Different First Page?
+        // Actually kop is already cut at 9.28s, so Page 1 is empty from 9.28s until pasted back at 15.45s!
+        const showPg1Kop = !hookDeletedBoth && !kopCutOut;
+        elPg1KopSlot.style.display = showPg1Kop ? 'block' : 'none';
+        elPg1EmptyHdr.style.display = (inHeaderMode && !showPg1Kop) ? 'block' : 'none';
+
+        // Page 2 Kop: shown until hook deleted, restored at 4.35, then REMOVED at 9.28 (cut from shared header)
+        // and stays EMPTY forever after Different First Page separates Page 1 from Page 2+!
+        const showPg2Kop = !hookDeletedBoth && t < 9.28;
+        elPg2KopSlot.style.display = showPg2Kop ? 'block' : 'none';
+        elPg2EmptyHdr.style.display = (!showPg2Kop && t >= 15.45) ? 'block' : 'none';
+
+        // Selection & danger highlights
+        if (elKop1) elKop1.classList.toggle('selected', kopSelectedCut);
+        if (elKop2) {
+          elKop2.classList.toggle('danger', t >= 0.70 && t < 2.40);
+          elKop2.classList.toggle('selected', kopSelectedHook);
+        }
+
+        // Editing header dashed line + tags + dimmed body
+        const showHookEditLine = t >= 2.25 && t < 4.35;
+        elHz1.classList.toggle('editing', inHeaderMode || showHookEditLine);
+        elHz2.classList.toggle('editing', inHeaderMode || showHookEditLine);
+        elBody1.classList.toggle('dimmed', inHeaderMode || showHookEditLine);
+        elBody2.classList.toggle('dimmed', inHeaderMode || showHookEditLine);
+
+        elTag1.textContent = diffFirstChecked ? 'First Page Header' : 'Header';
+        elTag2.textContent = 'Header';
+
+        // Live Proof extra typing on Page 2 & smooth vertical scroll (Hal 1 -> Hal 2 -> Hal 3)
+        elPg2LiveExtra.style.display = t >= 21.85 ? 'block' : 'none';
+
+        let scrollY = 0;
+        let sbThumbTop = 24;
+        if (liveProofVertical) {
+          if (t < 24.45) {
+            const p = E.easeInOutCubic(E.prog(t, 23.52, 24.45));
+            scrollY = E.lerp(148, -455, p);
+            sbThumbTop = E.lerp(24, 92, p);
+          } else {
+            const p = E.easeInOutCubic(E.prog(t, 24.45, 25.48));
+            scrollY = E.lerp(-455, -1062, p);
+            sbThumbTop = E.lerp(92, 165, p);
+          }
+        }
+        elTrack.style.transform = `translateY(${scrollY.toFixed(1)}px)`;
+        const elSbThumb = document.querySelector('.wn-scrollbar-thumb');
+        if (elSbThumb) elSbThumb.style.marginTop = `${sbThumbTop.toFixed(1)}px`;
+
+        // Status Bar
+        let sbPage = 'Page 1 of 2';
+        if (onlyPg2) sbPage = t >= 22.40 ? 'Page 2 of 3' : 'Page 2 of 2';
+        else if (liveProofVertical) sbPage = t < 24.15 ? 'Page 1 of 3' : (t < 25.15 ? 'Page 2 of 3' : 'Page 3 of 3');
+        dir.setStatus({
+          page: sbPage,
+          words: t >= 21.85 ? '198 words' : '184 words',
+          zoom: isOverview ? '48%' : '95%',
+          thumbLeft: isOverview ? 16 : 36,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
