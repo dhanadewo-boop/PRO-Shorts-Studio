@@ -155,12 +155,69 @@
                 </div>
                 <div class="wn-rib-foot">Font<span class="wn-launcher">${ICONS.launcher}</span></div>
               </div>
-              <div class="wn-rib-group" style="width:180px;">
-                <div class="wn-rib-controls" style="flex-direction:column; gap:6px; padding-top:4px; font-size:12px;">
-                  <div>•≡ &nbsp; 1≡ &nbsp; ¶</div>
-                  <div>≡ &nbsp; ≣ &nbsp; ⇕</div>
+              <div class="wn-rib-group" id="wn-grp-paragraph" style="width:206px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:5px; padding-top:4px; align-items:flex-start;">
+                  <!-- Row 1: Bullets | Numbering | Multilevel | Indent | Sort | Show/Hide -->
+                  <div class="wn-para-row">
+                    <span class="wn-split-btn" id="wn-btn-bullets" title="Bullets">
+                      <span class="wn-split-ico">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="2.5" cy="4" r="1.2" fill="#3B3A39"/><line x1="5.5" y1="4" x2="14" y2="4" stroke="#3B3A39" stroke-width="1.3"/><circle cx="2.5" cy="8" r="1.2" fill="#3B3A39"/><line x1="5.5" y1="8" x2="14" y2="8" stroke="#3B3A39" stroke-width="1.3"/><circle cx="2.5" cy="12" r="1.2" fill="#3B3A39"/><line x1="5.5" y1="12" x2="14" y2="12" stroke="#3B3A39" stroke-width="1.3"/></svg>
+                      </span>
+                      <span class="wn-split-arr">${ICONS.chevDown}</span>
+                    </span>
+                    <span class="wn-split-btn" id="wn-btn-numbering" title="Numbering">
+                      <span class="wn-split-ico" id="wn-btn-num-face">
+                        <svg width="15" height="14" viewBox="0 0 16 16" fill="none"><text x="1" y="5.3" font-family="Segoe UI" font-size="4.8" font-weight="700" fill="#185ABD">1</text><line x1="5.8" y1="3.8" x2="14.5" y2="3.8" stroke="#3B3A39" stroke-width="1.25"/><text x="1" y="9.8" font-family="Segoe UI" font-size="4.8" font-weight="700" fill="#185ABD">2</text><line x1="5.8" y1="8.2" x2="14.5" y2="8.2" stroke="#3B3A39" stroke-width="1.25"/><text x="1" y="14.2" font-family="Segoe UI" font-size="4.8" font-weight="700" fill="#185ABD">3</text><line x1="5.8" y1="12.6" x2="14.5" y2="12.6" stroke="#3B3A39" stroke-width="1.25"/></svg>
+                      </span>
+                      <span class="wn-split-arr" id="wn-btn-num-arrow">${ICONS.chevDown}</span>
+                    </span>
+                    <span class="wn-split-btn" id="wn-btn-multilevel" title="Multilevel List">
+                      <span class="wn-split-ico">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><text x="1" y="5" font-family="Segoe UI" font-size="4.5" font-weight="700" fill="#185ABD">1</text><line x1="5" y1="3.8" x2="13.5" y2="3.8" stroke="#3B3A39" stroke-width="1.2"/><text x="3.2" y="9.5" font-family="Segoe UI" font-size="4.5" font-weight="700" fill="#4B5563">a</text><line x1="7.2" y1="8.2" x2="14.5" y2="8.2" stroke="#3B3A39" stroke-width="1.2"/><text x="5.2" y="14" font-family="Segoe UI" font-size="4.5" font-weight="700" fill="#4B5563">i</text><line x1="8.5" y1="12.6" x2="14.5" y2="12.6" stroke="#3B3A39" stroke-width="1.2"/></svg>
+                      </span>
+                      <span class="wn-split-arr">${ICONS.chevDown}</span>
+                    </span>
+                    <span class="wn-para-sep"></span>
+                    <span class="wn-ico-btn" title="Decrease Indent">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><line x1="2" y1="3" x2="14" y2="3" stroke="#3B3A39" stroke-width="1.2"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#3B3A39" stroke-width="1.2"/><line x1="6" y1="10" x2="14" y2="10" stroke="#3B3A39" stroke-width="1.2"/><line x1="2" y1="13.5" x2="14" y2="13.5" stroke="#3B3A39" stroke-width="1.2"/><path d="M4 6.2 L1.5 8.2 L4 10.2" stroke="#185ABD" stroke-width="1.3" fill="none"/></svg>
+                    </span>
+                    <span class="wn-ico-btn" title="Increase Indent">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><line x1="2" y1="3" x2="14" y2="3" stroke="#3B3A39" stroke-width="1.2"/><line x1="6" y1="6.5" x2="14" y2="6.5" stroke="#3B3A39" stroke-width="1.2"/><line x1="6" y1="10" x2="14" y2="10" stroke="#3B3A39" stroke-width="1.2"/><line x1="2" y1="13.5" x2="14" y2="13.5" stroke="#3B3A39" stroke-width="1.2"/><path d="M1.5 6.2 L4 8.2 L1.5 10.2" stroke="#185ABD" stroke-width="1.3" fill="none"/></svg>
+                    </span>
+                    <span class="wn-ico-btn" title="Sort" style="font-size:9px;font-weight:700;color:#185ABD;">AZ↓</span>
+                    <span class="wn-para-sep"></span>
+                    <span class="wn-ico-btn" title="Show/Hide" style="font-size:11.5px;color:#3B3A39;">¶</span>
+                  </div>
+                  <!-- Row 2: Alignments | Spacing | Shading | Borders -->
+                  <div class="wn-para-row">
+                    <span class="wn-ico-btn active" title="Align Left">
+                      <svg width="13" height="12" viewBox="0 0 16 14" fill="none"><line x1="2" y1="2" x2="14" y2="2" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="5.3" x2="10" y2="5.3" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="8.6" x2="14" y2="8.6" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="12" x2="9" y2="12" stroke="#3B3A39" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="wn-ico-btn" title="Center">
+                      <svg width="13" height="12" viewBox="0 0 16 14" fill="none"><line x1="2" y1="2" x2="14" y2="2" stroke="#3B3A39" stroke-width="1.3"/><line x1="4" y1="5.3" x2="12" y2="5.3" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="8.6" x2="14" y2="8.6" stroke="#3B3A39" stroke-width="1.3"/><line x1="4.5" y1="12" x2="11.5" y2="12" stroke="#3B3A39" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="wn-ico-btn" title="Align Right">
+                      <svg width="13" height="12" viewBox="0 0 16 14" fill="none"><line x1="2" y1="2" x2="14" y2="2" stroke="#3B3A39" stroke-width="1.3"/><line x1="6" y1="5.3" x2="14" y2="5.3" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="8.6" x2="14" y2="8.6" stroke="#3B3A39" stroke-width="1.3"/><line x1="7" y1="12" x2="14" y2="12" stroke="#3B3A39" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="wn-ico-btn" title="Justify">
+                      <svg width="13" height="12" viewBox="0 0 16 14" fill="none"><line x1="2" y1="2" x2="14" y2="2" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="5.3" x2="14" y2="5.3" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="8.6" x2="14" y2="8.6" stroke="#3B3A39" stroke-width="1.3"/><line x1="2" y1="12" x2="14" y2="12" stroke="#3B3A39" stroke-width="1.3"/></svg>
+                    </span>
+                    <span class="wn-para-sep"></span>
+                    <span class="wn-split-btn" title="Line and Paragraph Spacing">
+                      <span class="wn-split-ico"><svg width="13" height="12" viewBox="0 0 16 14" fill="none"><path d="M3.5 2 V12 M2 3.5 L3.5 2 L5 3.5 M2 10.5 L3.5 12 L5 10.5" stroke="#185ABD" stroke-width="1.15"/><line x1="7.5" y1="3" x2="14" y2="3" stroke="#3B3A39" stroke-width="1.2"/><line x1="7.5" y1="7" x2="14" y2="7" stroke="#3B3A39" stroke-width="1.2"/><line x1="7.5" y1="11" x2="14" y2="11" stroke="#3B3A39" stroke-width="1.2"/></svg></span>
+                      <span class="wn-split-arr">${ICONS.chevDown}</span>
+                    </span>
+                    <span class="wn-split-btn" title="Shading">
+                      <span class="wn-split-ico"><svg width="13" height="12" viewBox="0 0 16 14" fill="none"><path d="M4 7 L8 3 L12 7 L8 11 Z" fill="#CBD5E1" stroke="#3B3A39" stroke-width="1"/><rect x="2" y="11.5" width="12" height="2" fill="#FACC15"/></svg></span>
+                      <span class="wn-split-arr">${ICONS.chevDown}</span>
+                    </span>
+                    <span class="wn-split-btn" title="Borders">
+                      <span class="wn-split-ico"><svg width="13" height="12" viewBox="0 0 16 14" fill="none"><rect x="2.5" y="1.5" width="11" height="11" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="1.5 1.2"/><line x1="2.5" y1="12.5" x2="13.5" y2="12.5" stroke="#1F1F1F" stroke-width="1.5"/><line x1="8" y1="1.5" x2="8" y2="12.5" stroke="#9CA3AF" stroke-width="0.9" stroke-dasharray="1.5 1.2"/><line x1="2.5" y1="7" x2="13.5" y2="7" stroke="#9CA3AF" stroke-width="0.9" stroke-dasharray="1.5 1.2"/></svg></span>
+                      <span class="wn-split-arr">${ICONS.chevDown}</span>
+                    </span>
+                  </div>
                 </div>
-                <div class="wn-rib-foot">Paragraph<span class="wn-launcher">${ICONS.launcher}</span></div>
+                <div class="wn-rib-foot"><span>Paragraph</span><span class="wn-launcher">${ICONS.launcher}</span></div>
               </div>
               <!-- Styles Group (Matches j_tab_home_styles.png) -->
               <div class="wn-rib-group" style="width:366px;">
@@ -456,6 +513,95 @@
                 <span>+</span>
                 <span id="wn-sb-zoom">95%</span>
               </span>
+            </div>
+          </div>
+
+          <!-- Numbering Library Dropdown (Matches t_menu_numbering.png 1:1) -->
+          <div class="wn-dropdown-numbering" id="wn-dd-numbering">
+            <div class="wn-wm-sec-hdr">Numbering Library</div>
+            <div class="wn-num-grid">
+              <div class="wn-num-card selected" id="wn-num-opt-none"><span class="wn-num-none">None</span></div>
+              <div class="wn-num-card" id="wn-num-opt-123">
+                <div class="wn-num-row"><span class="wn-num-lbl">1.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">2.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">3.</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card" id="wn-num-opt-paren">
+                <div class="wn-num-row"><span class="wn-num-lbl">1)</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">2)</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">3)</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card">
+                <div class="wn-num-row"><span class="wn-num-lbl">I.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">II.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">III.</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card">
+                <div class="wn-num-row"><span class="wn-num-lbl">A.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">B.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">C.</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card">
+                <div class="wn-num-row"><span class="wn-num-lbl">a)</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">b)</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">c)</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card">
+                <div class="wn-num-row"><span class="wn-num-lbl">a.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">b.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">c.</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card">
+                <div class="wn-num-row"><span class="wn-num-lbl">i.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">ii.</span><span class="wn-num-bar"></span></div>
+                <div class="wn-num-row"><span class="wn-num-lbl">iii.</span><span class="wn-num-bar"></span></div>
+              </div>
+              <div class="wn-num-card empty"></div>
+            </div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Change List Level</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Define New Number Format...</span></div>
+            <div class="wn-wm-menu-item disabled"><span class="wn-ctx-ico"></span><span>Set Numbering Value...</span></div>
+          </div>
+
+          <!-- Table Cell Context Menu (Matches u_context_table_delete.png 1:1, 0% Emoji Fluent SVGs) -->
+          <div class="wn-ctx-table" id="wn-ctx-table">
+            <div class="wn-wm-menu-item disabled"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="4.5" cy="11.5" r="2.2" stroke="#9CA3AF" stroke-width="1.2"/><circle cx="11.5" cy="11.5" r="2.2" stroke="#9CA3AF" stroke-width="1.2"/><path d="M6 10 L11.5 2.5 M10 10 L4.5 2.5" stroke="#9CA3AF" stroke-width="1.2"/></svg></span><span>Cut</span></div>
+            <div class="wn-wm-menu-item disabled"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="8" height="10" rx="1" stroke="#9CA3AF" stroke-width="1.2"/><path d="M3 5 V13 H10" stroke="#9CA3AF" stroke-width="1.2"/></svg></span><span>Copy</span></div>
+            <div class="wn-wm-menu-item disabled"><span class="wn-ctx-ico"></span><span>Copy as Markdown</span></div>
+            <div class="wn-ctx-paste-row"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="11" rx="1" stroke="#4B5563" stroke-width="1.2"/><rect x="5.5" y="1.5" width="5" height="2.5" rx="0.5" fill="#D1D5DB" stroke="#4B5563" stroke-width="1"/></svg></span><span>Paste Options:</span><span class="wn-ctx-pbtn"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="9" height="11" stroke="#3B3A39" stroke-width="1.2"/><line x1="5" y1="7" x2="10" y2="7" stroke="#185ABD" stroke-width="1.2"/></svg></span><span class="wn-ctx-pbtn"><svg width="10" height="10" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="9" height="11" stroke="#3B3A39" stroke-width="1.2"/><path d="M5 10 L8 6 L11 10" stroke="#185ABD" stroke-width="1.2"/></svg></span><span class="wn-ctx-pbtn" style="font-weight:700;font-size:8.5px;color:#1F1F1F;">A</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5 L9.5 6.5 M4.5 11.5 L3.2 12.8 A2.2 2.2 0 0 1 6.3 9.7 M11.5 4.5 L12.8 3.2 A2.2 2.2 0 0 1 9.7 6.3" stroke="#185ABD" stroke-width="1.25"/></svg></span><span>Copy Link to Location...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Synonyms</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Read Aloud</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Translate</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="11" height="9" stroke="#4B5563" stroke-width="1.1"/><line x1="2" y1="7.5" x2="13" y2="7.5" stroke="#4B5563" stroke-width="1"/><line x1="7.5" y1="3" x2="7.5" y2="12" stroke="#4B5563" stroke-width="1"/><circle cx="12.5" cy="12" r="3" fill="#16A34A"/></svg></span><span>Insert</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item" id="wn-ctx-delete-cells"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="11" height="9" stroke="#4B5563" stroke-width="1.1"/><line x1="2" y1="7.5" x2="13" y2="7.5" stroke="#4B5563" stroke-width="1"/><path d="M9.5 9.5 L14 14 M14 9.5 L9.5 14" stroke="#DC2626" stroke-width="1.6"/></svg></span><span>Delete Cells...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" stroke="#4B5563" stroke-width="1.1"/><line x1="8" y1="3" x2="8" y2="13" stroke="#185ABD" stroke-width="1.2" stroke-dasharray="2 1"/></svg></span><span>Split Cells...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Border Styles</span><span class="wn-wm-arr">›</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span>Text Direction...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="11" height="9" stroke="#4B5563" stroke-width="1.1"/><circle cx="11.5" cy="11.5" r="2.6" fill="#FFFFFF" stroke="#185ABD" stroke-width="1.2"/></svg></span><span>Table Properties...</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5 L9.5 6.5" stroke="#185ABD" stroke-width="1.3"/><circle cx="5" cy="11" r="2" stroke="#185ABD" stroke-width="1.1"/><circle cx="11" cy="5" r="2" stroke="#185ABD" stroke-width="1.1"/></svg></span><span>Link</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5 H13.5 V10.5 H7 L4 13 V10.5 H2.5 Z" stroke="#4B5563" stroke-width="1.1"/></svg></span><span>New Comment</span></div>
+          </div>
+
+          <!-- Delete Cells Dialog (187 x 160 native px matching v_dialog_delete_cells.png) -->
+          <div class="wn-dlg-delete-cells" id="wn-dlg-delete-cells">
+            <div class="wn-dlg-titlebar">
+              <span>Delete Cells</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-dc-body">
+              <div class="wn-wm-radio-row" id="wn-dc-opt-left"><span class="wn-radio selected" id="wn-dc-r-left"></span><span>Shift cells left</span></div>
+              <div class="wn-wm-radio-row" id="wn-dc-opt-up"><span class="wn-radio" id="wn-dc-r-up"></span><span>Shift cells up</span></div>
+              <div class="wn-wm-radio-row" id="wn-dc-opt-row"><span class="wn-radio" id="wn-dc-r-row"></span><span>Delete entire row</span></div>
+              <div class="wn-wm-radio-row" id="wn-dc-opt-col"><span class="wn-radio" id="wn-dc-r-col"></span><span>Delete entire column</span></div>
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:6px; margin-top:10px;">
+                <div class="wn-dlg-btn primary" id="wn-dc-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
             </div>
           </div>
 

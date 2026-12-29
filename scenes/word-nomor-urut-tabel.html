@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video 72 — Nomor Urut Otomatis di Tabel Word</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v72-kop-wrap {
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+    }
+    .v72-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .v72-kop-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .v72-kop-txt {
+      flex: 1;
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v72-kop-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.35px;
+      line-height: 1.1;
+    }
+    .v72-kop-sub {
+      font-size: 8px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-top: 1px;
+    }
+    .v72-kop-addr {
+      font-size: 7px;
+      color: #475569;
+      margin-top: 1px;
+    }
+    .v72-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 8px;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .v72-sec-h {
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: #185ABD;
+      margin: 2px 0 5px;
+    }
+
+    .v72-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 9px;
+      table-layout: fixed;
+    }
+    .v72-tbl th, .v72-tbl td {
+      border: 0.9px solid #64748B;
+      padding: 5.5px 5px;
+      line-height: 1.15;
+      color: #0F172A;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .v72-tbl th {
+      background: #1B365D;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    .v72-tbl th.th-left {
+      text-align: left;
+    }
+    .v72-tbl td.col-no {
+      text-align: center;
+      font-weight: 700;
+    }
+    .v72-tbl td.col-c {
+      text-align: center;
+    }
+    .v72-tbl tr.zebra td:not(.sel-col):not(.row-del):not(.row-flash-ok) {
+      background: #F8FAFC;
+    }
+
+    /* Word cell selection highlight on No data cells */
+    .v72-tbl td.sel-col {
+      background: #C6D9F1 !important;
+      color: #0F172A;
+    }
+    .v72-tbl td.no-auto {
+      color: #185ABD;
+      font-weight: 800;
+    }
+    .v72-tbl td.no-ghost {
+      color: rgba(24, 90, 189, 0.52);
+    }
+    .v72-tbl td.no-error {
+      background: #FEE2E2 !important;
+      color: #B91C1C !important;
+      font-weight: 800;
+    }
+    .v72-tbl td.no-manual-warn {
+      background: #FEF3C7 !important;
+      color: #B45309 !important;
+    }
+    .v72-tbl td.no-ok-pulse {
+      background: #DCFCE7 !important;
+      color: #15803D !important;
+      box-shadow: inset 0 0 0 1.4px #16A34A;
+    }
+    .v72-tbl tr.row-del td {
+      background: #FEE2E2 !important;
+      color: #991B1B !important;
+      text-decoration: line-through;
+    }
+    .v72-tbl tr.row-target td {
+      background: #FEE2E2 !important;
+      box-shadow: inset 0 1px 0 #EF4444, inset 0 -1px 0 #EF4444;
+    }
+    .v72-tbl tr.row-new td {
+      background: #DCFCE7 !important;
+      color: #14532D !important;
+    }
+    .v72-tbl td.cell-active-tab {
+      outline: 1.6px solid #185ABD;
+      outline-offset: -1.6px;
+      background: #EFF6FF !important;
+    }
+
+    /* Screen-space callouts inside #wn-tutor-layer */
+    #v72-gap-callout {
+      position: absolute;
+      left: 50%;
+      top: 1245px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 16px;
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 14px 32px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 27px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v72-nohdr-pill {
+      position: absolute;
+      left: 50%;
+      top: 1250px;
+      transform: translateX(-50%);
+      padding: 11px 22px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.32);
+      color: #F8FAFC;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    #v72-nohdr-pill span {
+      color: #FDE047;
+    }
+
+    #v72-proof-badge {
+      position: absolute;
+      left: 50%;
+      top: 1245px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 16px;
+      background: rgba(21, 128, 61, 0.96);
+      border: 3px solid #86EFAC;
+      box-shadow: 0 16px 36px rgba(20, 83, 45, 0.38);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    #v72-tab-pill {
+      position: absolute;
+      left: 50%;
+      top: 1190px;
+      transform: translateX(-50%);
+      padding: 11px 22px;
+      border-radius: 15px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #4ADE80;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.34);
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    .v72-keycap {
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: #FACC15;
+      color: #0F172A;
+      font-weight: 900;
+      font-size: 22px;
+      border-bottom: 3px solid #CA8A04;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV72Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 27.50;
+
+      const BASE_ROWS = [
+        { id: 'r1', no: '1', name: 'Monkey D. Luffy', area: 'EBL', role: 'Area Manager', st: 'Aktif' },
+        { id: 'r2', no: '2', name: 'Roronoa Zoro',   area: 'GRL', role: 'Sales Senior', st: 'Aktif' },
+        { id: 'r3', no: '3', name: 'Nami',           area: 'EBL', role: 'Keuangan',     st: 'Aktif' },
+        { id: 'r4', no: '4', name: 'Usopp',          area: 'ALB', role: 'Operator',     st: 'Aktif' },
+        { id: 'r5', no: '5', name: 'Vinsmoke Sanji', area: 'WNO', role: 'Sales Senior', st: 'Aktif' },
+        { id: 'r6', no: '6', name: 'Nico Robin',     area: 'W7N', role: 'Admin Analitik', st: 'Aktif' },
+        { id: 'r7', no: '7', name: 'Franky',         area: 'W7N', role: 'Server & IT',  st: 'Aktif' },
+        { id: 'r8', no: '8', name: 'Tony Chopper',   area: 'GRL', role: 'Logistik',     st: 'Aktif' },
+      ];
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait" id="pg-1" style="height:560px; min-height:560px; padding: 20px 36px;">
+          <div class="v72-kop-wrap">
+            <div class="v72-kop-row">
+              <img class="v72-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v72-kop-txt">
+                <div class="v72-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v72-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL PUSAT</div>
+                <div class="v72-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Dokumen Resmi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v72-meta-row">
+            <span><b>Nomor:</b> 072/LAT-OP/I/2027</span>
+            <span><b>Perihal:</b> Daftar Karyawan Aktif Cabang</span>
+          </div>
+
+          <div class="v72-sec-h">A. Rekap Data Karyawan Cabang Wilayah</div>
+
+          <table class="v72-tbl" id="v72-table">
+            <thead>
+              <tr>
+                <th style="width:11%;" id="v72-th-no">No</th>
+                <th class="th-left" style="width:31%;">Nama Lengkap</th>
+                <th style="width:13%;">Area</th>
+                <th class="th-left" style="width:28%;">Jabatan</th>
+                <th style="width:17%;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${BASE_ROWS.map((r, i) => `
+                <tr id="v72-row-${r.id}" class="${i % 2 === 1 ? 'zebra' : ''}">
+                  <td class="col-no" id="v72-no-${r.id}">${r.no}</td>
+                  <td>${r.name}</td>
+                  <td class="col-c">${r.area}</td>
+                  <td>${r.role}</td>
+                  <td class="col-c" id="v72-st-${r.id}">${r.st}</td>
+                </tr>
+              `).join('')}
+              <tr id="v72-row-r9" class="row-new" style="display:none;">
+                <td class="col-no no-auto" id="v72-no-r9">8.</td>
+                <td>Brook</td>
+                <td class="col-c">W7N</td>
+                <td>Dokumen</td>
+                <td class="col-c">Aktif</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-72_Latihan_Tabel_Nomor_Otomatis_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v72-gap-callout">3 → 5 ❌ NOMOR JADI BOLONG!</div>
+        <div id="v72-nohdr-pill">Blok isi sel <span>No</span> — Jangan ikutkan judul!</div>
+        <div id="v72-proof-badge">✅ Langsung urut 3. → 4. → 5. otomatis!</div>
+        <div id="v72-tab-pill"><span class="v72-keycap">Tab</span><span>Tambah baris baru → nomor urut otomatis!</span></div>
+      `);
+
+      const elRow = {};
+      const elNo = {};
+      for (const r of BASE_ROWS) {
+        elRow[r.id] = document.getElementById(`v72-row-${r.id}`);
+        elNo[r.id] = document.getElementById(`v72-no-${r.id}`);
+      }
+      elRow.r9 = document.getElementById('v72-row-r9');
+      elNo.r9 = document.getElementById('v72-no-r9');
+      const elLastCell = document.getElementById('v72-st-r8');
+
+      const elGapCallout = document.getElementById('v72-gap-callout');
+      const elNoHdrPill = document.getElementById('v72-nohdr-pill');
+      const elProofBadge = document.getElementById('v72-proof-badge');
+      const elTabPill = document.getElementById('v72-tab-pill');
+
+      const elTabHome = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="Home"]');
+      const elBtnNum = document.getElementById('wn-btn-numbering');
+      const elBtnNumArr = document.getElementById('wn-btn-num-arrow');
+      const elDdNum = document.getElementById('wn-dd-numbering');
+      const elNum123 = document.getElementById('wn-num-opt-123');
+
+      const elCtxTable = document.getElementById('wn-ctx-table');
+      const elCtxDeleteCells = document.getElementById('wn-ctx-delete-cells');
+      const elDlgDeleteCells = document.getElementById('wn-dlg-delete-cells');
+      const elDcOptRow = document.getElementById('wn-dc-opt-row');
+      const elDcRLeft = document.getElementById('wn-dc-r-left');
+      const elDcRRow = document.getElementById('wn-dc-r-row');
+      const elDcOk = document.getElementById('wn-dc-ok');
+
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prev = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prev;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      // Position context menu & Delete Cells dialog cleanly next to Row 4 (Usopp)
+      elDdNum.style.display = 'block';
+      elCtxTable.style.left = '252px';
+      elCtxTable.style.top = '232px';
+      elCtxTable.style.display = 'block';
+      elDlgDeleteCells.style.left = '178px';
+      elDlgDeleteCells.style.top = '296px';
+      elDlgDeleteCells.style.display = 'block';
+
+      const PT = {
+        noRow1:   measureNativeCenter(elNo.r1),
+        noRow3:   measureNativeCenter(elNo.r3),
+        usoppMid: { x: 220, y: measureNativeCenter(elNo.r4).y },
+        usoppNo:  measureNativeCenter(elNo.r4),
+        noRow5:   measureNativeCenter(elNo.r5),
+        noRow6:   measureNativeCenter(elNo.r6),
+        noRow8:   measureNativeCenter(elNo.r8),
+        lastCell: measureNativeCenter(elLastCell),
+        tabHome:  measureNativeCenter(elTabHome),
+        numArrow: measureNativeCenter(elBtnNumArr),
+        num123:   measureNativeCenter(elNum123),
+        ctxDel:   measureNativeCenter(elCtxDeleteCells),
+        dcRow:    measureNativeCenter(elDcOptRow),
+        dcOk:     measureNativeCenter(elDcOk),
+      };
+
+      elDdNum.style.display = 'none';
+      elCtxTable.style.display = 'none';
+      elDlgDeleteCells.style.display = 'none';
+
+      function camForTarget(pt, zoom, desiredSx, desiredSy) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        panX = Math.max(-540 * (zoom - 1), Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // ── Camera Choreography (ZERO static segments > 1.5s, TIGHT table zoom + clear Home tab at 8.1s) ──
+      // 0.00..2.75s: TIGHT hook zoom on Rows 1..8 (No + Nama + Area + Jabatan huge in frame)
+      const camHookA = camForTarget({ x: 206, y: PT.usoppNo.y - 4 }, 1.66, 485, 810);
+      const camHookB = camForTarget({ x: 206, y: PT.usoppNo.y + 6 }, 1.70, 485, 815);
+      const camHookC = camForTarget({ x: 206, y: PT.noRow5.y + 6 }, 1.72, 485, 820);
+      dir.addCamera(0.00, camHookA);
+      dir.addCamera(1.25, camHookB);
+      dir.addCamera(2.65, camHookC);
+
+      // 2.65..5.45s: Manual fixing attempt + Stop slam (continuous gentle motion)
+      const camMan = camForTarget({ x: 204, y: PT.noRow5.y + 8 }, 1.70, 485, 820);
+      const camStop = camForTarget({ x: 206, y: PT.usoppNo.y - 4 }, 1.64, 485, 810);
+      dir.addCamera(4.05, camMan);
+      dir.addCamera(5.35, camStop);
+
+      // 5.45..7.72s: Step 1 — TIGHT ZOOM onto No column + Nama + Area ("Blok isi kolom nomornya tanpa judul")
+      const camSelA = camForTarget({ x: 185, y: PT.usoppNo.y - 8 }, 1.80, 480, 815);
+      const camSelB = camForTarget({ x: 185, y: PT.usoppNo.y + 4 }, 1.84, 480, 820);
+      dir.addCamera(5.78, camSelA);
+      dir.addCamera(6.85, camSelB);
+      dir.addCamera(7.65, camSelB);
+
+      // 7.72..8.65s: Step 2A — Clear close-up on Tab HOME ("di tab Home" @ 8.12s!)
+      const camTabHome = camForTarget({ x: PT.tabHome.x + 36, y: PT.tabHome.y + 38 }, 2.18, 420, 415);
+      const camTabHomeHold = camForTarget({ x: PT.tabHome.x + 42, y: PT.tabHome.y + 40 }, 2.20, 425, 420);
+      dir.addCamera(7.92, camTabHome);
+      dir.addCamera(8.55, camTabHomeHold);
+
+      // 8.65..9.50s: Step 2B — Glide right to Paragraph -> Numbering arrow
+      const camRibB = camForTarget({ x: PT.numArrow.x - 4, y: PT.numArrow.y + 46 }, 1.98, 520, 470);
+      dir.addCamera(9.20, camRibB);
+      dir.addCamera(9.45, camRibB);
+
+      // 9.50..12.68s: Step 3 — Pull slightly back so FULL Numbering Library sits cleanly above banner (y < 1380)
+      const camDropA = camForTarget({ x: PT.num123.x - 28, y: PT.num123.y + 72 }, 1.56, 515, 595);
+      const camDropB = camForTarget({ x: PT.num123.x - 24, y: PT.num123.y + 76 }, 1.60, 515, 605);
+      dir.addCamera(9.65, camDropA);
+      dir.addCamera(11.00, camDropB);
+      dir.addCamera(12.55, camDropB);
+
+      // 12.68..15.48s: Live Proof 1 — Zoom tightly onto middle row (Usopp) & right-click
+      const camProofA = camForTarget({ x: 204, y: PT.usoppNo.y + 4 }, 1.68, 485, 815);
+      const camProofB = camForTarget({ x: 204, y: PT.usoppNo.y + 12 }, 1.72, 485, 820);
+      dir.addCamera(13.05, camProofA);
+      dir.addCamera(14.30, camProofB);
+      dir.addCamera(15.40, camProofB);
+
+      // 15.48..16.85s: Context menu open -> Keep full context menu + Delete Cells... inside safe zone
+      const camCtxA = camForTarget({ x: PT.ctxDel.x - 15, y: PT.ctxDel.y - 24 }, 1.54, 505, 760);
+      const camCtxB = camForTarget({ x: PT.ctxDel.x - 15, y: PT.ctxDel.y - 20 }, 1.58, 505, 765);
+      dir.addCamera(15.72, camCtxA);
+      dir.addCamera(16.72, camCtxB);
+
+      // 16.85..19.35s: Delete Cells Dialog razor-sharp centered
+      const camDlgA = camForTarget({ x: 274, y: 368 }, 1.96, 515, 770);
+      const camDlgB = camForTarget({ x: 278, y: 374 }, 2.02, 520, 775);
+      dir.addCamera(17.15, camDlgA);
+      dir.addCamera(18.25, camDlgB);
+      dir.addCamera(19.28, camDlgB);
+
+      // 19.35..22.65s: Auto-renumber reveal — TIGHT ZOOM onto No + Nama + Area ("3. -> 4. -> 5. otomatis!")
+      const camResA = camForTarget({ x: 194, y: PT.noRow5.y - 4 }, 1.74, 480, 810);
+      const camResB = camForTarget({ x: 194, y: PT.noRow5.y + 6 }, 1.78, 480, 820);
+      dir.addCamera(19.65, camResA);
+      dir.addCamera(21.00, camResB);
+      dir.addCamera(22.55, camResB);
+
+      // 22.65..DURATION: Add bottom row via Tab -> 8. Brook auto-numbered (keep bottom cell visible + zoomed)
+      const camTabA = camForTarget({ x: 215, y: PT.noRow8.y }, 1.58, 485, 810);
+      const camTabB = camForTarget({ x: 215, y: PT.noRow8.y + 12 }, 1.62, 485, 825);
+      dir.addCamera(22.95, camTabA);
+      dir.addCamera(24.35, camTabB);
+      dir.addCamera(DURATION, camTabB);
+
+      // ── Cursor Modes ──
+      dir.addCursorMode(0.00, 5.45, 'arrow');
+      dir.addCursorMode(5.45, 7.65, 'ibeam');
+      dir.addCursorMode(7.65, 13.45, 'arrow');
+      dir.addCursorMode(13.45, 15.10, 'ibeam');
+      dir.addCursorMode(15.10, DURATION, 'arrow');
+
+      // ── Cursor Movements & Clicks + 3 SFX inside 0.15..1.90s ──
+      dir.addCursorMove(0.05, 0.28, 300, 420, PT.usoppMid.x, PT.usoppMid.y);
+      dir.addClick(0.30, PT.usoppMid.x, PT.usoppMid.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+      dir.addSfx(0.85, 'office-kit/delete-snip', 0.23);
+      dir.addSfx(1.65, 'office-kit/error-slam_1', 0.24);
+
+      // Manual retype fail SFX (2.95..4.25s) — park cursor to the right of No column so changing digits stay 100% clear
+      dir.addCursorMove(2.70, 2.90, PT.usoppMid.x, PT.usoppMid.y, PT.noRow5.x + 24, PT.noRow5.y + 2);
+      dir.addSfx(2.98, 'office-kit/key-tap_1', 0.19);
+      dir.addCursorMove(3.15, 3.38, PT.noRow5.x + 24, PT.noRow5.y + 2, PT.noRow6.x + 24, PT.noRow6.y + 2);
+      dir.addSfx(3.42, 'office-kit/key-tap_2', 0.19);
+      dir.addCursorMove(3.60, 3.82, PT.noRow6.x + 24, PT.noRow6.y + 2, PT.noRow6.x + 24, PT.noRow6.y + 24);
+      dir.addSfx(3.85, 'office-kit/key-tap_3', 0.19);
+      dir.addSfx(4.25, 'office-kit/wrong-alert', 0.24);
+
+      // Golden Zone Step 1: Blok isi kolom No tanpa judul (5.90..7.45s)
+      dir.addCursorMove(5.40, 5.88, PT.noRow6.x + 24, PT.noRow6.y + 24, PT.noRow1.x, PT.noRow1.y);
+      dir.addSfx(5.96, 'office-kit/mouse-click_2', 0.20);
+      dir.addCursorMove(6.00, 7.45, PT.noRow1.x, PT.noRow1.y, PT.noRow8.x, PT.noRow8.y);
+
+      // Step 2: Tab Home (8.12s) -> klik panah Numbering (9.50s)
+      dir.addCursorMove(7.68, 8.05, PT.noRow8.x, PT.noRow8.y, PT.tabHome.x, PT.tabHome.y);
+      dir.addClick(8.12, PT.tabHome.x, PT.tabHome.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21 });
+
+      dir.addCursorMove(8.55, 9.38, PT.tabHome.x, PT.tabHome.y, PT.numArrow.x, PT.numArrow.y);
+      dir.addClick(9.50, PT.numArrow.x, PT.numArrow.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(9.56, 'office-kit/menu-open_1', 0.20);
+
+      // Step 3: Pilih angka 1. 2. 3. (11.88s)
+      dir.addCursorMove(10.35, 11.45, PT.numArrow.x, PT.numArrow.y, PT.num123.x, PT.num123.y);
+      dir.addClick(11.88, PT.num123.x, PT.num123.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addSfx(12.00, 'office-kit/correct-ding', 0.22);
+
+      // Live Proof: Tes hapus Usopp -> Klik kanan (15.22s) -> Delete Cells... (16.42s)
+      dir.addCursorMove(12.75, 13.70, PT.num123.x, PT.num123.y, PT.usoppMid.x, PT.usoppMid.y);
+      dir.addSfx(14.15, 'office-kit/card-pop_1', 0.19);
+      dir.addClick(15.22, PT.usoppMid.x, PT.usoppMid.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(15.28, 'office-kit/menu-open_2', 0.20);
+
+      dir.addCursorMove(15.55, 16.28, PT.usoppMid.x, PT.usoppMid.y, PT.ctxDel.x, PT.ctxDel.y);
+      dir.addClick(16.42, PT.ctxDel.x, PT.ctxDel.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(16.50, 'office-kit/card-pop_2', 0.20);
+
+      // Delete Cells dialog: Delete entire row (18.02s) -> OK (19.04s)
+      dir.addCursorMove(17.10, 17.88, PT.ctxDel.x, PT.ctxDel.y, PT.dcRow.x, PT.dcRow.y);
+      dir.addClick(18.02, PT.dcRow.x, PT.dcRow.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      dir.addCursorMove(18.35, 18.92, PT.dcRow.x, PT.dcRow.y, PT.dcOk.x, PT.dcOk.y);
+      dir.addClick(19.04, PT.dcOk.x, PT.dcOk.y, { sfx: 'office-kit/mouse-click_3', vol: 0.24 });
+      dir.addSfx(19.55, 'office-kit/success-chime', 0.26);
+
+      // Tab tambah baris baru (23.38s -> 23.75s)
+      dir.addCursorMove(22.68, 23.15, PT.dcOk.x, PT.dcOk.y, PT.lastCell.x, PT.lastCell.y);
+      dir.addSfx(23.38, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(23.75, 'office-kit/correct-ding', 0.22);
+
+      // CTA transition smooth soft whoosh (whoosh-soft.wav peak @ +0.192s -> 26.11s)
+      dir.addSfx(25.92, 'whoosh-soft', 0.30);
+
+      // ── Tutor Banners (2 lines max @ 38px) ──
+      dir.addBanner(0.10,  2.80, 'Masalah: Hapus 1 baris di Word,<br/>nomor manual <mark>langsung bolong!</mark> ❌');
+      dir.addBanner(2.82,  5.55, 'Stop betulin ulang satu-satu —<br/><mark>pakai penomoran otomatis!</mark>');
+      dir.addBanner(5.60,  7.78, '1. Kosongkan &amp; <mark>blok isi kolom No</mark><br/>(tanpa baris judul)');
+      dir.addBanner(7.80, 10.18, '2. Di tab <mark>Home</mark> → grup Paragraph,<br/>klik tanda panah <mark>Numbering ▾</mark>');
+      dir.addBanner(10.20, 12.68, '3. Pilih format angka <mark>1. 2. 3.</mark><br/>di Numbering Library');
+      dir.addBanner(12.70, 16.50, 'Live Proof: Klik kanan baris tengah<br/>lalu pilih <mark>Delete Cells...</mark>');
+      dir.addBanner(16.52, 19.35, 'Pilih <mark>Delete entire row</mark><br/>lalu klik tombol <mark>OK</mark>');
+      dir.addBanner(19.38, 22.65, 'Hasil: Nomor di bawahnya<br/><mark>langsung nyambung urut otomatis!</mark> ✅');
+      dir.addBanner(22.68, 26.10, 'Tekan <mark>Tab</mark> di sel akhir tabel:<br/>baris baru ikut <mark>urut otomatis!</mark> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const isHookPhase = t < 5.40;
+        const isLiveDeleted = t >= 19.12;
+        const isTabAdded = t >= 23.45;
+        const usoppDeletedInHook = t >= 0.85 && t < 5.40;
+
+        // 1. Visibility of Usopp row (Row 4) & Brook row (Row 9)
+        elRow.r4.style.display = (usoppDeletedInHook || isLiveDeleted) ? 'none' : 'table-row';
+        elRow.r4.classList.toggle('row-del', t >= 0.30 && t < 0.85);
+        elRow.r4.classList.toggle('row-target', t >= 13.80 && t < 19.12);
+        elRow.r9.style.display = isTabAdded ? 'table-row' : 'none';
+
+        // 2. Column No content & states across phases
+        const selProgress = t >= 5.95 && t < 12.50 ? E.prog(t, 5.95, 7.45) : 0;
+        const selCount = t >= 5.95 && t < 12.50 ? Math.min(8, Math.ceil(selProgress * 8)) : 0;
+        const autoLocked = t >= 11.88;
+        const ghostPreview = t >= 10.95 && t < 11.88;
+
+        const rowOrder = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'];
+
+        rowOrder.forEach((rid, idx) => {
+          const td = elNo[rid];
+          td.className = 'col-no';
+
+          if (isHookPhase) {
+            // Manual state + broken 3 -> 5 + manual retype attempts
+            if (rid === 'r5' && t >= 2.98) {
+              td.textContent = t >= 3.10 ? '4' : '5';
+              td.classList.add('no-manual-warn');
+            } else if (rid === 'r6' && t >= 3.42) {
+              td.textContent = t >= 3.55 ? '5' : '6';
+              td.classList.add('no-manual-warn');
+            } else if (rid === 'r7' && t >= 3.85) {
+              td.textContent = t >= 3.98 ? '6' : '7';
+              td.classList.add('no-manual-warn');
+            } else {
+              td.textContent = String(idx + 1);
+            }
+            if ((rid === 'r3' || rid === 'r5') && t >= 1.40 && t < 2.98) {
+              td.classList.add('no-error');
+            }
+          } else if (!autoLocked) {
+            // 5.40..11.88s: Column cleared -> selected -> ghost preview
+            const isSel = idx < selCount;
+            if (isSel) td.classList.add('sel-col');
+            if (ghostPreview && isSel) {
+              td.textContent = `${idx + 1}.`;
+              td.classList.add('no-ghost');
+            } else {
+              td.textContent = '';
+            }
+          } else {
+            // >= 11.88s: Real auto-numbering! If Usopp (r4) is deleted, r5..r8 shift cleanly to 4..7!
+            td.classList.add('no-auto');
+            if (t >= 11.88 && t < 12.50) td.classList.add('sel-col');
+            if (!isLiveDeleted) {
+              td.textContent = `${idx + 1}.`;
+            } else if (idx > 3) {
+              td.textContent = `${idx}.`;
+              if ((rid === 'r5' || rid === 'r6') && t >= 19.32 && t < 22.45) {
+                td.classList.add('no-ok-pulse');
+              }
+            } else {
+              td.textContent = `${idx + 1}.`;
+            }
+          }
+        });
+
+        elLastCell.classList.toggle('cell-active-tab', t >= 22.90 && t < 23.45);
+
+        // 3. Callouts, Badges & Translucent STOP Cross Overlay
+        const gapOp = t >= 1.55 && t < 2.95
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.55, 1.75)), 1 - E.prog(t, 2.75, 2.95))
+          : 0;
+        elGapCallout.style.opacity = gapOp.toFixed(3);
+
+        dir.setStopOverlay(t >= 4.22 && t < 5.38, 'STOP BETULIN MANUAL!', E.prog(t, 4.22, 4.55), 540);
+
+        const noHdrOp = t >= 6.35 && t < 7.70
+          ? Math.min(E.easeOutCubic(E.prog(t, 6.35, 6.55)), 1 - E.prog(t, 7.50, 7.70))
+          : 0;
+        elNoHdrPill.style.opacity = noHdrOp.toFixed(3);
+
+        const proofOp = t >= 19.55 && t < 22.50
+          ? Math.min(E.easeOutCubic(E.prog(t, 19.55, 19.80)), 1 - E.prog(t, 22.25, 22.50))
+          : 0;
+        elProofBadge.style.opacity = proofOp.toFixed(3);
+
+        const tabOp = t >= 23.35 && t < 26.05
+          ? Math.min(E.easeOutCubic(E.prog(t, 23.35, 23.58)), 1 - E.prog(t, 25.85, 26.05))
+          : 0;
+        elTabPill.style.opacity = tabOp.toFixed(3);
+
+        // 4. Ribbon, Numbering Library, Table Context Menu & Delete Cells Dialog
+        dir.setRibbonTab('Home');
+        if (elTabHome) elTabHome.classList.toggle('hover', t >= 7.85 && t < 8.18);
+        if (elBtnNumArr) elBtnNumArr.classList.toggle('hover', t >= 8.95 && t < 9.50);
+        if (elBtnNum) elBtnNum.classList.toggle('open', t >= 9.50 && t < 11.88);
+
+        const ddNumOpen = t >= 9.50 && t < 11.88;
+        elDdNum.style.display = ddNumOpen ? 'block' : 'none';
+        if (elNum123) elNum123.classList.toggle('hover', t >= 10.95 && t < 11.88);
+
+        const ctxOpen = t >= 15.22 && t < 16.42;
+        elCtxTable.style.display = ctxOpen ? 'block' : 'none';
+        if (elCtxDeleteCells) elCtxDeleteCells.classList.toggle('hover', t >= 15.85 && t < 16.42);
+
+        const dlgOpen = t >= 16.42 && t < 19.04;
+        elDlgDeleteCells.style.display = dlgOpen ? 'block' : 'none';
+        const rowSelected = t >= 18.02;
+        elDcRLeft.classList.toggle('selected', !rowSelected);
+        elDcRRow.classList.toggle('selected', rowSelected);
+        elDcOptRow.classList.toggle('hover', t >= 17.45 && t < 18.02);
+        elDcOk.classList.toggle('hover', t >= 18.55 && t < 19.04);
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: isTabAdded ? '59 words' : (isLiveDeleted ? '52 words' : '58 words'),
+          zoom: '100%',
+          thumbLeft: 38,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

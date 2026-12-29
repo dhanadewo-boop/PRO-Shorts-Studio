@@ -1911,6 +1911,246 @@ html, body {
 }
 
 /* ==========================================================================
+   5D. HOME -> PARAGRAPH, NUMBERING LIBRARY, TABLE CONTEXT MENU & DELETE CELLS (V72+)
+   Matches s_tab_home_paragraph, t_menu_numbering, u_context_table_delete, v_dialog_delete_cells
+   ========================================================================== */
+.wn-para-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.wn-para-sep {
+  width: 1px;
+  height: 16px;
+  background: #D6D6D6;
+  margin: 0 2px;
+}
+
+.wn-split-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.wn-split-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 20px;
+  border-radius: 2px 0 0 2px;
+}
+
+.wn-split-arr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 20px;
+  border-radius: 0 2px 2px 0;
+}
+
+.wn-split-btn.hover,
+.wn-split-arr.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+.wn-split-btn.open {
+  background: #DCE8F6;
+  outline: 1px solid #8AB6E4;
+}
+
+.wn-ico-btn {
+  width: 21px;
+  height: 20px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-ico-btn.active {
+  background: #E6E6E6;
+  border: 1px solid #CCCCCC;
+}
+
+.wn-dropdown-numbering {
+  position: absolute;
+  left: 334px;
+  top: 138px;
+  width: 194px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  padding: 4px 0 6px;
+  z-index: 44;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dropdown-numbering .wn-wm-menu-item {
+  height: 22px;
+  font-size: 10.5px;
+  padding: 0 10px 0 8px;
+  white-space: nowrap;
+}
+
+.wn-num-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  gap: 5px;
+  padding: 4px 10px 7px;
+}
+
+.wn-num-card {
+  height: 50px;
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 2px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wn-num-card.selected {
+  border: 1.5px solid #4B5563;
+  box-shadow: inset 0 0 0 1px #FFFFFF;
+}
+
+.wn-num-card.hover {
+  background: #E5F0FA;
+  border: 1.5px solid #185ABD;
+}
+
+.wn-num-none {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 10.5px;
+  color: #1F1F1F;
+}
+
+.wn-num-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.wn-num-lbl {
+  width: 13px;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #1F1F1F;
+  line-height: 1;
+}
+
+.wn-num-bar {
+  flex: 1;
+  height: 2px;
+  background: #6B7280;
+  border-radius: 1px;
+}
+
+.wn-ctx-table {
+  position: absolute;
+  left: 255px;
+  top: 235px;
+  width: 184px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+  padding: 4px 0;
+  z-index: 46;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-ctx-table .wn-wm-menu-item {
+  height: 21px;
+  font-size: 10.5px;
+  padding: 0 10px 0 8px;
+  gap: 6px;
+}
+
+.wn-ctx-ico {
+  width: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: #3B3A39;
+  flex-shrink: 0;
+}
+
+.wn-ctx-paste-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px 0 8px;
+  font-size: 10.5px;
+  color: #1F1F1F;
+}
+
+.wn-ctx-pbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #D1D5DB;
+  border-radius: 2px;
+  font-size: 9px;
+  background: #FAFAFA;
+}
+
+.wn-dlg-delete-cells {
+  position: absolute;
+  left: 174px;
+  top: 266px;
+  width: 192px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  z-index: 52;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dlg-delete-cells .wn-dlg-titlebar {
+  height: 30px;
+  font-size: 11.5px;
+}
+
+.wn-dlg-dc-body {
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wn-dlg-dc-body .wn-wm-radio-row {
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.wn-dlg-dc-body .wn-wm-radio-row.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+/* ==========================================================================
    6. CURSOR & TUTOR LAYER (Isolated from UI, Never Covers Open Menus!)
    ========================================================================== */
 #wn-cursor-layer {
