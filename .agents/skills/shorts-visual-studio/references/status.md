@@ -15,6 +15,7 @@
 * **Keputusan Aktif (`v0.6.21`):**
   1. Kunci batas keras durasi total tetap **`30–32 detik`** (patokan retensi `23%+` `V66/V67`) + wajib `hookSize >= 70px` & visual bencana langsung di `0–2s` (nol teori).
   2. Terapkan **CTA Gabungan Reuse Opsi 1** (`cta-reuse-opsi1.mp3` `3,53s` + `cta-reuse-opsi1.words.json` + `cta-reuse-opsi1-overlay.png` di `y 1326–1485` + auto-rotate 9 klip CTA terkurasi di `_broll/cta-rotation.json` + `HP-Framing-Guide-9x16.png`) agar kalimat `"MAU"` + `"Berlangganan"` masuk di `< 5 detik` akhir **tanpa menambah durasi total** dan **tanpa generate VO CTA berulang**.
+  3. **Slot Eksperimen *Unexpected MS Word* (`1×/mgg` Minggu `19:00 WIB`):** Diputuskan untuk menyisipkan 1 slot eksperimen per minggu di hari Minggu (median terendah `2.025`), sementara rencana antrean harian `V72–V76` tetap disimpan dan daftar kandidat terverifikasi Word `16.0.20625` dicatat di `episode-log.md` untuk dimatangkan script & visualnya menyusul.
 
 ## Snapshot Milestone `5.000+ Followers` & Aktivasi Subscriptions (`23 Des 2026`)
 
