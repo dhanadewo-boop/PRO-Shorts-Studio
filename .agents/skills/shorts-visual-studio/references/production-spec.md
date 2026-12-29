@@ -1,4 +1,4 @@
-# Production Technical Spec — PRO-Shorts-Studio (`v0.6.19`)
+# Production Technical Spec — PRO-Shorts-Studio (`v0.6.21`)
 
 > Angka, path, token, kalibrasi audio/timing, template funnel/Notion HP, dan perintah CLI. Aturan alur ada di `SKILL.md`.
 > Penanda: ✅ sudah berjalan, 🛠 rencana (belum ada di `render.mjs`), *(sementara)* = angka awal yang harus diverifikasi dengan overlay/uji.
@@ -17,7 +17,7 @@
 * **Chrome:** `C:\Program Files\Google\Chrome\Application\chrome.exe`
 * **FFmpeg:** `...\tools\ffmpeg.exe` ✅ *(mandiri di dalam folder studio via `config.json`)*
 * **Finishing & Alignment:** `...\engine\align.py` (`models\faster-whisper-base` + `--trim-silence` + `--keep-punct`), `...\engine\finish.mjs` (SFX auto-mix, `-14 LUFS` loudnorm, BGM auto-ducking, B-Roll crossfade & zoom/offsetY framing, Caption Pill), `...\engine\thumbnail.mjs`, `...\tools\gen-short-vo.mjs`.
-* **Stok B-Roll CTA Akhir:** `...\channels\solo-builder\_broll\` + overlay wajib `assets\bonus-card-overlay.png` (`project.json → overlays`).
+* **Stok B-Roll CTA Akhir & CTA Reuse:** `...\channels\solo-builder\_broll\cta-rotation.json` (9 klip CTA terkurasi dengan kalibrasi `offsetY` agar wajah berada di zona `y 640–1280`) + panduan framing HP `...\channels\solo-builder\_broll\HP-Framing-Guide-9x16.png` + aset CTA reuse bersama di `...\channels\solo-builder\_brand\cta-reuse-opsi1.txt`, `cta-reuse-opsi1.mp3` (`3,53s`), `cta-reuse-opsi1.words.json`, dan `cta-reuse-opsi1-overlay.png` (`tools/render-cta-overlay.mjs`) + opsional kartu topik `assets\bonus-card-overlay.png` (`project.json → overlays`).
 * **Cover Terpadu (Cover Produk Lynk.id = Cover Reels FB):** `...\channels\solo-builder\_brand\video-<NN>-product-cover.png` (`1080×1920`, seluruh isi penting di kotak tengah `1080×1080` dengan margin X `96 px` — juga disalin menjadi `thumbnail_9x16.png` untuk sinkronisasi `export-sync.mjs`).
 * **Penamaan Folder Episode:** `...\channels\solo-builder\video-<NN>-<slug>\` dan file latihan `...\channels\solo-builder\_shared-files\video-<NN>_<Nama_File>.<ext>`.
 
@@ -114,12 +114,12 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 ## 5.5 Standar Durasi, Formula Word, Funnel & Publish Pack (`v0.6.12`) ✅
 
 ### Durasi & Struktur Segmen
-* **Durasi & Pace VO Target:** **`31–32 detik`** (maks keras **`32 detik`**; jangan dipotong ke `27–28 detik` agar ritme tidak terburu-buru — seluruh pemenang `V43/V47/V49/V51` berada di `31–32 detik`). Kecepatan bicara murni VO (`speech_wps` di `tools/gen-short-vo.mjs`) wajib **`≥ 3,25` kata/detik** (benchmark `V49 = 3,42` kata/dtk); jika di bawah `3,25`, percepat tempo MP3 (`ffmpeg atempo`) dan re-align `words.json` sebelum menyusun scene. Panjang naskah GATE 1 ideal: **`~74–82` kata (`450–500` karakter)** mencakup Hook, Solusi, Live Proof, dan CTA.
-* **Hook & Agitasi Konflik (`0.00–4.60s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""` atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** (gerak konflik/bubar, **bukan** klik solusi) paralel dengan VO. Tuntaskan narasi **agitasi konsekuensi + 1 kalimat pemutus pendek** (*"bubar semua! Stop pakai spasi!"* / *"langsung bubar! Stop atur manual!"*) — **DILARANG** memotong hook menjadi 1 kalimat datar `< 2 detik` lalu langsung masuk instruksi menu.
+* **Durasi & Pace VO Target:** **`30–32 detik`** (maks keras **`32 detik`**; video `≥ 35s` seperti `V64/V65` terbukti menjatuhkan retensi & completion hingga `2,08%`, sedangkan `27–28s` terlalu terburu-buru). Kecepatan bicara murni VO (`speech_wps` di `tools/gen-short-vo.mjs`) wajib **`≥ 3,25` kata/detik** (benchmark `V49 = 3,42` kata/dtk); jika di bawah `3,25`, percepat tempo MP3 (`ffmpeg atempo`) dan re-align `words.json` sebelum menyusun scene. Panjang naskah Body GATE 1 ideal (tanpa kalimat CTA karena memakai `cta-reuse-opsi1.mp3`): **`~62–70` kata (`380–440` karakter)** mencakup Hook, Solusi, dan Live Proof (`~25–27 detik`), ditambah CTA reuse (`~3 detik`) agar total tetap **`30–32 detik`**.
+* **Hook & Agitasi Konflik (`0.00–4.60s`):** dokumen berantakan full-screen + teks konflik/pertanyaan besar **`hookSize: 70–76`** di frame `0.00` (dilarang `"hook": ""`, ukuran `< 64px` seperti `V68`, atau judul label datar) + aksi gerak gagal nyata & SFX pertama mulai **`0.15–1.00s`** (gerak konflik/bubar, **bukan** klik solusi) paralel dengan VO. Tuntaskan narasi **agitasi konsekuensi + 1 kalimat pemutus pendek** (*"bubar semua! Stop pakai spasi!"* / *"langsung bubar! Stop atur manual!"*) tanpa kalimat teori penjelas di `0–2s` (*"Itu karena..."*) agar tidak terjadi drop `>35%` pada detik `1–2`.
 * **Klik Solusi Pertama (Zona Emas Pemenang `V47/V49`):** terjadi pada rentang **`4,8–5,8 detik`** (batas toleransi keras **`4,5–6,5 detik`**; dilarang terlalu cepat `< 3,5s` seperti `V54/V55` yang memutus agitasi hook, maupun terlalu lambat `> 7,0s` seperti `V53`).
 * **Struktur Isi & Klaster Topik (`v0.6.12`):** prioritaskan klaster **Dokumen / Surat / Laporan Resmi (`3–4 langkah` berurutan)** dengan kontras visual "berantakan → rapi total" + hadiah **Template siap pakai** (`.docx`); hindari topik *utility* 1-klik kecil yang selesai terlalu cepat.
-* **Live Proof (detik `20–26` dalam video `31–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
-* **CTA Akhir B-Roll (`2,5–3,6 detik` terakhir):** gunakan stok `_broll/` (`replaces` di `2,5–3,6s` terakhir, **0% B-Roll di `0–3s`**) dipadukan dengan **`assets/bonus-card-overlay.png`** pada detik yang sama. *(Catatan historis `v0.6.7`: sebelumnya CTA padat ≤2,0–2,5s sebelum B-Roll CTA akhir dijadikan default di `v0.6.10`.)*
+* **Live Proof (detik `20–26` dalam video `30–32 detik`):** tunjukkan bukti hidup (*ketik ulang / edit teks*) hasil tetap rapi sebelum CTA.
+* **CTA Akhir Reuse + Rotate B-Roll (`3–4 detik` terakhir, wajib `< 5 detik` tanpa menambah total durasi):** sambungkan audio tetap **`channels/solo-builder/_brand/cta-reuse-opsi1.mp3`** (*"Komen MAU buat file gratisnya, atau cek Berlangganan buat semua arsip!"*, `11` kata, `~3 detik` — tidak perlu generate ulang VO untuk CTA), rotasikan klip wajah Dhana dari `_broll/clips/` (`replaces`, `0%` B-Roll di `0–3s`), dan tampilkan overlay mid-layar **`cta-reuse-opsi1-overlay.png`** (`x 72–920, y 1326–1485`, bebas dari wajah atas maupun caption `bottom` di `y 1580`) — opsional dipadukan `assets/bonus-card-overlay.png` di area atas (`y 220–620`).
 
 ### Porsi Mingguan & Prime Time (`v0.6.15` — Terkunci dari Audit 30 Hari `21 Nov–20 Des 2026`)
 * **100% Microsoft Word (`7×/mgg` selama fase Word Momentum menuju 5K followers; Excel/PPT `0%` ditahan; `Solo Builder` insidental).**
@@ -195,13 +195,18 @@ Seluruh visual UI, tabel, invoice, chat bot, log, dan contoh dokumen **wajib 100
 
 ## 6. Perintah CLI
 
-### ✅ Generate VO & Forced Alignment (`tools/gen-short-vo.mjs`)
+### ✅ Generate VO Body, Gabung CTA Reuse & Forced Alignment (`tools/gen-short-vo.mjs`)
 ```powershell
 node "d:\PROYEK\PRO-Shorts-Studio\tools\gen-short-vo.mjs" `
   --ep "d:\PROYEK\PRO-Shorts-Studio\channels\solo-builder\video-<NN>-<slug>" `
   --speed 1.04 --run
 ```
-> Jika VO dibuat manual (taruh MP3 di `assets/`), jalankan dengan `--trim-only --run` (mengaktifkan `--keep-punct` otomatis untuk `solo-builder`).
+> Jika `script.txt` belum berisi kalimat CTA, `gen-short-vo.mjs` otomatis menyambungkan `cta-reuse-opsi1.mp3`, menggabungkan `words.json`, merotasi B-Roll dari `_broll/clips/`, dan menyisipkan `cta-reuse-opsi1-overlay.png` (pakai `--no-reuse-cta` untuk menonaktifkan). Untuk membangun ulang audio CTA reuse saja (atau `--trim-only --run` bila MP3 CTA dibuat manual):
+```powershell
+node "d:\PROYEK\PRO-Shorts-Studio\tools\gen-short-vo.mjs" `
+  --build-cta "d:\PROYEK\PRO-Shorts-Studio\channels\solo-builder\_brand\cta-reuse-opsi1.txt" --trim-only --run
+```
+> Untuk VO episode manual (taruh MP3 di `assets/`), jalankan `--ep ... --trim-only --run` (mengaktifkan `--keep-punct` otomatis untuk `solo-builder`).
 
 ### ✅ Preview keyframe (dengan opsi `--guides` overlay safe zone & kolom kanan)
 ```powershell

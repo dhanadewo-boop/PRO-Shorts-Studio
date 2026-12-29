@@ -1,7 +1,20 @@
 # Status & Snapshot Audit — Shorts Visual Studio
 
-> Diperbarui: **2026-12-24** (Milestone `5.000+ followers` tercapai, tambah slot libur `28 Des`, dan jadwal evaluasi berikutnya dimulai `Selasa, 29 Des 2026`).
+> Diperbarui: **2026-12-29** (Audit Retensi 24–28 Des `V64–V68`, implementasi CTA Gabungan Reuse Opsi 1 + Overlay Mid-Layar + Rotate B-Roll, & temuan CSV 28 Des `V62` 132K / `V63` 35K).
 > Penanda status implementasi: ✅ = sudah berjalan sekarang (CLI + Web App lokal `PSS-start.bat`). 🛠 = rencana, belum diimplementasi.
+
+## Snapshot Audit Retensi 24–28 Des 2026 (`29 Des 2026 · 10:14 WIB`)
+
+* **Data Retensi 5 Reel Terakhir (`V64–V68`):**
+  * `28 Des` (`V68` Daftar Isi Otomatis): `1.961` views, avg `15,4%` (`4s`), completion `3,29%` (`69` views), 3s hold `358` views, kurva `0s: 100% → 1s: 68% → 2s: 32% → 3s: 21%` (**hilang 36 poin di detik 1→2** akibat `hookSize 52px` + kalimat penjelas teori *"Itu karena..."* di `0–2s`).
+  * `27 Des` (`V67` Watermark Terkunci, `30s`): `2.670` views, avg **`23,75%`** (`7s`), completion `5,10%` (`145`), 3s hold `712`, kurva `100% → 68% → 41% → 32%`.
+  * `26 Des` (`V66` 1 Halaman Landscape, `31s`): `8.188` views, avg **`23,58%`** (`7s`), completion **`5,31%`** (`437`), 3s hold `2.134`, kurva `100% → 67% → 40% → 30%`.
+  * `25 Des` (`V65` Romawi→Angka, `39s` / `38s` FB): `2.376` views, avg `13,44%` (`5s`), completion **`2,08%`** (`58`), 3s hold `493`, kurva `100% → 64% → 34% → 23%` — bukti kuat durasi `≥35–38s` menjatuhkan completion ke `2%`.
+  * `24 Des` (`V64` Kunci Kontrak, `37s`): `3.592` views, avg `18,59%` (`6s`), completion `3,98%` (`150`), 3s hold `911`, kurva `100% → 68% → 37% → 29%`.
+* **Data CSV Export `28 Des 2026` (Pekan `21–27 Des`):** `V62` Kertas F4 (`Sel 22 Des`, `32s`) tembus **`132.336` views** (`1.679 saves`, `292 shares`, `109 komen`, AVD `9,69s`), `V63` SmartArt (`Rab 23 Des`, `33s`) **`35.122` views** (`322 saves`, `64 komen`, AVD `9,19s`), `V61` Edit PDF (`Sen 21 Des`, `32s`) **`20.884` views** (`161 saves`, AVD `9,62s`); slot **Minggu** tetap terendah (`median 2.025` sepanjang Des).
+* **Keputusan Aktif (`v0.6.21`):**
+  1. Kunci batas keras durasi total tetap **`30–32 detik`** (patokan retensi `23%+` `V66/V67`) + wajib `hookSize >= 70px` & visual bencana langsung di `0–2s` (nol teori).
+  2. Terapkan **CTA Gabungan Reuse Opsi 1** (`cta-reuse-opsi1.mp3` `3,53s` + `cta-reuse-opsi1.words.json` + `cta-reuse-opsi1-overlay.png` di `y 1326–1485` + auto-rotate 9 klip CTA terkurasi di `_broll/cta-rotation.json` + `HP-Framing-Guide-9x16.png`) agar kalimat `"MAU"` + `"Berlangganan"` masuk di `< 5 detik` akhir **tanpa menambah durasi total** dan **tanpa generate VO CTA berulang**.
 
 ## Snapshot Milestone `5.000+ Followers` & Aktivasi Subscriptions (`23 Des 2026`)
 

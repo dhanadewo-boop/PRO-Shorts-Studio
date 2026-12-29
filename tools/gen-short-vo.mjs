@@ -30,6 +30,7 @@ const KEY_FILE = path.join(STUDIO_ROOT, 'elevenlabs-key.local.json');
 function parseArgs(argv) {
   const opts = {
     eps: [],
+    buildCta: '',
     run: false,
     force: false,
     voice: 'mahaputra',
@@ -38,10 +39,13 @@ function parseArgs(argv) {
     speed: null,
     skipAlign: false,
     trimOnly: false,
+    reuseCta: 'auto', // 'auto' | 'on' | 'off'
+    ctaGap: 0.35,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--ep') opts.eps.push(path.resolve(argv[++i] || ''));
+    else if (a === '--build-cta') opts.buildCta = path.resolve(argv[++i] || '');
     else if (a === '--run') opts.run = true;
     else if (a === '--force') opts.force = true;
     else if (a === '--voice') opts.voice = String(argv[++i] || 'mahaputra').trim().toLowerCase();
@@ -50,6 +54,9 @@ function parseArgs(argv) {
     else if (a === '--speed') opts.speed = Number(argv[++i]);
     else if (a === '--skip-align') opts.skipAlign = true;
     else if (a === '--trim-only') opts.trimOnly = true;
+    else if (a === '--reuse-cta') opts.reuseCta = 'on';
+    else if (a === '--no-reuse-cta') opts.reuseCta = 'off';
+    else if (a === '--cta-gap') opts.ctaGap = Math.max(0.1, Math.min(1.0, Number(argv[++i]) || 0.35));
   }
   return opts;
 }
@@ -204,10 +211,166 @@ function alignVo(mp3Path, scriptPath, outJson, lang, keepPunct = false) {
   }
 }
 
+const SOLO_BRAND_DIR = path.join(STUDIO_ROOT, 'channels', 'solo-builder', '_brand');
+const SOLO_BROLL_CLIPS_DIR = path.join(STUDIO_ROOT, 'channels', 'solo-builder', '_broll', 'clips');
+const SOLO_BROLL_ROTATION_JSON = path.join(STUDIO_ROOT, 'channels', 'solo-builder', '_broll', 'cta-rotation.json');
+const DEFAULT_SOLO_CTA_MP3 = path.join(SOLO_BRAND_DIR, 'cta-reuse-opsi1.mp3');
+const DEFAULT_SOLO_CTA_WORDS = path.join(SOLO_BRAND_DIR, 'cta-reuse-opsi1.words.json');
+const DEFAULT_SOLO_CTA_OVERLAY = path.join(SOLO_BRAND_DIR, 'cta-reuse-opsi1-overlay.png');
+
+function scriptAlreadyHasCta(text) {
+  return /\b(komen\s+mau|berlangganan)\b/i.test(String(text || ''));
+}
+
+function concatBodyAndCta(bodyMp3, ctaMp3, outMp3, gapSec = 0.35) {
+  const filter = `[0:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo,apad=pad_dur=${gapSec.toFixed(3)}[b];[1:a]aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[c];[b][c]concat=n=2:v=0:a=1[out]`;
+  const res = spawnSync(
+    FFMPEG,
+    ['-y', '-v', 'error', '-i', bodyMp3, '-i', ctaMp3, '-filter_complex', filter, '-map', '[out]', '-c:a', 'libmp3lame', '-b:a', '192k', outMp3],
+    { encoding: 'utf8' }
+  );
+  if (res.status !== 0 || !fs.existsSync(outMp3)) {
+    throw new Error(`Concat body + reuse CTA failed: ${(res.stderr || '').slice(-300)}`);
+  }
+}
+
+function mergeBodyAndCtaWords(bodyWordsPath, ctaWordsPath, outWordsPath, ctaStartSec, totalAudioPath, fullDur) {
+  const bodyData = JSON.parse(fs.readFileSync(bodyWordsPath, 'utf8'));
+  const ctaData = JSON.parse(fs.readFileSync(ctaWordsPath, 'utf8'));
+  const bodyWords = Array.isArray(bodyData.words) ? bodyData.words : [];
+  const ctaWords = (Array.isArray(ctaData.words) ? ctaData.words : []).map((w) => ({
+    word: w.word,
+    start: Number((Number(w.start || 0) + ctaStartSec).toFixed(3)),
+    end: Number((Number(w.end || 0) + ctaStartSec).toFixed(3)),
+  }));
+  const merged = {
+    audio: totalAudioPath,
+    audio_duration: Number(fullDur.toFixed(2)),
+    word_count: bodyWords.length + ctaWords.length,
+    aligned_with_script: Boolean(bodyData.aligned_with_script && ctaData.aligned_with_script),
+    cta_reuse: {
+      cta_start: Number(ctaStartSec.toFixed(3)),
+      cta_source: ctaWordsPath,
+    },
+    words: [...bodyWords, ...ctaWords],
+  };
+  fs.writeFileSync(outWordsPath, JSON.stringify(merged, null, 2), 'utf8');
+}
+
+function loadCuratedBrollRotation() {
+  if (fs.existsSync(SOLO_BROLL_ROTATION_JSON)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(SOLO_BROLL_ROTATION_JSON, 'utf8'));
+      const list = Array.isArray(data.clips) ? data.clips : [];
+      const valid = list
+        .map((item) => ({
+          clip: path.resolve(STUDIO_ROOT, String(item.clip || '')),
+          zoom: Number(item.zoom ?? 1.0),
+          offsetY: Number(item.offsetY ?? 0),
+          clipStart: Number(item.clipStart ?? 0),
+        }))
+        .filter((item) => item.clip && fs.existsSync(item.clip));
+      if (valid.length) return valid;
+    } catch { /* fallback to folder scan */ }
+  }
+  if (!fs.existsSync(SOLO_BROLL_CLIPS_DIR)) return [];
+  return fs.readdirSync(SOLO_BROLL_CLIPS_DIR)
+    .filter((n) => /\.mp4$/i.test(n))
+    .sort()
+    .map((n) => ({
+      clip: path.join(SOLO_BROLL_CLIPS_DIR, n),
+      zoom: 1.0,
+      offsetY: defaultBrollOffsetY(n),
+      clipStart: 0,
+    }));
+}
+
+function pickRotatedBrollClip(epDir) {
+  const clips = loadCuratedBrollRotation();
+  if (!clips.length) return null;
+
+  const channelDir = path.dirname(epDir);
+  const currentSlug = path.basename(epDir);
+  const recentUsed = [];
+  if (fs.existsSync(channelDir)) {
+    const dirs = fs.readdirSync(channelDir)
+      .filter((n) => /^video-\d+-/i.test(n) && n !== currentSlug)
+      .sort((a, b) => b.localeCompare(a));
+    for (const d of dirs.slice(0, 6)) {
+      const pj = path.join(channelDir, d, 'project.json');
+      if (!fs.existsSync(pj)) continue;
+      try {
+        const p = JSON.parse(fs.readFileSync(pj, 'utf8'));
+        for (const r of (p.replaces || [])) {
+          if (r?.clip) recentUsed.push(path.basename(r.clip).toLowerCase());
+        }
+      } catch { /* ignore */ }
+    }
+  }
+  const fresh = clips.find((c) => !recentUsed.includes(path.basename(c.clip).toLowerCase()));
+  if (fresh) return fresh;
+  const lastName = recentUsed[0] || '';
+  const idx = clips.findIndex((c) => path.basename(c.clip).toLowerCase() === lastName);
+  return clips[(idx + 1) % clips.length];
+}
+
+function defaultBrollOffsetY(clipPath) {
+  const base = path.basename(String(clipPath || ''));
+  if (/20261203/.test(base)) return 240;
+  return 80;
+}
+
+async function buildReusableCta(opts) {
+  const txtPath = opts.buildCta;
+  if (!fs.existsSync(txtPath)) throw new Error(`Missing CTA script: ${txtPath}`);
+  const text = fs.readFileSync(txtPath, 'utf8').replace(/\s+/g, ' ').trim();
+  const outMp3 = txtPath.replace(/\.txt$/i, '.mp3');
+  const outWords = txtPath.replace(/\.txt$/i, '.words.json');
+  const speed = opts.speed ?? 1.04;
+  const cfg = loadVoiceConfig(opts.voice, speed, txtPath, opts.account);
+  const keyHint = cfg.apiKey ? `...${cfg.apiKey.slice(-4)}` : 'MISSING';
+  const wordsCount = text.split(/\s+/).filter(Boolean).length;
+
+  console.log(`\n[CTA-BUILD] ${wordsCount} words | ${text.length} chars | account=${cfg.accountName} (${keyHint}) | voice=${cfg.voiceProfile} | speed=${cfg.voiceSettings.speed ?? 1.0}x`);
+  console.log(`  Text: "${text}"`);
+  console.log(`  Output MP3: ${outMp3} ${fs.existsSync(outMp3) ? '(EXISTS)' : '(NEW)'}`);
+
+  if (!opts.run) {
+    console.log('\n=== SUMMARY (DRY-RUN — 0 CREDITS) ===\nAdd `--run` to generate reusable CTA MP3 & alignment.');
+    return;
+  }
+
+  if (opts.trimOnly) {
+    if (!fs.existsSync(outMp3)) throw new Error(`--trim-only: missing ${outMp3}`);
+    const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: 0.05 });
+    console.log(`  -> Trimmed existing: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
+  } else if (!fs.existsSync(outMp3) || opts.force) {
+    if (!cfg.apiKey) throw new Error(`API key missing for account "${cfg.accountName}" in elevenlabs-key.local.json`);
+    console.log(`  -> Calling ElevenLabs API [account=${cfg.accountName} (${keyHint})]...`);
+    await callElevenLabs(text, outMp3, cfg);
+    const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: 0.05 });
+    console.log(`  -> Saved & trimmed: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
+  } else {
+    console.log('  -> Already exists (use --force to regenerate)');
+  }
+
+  if (!opts.skipAlign) {
+    console.log('  -> Running Whisper forced alignment (align.py --keep-punct)...');
+    alignVo(outMp3, txtPath, outWords, opts.lang, true);
+    const dur = probeDuration(outMp3);
+    console.log(`  -> Aligned ${path.basename(outWords)} OK (CTA dur=${dur.toFixed(2)}s)`);
+  }
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.buildCta) {
+    await buildReusableCta(opts);
+    return;
+  }
   if (!opts.eps.length) {
-    console.error('Usage: node tools/gen-short-vo.mjs --ep <dir> [--ep <dir2> ...] [--voice mahaputra] [--account el1|el2] [--speed 1.09] [--run] [--force]');
+    console.error('Usage: node tools/gen-short-vo.mjs --ep <dir> [--ep <dir2> ...] [--voice mahaputra] [--account el1|el2] [--speed 1.04] [--reuse-cta|--no-reuse-cta] [--run] [--force]');
+    console.error('   or: node tools/gen-short-vo.mjs --build-cta <cta.txt> [--run] [--force]');
     process.exit(1);
   }
 
@@ -222,7 +385,16 @@ async function main() {
       continue;
     }
     const text = fs.readFileSync(scriptPath, 'utf8').replace(/\s+/g, ' ').trim();
-    const isDp = epDir.toLowerCase().includes('daily-psychology');
+    const normEp = String(epDir || '').toLowerCase().replace(/\\/g, '/');
+    const isDp = normEp.includes('daily-psychology');
+    const isSolo = normEp.includes('solo-builder');
+    const useReuseCta =
+      isSolo &&
+      opts.reuseCta !== 'off' &&
+      fs.existsSync(DEFAULT_SOLO_CTA_MP3) &&
+      fs.existsSync(DEFAULT_SOLO_CTA_WORDS) &&
+      (opts.reuseCta === 'on' || !scriptAlreadyHasCta(text));
+
     const defaultSpeed = isDp ? 1.09 : 1.04;
     const speed = opts.speed ?? defaultSpeed;
     const cfg = loadVoiceConfig(opts.voice, speed, epDir, opts.account);
@@ -231,11 +403,12 @@ async function main() {
     const assetsDir = path.join(epDir, 'assets');
     fs.mkdirSync(assetsDir, { recursive: true });
     const outMp3 = path.join(assetsDir, `${slug}_VO_${cfg.voiceProfile}.mp3`);
-    const exists = fs.existsSync(outMp3);
+    const bodyMp3 = useReuseCta ? path.join(assetsDir, `${slug}_BODY_${cfg.voiceProfile}.mp3`) : outMp3;
+    const exists = fs.existsSync(bodyMp3);
     const words = text.split(/\s+/).filter(Boolean).length;
 
-    console.log(`\n[${slug}] ${words} words | ${text.length} chars | account=${cfg.accountName} (${keyHint}) | voice=${cfg.voiceProfile} (${cfg.voiceId}) | model=${cfg.modelId} | speed=${cfg.voiceSettings.speed ?? 1.0}x`);
-    console.log(`  Output: ${outMp3} ${exists ? '(EXISTS)' : '(NEW)'}`);
+    console.log(`\n[${slug}] ${words} words | ${text.length} chars | account=${cfg.accountName} (${keyHint}) | voice=${cfg.voiceProfile} (${cfg.voiceId}) | model=${cfg.modelId} | speed=${cfg.voiceSettings.speed ?? 1.0}x | reuseCTA=${useReuseCta ? 'ON' : 'OFF'}`);
+    console.log(`  Output: ${outMp3} ${fs.existsSync(outMp3) ? '(EXISTS)' : '(NEW)'}`);
 
     if (!opts.run) {
       if (!exists || opts.force) {
@@ -248,20 +421,20 @@ async function main() {
     if (opts.trimOnly) {
       if (!exists) {
         const rawMp3 = fs.readdirSync(assetsDir)
-          .filter((n) => /\.mp3$/i.test(n) && !/^_/.test(n) && !/_VO_/i.test(n))
+          .filter((n) => /\.mp3$/i.test(n) && !/^_/.test(n) && !/_VO_|_BODY_/i.test(n))
           .map((n) => path.join(assetsDir, n))
           .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
         if (!rawMp3) throw new Error(`--trim-only: tidak ada file MP3 di ${assetsDir}`);
-        fs.copyFileSync(rawMp3, outMp3);
-        console.log(`  -> Copied manual MP3: ${path.basename(rawMp3)} -> ${path.basename(outMp3)}`);
+        fs.copyFileSync(rawMp3, bodyMp3);
+        console.log(`  -> Copied manual MP3: ${path.basename(rawMp3)} -> ${path.basename(bodyMp3)}`);
       }
-      const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
+      const trim = trimSilence(bodyMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
       console.log(`  -> Trimmed existing: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
     } else if (!exists || opts.force) {
       if (!cfg.apiKey) throw new Error(`API key missing for account "${cfg.accountName}" in elevenlabs-key.local.json`);
       console.log(`  -> Calling ElevenLabs API [account=${cfg.accountName} (${keyHint})]...`);
-      await callElevenLabs(text, outMp3, cfg);
-      const trim = trimSilence(outMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
+      await callElevenLabs(text, bodyMp3, cfg);
+      const trim = trimSilence(bodyMp3, { keepLead: 0.01, keepTrail: isDp ? 0.02 : 0.06 });
       console.log(`  -> Saved & trimmed: ${trim.oldDur.toFixed(2)}s -> ${trim.newDur.toFixed(2)}s`);
       totalChars += text.length;
       totalGen += 1;
@@ -269,12 +442,27 @@ async function main() {
       console.log('  -> Already exists (use --force to regenerate)');
     }
 
+    let ctaStart = 0;
+    if (useReuseCta) {
+      const bodyDur = probeDuration(bodyMp3);
+      ctaStart = Number((bodyDur + opts.ctaGap).toFixed(3));
+      concatBodyAndCta(bodyMp3, DEFAULT_SOLO_CTA_MP3, outMp3, opts.ctaGap);
+      console.log(`  -> Appended reusable CTA (${path.basename(DEFAULT_SOLO_CTA_MP3)}) at ${ctaStart.toFixed(2)}s -> total ${probeDuration(outMp3).toFixed(2)}s`);
+    }
+
     if (!opts.skipAlign) {
       const wordsOut = path.join(epDir, 'words.json');
-      const normEp = String(epDir || '').toLowerCase().replace(/\\/g, '/');
-      const keepPunct = normEp.includes('daily-psychology') || normEp.includes('solo-builder');
-      console.log(`  -> Running Whisper forced alignment (align.py${keepPunct ? ' --keep-punct' : ''})...`);
-      alignVo(outMp3, scriptPath, wordsOut, opts.lang, keepPunct);
+      const keepPunct = isDp || isSolo;
+      if (useReuseCta) {
+        const bodyWordsOut = path.join(assetsDir, `${slug}_BODY.words.json`);
+        console.log(`  -> Running Whisper forced alignment on Body (${keepPunct ? '--keep-punct' : 'plain'}) + merging CTA timings...`);
+        alignVo(bodyMp3, scriptPath, bodyWordsOut, opts.lang, keepPunct);
+        const fullDur = probeDuration(outMp3);
+        mergeBodyAndCtaWords(bodyWordsOut, DEFAULT_SOLO_CTA_WORDS, wordsOut, ctaStart, outMp3, fullDur);
+      } else {
+        console.log(`  -> Running Whisper forced alignment (align.py${keepPunct ? ' --keep-punct' : ''})...`);
+        alignVo(outMp3, scriptPath, wordsOut, opts.lang, keepPunct);
+      }
       const dur = probeDuration(outMp3);
       console.log(`  -> Aligned words.json OK (VO dur=${dur.toFixed(2)}s)`);
       if (fs.existsSync(wordsOut)) {
@@ -288,7 +476,7 @@ async function main() {
             const totalWps = wList.length / totalDur;
             const pausePct = Math.round(((totalDur - speechDur) / totalDur) * 100);
             console.log(`  -> [PACE] words=${wList.length} | dur=${totalDur.toFixed(2)}s | speech_wps=${speechWps.toFixed(2)} w/s | total_wps=${totalWps.toFixed(2)} w/s | pause=${pausePct}%`);
-            if (!isDp && normEp.includes('solo-builder')) {
+            if (isSolo) {
               if (speechWps < 3.25) {
                 console.warn(`  [GUARD - PACE PELAN] speech_wps=${speechWps.toFixed(2)} < 3.25 (benchmark V49 = 3.42 w/s). Pertimbangkan percepat tempo MP3 (ffmpeg atempo ~1.07-1.10) + re-align sebelum menyusun scene!`);
               }
@@ -301,16 +489,49 @@ async function main() {
       }
     }
 
-    // Update project.json audioPath
+    // Update project.json audioPath (+ auto-rotate B-Roll & inject reusable mid-screen CTA overlay)
     const projPath = path.join(epDir, 'project.json');
     if (fs.existsSync(projPath)) {
       const proj = JSON.parse(fs.readFileSync(projPath, 'utf8'));
       proj.audioPath = outMp3;
       const dur = probeDuration(outMp3);
-      if (dur > 0) proj.renderDuration = Math.ceil(dur);
+      const targetEnd = dur > 0 ? Number((dur + Number(proj.padEnd ?? 0.35)).toFixed(2)) : Math.ceil(dur);
+      if (dur > 0) proj.renderDuration = Math.ceil(targetEnd);
+      if (useReuseCta && ctaStart > 0) {
+        proj.ctaStart = Number(ctaStart.toFixed(2));
+        const brollStart = Number(Math.max(0, ctaStart - 0.15).toFixed(2));
+        if (!Array.isArray(proj.replaces) || proj.replaces.length === 0) {
+          const rotated = pickRotatedBrollClip(epDir);
+          if (rotated?.clip) {
+            proj.replaces = [{
+              start: brollStart,
+              end: Math.ceil(targetEnd),
+              clip: rotated.clip,
+              zoom: rotated.zoom ?? 1,
+              offsetY: rotated.offsetY ?? defaultBrollOffsetY(rotated.clip),
+              clipStart: rotated.clipStart ?? 0,
+            }];
+            console.log(`  -> Rotated B-Roll into project.json: ${path.basename(rotated.clip)} (offsetY=${rotated.offsetY ?? 0}, ${brollStart}s..${Math.ceil(targetEnd)}s)`);
+          }
+        }
+        if (fs.existsSync(DEFAULT_SOLO_CTA_OVERLAY)) {
+          proj.overlays = Array.isArray(proj.overlays) ? proj.overlays : [];
+          const hasReuseOv = proj.overlays.some((o) => String(o?.file || '').toLowerCase().includes('cta-reuse-opsi1-overlay'));
+          if (!hasReuseOv) {
+            proj.overlays.push({
+              start: Number(Math.max(0, ctaStart - 0.10).toFixed(2)),
+              end: Math.ceil(targetEnd),
+              x: 0,
+              y: 0,
+              file: DEFAULT_SOLO_CTA_OVERLAY,
+            });
+            console.log(`  -> Added reusable mid-screen CTA overlay (${path.basename(DEFAULT_SOLO_CTA_OVERLAY)})`);
+          }
+        }
+      }
       proj.updatedAt = new Date().toISOString();
       fs.writeFileSync(projPath, JSON.stringify(proj, null, 2));
-      console.log('  -> Updated project.json audioPath');
+      console.log('  -> Updated project.json');
     }
   }
 

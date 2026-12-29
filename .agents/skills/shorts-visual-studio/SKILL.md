@@ -7,7 +7,7 @@ description: >-
   dokumenter ekonomi 16:9 YouTube (reel-economy-studio).
 ---
 
-# Shorts Visual Studio (`v0.6.20`)
+# Shorts Visual Studio (`v0.6.21`)
 
 Workflow produksi Reels tutorial admin kantor (9:16, Full-Screen Office HTML) untuk **Solo Builder (`Dhana`)** di Facebook Reels.
 Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.md`; riwayat versi di `references/changelog.md`; angka teknis, template, dan CLI di `references/production-spec.md`.
@@ -23,7 +23,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 1. **4 Gerbang ACC Hard Stop (WAJIB):** Dilarang menjalankan produksi E2E sepihak meski user berkata *"gas"*; berhenti di `GATE 0`, `GATE 1`, `GATE 2`, dan `GATE 3`.
 2. **Zero-Skip & Akurasi Menu Office Asli (WAJIB):** Tunjukkan jalur penuh dari Tab Ribbon → Tombol → Dropdown Level 1 → Flyout Level 2 → Dialog Popup → OK (`office-menus.js`), tanpa melompati sub-menu atau menggantinya dengan shortcut 5 tombol rumit, dan pakai kursor Cross (`╋`) di sel vs Panah (`↖`) di menu agar pemula tidak tersesat. Jika episode menampilkan atau menyebut shortcut keyboard (terutama kombinasi tombol fungsi `F1–F12`), wajib menyertakan variasi `Fn` (mis. `Shift + F3` atau `Fn + Shift + F3`) sebagai pengaman bagi pengguna keyboard yang mengunci tombol fungsi ke tombol media, tanpa menyebut kata *"laptop"* di VO maupun hook.
 3. **Bilingual Cerdas & Hemat Kredit (DILARANG istilah kaku / kata "laptop"):** Narasi VO & hook memakai bahasa Indonesia sehari-hari tanpa menyebut *"laptop"* (selalu PC kantor/komputer), sementara tombol menu di layar tetap berbahasa Inggris Office asli dengan penjelasan maknanya; hindari elipsis `...` agar kredit ElevenLabs hemat dan `--keep-punct` rapi.
-4. **Hook Konflik, Zona Emas Klik Pertama & Live Proof:** Buka frame `0.00` dengan dokumen berantakan full-screen, teks konflik besar, dan aksi gagal + SFX awal di rentang detik pembuka, lalu tuntaskan narasi agitasi konflik + 1 kalimat pemutus pendek (*"Stop..."*) sebelum klik solusi pertama masuk di zona emas (`production-spec.md` §5.5); tutup solusi dengan Live Proof (*ketik ulang/edit*) dan B-Roll wajah Dhana + `bonus-card-overlay.png` di CTA akhir (`0%` B-Roll di awal), serta **DILARANG** membocorkan langkah solusi di Caption FB.
+4. **Hook Konflik 0–2s, Zona Emas Klik Pertama & CTA Reuse:** Buka frame `0.00` dengan dokumen berantakan full-screen, teks konflik besar (`hookSize >= 70px`), dan aksi gagal + SFX awal di rentang detik pembuka tanpa kalimat penjelas teori yang melambatkan `0–2s`, lalu tuntaskan agitasi konflik + 1 kalimat pemutus pendek (*"Stop..."*) sebelum klik solusi pertama masuk di zona emas (`production-spec.md` §5.5); tutup solusi dengan Live Proof (*ketik ulang/edit*) dan CTA reuse akhir (`cta-reuse-opsi1.mp3` + rotasi B-Roll wajah Dhana + `cta-reuse-opsi1-overlay.png` + `bonus-card-overlay.png`, `0%` B-Roll di awal, tanpa melebihi total durasi target), serta **DILARANG** membocorkan langkah solusi di Caption FB.
 5. **100% Data Dummy & File Latihan Gratis:** Seluruh data visual wajib fiktif (`PT. ONE PIECE INDONESIA`, `production-spec.md` §3.5), dan setiap episode menghasilkan file latihan asli di `_shared-files/` (`.xlsx` 3 tab untuk Excel atau `.docx` untuk Word) yang tersinkron ke Google Drive.
 6. **Guard API ElevenLabs & Funnel Tanpa Link Publik (WAJIB):** Jika `tools/gen-short-vo.mjs` gagal pada akun default (`HTTP 402`/kuota habis), berhenti dan tanyakan user — **DILARANG** pindah ke `--account` lain sepihak. **DILARANG** menaruh link `lynk.id` di Pinned Comment maupun Balasan Publik; kirim link hanya lewat Pesan DM dengan judul file di Baris 1 (`production-spec.md` §5.5).
 7. **VO-First, Pace Guard, 2-Layer Layout & Frekuensi Upload:** Sinkronkan seluruh klik/animasi/SFX ke `words.json`, pastikan pace bicara VO memenuhi batas minimal (`production-spec.md` §5.5 & `tools/gen-short-vo.mjs` `[PACE]` guard) sebelum menyusun scene, patuhi pemisahan Full-Bleed vs Strict Safe Zone + Zoom-Hold (`production-spec.md` §2), dan batasi upload maksimal 1 video per hari untuk mencegah kanibalisasi.
@@ -41,8 +41,8 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 * Buat file latihan asli di `_shared-files/` (auto-sync ke Google Drive) + **1 file Cover Terpadu (Cover Produk Lynk.id = Cover Reels FB)** ke `channels/solo-builder/_brand/` menggunakan subagent **`image-generator`** (Nano Banana, gaya visual Word biru cerah ber-glow & kartu miring 3D; fallback HTML `tools/html-shot.mjs` hanya bila server `image-generator` gagal/503) mengikuti kerangka tetap & aturan teks di `production-spec.md` §5.6.
 * Tulis draf `publish-pack.md` mengikuti heading baku parser `PublishPackPanel.jsx` dengan placeholder `[MENUNGGU LINK SHARE GDRIVE]` & `[MENUNGGU LINK LYNK.ID]`.
 
-### Langkah 3 — Generate VO & Forced Alignment
-* Jalankan `tools/gen-short-vo.mjs` (atau `--trim-only --run` untuk MP3 manual) setelah GATE 1 ACC (`production-spec.md` §6).
+### Langkah 3 — Generate VO Body, Gabung CTA Reuse & Forced Alignment
+* Tulis `script.txt` **khusus isi Body (Hook + Solusi + Live Proof, tanpa kalimat CTA)** jika memakai CTA reuse (`channels/solo-builder/_brand/cta-reuse-opsi1.mp3`), lalu jalankan `tools/gen-short-vo.mjs` (atau `--trim-only --run` untuk MP3 manual). Skrip otomatis menyambungkan `cta-reuse-opsi1.mp3`, menggabungkan `words.json`, merotasi B-Roll di `_broll/clips/`, dan menyisipkan `cta-reuse-opsi1-overlay.png` (`production-spec.md` §5.5 & §6).
 
 ### Langkah 4 — Scene HTML Full-Screen Office & Preview (`GATE 2`)
 * Baca `references/production-spec.md` §2–§6 saat menyusun Langkah 4.
@@ -71,7 +71,7 @@ Lihat metrik, target milestone, dan keputusan gate aktif di `references/status.m
 ### Format Serah-Terima GATE 1
 
 ```text
-Skill: shorts-visual-studio v0.6.20
+Skill: shorts-visual-studio v0.6.21
 ## Topik, Pilar & Rencana File Latihan Gratis
 ## Rekomendasi B-Roll CTA Akhir
 ## Script VO 1 Paragraf
