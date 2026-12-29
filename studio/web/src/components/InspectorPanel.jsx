@@ -148,17 +148,17 @@ export default function InspectorPanel({
               type="button"
               onClick={onApplyChannelDefaults}
               disabled={isBusy}
-              title={`Salin preferensi Hook, Auto-Caption & BGM (termasuk detik mulai) dari episode terakhir: ${channelDefaults.updatedFromSlug}`}
+              title={`Terapkan preset default channel (${channelDefaults.updatedFromSlug}) ke episode ini`}
               className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-violet-500/15 hover:bg-violet-500/30 text-violet-300 border border-violet-500/35 transition cursor-pointer disabled:opacity-45"
             >
               <History className="w-3 h-3" />
-              Preset Terakhir
+              Default Channel
             </button>
           )}
           <button
             onClick={onSaveProject}
             disabled={!isDirty || isBusy}
-            title="Simpan perubahan episode & otomatis jadikan preferensi default untuk project baru di channel ini"
+            title="Simpan perubahan untuk episode ini saja (tidak mengubah default channel)"
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold transition ${
               isDirty
                 ? 'bg-sky-500 hover:bg-sky-400 text-slate-950'

@@ -1501,7 +1501,6 @@ app.put('/api/projects/:channel/:slug', (req, res) => {
         updatedAt: new Date().toISOString(),
       };
       fs.writeFileSync(path.join(epDir, 'project.json'), JSON.stringify(merged, null, 2), 'utf8');
-      writeChannelDefaults(channel, merged, slug);
     }
     if (typeof script === 'string') {
       fs.writeFileSync(path.join(epDir, 'script.txt'), script, 'utf8');
@@ -1627,9 +1626,6 @@ app.post('/api/projects/:channel/:slug/upload', upload.single('file'), (req, res
 
     proj.updatedAt = new Date().toISOString();
     fs.writeFileSync(path.join(state.epDir, 'project.json'), JSON.stringify(proj, null, 2), 'utf8');
-    if (kind === 'bgm') {
-      writeChannelDefaults(channel, proj, slug);
-    }
     res.json({
       uploaded: { name: req.file.filename, path: filePath, size: req.file.size, kind },
       state: readProjectState(channel, slug),
