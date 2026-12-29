@@ -143,14 +143,34 @@
                 </div>
                 <div class="wn-rib-foot">Clipboard</div>
               </div>
-              <div class="wn-rib-group" style="width:210px;">
-                <div class="wn-rib-controls" style="flex-direction:column; gap:6px; padding-top:4px;">
-                  <div style="display:flex; gap:4px;">
-                    <span class="wn-dlg-combo" style="width:120px; height:22px;">Calibri ${ICONS.chevDown}</span>
-                    <span class="wn-dlg-combo" style="width:44px; height:22px;">11 ${ICONS.chevDown}</span>
+              <div class="wn-rib-group" id="wn-grp-font" style="width:218px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:5px; padding-top:4px; align-items:flex-start;">
+                  <!-- Row 1: Font | Size | Increase | Decrease | Change Case | Clear Formatting -->
+                  <div class="wn-font-row">
+                    <span class="wn-dlg-combo" style="width:76px; height:21px; font-size:10.5px;"><span>Calibri</span>${ICONS.chevDown}</span>
+                    <span class="wn-dlg-combo" style="width:34px; height:21px; font-size:10.5px;"><span>11</span>${ICONS.chevDown}</span>
+                    <span class="wn-ico-btn" title="Increase Font Size" style="width:17px;height:20px;font-size:10.5px;font-weight:600;">A<sup style="font-size:7px;color:#185ABD;">▴</sup></span>
+                    <span class="wn-ico-btn" title="Decrease Font Size" style="width:17px;height:20px;font-size:9.5px;font-weight:600;">A<sup style="font-size:7px;color:#185ABD;">▾</sup></span>
+                    <span class="wn-cc-btn" id="wn-btn-changecase" title="Change Case">
+                      <span class="wn-cc-lbl">Aa</span>${ICONS.chevDown}
+                    </span>
+                    <span class="wn-ico-btn" title="Clear All Formatting" style="width:18px;height:20px;">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><text x="1.5" y="11" font-family="Segoe UI" font-size="10" font-weight="600" fill="#3B3A39">A</text><path d="M8.5 11.5l3.5-4 2.3 2.2-3.5 4H8.5v-2.2z" fill="#E879F9" stroke="#7E22CE" stroke-width="0.9"/></svg>
+                    </span>
                   </div>
-                  <div style="display:flex; gap:10px; font-size:12px; padding-left:4px;">
-                    <b>B</b><i>I</i><u>U</u><span style="text-decoration:line-through;">abc</span>
+                  <!-- Row 2: B | I | U | abc | x2 | x^2 | Text Effects | Highlight | Font Color -->
+                  <div class="wn-font-row">
+                    <span class="wn-ico-btn" title="Bold" style="width:18px;height:20px;font-size:11px;font-weight:800;">B</span>
+                    <span class="wn-ico-btn" title="Italic" style="width:17px;height:20px;font-size:11px;font-style:italic;font-family:Georgia,serif;">I</span>
+                    <span class="wn-split-btn" title="Underline"><span class="wn-split-ico" style="font-size:11px;text-decoration:underline;width:14px;">U</span><span class="wn-split-arr">${ICONS.chevDown}</span></span>
+                    <span class="wn-ico-btn" title="Strikethrough" style="width:19px;height:20px;font-size:10px;text-decoration:line-through;">ab</span>
+                    <span class="wn-ico-btn" title="Subscript" style="width:17px;height:20px;font-size:10px;">x<sub style="font-size:7px;color:#185ABD;">2</sub></span>
+                    <span class="wn-ico-btn" title="Superscript" style="width:17px;height:20px;font-size:10px;">x<sup style="font-size:7px;color:#185ABD;">2</sup></span>
+                    <span class="wn-ico-btn" title="Text Effects" style="width:18px;height:20px;">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><text x="3" y="12.5" font-family="Segoe UI" font-size="12" font-weight="700" fill="#EFF6FF" stroke="#185ABD" stroke-width="0.9">A</text></svg>
+                    </span>
+                    <span class="wn-split-btn" title="Text Highlight Color"><span class="wn-split-ico" style="width:16px;"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><text x="3" y="10" font-size="8" font-weight="700" fill="#3B3A39">ab</text><rect x="2" y="11.5" width="11" height="2.4" fill="#FACC15"/></svg></span><span class="wn-split-arr">${ICONS.chevDown}</span></span>
+                    <span class="wn-split-btn" title="Font Color"><span class="wn-split-ico" style="width:15px;"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><text x="4" y="10.2" font-size="9.5" font-weight="700" fill="#1F1F1F">A</text><rect x="2.5" y="11.5" width="10" height="2.4" fill="#DC2626"/></svg></span><span class="wn-split-arr">${ICONS.chevDown}</span></span>
                   </div>
                 </div>
                 <div class="wn-rib-foot">Font<span class="wn-launcher">${ICONS.launcher}</span></div>
@@ -561,6 +581,15 @@
                 <span id="wn-sb-zoom">95%</span>
               </span>
             </div>
+          </div>
+
+          <!-- Change Case Dropdown (Matches z3_menu_changecase.png 1:1) -->
+          <div class="wn-dropdown-changecase" id="wn-dd-changecase">
+            <div class="wn-cc-opt" id="wn-cc-opt-sentence"><u>S</u>entence case.</div>
+            <div class="wn-cc-opt" id="wn-cc-opt-lower"><u>l</u>owercase</div>
+            <div class="wn-cc-opt" id="wn-cc-opt-upper"><u>U</u>PPERCASE</div>
+            <div class="wn-cc-opt" id="wn-cc-opt-cap"><u>C</u>apitalize Each Word</div>
+            <div class="wn-cc-opt" id="wn-cc-opt-toggle"><u>t</u>OGGLE cASE</div>
           </div>
 
           <!-- Numbering Library Dropdown (Matches t_menu_numbering.png 1:1) -->

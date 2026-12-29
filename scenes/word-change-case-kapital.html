@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video 74 — Ubah HURUF KAPITAL Salah Ketik Pakai Change Case</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v74-kop-wrap {
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+    .v74-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .v74-kop-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .v74-kop-txt {
+      flex: 1;
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v74-kop-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.35px;
+      line-height: 1.1;
+    }
+    .v74-kop-sub {
+      font-size: 8px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-top: 1px;
+    }
+    .v74-kop-addr {
+      font-size: 7px;
+      color: #475569;
+      margin-top: 1px;
+    }
+    .v74-memo-title {
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 10.2px;
+      font-weight: 800;
+      color: #185ABD;
+      margin: 4px 0 2px;
+    }
+    .v74-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 7.8px;
+      color: #334155;
+      margin-bottom: 9px;
+      padding-bottom: 4px;
+      border-bottom: 0.7px dashed #CBD5E1;
+    }
+    .v74-lbl {
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 8.2px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-bottom: 3px;
+    }
+    .v74-para {
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 10.4px;
+      line-height: 1.40;
+      color: #0F172A;
+      text-align: justify;
+      padding: 5px 7px;
+      border-radius: 3px;
+      margin-bottom: 9px;
+    }
+    .v74-para.err-bg {
+      background: #FEF2F2;
+      box-shadow: inset 2.5px 0 0 #DC2626;
+    }
+    .v74-para.sel-blue {
+      background: #C6D9F1;
+    }
+    .v74-para.ok-bg {
+      background: #F0FDF4;
+      box-shadow: inset 2.5px 0 0 #16A34A;
+    }
+    .v74-caret {
+      display: inline-block;
+      width: 1.3px;
+      height: 10px;
+      background: #0F172A;
+      vertical-align: -1.5px;
+      margin-left: 0.5px;
+    }
+    .v74-ent {
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    .v74-ent.warn {
+      background: #FEF08A;
+      color: #9A3412;
+      font-weight: 700;
+    }
+    .v74-ent.sel-ent {
+      background: #93C5FD;
+      color: #0F172A;
+      font-weight: 700;
+    }
+    .v74-ent.ok-ent {
+      background: #DCFCE7;
+      color: #15803D;
+      font-weight: 700;
+    }
+
+    /* Floating pills in #wn-tutor-layer (Strict Safe Zone, above #office-banner-layer) */
+    #v74-caps-callout,
+    #v74-honest-callout,
+    #v74-proof-callout {
+      position: absolute;
+      left: 50%;
+      top: 1225px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 25px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    #v74-caps-callout {
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 14px 32px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+    }
+    #v74-honest-callout {
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.36);
+      color: #FFFFFF;
+    }
+    #v74-honest-callout span {
+      color: #FDE047;
+    }
+    #v74-proof-callout {
+      background: rgba(21, 128, 61, 0.96);
+      border: 3px solid #86EFAC;
+      box-shadow: 0 16px 36px rgba(20, 83, 45, 0.38);
+      color: #FFFFFF;
+    }
+
+    /* 3D Keycap Pill for Shift+F3 / Fn+Shift+F3 */
+    #v74-key-pill {
+      position: absolute;
+      left: 50%;
+      top: 1185px;
+      transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.38);
+      color: #F8FAFC;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    .v74-keys-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .v74-keycap {
+      padding: 5px 14px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 22px;
+      font-weight: 900;
+      border-bottom: 4px solid #94A3B8;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+    .v74-keycap.fn {
+      background: #FACC15;
+      color: #0F172A;
+      border-bottom-color: #CA8A04;
+    }
+    .v74-keycap.pressed {
+      transform: translateY(2px);
+      background: #DBEAFE;
+      border-bottom-width: 2px;
+    }
+    .v74-key-sub {
+      font-size: 19px;
+      font-weight: 700;
+      color: #93C5FD;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV74Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 26.50;
+
+      const P1_RAW_PREFIX =
+        'DENGAN INI KAMI MENUGASKAN MONKEY D. LUFFY DAN NICO ROBIN DARI PT. ONE PIECE INDONESIA ' +
+        'UNTUK MELAKUKAN AUDIT STOK DI CABANG SURABAYA DAN GUDANG WATER SEVEN MULAI HARI SENIN. ' +
+        'LAPORAN SELISIH BARANG WAJIB DIKIRIM KE NAMI SEBELUM ';
+      const P1_TYPING_TAIL = 'PUKUL LIMA SORE.';
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait" id="pg-1" style="height:560px; min-height:560px; padding: 20px 34px;">
+          <div class="v74-kop-wrap">
+            <div class="v74-kop-row">
+              <img class="v74-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v74-kop-txt">
+                <div class="v74-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v74-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL PUSAT</div>
+                <div class="v74-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Dokumen Resmi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v74-memo-title">MEMO INTERNAL — PENUGASAN AUDIT STOK</div>
+          <div class="v74-meta-row">
+            <span><b>Nomor:</b> 074/MI/OP-ID/I/2027</span>
+            <span><b>Lampiran:</b> 1 Berkas</span>
+          </div>
+
+          <div class="v74-lbl">Paragraf 1 — Surat Tugas:</div>
+          <div class="v74-para" id="v74-p1"></div>
+
+          <div class="v74-lbl">Paragraf 2 — Instruksi Distribusi:</div>
+          <div class="v74-para" id="v74-p2"></div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: '01_Latihan_Teks_Kapital_Salah_Ketik.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v74-caps-callout">⚠ CAPS LOCK NYALA — 1 PARAGRAF KAPITAL SEMUA!</div>
+        <div id="v74-honest-callout">Catatan Jujur: <span>Nama, Kota &amp; PT</span> ikut huruf kecil!</div>
+        <div id="v74-key-pill">
+          <div class="v74-keys-row" id="v74-keys-row"></div>
+          <div class="v74-key-sub" id="v74-key-sub"></div>
+        </div>
+        <div id="v74-proof-callout">✅ 1 Klik / Shift + F3 — Beres Tanpa Ketik Ulang!</div>
+      `);
+
+      const elP1 = document.getElementById('v74-p1');
+      const elP2 = document.getElementById('v74-p2');
+      const elCapsCallout = document.getElementById('v74-caps-callout');
+      const elHonestCallout = document.getElementById('v74-honest-callout');
+      const elKeyPill = document.getElementById('v74-key-pill');
+      const elKeysRow = document.getElementById('v74-keys-row');
+      const elKeySub = document.getElementById('v74-key-sub');
+      const elProofCallout = document.getElementById('v74-proof-callout');
+
+      const elTabHome = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="Home"]');
+      const elBtnCc = document.getElementById('wn-btn-changecase');
+      const elDdCc = document.getElementById('wn-dd-changecase');
+      const elCcOptSentence = document.getElementById('wn-cc-opt-sentence');
+      const elCcOptUpper = document.getElementById('wn-cc-opt-upper');
+      const elCcOptCap = document.getElementById('wn-cc-opt-cap');
+
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prev = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prev;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      // Seed P1 & P2 text temporarily so bounding rect heights match real content
+      elP1.textContent = P1_RAW_PREFIX + P1_TYPING_TAIL;
+      elP2.textContent =
+        'UNTUK KELANCARAN DISTRIBUSI PRODUK GOMU AGRO PLUS, TIM OPERASIONAL DIMOHON MEMASTIKAN ' +
+        'SURAT JALAN DAN KARTU STOK SUDAH DIVERIFIKASI SEBELUM ARMADA BERANGKAT DARI GUDANG UTAMA.';
+      elDdCc.style.display = 'block';
+
+      const PT = {
+        p1Top:     { x: 135, y: measureNativeCenter(elP1).y - 16 },
+        p1Mid:     measureNativeCenter(elP1),
+        p1End:     { x: 350, y: measureNativeCenter(elP1).y + 22 },
+        p2Top:     { x: 140, y: measureNativeCenter(elP2).y - 12 },
+        p2Mid:     measureNativeCenter(elP2),
+        p2End:     { x: 380, y: measureNativeCenter(elP2).y + 18 },
+        tabHome:   measureNativeCenter(elTabHome),
+        btnCc:     measureNativeCenter(elBtnCc),
+        optSent:   measureNativeCenter(elCcOptSentence),
+        optUpper:  measureNativeCenter(elCcOptUpper),
+        optCap:    measureNativeCenter(elCcOptCap),
+      };
+
+      elDdCc.style.display = 'none';
+
+      function camForTarget(pt, zoom, desiredSx, desiredSy) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        panX = Math.max(-540 * (zoom - 1), Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // ── Camera Choreography (NO static gap > 1.5s, panY <= 0, 0% left/right text clip) ──
+      // 0.00..1.55s: Tight hook zoom on Paragraf 1 while typing ALL CAPS blindly
+      const camTypeA = camForTarget({ x: 272, y: PT.p1Mid.y + 8 }, 1.24, 500, 780);
+      const camTypeB = camForTarget({ x: 272, y: PT.p1Mid.y + 14 }, 1.28, 500, 790);
+      dir.addCamera(0.00, camTypeA);
+      dir.addCamera(1.45, camTypeB);
+
+      // 1.55..5.45s: Full ALL-CAPS Paragraph 1 cleanly framed inside x 70..930 + manual backspace slow
+      const camHookA = camForTarget({ x: 270, y: PT.p1Mid.y + 6 }, 1.20, 500, 785);
+      const camHookB = camForTarget({ x: 270, y: PT.p1Mid.y + 10 }, 1.22, 500, 790);
+      const camHookC = camForTarget({ x: 270, y: PT.p1Mid.y + 12 }, 1.24, 500, 795);
+      dir.addCamera(1.85, camHookA);
+      dir.addCamera(3.20, camHookB);
+      dir.addCamera(4.55, camHookC);
+
+      // 5.45..7.55s: Stop overlay + Drag select Paragraph 1 ("Stop ketik ulang! Blok teksnya,")
+      const camSelA = camForTarget({ x: 270, y: PT.p1Mid.y + 4 }, 1.20, 500, 785);
+      const camSelB = camForTarget({ x: 270, y: PT.p1Mid.y + 8 }, 1.22, 500, 790);
+      dir.addCamera(5.55, camSelA);
+      dir.addCamera(6.60, camSelB);
+      dir.addCamera(7.45, camSelB);
+
+      // 7.55..10.65s: Click Tab Home (7.98s) -> Font -> Change Case (Aa v, 8.90s) -> Sentence case. (10.35s)
+      const camTabHome = { panX: 0, panY: 0, zoom: 2.06 };
+      const camRibA = { ...camForTarget({ x: PT.btnCc.x + 15, y: PT.btnCc.y }, 1.68, 500, 326), panY: 0 };
+      const camRibB = { ...camForTarget({ x: PT.optSent.x, y: PT.optSent.y }, 1.54, 500, 440), panY: 0 };
+      dir.addCamera(7.85, camTabHome);
+      dir.addCamera(8.18, { ...camTabHome, zoom: 2.08 });
+      dir.addCamera(8.78, camRibA);
+      dir.addCamera(9.00, { ...camRibA, zoom: 1.70 });
+      dir.addCamera(9.45, camRibB);
+      dir.addCamera(10.50, { ...camRibB, zoom: 1.56 });
+
+      // 10.65..16.75s: Paragraph 1 Sentence case reveal + Honest Caveat (nama, kota, PT lowercased)
+      const camRevA = camForTarget({ x: 270, y: PT.p1Mid.y + 6 }, 1.22, 500, 785);
+      const camRevB = camForTarget({ x: 270, y: PT.p1Mid.y + 2 }, 1.24, 500, 785);
+      const camHonA = camForTarget({ x: 270, y: PT.p1Mid.y + 4 }, 1.22, 500, 790);
+      dir.addCamera(11.10, camRevA);
+      dir.addCamera(12.40, camRevB);
+      dir.addCamera(13.80, camHonA);
+      dir.addCamera(15.20, camRevB);
+      dir.addCamera(16.65, camHonA);
+
+      // 16.75..19.95s: Simultaneous view (zoom 1.24, panY 0) of Change Case dropdown + full Paragraph 1 (0% clip!)
+      const camFixA = { ...camForTarget({ x: 270, y: 240 }, 1.24, 500, 620), panY: 0 };
+      const camFixB = { ...camForTarget({ x: 270, y: 242 }, 1.26, 500, 625), panY: 0 };
+      dir.addCamera(17.05, camFixA);
+      dir.addCamera(18.40, camFixB);
+      dir.addCamera(19.85, camFixA);
+
+      // 19.95..DURATION: Live Proof Paragraf 2 + Shift+F3 / Fn+Shift+F3 (full text inside x 70..930)
+      const camP2A = camForTarget({ x: 270, y: PT.p2Mid.y - 6 }, 1.22, 500, 775);
+      const camP2B = camForTarget({ x: 270, y: PT.p2Mid.y - 2 }, 1.24, 500, 780);
+      const camP2C = camForTarget({ x: 270, y: PT.p2Mid.y - 4 }, 1.22, 500, 770);
+      dir.addCamera(20.30, camP2A);
+      dir.addCamera(21.65, camP2B);
+      dir.addCamera(23.05, camP2C);
+      dir.addCamera(24.45, camP2B);
+      dir.addCamera(DURATION, camP2C);
+
+      // ── Cursor Modes ──
+      dir.addCursorMode(0.00, 7.45, 'ibeam');
+      dir.addCursorMode(7.45, 16.75, 'arrow');
+      dir.addCursorMode(16.75, 17.25, 'ibeam');
+      dir.addCursorMode(17.25, 19.95, 'arrow');
+      dir.addCursorMode(19.95, 21.05, 'ibeam');
+      dir.addCursorMode(21.05, DURATION, 'arrow');
+
+      // ── Cursor & SFX Timeline (3 SFX inside 0.15..1.90s) ──
+      dir.addCursorMove(0.00, 1.35, PT.p1End.x - 45, PT.p1End.y, PT.p1End.x, PT.p1End.y);
+      dir.addSfx(0.18, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(0.55, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(0.92, 'office-kit/key-tap_3', 0.20);
+      dir.addSfx(1.68, 'office-kit/error-slam_1', 0.24);
+
+      // Backspace futile attempt (3.70..5.10s)
+      dir.addSfx(3.85, 'office-kit/key-tap_1', 0.19);
+      dir.addSfx(4.25, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(4.65, 'office-kit/key-tap_3', 0.19);
+
+      // Stop ketik ulang! (5.52s)
+      dir.addSfx(5.52, 'office-kit/wrong-alert', 0.24);
+
+      // Drag select Paragraph 1 ("Blok teksnya,")
+      dir.addCursorMove(6.35, 6.68, PT.p1End.x, PT.p1End.y, PT.p1Top.x, PT.p1Top.y);
+      dir.addSfx(6.72, 'office-kit/mouse-click_1', 0.21);
+      dir.addCursorMove(6.75, 7.38, PT.p1Top.x, PT.p1Top.y, PT.p1End.x, PT.p1End.y);
+
+      // Tab Home (7.98s) -> Change Case (Aa v, 8.90s) -> Sentence case. (10.35s)
+      dir.addCursorMove(7.46, 7.88, PT.p1End.x, PT.p1End.y, PT.tabHome.x, PT.tabHome.y);
+      dir.addClick(7.98, PT.tabHome.x, PT.tabHome.y, { sfx: 'office-kit/mouse-click_2', vol: 0.21 });
+
+      dir.addCursorMove(8.18, 8.76, PT.tabHome.x, PT.tabHome.y, PT.btnCc.x, PT.btnCc.y);
+      dir.addClick(8.90, PT.btnCc.x, PT.btnCc.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(8.96, 'office-kit/menu-open_1', 0.20);
+
+      dir.addCursorMove(9.35, 10.15, PT.btnCc.x, PT.btnCc.y, PT.optSent.x, PT.optSent.y);
+      dir.addClick(10.35, PT.optSent.x, PT.optSent.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(10.45, 'office-kit/correct-ding', 0.22);
+
+      // Honest highlight pop
+      dir.addSfx(13.80, 'office-kit/card-pop_1', 0.19);
+
+      // Fix Capitalize Each Word (17.95s) & UPPERCASE (19.28s)
+      dir.addCursorMove(16.85, 17.75, PT.optSent.x, PT.optSent.y, PT.optCap.x, PT.optCap.y);
+      dir.addClick(17.95, PT.optCap.x, PT.optCap.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(18.04, 'office-kit/correct-ding', 0.21);
+
+      dir.addCursorMove(18.45, 19.12, PT.optCap.x, PT.optCap.y, PT.optUpper.x, PT.optUpper.y);
+      dir.addClick(19.28, PT.optUpper.x, PT.optUpper.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+      dir.addSfx(19.36, 'office-kit/correct-ding', 0.22);
+
+      // Live Proof Paragraf 2 + Shift+F3 / Fn+Shift+F3
+      dir.addCursorMove(19.95, 20.30, PT.optUpper.x, PT.optUpper.y, PT.p2Top.x, PT.p2Top.y);
+      dir.addSfx(20.35, 'office-kit/mouse-click_3', 0.21);
+      dir.addCursorMove(20.38, 21.00, PT.p2Top.x, PT.p2Top.y, PT.p2End.x, PT.p2End.y);
+
+      dir.addSfx(21.45, 'office-kit/key-tap_1', 0.21);
+      dir.addSfx(21.95, 'office-kit/key-tap_2', 0.21);
+      dir.addSfx(22.85, 'office-kit/card-pop_2', 0.20);
+      dir.addSfx(25.55, 'office-kit/success-chime', 0.26);
+
+      // CTA transition whoosh into B-Roll @ 26.50s
+      dir.addSfx(26.31, 'whoosh-soft', 0.30);
+
+      // ── Tutor Banners (Strict Safe Zone, 2 lines max @ 38px) ──
+      dir.addBanner(0.10,  5.35, 'Masalah: Lupa matikan Caps Lock,<br/>1 paragraf <mark>kapital semua!</mark> ❌');
+      dir.addBanner(5.38,  6.55, 'Stop hapus &amp; ketik ulang —<br/><mark>pakai tombol Change Case!</mark>');
+      dir.addBanner(6.58,  9.55, '1. Blok teks → Tab <mark>Home</mark> →<br/>klik panah <mark>Change Case (Aa) ▾</mark>');
+      dir.addBanner(9.58,  12.68, '2. Pilih <mark>Sentence case.</mark><br/>Huruf langsung normal otomatis! ✅');
+      dir.addBanner(12.70, 16.75, 'Catatan jujur: <mark>Nama, kota &amp; PT</mark><br/>ikut menjadi huruf kecil');
+      dir.addBanner(16.78, 19.90, '3. Rapikan pakai <mark>Capitalize Each Word</mark><br/>atau <mark>UPPERCASE</mark> untuk PT ✅');
+      dir.addBanner(19.92, 26.45, 'Shortcut cepat: <mark>Shift + F3</mark><br/>atau <mark>Fn + Shift + F3</mark> (F1–F12 terkunci)');
+
+      dir.commitSfx();
+
+      function formatP1(t) {
+        if (t < 1.50) {
+          const shown = Math.floor(E.prog(t, 0.08, 1.38) * P1_TYPING_TAIL.length);
+          return P1_RAW_PREFIX + P1_TYPING_TAIL.slice(0, shown) + '<span class="v74-caret"></span>';
+        }
+        if (t < 3.65) {
+          return P1_RAW_PREFIX + P1_TYPING_TAIL;
+        }
+        if (t < 6.48) {
+          const delCount = Math.min(6, Math.floor(E.prog(t, 3.70, 5.05) * 6));
+          return P1_RAW_PREFIX + P1_TYPING_TAIL.slice(0, P1_TYPING_TAIL.length - delCount) + '<span class="v74-caret"></span>';
+        }
+        if (t < 10.42) {
+          return P1_RAW_PREFIX + P1_TYPING_TAIL;
+        }
+        // >= 10.42s: Sentence case applied!
+        const capNames = t >= 17.95;
+        const upPt = t >= 19.28;
+        const clsEnt = t < 16.85 ? (t >= 13.00 ? 'v74-ent warn' : 'v74-ent') : (capNames ? 'v74-ent ok-ent' : 'v74-ent sel-ent');
+        const clsPt  = t < 16.85 ? (t >= 13.00 ? 'v74-ent warn' : 'v74-ent') : (upPt ? 'v74-ent ok-ent' : (capNames ? 'v74-ent sel-ent' : 'v74-ent warn'));
+
+        const luffy = capNames ? 'Monkey D. Luffy' : 'monkey d. luffy';
+        const robin = capNames ? 'Nico Robin' : 'nico robin';
+        const pt    = upPt ? 'PT. ONE PIECE INDONESIA' : 'pt. one piece indonesia';
+        const sby   = capNames ? 'Surabaya' : 'surabaya';
+        const w7    = capNames ? 'Water Seven' : 'water seven';
+        const senin = capNames ? 'Senin' : 'senin';
+        const nami  = capNames ? 'Nami' : 'nami';
+
+        return (
+          `Dengan ini kami menugaskan <span class="${clsEnt}">${luffy}</span> dan ` +
+          `<span class="${clsEnt}">${robin}</span> dari <span class="${clsPt}">${pt}</span> ` +
+          `untuk melakukan audit stok di cabang <span class="${clsEnt}">${sby}</span> dan gudang ` +
+          `<span class="${clsEnt}">${w7}</span> mulai hari <span class="${clsEnt}">${senin}</span>. ` +
+          `Laporan selisih barang wajib dikirim ke <span class="${clsEnt}">${nami}</span> sebelum pukul lima sore.`
+        );
+      }
+
+      function formatP2(t) {
+        if (t < 21.45) {
+          return (
+            'UNTUK KELANCARAN DISTRIBUSI PRODUK GOMU AGRO PLUS, TIM OPERASIONAL DIMOHON MEMASTIKAN ' +
+            'SURAT JALAN DAN KARTU STOK SUDAH DIVERIFIKASI SEBELUM ARMADA BERANGKAT DARI GUDANG UTAMA.'
+          );
+        }
+        if (t < 21.95) {
+          return (
+            'untuk kelancaran distribusi produk gomu agro plus, tim operasional dimohon memastikan ' +
+            'surat jalan dan kartu stok sudah diverifikasi sebelum armada berangkat dari gudang utama.'
+          );
+        }
+        return (
+          'Untuk kelancaran distribusi produk Gomu Agro Plus, tim operasional dimohon memastikan ' +
+          'surat jalan dan kartu stok sudah diverifikasi sebelum armada berangkat dari gudang utama.'
+        );
+      }
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        elP1.innerHTML = formatP1(t);
+        elP1.className = 'v74-para';
+        if (t >= 1.55 && t < 6.48) elP1.classList.add('err-bg');
+        else if (t >= 6.72 && t < 10.42) elP1.classList.add('sel-blue');
+        else if (t >= 10.42 && t < 12.65) elP1.classList.add('ok-bg');
+
+        elP2.innerHTML = formatP2(t);
+        elP2.className = 'v74-para';
+        if (t >= 20.35 && t < 22.45) elP2.classList.add('sel-blue');
+        else if (t >= 22.45) elP2.classList.add('ok-bg');
+
+        // Callouts & Translucent STOP Cross Overlay
+        const capsOp = t >= 1.68 && t < 3.65
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.68, 1.88)), 1 - E.prog(t, 3.45, 3.65))
+          : 0;
+        elCapsCallout.style.opacity = capsOp.toFixed(3);
+
+        dir.setStopOverlay(t >= 5.45 && t < 6.52, 'STOP KETIK ULANG!', E.prog(t, 5.45, 5.75), 540);
+
+        const honestOp = t >= 13.45 && t < 16.72
+          ? Math.min(E.easeOutCubic(E.prog(t, 13.45, 13.68)), 1 - E.prog(t, 16.50, 16.72))
+          : 0;
+        elHonestCallout.style.opacity = honestOp.toFixed(3);
+
+        // Keycap pill for Shift+F3 & Fn+Shift+F3 (21.10..25.15s)
+        const keyOp = t >= 21.10 && t < 25.15
+          ? Math.min(E.easeOutCubic(E.prog(t, 21.10, 21.30)), 1 - E.prog(t, 24.92, 25.15))
+          : 0;
+        elKeyPill.style.opacity = keyOp.toFixed(3);
+        if (keyOp > 0) {
+          const showFn = t >= 22.55;
+          const pressed = (t >= 21.40 && t < 21.65) || (t >= 21.90 && t < 22.15) || (t >= 23.35 && t < 23.70);
+          const clsP = pressed ? ' pressed' : '';
+          if (showFn) {
+            elKeysRow.innerHTML =
+              `<span class="v74-keycap fn${clsP}">Fn</span><span>+</span>` +
+              `<span class="v74-keycap${clsP}">Shift</span><span>+</span>` +
+              `<span class="v74-keycap${clsP}">F3</span>`;
+            elKeySub.textContent = 'Pengaman jika tombol fungsi F1–F12 terkunci';
+          } else {
+            elKeysRow.innerHTML =
+              `<span class="v74-keycap${clsP}">Shift</span><span>+</span>` +
+              `<span class="v74-keycap${clsP}">F3</span>`;
+            elKeySub.textContent = 'Putar huruf kapital otomatis dalam 1 detik';
+          }
+        }
+
+        const proofOp = t >= 25.25 && t < 26.48
+          ? Math.min(E.easeOutCubic(E.prog(t, 25.25, 25.45)), 1 - E.prog(t, 26.28, 26.48))
+          : 0;
+        elProofCallout.style.opacity = proofOp.toFixed(3);
+
+        // Ribbon & Change Case Dropdown state
+        dir.setRibbonTab('Home');
+        if (elTabHome) elTabHome.classList.toggle('hover', t >= 7.72 && t < 8.15);
+        const ddOpen = (t >= 8.90 && t < 10.35) || (t >= 17.20 && t < 19.35);
+        elDdCc.style.display = ddOpen ? 'block' : 'none';
+        if (elBtnCc) {
+          elBtnCc.classList.toggle('hover', t >= 8.45 && t < 8.90);
+          elBtnCc.classList.toggle('open', ddOpen);
+        }
+        if (elCcOptSentence) elCcOptSentence.classList.toggle('hover', t >= 9.65 && t < 10.35);
+        if (elCcOptCap) elCcOptCap.classList.toggle('hover', t >= 17.30 && t < 18.00);
+        if (elCcOptUpper) elCcOptUpper.classList.toggle('hover', t >= 18.55 && t < 19.35);
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: '64 words',
+          zoom: '100%',
+          thumbLeft: 38,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

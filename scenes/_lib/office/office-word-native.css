@@ -2857,3 +2857,77 @@ html, body {
   align-items: center;
   gap: 6px;
 }
+
+/* ==========================================================================
+   5F. HOME -> FONT & CHANGE CASE DROPDOWN (V74+, z3_menu_changecase.png)
+   ========================================================================== */
+.wn-font-row {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 22px;
+}
+
+.wn-cc-btn {
+  height: 21px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #1F1F1F;
+}
+
+.wn-cc-btn.hover {
+  background: #F3F6FA;
+  border-color: #D0D9E2;
+}
+
+.wn-cc-btn.open {
+  background: #DCE8F6;
+  border-color: #8A8A8A;
+}
+
+.wn-cc-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #1F1F1F;
+  line-height: 1;
+}
+
+.wn-dropdown-changecase {
+  position: absolute;
+  left: 242px;
+  top: 144px;
+  width: 152px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.20);
+  padding: 3px 0;
+  z-index: 46;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-cc-opt {
+  height: 24px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: #1F1F1F;
+  white-space: nowrap;
+}
+
+.wn-cc-opt u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 1.5px;
+}
+
+.wn-cc-opt.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
