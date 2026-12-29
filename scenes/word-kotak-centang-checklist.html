@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video 73 — Kotak Centang Formulir Bisa Diklik Otomatis di Word</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v73-kop-wrap {
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+    }
+    .v73-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .v73-kop-logo {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .v73-kop-txt {
+      flex: 1;
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v73-kop-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.35px;
+      line-height: 1.1;
+    }
+    .v73-kop-sub {
+      font-size: 8px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-top: 1px;
+    }
+    .v73-kop-addr {
+      font-size: 7px;
+      color: #475569;
+      margin-top: 1px;
+    }
+    .v73-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 8px;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .v73-sec-h {
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: #185ABD;
+      margin: 2px 0 5px;
+    }
+
+    .v73-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 8.8px;
+      table-layout: fixed;
+    }
+    .v73-tbl th, .v73-tbl td {
+      border: 0.9px solid #64748B;
+      padding: 5.5px 5px;
+      line-height: 1.18;
+      color: #0F172A;
+      vertical-align: middle;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .v73-tbl th {
+      background: #1B365D;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    .v73-tbl th.th-left {
+      text-align: left;
+    }
+    .v73-tbl td.col-no,
+    .v73-tbl td.col-cek,
+    .v73-tbl td.col-area {
+      text-align: center;
+    }
+    .v73-tbl tr.zebra td:not(.cell-err):not(.cell-ok) {
+      background: #F8FAFC;
+    }
+
+    /* Broken manual typing state (Hook 0.85..4.45s) */
+    .v73-tbl tr.row-wrap td {
+      white-space: normal;
+      background: #FEF2F2 !important;
+      color: #991B1B;
+    }
+    .v73-tbl td.cell-err {
+      background: #FEE2E2 !important;
+      color: #B91C1C !important;
+      font-family: Consolas, monospace;
+      font-weight: 700;
+    }
+    .v73-tbl td.cell-shift {
+      padding-left: 14px;
+      color: #B91C1C !important;
+      font-weight: 600;
+    }
+    .v73-tbl td.cell-caret {
+      outline: 1.5px solid #185ABD;
+      outline-offset: -1.5px;
+      background: #EFF6FF !important;
+    }
+    .v73-tbl td.cell-ok {
+      background: #DCFCE7 !important;
+    }
+
+    /* Native Word Content Control Bounding Tag */
+    .v73-cc {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      border-radius: 2px;
+      font-size: 13px;
+      line-height: 1;
+      color: #0F172A;
+    }
+    .v73-cc.selected {
+      background: #DBEAFE;
+      outline: 1.4px solid #2563EB;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+    }
+    .v73-cc.chk-cross {
+      color: #B91C1C;
+    }
+    .v73-cc.chk-ok {
+      color: #15803D;
+    }
+
+    /* Floating pills in #wn-tutor-layer */
+    #v73-shift-callout,
+    #v73-cross-callout,
+    #v73-proof-callout {
+      position: absolute;
+      left: 50%;
+      top: 1235px;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    #v73-shift-callout {
+      background: rgba(185, 28, 28, 0.96);
+      border: 3px solid #FCA5A5;
+      box-shadow: 0 14px 32px rgba(185, 28, 28, 0.42);
+      color: #FFFFFF;
+    }
+    #v73-cross-callout {
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.36);
+      color: #FFFFFF;
+    }
+    #v73-cross-callout span { color: #FCA5A5; }
+    #v73-proof-callout {
+      background: rgba(21, 128, 61, 0.96);
+      border: 3px solid #86EFAC;
+      box-shadow: 0 16px 36px rgba(20, 83, 45, 0.38);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV73Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 26.20;
+
+      const ROWS = [
+        { id: 'r1', no: '1', item: 'Dokumen Kontrak EBL',   wrapItem: 'Dokumen<br/>Kontrak EBL',   pic: 'Monkey D. Luffy', area: 'EBL' },
+        { id: 'r2', no: '2', item: 'Invoice #048',          wrapItem: 'Invoice #048',              pic: 'Roronoa Zoro',    area: 'GRL' },
+        { id: 'r3', no: '3', item: 'Rekap Kas Kantor',      wrapItem: 'Rekap Kas<br/>Kantor',      pic: 'Nami',            area: 'EBL' },
+        { id: 'r4', no: '4', item: 'Surat Jalan Logistik',  wrapItem: 'Surat Jalan Logistik',      pic: 'Usopp',           area: 'ALB' },
+        { id: 'r5', no: '5', item: 'Laporan Order Harian',  wrapItem: 'Laporan Order Harian',      pic: 'Vinsmoke Sanji',  area: 'WNO' },
+        { id: 'r6', no: '6', item: 'Berita Acara Cabang',   wrapItem: 'Berita Acara Cabang',       pic: 'Nico Robin',      area: 'W7N' },
+      ];
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait" id="pg-1" style="height:560px; min-height:560px; padding: 20px 34px;">
+          <div class="v73-kop-wrap">
+            <div class="v73-kop-row">
+              <img class="v73-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v73-kop-txt">
+                <div class="v73-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v73-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL PUSAT</div>
+                <div class="v73-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Dokumen Resmi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v73-meta-row">
+            <span><b>Nomor:</b> 073/LAT-OP/I/2027</span>
+            <span><b>Perihal:</b> Checklist Serah Terima Dokumen</span>
+          </div>
+
+          <div class="v73-sec-h">A. Checklist Kelengkapan Dokumen Cabang</div>
+
+          <table class="v73-tbl" id="v73-table">
+            <thead>
+              <tr>
+                <th style="width:9%;">No</th>
+                <th style="width:15%;">Cek</th>
+                <th class="th-left" style="width:36%;">Nama Dokumen</th>
+                <th class="th-left" style="width:28%;">Penanggung Jawab</th>
+                <th style="width:12%;">Area</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ROWS.map((r, i) => `
+                <tr id="v73-row-${r.id}" class="${i % 2 === 1 ? 'zebra' : ''}">
+                  <td class="col-no">${r.no}</td>
+                  <td class="col-cek" id="v73-cek-${r.id}">[ &nbsp; ]</td>
+                  <td id="v73-item-${r.id}">${r.item}</td>
+                  <td id="v73-pic-${r.id}">${r.pic}</td>
+                  <td class="col-area">${r.area}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: 'video-73_Latihan_Checklist_Otomatis_Word.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v73-shift-callout">Ketik manual → kolom ikut geser &amp; patah! ❌</div>
+        <div id="v73-cross-callout">Default bawaan muncul silang <span>☒</span> saat diklik!</div>
+        <div id="v73-proof-callout">✅ Wingdings 2 (82 &amp; 163) — klik rapi nol geser!</div>
+      `);
+
+      const elRow = {};
+      const elCek = {};
+      const elItem = {};
+      for (const r of ROWS) {
+        elRow[r.id] = document.getElementById(`v73-row-${r.id}`);
+        elCek[r.id] = document.getElementById(`v73-cek-${r.id}`);
+        elItem[r.id] = document.getElementById(`v73-item-${r.id}`);
+      }
+
+      const elShiftCallout = document.getElementById('v73-shift-callout');
+      const elCrossCallout = document.getElementById('v73-cross-callout');
+      const elProofCallout = document.getElementById('v73-proof-callout');
+
+      const elTabHome = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="Home"]');
+      const elTabDev = document.getElementById('wn-tab-dev');
+      const elCtxRibbon = document.getElementById('wn-ctx-ribbon');
+      const elCtxCustRib = document.getElementById('wn-ctx-cust-ribbon');
+      const elRowChkDev = document.getElementById('wn-row-chk-dev');
+      const elChkDev = document.getElementById('wn-chk-dev');
+      const elOptOk = document.getElementById('wn-opt-ok');
+
+      const elBtnCcChk = document.getElementById('wn-btn-cc-checkbox');
+      const elBtnCcProps = document.getElementById('wn-btn-cc-props');
+
+      const elDlgCcProps = document.getElementById('wn-dlg-cc-props');
+      const elCcpChkPrev = document.getElementById('wn-ccp-chk-preview');
+      const elCcpUnchkPrev = document.getElementById('wn-ccp-unchk-preview');
+      const elCcpChgChk = document.getElementById('wn-ccp-change-chk');
+      const elCcpChgUnchk = document.getElementById('wn-ccp-change-unchk');
+      const elCcpOk = document.getElementById('wn-ccp-ok');
+
+      const elDlgSym = document.getElementById('wn-dlg-symbol');
+      const elSymCell82 = document.getElementById('wn-sym-cell-82');
+      const elSymCell163 = document.getElementById('wn-sym-cell-163');
+      const elSymNameCode = document.getElementById('wn-sym-name-code');
+      const elSymCodeVal = document.getElementById('wn-sym-code-val');
+      const elSymOk = document.getElementById('wn-sym-ok');
+
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prev = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prev;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      // Measure hidden controls temporarily cleanly
+      elTabDev.style.display = 'inline-flex';
+      document.getElementById('wn-rib-home').style.display = 'none';
+      document.getElementById('wn-rib-developer').style.display = 'flex';
+      elCtxRibbon.style.display = 'block';
+      document.getElementById('wn-dlg-options').style.display = 'block';
+      document.getElementById('wn-opt-pane-general').style.display = 'none';
+      document.getElementById('wn-opt-pane-cust').style.display = 'block';
+      elDlgCcProps.style.display = 'block';
+      elDlgSym.style.display = 'block';
+
+      const PT = {
+        cekR1:      measureNativeCenter(elCek.r1),
+        cekR2:      measureNativeCenter(elCek.r2),
+        cekR3:      measureNativeCenter(elCek.r3),
+        cekR5:      measureNativeCenter(elCek.r5),
+        cekR6:      measureNativeCenter(elCek.r6),
+        tabHome:    measureNativeCenter(elTabHome),
+        ctxCust:    measureNativeCenter(elCtxCustRib),
+        chkDev:     measureNativeCenter(elChkDev),
+        optOk:      measureNativeCenter(elOptOk),
+        tabDev:     measureNativeCenter(elTabDev),
+        btnCcBox:   measureNativeCenter(elBtnCcChk),
+        btnCcProps: measureNativeCenter(elBtnCcProps),
+        chgChk:     measureNativeCenter(elCcpChgChk),
+        chgUnchk:   measureNativeCenter(elCcpChgUnchk),
+        ccpOk:      measureNativeCenter(elCcpOk),
+        sym82:      measureNativeCenter(elSymCell82),
+        sym163:     measureNativeCenter(elSymCell163),
+        symOk:      measureNativeCenter(elSymOk),
+      };
+
+      elDlgSym.style.display = 'none';
+      elDlgCcProps.style.display = 'none';
+      document.getElementById('wn-opt-pane-cust').style.display = 'none';
+      document.getElementById('wn-opt-pane-general').style.display = 'block';
+      document.getElementById('wn-dlg-options').style.display = 'none';
+      elCtxRibbon.style.display = 'none';
+      document.getElementById('wn-rib-developer').style.display = 'none';
+      document.getElementById('wn-rib-home').style.display = 'flex';
+      elTabDev.style.display = 'none';
+
+      function camForTarget(pt, zoom, desiredSx, desiredSy) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        panX = Math.max(-540 * (zoom - 1), Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // ── Camera Choreography (ZERO static segments > 1.5s, TIGHT zoom 0..2s) ──
+      // 0.00..4.40s: Tight zoom on checklist rows 1..6 (No + Cek + Nama Dokumen + PIC huge!)
+      const camHookA = camForTarget({ x: 200, y: PT.cekR3.y - 10 }, 1.72, 480, 815);
+      const camHookB = camForTarget({ x: 200, y: PT.cekR3.y + 4 },  1.76, 480, 825);
+      const camHookC = camForTarget({ x: 200, y: PT.cekR3.y + 12 }, 1.78, 480, 830);
+      dir.addCamera(0.00, camHookA);
+      dir.addCamera(1.30, camHookB);
+      dir.addCamera(2.65, camHookC);
+      dir.addCamera(3.95, camHookB);
+      dir.addCamera(4.40, camHookA);
+
+      // 4.45..5.60s: Right-click Ribbon -> Customize the Ribbon...
+      const camCtxRib = camForTarget({ x: 192, y: 108 }, 1.88, 470, 445);
+      dir.addCamera(4.65, camCtxRib);
+      dir.addCamera(5.55, { ...camCtxRib, zoom: 1.92 });
+
+      // 5.60..7.70s: Word Options -> Customize Ribbon -> check Developer -> OK
+      const camOptCustA = camForTarget({ x: 350, y: 405 }, 1.24, 638, 705);
+      const camOptCustB = camForTarget({ x: 355, y: 420 }, 1.26, 638, 725);
+      dir.addCamera(5.78, camOptCustA);
+      dir.addCamera(6.95, camOptCustB);
+      dir.addCamera(7.65, camOptCustB);
+
+      // 7.70..8.85s: Put cursor in Row 1 Cek cell ("Taruh kursor di tabel,")
+      const camCellA = camForTarget({ x: 190, y: PT.cekR2.y }, 1.78, 480, 800);
+      dir.addCamera(7.88, camCellA);
+      dir.addCamera(8.80, { ...camCellA, zoom: 1.82 });
+
+      // 8.85..10.25s: Click tab Developer -> Check Box Content Control
+      const camDevTabA = camForTarget({ x: PT.btnCcBox.x + 8, y: PT.btnCcBox.y + 18 }, 1.72, 510, 455);
+      const camDevTabB = camForTarget({ x: PT.btnCcBox.x + 12, y: PT.btnCcBox.y + 20 }, 1.76, 512, 460);
+      dir.addCamera(9.05, camDevTabA);
+      dir.addCamera(10.20, camDevTabB);
+
+      // 10.25..13.20s: Click Check Box -> default cross ☒ -> Select checkbox ("Bawaannya muncul silang...")
+      const camDefCrossA = camForTarget({ x: 185, y: PT.cekR2.y }, 1.82, 480, 800);
+      const camDefCrossB = camForTarget({ x: 185, y: PT.cekR2.y + 4 }, 1.86, 480, 810);
+      dir.addCamera(10.48, camDefCrossA);
+      dir.addCamera(11.80, camDefCrossB);
+      dir.addCamera(13.15, camDefCrossB);
+
+      // 13.20..14.15s: Click Properties on Developer -> Controls
+      const camPropsBtn = camForTarget({ x: PT.btnCcProps.x - 8, y: PT.btnCcProps.y + 18 }, 1.78, 515, 455);
+      dir.addCamera(13.42, camPropsBtn);
+      dir.addCamera(14.08, { ...camPropsBtn, zoom: 1.82 });
+
+      // 14.15..15.45s: Content Control Properties -> Checked symbol -> Change...
+      const camCcDlgA = camForTarget({ x: 273, y: 325 }, 1.44, 500, 825);
+      dir.addCamera(14.32, camCcDlgA);
+      dir.addCamera(15.40, { ...camCcDlgA, zoom: 1.47 });
+
+      // 15.45..17.35s: Symbol Dialog Wingdings 2 code 82 (☑) -> OK
+      const camSymA = camForTarget({ x: 270, y: 306 }, 1.34, 494, 790);
+      dir.addCamera(15.72, camSymA);
+      dir.addCamera(17.30, { ...camSymA, zoom: 1.37 });
+
+      // 17.35..17.95s: Back on CC Properties -> Unchecked symbol -> Change...
+      dir.addCamera(17.52, { ...camCcDlgA, zoom: 1.47 });
+
+      // 17.95..19.35s: Symbol Dialog Wingdings 2 code 163 (☐) -> OK
+      dir.addCamera(18.18, { ...camSymA, zoom: 1.36 });
+      dir.addCamera(19.30, { ...camSymA, zoom: 1.38 });
+
+      // 19.35..20.20s: CC Properties -> OK
+      dir.addCamera(19.55, { ...camCcDlgA, zoom: 1.48 });
+      dir.addCamera(20.15, { ...camCcDlgA, zoom: 1.50 });
+
+      // 20.55..DURATION: Copy-Paste to rows 2..6 + Live Proof clicking ☑ / ☐!
+      const camProofA = camForTarget({ x: 192, y: PT.cekR3.y }, 1.76, 480, 810);
+      const camProofB = camForTarget({ x: 192, y: PT.cekR3.y + 8 }, 1.80, 480, 820);
+      dir.addCamera(20.78, camProofA);
+      dir.addCamera(22.15, camProofB);
+      dir.addCamera(23.50, camProofB);
+      dir.addCamera(DURATION, { ...camProofB, zoom: 1.82 });
+
+      // ── Cursor Modes ──
+      dir.addCursorMode(0.00, 4.40, 'arrow');
+      dir.addCursorMode(4.40, 7.65, 'arrow');
+      dir.addCursorMode(7.65, 8.75, 'ibeam');
+      dir.addCursorMode(8.75, DURATION, 'arrow');
+
+      // ── Sounds & Actions synced 1:1 to V73/words.json ──
+      // Hook (0..4.24s) — 3 SFX inside 0.15..1.90s!
+      dir.addCursorMove(0.05, 0.28, 280, 390, PT.cekR1.x + 22, PT.cekR1.y + 2);
+      dir.addClick(0.30, PT.cekR1.x + 22, PT.cekR1.y + 2, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+      dir.addSfx(0.85, 'office-kit/key-tap_1', 0.20);
+      dir.addCursorMove(1.05, 1.55, PT.cekR1.x + 22, PT.cekR1.y + 2, PT.cekR3.x + 22, PT.cekR3.y + 2);
+      dir.addSfx(1.65, 'office-kit/error-slam_1', 0.24);
+      dir.addSfx(3.35, 'office-kit/wrong-alert', 0.24);
+
+      // Step 1: Customize Ribbon -> check Developer -> OK
+      dir.addCursorMove(4.35, 4.68, PT.cekR3.x + 22, PT.cekR3.y + 2, PT.tabHome.x + 64, PT.tabHome.y);
+      dir.addClick(4.70, PT.tabHome.x + 64, PT.tabHome.y, { sfx: 'office-kit/mouse-click_2', vol: 0.21 });
+      dir.addCursorMove(4.88, 5.38, PT.tabHome.x + 64, PT.tabHome.y, PT.ctxCust.x, PT.ctxCust.y);
+      dir.addClick(5.45, PT.ctxCust.x, PT.ctxCust.y, { sfx: 'office-kit/menu-open_1', vol: 0.20 });
+
+      dir.addCursorMove(5.65, 6.38, PT.ctxCust.x, PT.ctxCust.y, PT.chkDev.x, PT.chkDev.y);
+      dir.addClick(6.45, PT.chkDev.x, PT.chkDev.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addCursorMove(6.65, 7.18, PT.chkDev.x, PT.chkDev.y, PT.optOk.x, PT.optOk.y);
+      dir.addClick(7.25, PT.optOk.x, PT.optOk.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(7.35, 'office-kit/correct-ding', 0.21);
+
+      // Step 2: Put cursor in Cek R1 -> Tab Developer -> Check Box Content Control
+      dir.addCursorMove(7.70, 8.28, PT.optOk.x, PT.optOk.y, PT.cekR1.x, PT.cekR1.y);
+      dir.addClick(8.35, PT.cekR1.x, PT.cekR1.y, { sfx: 'office-kit/mouse-click_2', vol: 0.20 });
+
+      dir.addCursorMove(8.60, 9.02, PT.cekR1.x, PT.cekR1.y, PT.tabDev.x, PT.tabDev.y);
+      dir.addClick(9.08, PT.tabDev.x, PT.tabDev.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21 });
+      dir.addCursorMove(9.22, 9.68, PT.tabDev.x, PT.tabDev.y, PT.btnCcBox.x, PT.btnCcBox.y);
+      dir.addClick(9.75, PT.btnCcBox.x, PT.btnCcBox.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(9.84, 'office-kit/card-pop_1', 0.19);
+
+      // Step 3: Click checkbox -> default ☒ -> Select it -> Properties
+      dir.addCursorMove(10.30, 10.95, PT.btnCcBox.x, PT.btnCcBox.y, PT.cekR1.x + 14, PT.cekR1.y + 2);
+      dir.addClick(11.05, PT.cekR1.x + 14, PT.cekR1.y + 2, { sfx: 'office-kit/mouse-click_2', vol: 0.21 });
+      dir.addSfx(11.15, 'office-kit/card-pop_2', 0.20);
+
+      dir.addClick(12.85, PT.cekR1.x + 14, PT.cekR1.y + 2, { sfx: 'office-kit/mouse-click_3', vol: 0.20 });
+      dir.addCursorMove(13.20, 14.08, PT.cekR1.x + 14, PT.cekR1.y + 2, PT.btnCcProps.x, PT.btnCcProps.y);
+      dir.addClick(14.15, PT.btnCcProps.x, PT.btnCcProps.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+
+      // Step 4: CC Properties -> Change Checked (82) & Change Unchecked (163) -> OK
+      dir.addCursorMove(14.75, 15.38, PT.btnCcProps.x, PT.btnCcProps.y, PT.chgChk.x, PT.chgChk.y);
+      dir.addClick(15.45, PT.chgChk.x, PT.chgChk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      dir.addCursorMove(16.05, 16.75, PT.chgChk.x, PT.chgChk.y, PT.sym82.x, PT.sym82.y);
+      dir.addClick(16.85, PT.sym82.x, PT.sym82.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21 });
+      dir.addCursorMove(16.98, 17.28, PT.sym82.x, PT.sym82.y, PT.symOk.x, PT.symOk.y);
+      dir.addClick(17.35, PT.symOk.x, PT.symOk.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(17.55, 17.88, PT.symOk.x, PT.symOk.y, PT.chgUnchk.x, PT.chgUnchk.y);
+      dir.addClick(17.95, PT.chgUnchk.x, PT.chgUnchk.y, { sfx: 'office-kit/mouse-click_2', vol: 0.21 });
+
+      dir.addCursorMove(18.25, 18.68, PT.chgUnchk.x, PT.chgUnchk.y, PT.sym163.x, PT.sym163.y);
+      dir.addClick(18.75, PT.sym163.x, PT.sym163.y, { sfx: 'office-kit/key-tap_1', vol: 0.19 });
+      dir.addCursorMove(18.90, 19.28, PT.sym163.x, PT.sym163.y, PT.symOk.x, PT.symOk.y);
+      dir.addClick(19.35, PT.symOk.x, PT.symOk.y, { sfx: 'office-kit/mouse-click_3', vol: 0.21 });
+
+      dir.addCursorMove(19.58, 20.08, PT.symOk.x, PT.symOk.y, PT.ccpOk.x, PT.ccpOk.y);
+      dir.addClick(20.15, PT.ccpOk.x, PT.ccpOk.y, { sfx: 'office-kit/mouse-click_1', vol: 0.24 });
+      dir.addSfx(20.22, 'office-kit/correct-ding', 0.22);
+
+      // Step 5 & Live Proof: Copy-Paste rows 2..6 + click checkboxes cleanly
+      dir.addCursorMove(20.60, 21.15, PT.ccpOk.x, PT.ccpOk.y, PT.cekR2.x + 22, PT.cekR2.y + 2);
+      dir.addSfx(21.05, 'office-kit/key-tap_2', 0.19);
+      dir.addSfx(21.45, 'office-kit/card-pop_1', 0.20);
+
+      dir.addCursorMove(21.85, 22.28, PT.cekR2.x + 22, PT.cekR2.y + 2, PT.cekR1.x + 14, PT.cekR1.y + 2);
+      dir.addClick(22.35, PT.cekR1.x + 14, PT.cekR1.y + 2, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(22.48, 22.78, PT.cekR1.x + 14, PT.cekR1.y + 2, PT.cekR3.x + 14, PT.cekR3.y + 2);
+      dir.addClick(22.85, PT.cekR3.x + 14, PT.cekR3.y + 2, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      dir.addCursorMove(22.98, 23.28, PT.cekR3.x + 14, PT.cekR3.y + 2, PT.cekR5.x + 14, PT.cekR5.y + 2);
+      dir.addClick(23.35, PT.cekR5.x + 14, PT.cekR5.y + 2, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(23.55, 'office-kit/success-chime', 0.26);
+
+      // Smooth B-Roll transition whoosh (whoosh-soft peak @ +0.192s -> 24.85s)
+      dir.addSfx(24.66, 'whoosh-soft', 0.30);
+
+      // ── Tutor Banners (Clean 2 lines max @ 38px) ──
+      dir.addBanner(0.10,  4.35, 'Masalah: Ketik kotak centang manual<br/>bikin kolom &amp; baris <mark>ikut geser!</mark> ❌');
+      dir.addBanner(4.40,  5.55, '1. Klik kanan area <mark>Ribbon</mark><br/>pilih <mark>Customize the Ribbon</mark>');
+      dir.addBanner(5.55,  7.62, 'Centang <mark>Developer</mark> di Main Tabs<br/>lalu klik tombol <mark>OK</mark>');
+      dir.addBanner(7.65, 10.22, '2. Taruh kursor → tab <mark>Developer</mark> →<br/>klik ikon <mark>Check Box</mark> (bukan Legacy Tools)');
+      dir.addBanner(10.25, 14.12, '3. Default muncul silang <mark>☒</mark> —<br/>pilih kotaknya lalu klik <mark>Properties</mark>');
+      dir.addBanner(14.15, 20.52, '4. <mark>Wingdings 2</mark>: Checked kode <mark>82 (☑)</mark><br/>&amp; Unchecked kode <mark>163 (☐)</mark> → OK');
+      dir.addBanner(20.55, 24.70, 'Hasil: Atur 1 kotak lalu <mark>Copy-Paste</mark><br/>diklik langsung rapi <mark>nol geser!</mark> ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        const isHook = t < 4.42;
+        const devEnabled = t >= 7.25;
+        const hasCcR1 = t >= 9.75;
+        const isDefCross = t >= 11.05 && t < 20.15;
+        const isCcSelected = t >= 12.85 && t < 21.45;
+        const symSet82 = t >= 17.35;
+        const symSet163 = t >= 19.35;
+        const copiedAll = t >= 21.45;
+
+        // 1. Table cell states across all 6 rows
+        ROWS.forEach((r, idx) => {
+          const tr = elRow[r.id];
+          const tdC = elCek[r.id];
+          const tdI = elItem[r.id];
+          tr.className = idx % 2 === 1 ? 'zebra' : '';
+          tdC.className = 'col-cek';
+          tdI.className = '';
+          tdI.innerHTML = r.item;
+
+          if (isHook) {
+            if (r.id === 'r1' && t >= 0.85) {
+              tr.classList.add('row-wrap');
+              tdC.classList.add('cell-err');
+              tdC.textContent = '[ V   ]';
+              tdI.classList.add('cell-shift');
+              tdI.innerHTML = r.wrapItem;
+            } else if (r.id === 'r3' && t >= 1.65) {
+              tr.classList.add('row-wrap');
+              tdC.classList.add('cell-err');
+              tdC.textContent = '[  X  ]';
+              tdI.classList.add('cell-shift');
+              tdI.innerHTML = r.wrapItem;
+            } else {
+              tdC.textContent = '[   ]';
+            }
+          } else if (!hasCcR1) {
+            tdC.textContent = '';
+            if (r.id === 'r1' && t >= 8.35) tdC.classList.add('cell-caret');
+          } else if (!copiedAll) {
+            if (r.id === 'r1') {
+              const selCls = isCcSelected ? ' selected' : '';
+              const stCls = isDefCross ? ' chk-cross' : '';
+              const ch = isDefCross ? '☒' : '☐';
+              tdC.innerHTML = `<span class="v73-cc${selCls}${stCls}">${ch}</span>`;
+            } else {
+              tdC.textContent = '';
+            }
+          } else {
+            // Copied Wingdings 2 (163 / 82) checkboxes & Live Proof clicks!
+            const checked =
+              (r.id === 'r1' && t >= 22.35) ||
+              (r.id === 'r3' && t >= 22.85) ||
+              (r.id === 'r5' && t >= 23.35);
+            if (checked) tdC.classList.add('cell-ok');
+            tdC.innerHTML = `<span class="v73-cc ${checked ? 'chk-ok' : ''}">${checked ? '☑' : '☐'}</span>`;
+          }
+        });
+
+        // 2. Callouts & Translucent STOP Cross Overlay
+        const shiftOp = t >= 1.65 && t < 3.30
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.65, 1.85)), 1 - E.prog(t, 3.10, 3.30))
+          : 0;
+        elShiftCallout.style.opacity = shiftOp.toFixed(3);
+
+        dir.setStopOverlay(t >= 3.30 && t < 4.42, 'STOP KETIK MANUAL!', E.prog(t, 3.30, 3.65), 540);
+
+        const crossOp = t >= 11.10 && t < 13.40
+          ? Math.min(E.easeOutCubic(E.prog(t, 11.10, 11.30)), 1 - E.prog(t, 13.15, 13.40))
+          : 0;
+        elCrossCallout.style.opacity = crossOp.toFixed(3);
+
+        const proofOp = t >= 23.45 && t < 24.72
+          ? Math.min(E.easeOutCubic(E.prog(t, 23.45, 23.65)), 1 - E.prog(t, 24.55, 24.72))
+          : 0;
+        elProofCallout.style.opacity = proofOp.toFixed(3);
+
+        // 3. Ribbon Tabs, Right-Click Menu, Customize Ribbon, CC Properties & Symbol Dialog
+        dir.setDeveloperTab(devEnabled);
+        const inDevTab = t >= 9.08 && t < 21.45;
+        dir.setRibbonTab(inDevTab ? 'Developer' : 'Home');
+
+        elCtxRibbon.style.display = (t >= 4.70 && t < 5.45) ? 'block' : 'none';
+        elCtxCustRib.classList.toggle('hover', t >= 5.05 && t < 5.45);
+
+        const optCustOpen = t >= 5.45 && t < 7.25;
+        dir.setOptionsDialog(optCustOpen, 'Customize Ribbon');
+        elRowChkDev.classList.toggle('hover', t >= 5.95 && t < 6.45);
+        elChkDev.classList.toggle('checked', t >= 6.45);
+        elChkDev.textContent = t >= 6.45 ? '✓' : '';
+        elOptOk.classList.toggle('hover', t >= 6.80 && t < 7.25);
+
+        if (elTabDev) elTabDev.classList.toggle('hover', t >= 8.70 && t < 9.08);
+        elBtnCcChk.classList.toggle('hover', t >= 9.35 && t < 9.75);
+        elBtnCcProps.classList.toggle('hover', t >= 13.60 && t < 14.15);
+
+        const ccPropsOpen = t >= 14.15 && t < 20.15;
+        elDlgCcProps.style.display = ccPropsOpen ? 'block' : 'none';
+        elCcpChkPrev.textContent = symSet82 ? '☑' : '☒';
+        elCcpChkPrev.classList.toggle('updated', symSet82);
+        elCcpUnchkPrev.textContent = '☐';
+        elCcpUnchkPrev.classList.toggle('updated', symSet163);
+        elCcpChgChk.classList.toggle('hover', t >= 15.00 && t < 15.45);
+        elCcpChgUnchk.classList.toggle('hover', t >= 17.60 && t < 17.95);
+        elCcpOk.classList.toggle('hover', t >= 19.70 && t < 20.15);
+
+        const symOpenChk = t >= 15.45 && t < 17.35;
+        const symOpenUnchk = t >= 17.95 && t < 19.35;
+        elDlgSym.style.display = (symOpenChk || symOpenUnchk) ? 'block' : 'none';
+        if (symOpenChk) {
+          elSymCell82.classList.toggle('selected', t >= 16.45);
+          elSymCell163.classList.remove('selected');
+          elSymNameCode.textContent = '82';
+          elSymCodeVal.textContent = '82';
+        } else if (symOpenUnchk) {
+          elSymCell82.classList.remove('selected');
+          elSymCell163.classList.toggle('selected', t >= 18.40);
+          elSymNameCode.textContent = '163';
+          elSymCodeVal.textContent = '163';
+        }
+        elSymOk.classList.toggle('hover', (t >= 17.00 && t < 17.35) || (t >= 19.00 && t < 19.35));
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: '54 words',
+          zoom: '125%',
+          thumbLeft: 44,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>

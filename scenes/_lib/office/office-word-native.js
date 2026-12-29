@@ -103,9 +103,9 @@
     const root = typeof stageEl === 'string' ? document.querySelector(stageEl) : stageEl;
     if (!root) throw new Error('mountWordNative: stage not found');
 
-    const tabs = ['File', 'Home', 'Insert', 'Design', 'Layout', 'References', 'Mailings', 'Review', 'View', 'Help'];
+    const tabs = ['File', 'Home', 'Insert', 'Design', 'Layout', 'References', 'Mailings', 'Review', 'View', 'Developer', 'Help'];
     const tabsHtml = tabs
-      .map((n) => `<div class="wn-tab${n === 'Home' ? ' active' : ''}" data-tab="${n}">${n}</div>`)
+      .map((n) => `<div class="wn-tab${n === 'Home' ? ' active' : ''}"${n === 'Developer' ? ' id="wn-tab-dev" style="display:none;"' : ''} data-tab="${n}">${n}</div>`)
       .join('');
 
     const rulerNums = [];
@@ -287,6 +287,53 @@
                   </div>
                 </div>
                 <div class="wn-rib-foot"><span>Links</span></div>
+              </div>
+            </div>
+
+            <!-- Developer Ribbon (Matches y_tab_developer_controls.png & uia-developer-controls.json 1:1, 0% Emoji Fluent SVGs) -->
+            <div class="wn-ribbon-card" id="wn-rib-developer" style="display:none;">
+              <div class="wn-rib-group" style="width:136px;">
+                <div class="wn-rib-controls" style="gap:3px;">
+                  <div class="wn-btn-big" style="min-width:34px;font-size:10px;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="11" rx="1.5" stroke="#4B5563" stroke-width="1.2"/><path d="M5 7h8M5 10h5" stroke="#185ABD" stroke-width="1.2"/></svg><span>Visual<br>Basic</span></div>
+                  <div class="wn-btn-big" style="min-width:34px;font-size:10px;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="3" width="12" height="11" rx="1.2" stroke="#4B5563" stroke-width="1.2"/><rect x="5" y="5" width="8" height="3" fill="#CBD5E1"/></svg><span>Macros</span></div>
+                  <div class="wn-btn-stack" style="font-size:9.5px;">
+                    <div class="wn-btn-sm"><span>Record Macro</span></div>
+                    <div class="wn-btn-sm disabled"><span>Pause</span></div>
+                    <div class="wn-btn-sm"><span>Security</span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Code</span></div>
+              </div>
+              <div class="wn-rib-group" id="wn-grp-controls" style="width:214px;">
+                <div class="wn-rib-controls" style="gap:6px; align-items:center;">
+                  <div class="wn-dev-cc-grid">
+                    <span class="wn-cc-ico" title="Rich Text Content Control"><span style="font-weight:700;font-size:9.5px;color:#1F1F1F;">Aa</span></span>
+                    <span class="wn-cc-ico" title="Plain Text Content Control"><span style="font-size:9.5px;color:#4B5563;">Aa</span></span>
+                    <span class="wn-cc-ico" title="Picture Content Control"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" stroke="#4B5563" stroke-width="1.1"/><path d="M4 11l3-3 2 2 2-1.5 2 2.5" stroke="#185ABD" stroke-width="1.2"/></svg></span>
+                    <span class="wn-cc-ico" title="Building Block Gallery"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="5" height="5" fill="#93C5FD" stroke="#185ABD" stroke-width="1"/><rect x="8" y="3" width="6" height="10" stroke="#4B5563" stroke-width="1"/></svg></span>
+
+                    <span class="wn-cc-ico" id="wn-btn-cc-checkbox" title="Check Box Content Control"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.4"/><path d="M4.5 8.2L7 10.7L11.5 5.4" stroke="#16A34A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="wn-cc-ico" title="Combo Box Content Control"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="4" stroke="#4B5563" stroke-width="1"/><rect x="2" y="8" width="12" height="5" stroke="#9CA3AF" stroke-width="1"/></svg></span>
+                    <span class="wn-cc-ico" title="Drop-Down List Content Control"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" stroke="#4B5563" stroke-width="1"/><line x1="4" y1="6" x2="12" y2="6" stroke="#185ABD" stroke-width="1.1"/><line x1="4" y1="9" x2="10" y2="9" stroke="#6B7280" stroke-width="1.1"/></svg></span>
+                    <span class="wn-cc-ico" title="Date Picker Content Control"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" stroke="#4B5563" stroke-width="1"/><line x1="2" y1="6" x2="14" y2="6" stroke="#185ABD" stroke-width="1.2"/></svg></span>
+
+                    <span class="wn-cc-ico" title="Repeating Section Content Control"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="9" height="8" stroke="#4B5563" stroke-width="1"/><rect x="5" y="5" width="9" height="8" stroke="#9CA3AF" stroke-width="1"/></svg></span>
+                    <span class="wn-cc-ico wide" id="wn-btn-legacy-tools" title="Legacy Tools"><svg width="13" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="11" height="8" rx="1" fill="#DBEAFE" stroke="#185ABD" stroke-width="1.1"/><line x1="5" y1="4" x2="10" y2="4" stroke="#4B5563" stroke-width="1.5"/></svg>${ICONS.chevDown}</span>
+                  </div>
+                  <div class="wn-btn-stack" style="gap:2px;">
+                    <div class="wn-btn-sm" id="wn-btn-design-mode"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M2 13L13 2V13H2Z" stroke="#185ABD" stroke-width="1.2"/></svg><span>Design Mode</span></div>
+                    <div class="wn-btn-sm" id="wn-btn-cc-props"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" stroke="#4B5563" stroke-width="1.1"/><line x1="5" y1="6" x2="11" y2="6" stroke="#185ABD" stroke-width="1.2"/><line x1="5" y1="9.5" x2="11" y2="9.5" stroke="#4B5563" stroke-width="1.1"/></svg><span>Properties</span></div>
+                    <div class="wn-btn-sm disabled"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="5" height="5" stroke="#9CA3AF" stroke-width="1"/><rect x="8" y="8" width="5" height="5" stroke="#9CA3AF" stroke-width="1"/></svg><span>Group</span>${ICONS.chevDown}</div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Controls</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:162px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:56px;font-size:10px;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="4" y="3" width="10" height="12" stroke="#4B5563" stroke-width="1.2"/><rect x="6" y="6" width="6" height="3" fill="#93C5FD"/></svg><span>XML<br>Pane</span></div>
+                  <div class="wn-btn-big" style="min-width:56px;font-size:10px;"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="4" y="8" width="10" height="7" rx="1" stroke="#D97706" stroke-width="1.3"/><path d="M6.5 8V6a2.5 2.5 0 0 1 5 0v2" stroke="#4B5563" stroke-width="1.3"/></svg><span>Restrict<br>Editing</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Mapping &amp; Protect</span></div>
               </div>
             </div>
 
@@ -957,7 +1004,7 @@
                 <div class="wn-opt-cat">Language</div>
                 <div class="wn-opt-cat">Accessibility</div>
                 <div class="wn-opt-cat">Advanced</div>
-                <div class="wn-opt-cat">Customize Ribbon</div>
+                <div class="wn-opt-cat" id="wn-opt-cat-cust">Customize Ribbon</div>
                 <div class="wn-opt-cat">Quick Access Toolbar</div>
                 <div class="wn-opt-cat">Add-ins</div>
                 <div class="wn-opt-cat">Trust Center</div>
@@ -994,11 +1041,118 @@
                   <div class="wn-opt-row"><span class="wn-chk checked">✓</span><span>Check grammar with spelling</span></div>
                   <div class="wn-opt-row"><span class="wn-chk"></span><span>Show readability statistics</span></div>
                 </div>
+                <!-- Customize Ribbon tab (Matches x_dialog_customize_ribbon.png 1:1) -->
+                <div id="wn-opt-pane-cust" style="display:none;">
+                  <div class="wn-opt-hdr"><span style="font-weight:700;color:#185ABD;">Customize Ribbon</span><span>Customize the Ribbon and keyboard shortcuts.</span></div>
+                  <div class="wn-cust-cols">
+                    <div class="wn-cust-col">
+                      <div class="wn-cust-lbl">Choose commands from:</div>
+                      <div class="wn-dlg-combo" style="width:100%;height:19px;margin-bottom:4px;">Popular Commands ${ICONS.chevDown}</div>
+                      <div class="wn-cust-list">
+                        <div class="wn-cust-li">Add Table</div>
+                        <div class="wn-cust-li">Align Left</div>
+                        <div class="wn-cust-li">Bullets</div>
+                        <div class="wn-cust-li">Center</div>
+                        <div class="wn-cust-li">Copy</div>
+                        <div class="wn-cust-li">Cut</div>
+                        <div class="wn-cust-li">Find</div>
+                        <div class="wn-cust-li">Font Color</div>
+                      </div>
+                    </div>
+                    <div class="wn-cust-mid">
+                      <span class="wn-opt-btn-inline disabled">Add &gt;&gt;</span>
+                      <span class="wn-opt-btn-inline disabled">&lt;&lt; Remove</span>
+                    </div>
+                    <div class="wn-cust-col">
+                      <div class="wn-cust-lbl">Customize the Ribbon:</div>
+                      <div class="wn-dlg-combo" style="width:100%;height:19px;margin-bottom:4px;">Main Tabs ${ICONS.chevDown}</div>
+                      <div class="wn-cust-list">
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>Home</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>Insert</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>Design</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>Layout</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>References</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>Review</span></div>
+                        <div class="wn-cust-li"><span class="wn-chk checked">✓</span><span>View</span></div>
+                        <div class="wn-cust-li hl-row" id="wn-row-chk-dev"><span class="wn-chk" id="wn-chk-dev"></span><span>Developer</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="wn-opt-footer">
               <div class="wn-dlg-btn primary" id="wn-opt-ok">OK</div>
               <div class="wn-dlg-btn">Cancel</div>
+            </div>
+          </div>
+
+          <!-- Ribbon Right-Click Context Menu (Matches w_ctx_ribbon_customize.png 1:1) -->
+          <div class="wn-ctx-ribbon" id="wn-ctx-ribbon">
+            <div class="wn-wm-menu-item"><span>Hide Quick Access Toolbar</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item" id="wn-ctx-cust-ribbon"><span>Customize the Ribbon...</span></div>
+            <div class="wn-wm-menu-item"><span>Collapse the Ribbon</span></div>
+          </div>
+
+          <!-- Content Control Properties Dialog (Matches z_dialog_cc_properties.png 1:1) -->
+          <div class="wn-dlg-cc-props" id="wn-dlg-cc-props">
+            <div class="wn-dlg-titlebar">
+              <span>Content Control Properties</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-ccp-body">
+              <div class="wn-opt-sec" style="margin-top:0;">General</div>
+              <div class="wn-ccp-field"><span>Title:</span><span class="wn-dlg-input" style="width:196px;"></span></div>
+              <div class="wn-ccp-field"><span>Tag:</span><span class="wn-dlg-input" style="width:196px;"></span></div>
+              <div class="wn-ccp-field"><span>Show as:</span><span class="wn-dlg-combo" style="width:118px;">Bounding Box ${ICONS.chevDown}</span></div>
+              <div class="wn-ccp-field disabled"><span>Use a style to format text</span></div>
+              <div class="wn-opt-sec" style="margin-top:6px;">Locking</div>
+              <div class="wn-opt-row"><span class="wn-chk"></span><span>Content control cannot be deleted</span></div>
+              <div class="wn-opt-row"><span class="wn-chk"></span><span>Contents cannot be edited</span></div>
+              <div class="wn-opt-sec" style="margin-top:6px;">Check Box Properties</div>
+              <div class="wn-ccp-sym-row" id="wn-ccp-row-chk">
+                <span class="wn-ccp-sym-lbl">Checked symbol:</span>
+                <span class="wn-ccp-sym-box" id="wn-ccp-chk-preview">☒</span>
+                <span class="wn-opt-btn-inline" id="wn-ccp-change-chk">Change...</span>
+              </div>
+              <div class="wn-ccp-sym-row" id="wn-ccp-row-unchk">
+                <span class="wn-ccp-sym-lbl">Unchecked symbol:</span>
+                <span class="wn-ccp-sym-box" id="wn-ccp-unchk-preview">☐</span>
+                <span class="wn-opt-btn-inline" id="wn-ccp-change-unchk">Change...</span>
+              </div>
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:10px;">
+                <div class="wn-dlg-btn primary" id="wn-ccp-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Symbol Dialog (Matches z2_dialog_symbol_wingdings2.png 1:1, 0% Emoji) -->
+          <div class="wn-dlg-symbol" id="wn-dlg-symbol">
+            <div class="wn-dlg-titlebar">
+              <span>Symbol</span>
+              <span class="wn-dlg-winbtns"><span>—</span><span>✕</span></span>
+            </div>
+            <div class="wn-sym-body">
+              <div class="wn-sym-top"><span>Font:</span><span class="wn-dlg-combo" style="width:168px;">Wingdings 2 ${ICONS.chevDown}</span></div>
+              <div class="wn-sym-grid">
+                <span class="wn-sym-cell">§</span><span class="wn-sym-cell">¶</span><span class="wn-sym-cell">•</span><span class="wn-sym-cell">◇</span><span class="wn-sym-cell">◆</span><span class="wn-sym-cell">□</span><span class="wn-sym-cell">■</span><span class="wn-sym-cell">▲</span>
+                <span class="wn-sym-cell">▼</span><span class="wn-sym-cell">→</span><span class="wn-sym-cell">↔</span><span class="wn-sym-cell">✕</span><span class="wn-sym-cell" title="Kode 80 (polos)">✓</span><span class="wn-sym-cell" title="Kode 81">☒</span><span class="wn-sym-cell" id="wn-sym-cell-82" title="Kode 82 (centang kotak)">☑</span><span class="wn-sym-cell">⊘</span>
+                <span class="wn-sym-cell" id="wn-sym-cell-163" title="Kode 163 (kotak kosong)">☐</span><span class="wn-sym-cell">£</span><span class="wn-sym-cell">¥</span><span class="wn-sym-cell">©</span><span class="wn-sym-cell">®</span><span class="wn-sym-cell">™</span><span class="wn-sym-cell">±</span><span class="wn-sym-cell">≠</span>
+              </div>
+              <div class="wn-sym-rec-lbl">Recently used symbols:</div>
+              <div class="wn-sym-rec">
+                <span class="wn-sym-cell">☐</span><span class="wn-sym-cell">☑</span><span class="wn-sym-cell">€</span><span class="wn-sym-cell">£</span><span class="wn-sym-cell">¥</span><span class="wn-sym-cell">©</span><span class="wn-sym-cell">±</span><span class="wn-sym-cell">≠</span>
+              </div>
+              <div class="wn-sym-foot-info">
+                <span id="wn-sym-name">Wingdings 2: <b id="wn-sym-name-code">82</b></span>
+                <span class="wn-sym-code-wrap">Character code: <span class="wn-dlg-input" id="wn-sym-code-val" style="width:38px;justify-content:center;font-weight:700;">82</span></span>
+              </div>
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:8px;">
+                <div class="wn-dlg-btn primary" id="wn-sym-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1062,7 +1216,9 @@
     const elRibDesign = document.getElementById('wn-rib-design');
     const elRibLayout = document.getElementById('wn-rib-layout');
     const elRibRef = document.getElementById('wn-rib-references');
+    const elRibDev = document.getElementById('wn-rib-developer');
     const elRibHf = document.getElementById('wn-rib-hf');
+    const elTabDev = document.getElementById('wn-tab-dev');
     const elTabHf = document.getElementById('wn-tab-hf');
     const elRulerStrip = document.getElementById('wn-ruler-strip');
     const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
@@ -1136,8 +1292,10 @@
       const elDlgOptions = document.getElementById('wn-dlg-options');
       const elOptCatGeneral = document.getElementById('wn-opt-cat-general');
       const elOptCatProofing = document.getElementById('wn-opt-cat-proofing');
+      const elOptCatCust = document.getElementById('wn-opt-cat-cust');
       const elOptPaneGeneral = document.getElementById('wn-opt-pane-general');
       const elOptPaneProofing = document.getElementById('wn-opt-pane-proofing');
+      const elOptPaneCust = document.getElementById('wn-opt-pane-cust');
 
       function setBackstage(visible) {
         if (elBackstage) elBackstage.style.display = visible ? 'flex' : 'none';
@@ -1147,10 +1305,14 @@
         if (elDlgOptions) elDlgOptions.style.display = visible ? 'block' : 'none';
         if (!visible) return;
         const isProofing = category === 'Proofing';
-        if (elOptCatGeneral) elOptCatGeneral.classList.toggle('active', !isProofing);
+        const isCust = category === 'Customize Ribbon';
+        const isGen = !isProofing && !isCust;
+        if (elOptCatGeneral) elOptCatGeneral.classList.toggle('active', isGen);
         if (elOptCatProofing) elOptCatProofing.classList.toggle('active', isProofing);
-        if (elOptPaneGeneral) elOptPaneGeneral.style.display = isProofing ? 'none' : 'block';
+        if (elOptCatCust) elOptCatCust.classList.toggle('active', isCust);
+        if (elOptPaneGeneral) elOptPaneGeneral.style.display = isGen ? 'block' : 'none';
         if (elOptPaneProofing) elOptPaneProofing.style.display = isProofing ? 'block' : 'none';
+        if (elOptPaneCust) elOptPaneCust.style.display = isCust ? 'block' : 'none';
       }
 
       function setStopOverlay(visible, text = 'STOP!', progress = 1, topPx = 620) {
@@ -1170,6 +1332,10 @@
         if (elTabHf) elTabHf.style.display = visible ? 'inline-flex' : 'none';
       }
 
+      function setDeveloperTab(visible) {
+        if (elTabDev) elTabDev.style.display = visible ? 'inline-flex' : 'none';
+      }
+
       function setRibbonTab(name) {
         elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
@@ -1177,6 +1343,7 @@
         if (elRibDesign) elRibDesign.style.display = name === 'Design' ? 'flex' : 'none';
         elRibLayout.style.display = name === 'Layout' ? 'flex' : 'none';
         if (elRibRef) elRibRef.style.display = name === 'References' ? 'flex' : 'none';
+        if (elRibDev) elRibDev.style.display = name === 'Developer' ? 'flex' : 'none';
         if (elRibHf) elRibHf.style.display = name === 'Header & Footer' ? 'flex' : 'none';
       }
 
@@ -1283,6 +1450,7 @@
         setBackstage,
         setOptionsDialog,
         setStopOverlay,
+        setDeveloperTab,
         setHeaderFooterTab,
         setRibbonTab,
         setRulerOrientation,
