@@ -110,6 +110,14 @@
     tblConvertTxt: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="6" width="12" height="14" fill="#FFF" stroke="#444" stroke-width="1.2"/><path d="M4 11h12M4 15.5h12M10 6v14" stroke="#666" stroke-width="1"/><path d="M18 14h6l-2-2M24 14l-2 2" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/><path d="M18 20h10M18 24h8" stroke="#444" stroke-width="1.4" stroke-linecap="round"/></svg>`,
     tblFormula: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><text x="6" y="22" font-family="Georgia, serif" font-style="italic" font-size="19" font-weight="700" fill="#3B3A39">f</text><text x="16" y="22" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="700" fill="#1F1F1F">x</text></svg>`,
     ctxUpdateField: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9H3V2z" fill="#FFF" stroke="#4B5563" stroke-width="1.2"/><path d="M12.5 4.5v4.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/><circle cx="12.5" cy="11.2" r="1.1" fill="#DC2626"/></svg>`,
+    insTextBox: `<svg viewBox="0 0 32 32" width="26" height="26" fill="none"><rect x="6" y="6" width="20" height="20" fill="#FFF" stroke="#185ABD" stroke-width="1.3"/><circle cx="6" cy="6" r="1.6" fill="#FFF" stroke="#185ABD" stroke-width="1.1"/><circle cx="26" cy="6" r="1.6" fill="#FFF" stroke="#185ABD" stroke-width="1.1"/><circle cx="6" cy="26" r="1.6" fill="#FFF" stroke="#185ABD" stroke-width="1.1"/><circle cx="26" cy="26" r="1.6" fill="#FFF" stroke="#185ABD" stroke-width="1.1"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="700" fill="#185ABD" font-family="Segoe UI">A</text></svg>`,
+    insWordArt: `<svg viewBox="0 0 32 32" width="26" height="26" fill="none"><path d="M8 24L15 7h3l7 17" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h11" stroke="#0284C7" stroke-width="2"/></svg>`,
+    insDropCap: `<svg viewBox="0 0 32 32" width="26" height="26" fill="none"><text x="6" y="20" font-size="15" font-weight="700" fill="#64748B" font-family="Georgia">A</text><path d="M19 10h8M19 15h8M19 20h8M6 25h21" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    insSigLine: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M3 2h7l3 3v9H3V2z" fill="#FFF" stroke="#4B5563" stroke-width="1.1"/><path d="M5 11.5c1-1.5 2-.5 3-1s1.5-1.5 2.5-.5" stroke="#185ABD" stroke-width="1.2" stroke-linecap="round"/><path d="M10.5 4.5l3-3 1.5 1.5-3 3z" fill="#38BDF8" stroke="#185ABD" stroke-width="0.9"/></svg>`,
+    insObjBtn: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><path d="M4 2h6l3 3v9H4V2z" fill="#FFF" stroke="#4B5563" stroke-width="1.2"/><rect x="2" y="4.5" width="7.5" height="6" fill="#FFFFFF" stroke="#185ABD" stroke-width="1.1"/><rect x="2" y="4.5" width="7.5" height="2" fill="#185ABD"/></svg>`,
+    insTextFromFile: `<svg viewBox="0 0 16 16" width="14" height="14" fill="none"><rect x="3" y="2" width="10" height="12" fill="#FFF" stroke="#4B5563" stroke-width="1.2"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h4" stroke="#555" stroke-width="1.1" stroke-linecap="round"/></svg>`,
+    insEquation: `<svg viewBox="0 0 32 32" width="26" height="26" fill="none"><text x="16" y="23" text-anchor="middle" font-size="20" font-family="Cambria Math, Georgia, serif" fill="#333">π</text></svg>`,
+    insSymbol: `<svg viewBox="0 0 32 32" width="26" height="26" fill="none"><text x="16" y="23" text-anchor="middle" font-size="19" font-family="Segoe UI" fill="#333">Ω</text></svg>`,
   };
 
   function mountWordNative(stageEl, {
@@ -316,7 +324,7 @@
                 </div>
                 <div class="wn-rib-foot"><span>Illustrations</span></div>
               </div>
-              <div class="wn-rib-group" style="width:160px;">
+              <div class="wn-rib-group" style="width:136px;">
                 <div class="wn-rib-controls" style="gap:4px;">
                   <div class="wn-btn-stack" style="padding-top:2px;">
                     <div class="wn-btn-sm">${ICONS.wmGlobe}<span>Link</span>${ICONS.chevDown}</div>
@@ -325,6 +333,47 @@
                   </div>
                 </div>
                 <div class="wn-rib-foot"><span>Links</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:66px;">
+                <div class="wn-rib-controls" style="justify-content:center;">
+                  <div class="wn-btn-big" style="min-width:52px;"><svg viewBox="0 0 32 32" width="26" height="26" fill="none"><path d="M6 7h20v14H13l-5 4v-4H6V7z" fill="#FFF" stroke="#4B5563" stroke-width="1.3"/><path d="M16 10.5v7M12.5 14h7" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/></svg><span>Comment</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Comments</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:128px;">
+                <div class="wn-rib-controls" style="flex-direction:column; gap:2px; padding-top:2px; align-items:flex-start;">
+                  <div class="wn-btn-sm">${ICONS.hfHeader}<span>Header</span>${ICONS.chevDown}</div>
+                  <div class="wn-btn-sm">${ICONS.hfFooter}<span>Footer</span>${ICONS.chevDown}</div>
+                  <div class="wn-btn-sm">${ICONS.hfPageNum}<span>Page Number</span>${ICONS.chevDown}</div>
+                </div>
+                <div class="wn-rib-foot"><span>Header &amp; Footer</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:284px;">
+                <div class="wn-rib-controls" style="gap:3px; align-items:flex-start;">
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.insTextBox}<span>Text<br>Box<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.hfQuickParts}<span>Quick<br>Parts<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:40px;">${ICONS.insWordArt}<span>WordArt<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.insDropCap}<span>Drop<br>Cap<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-stack" style="padding-top:2px; gap:2px;">
+                    <div class="wn-split-wrap" style="white-space:nowrap;">
+                      <div class="wn-split-btn" style="padding:0 4px; white-space:nowrap;">${ICONS.insSigLine}<span>Signature Line</span></div>
+                      <div class="wn-split-arr">${ICONS.chevDown}</div>
+                    </div>
+                    <div class="wn-btn-sm" style="white-space:nowrap;">${ICONS.hfDateTime}<span>Date &amp; Time</span></div>
+                    <div class="wn-split-wrap" id="wn-btn-object-wrap" style="white-space:nowrap;">
+                      <div class="wn-split-btn" id="wn-btn-object-main" style="padding:0 4px; white-space:nowrap;">${ICONS.insObjBtn}<span>Object</span></div>
+                      <div class="wn-split-arr" id="wn-btn-object-arrow">${ICONS.chevDown}</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Text</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:102px;">
+                <div class="wn-rib-controls" style="gap:4px;">
+                  <div class="wn-btn-big" style="min-width:44px;">${ICONS.insEquation}<span>Equation<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.insSymbol}<span>Symbol<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Symbols</span></div>
               </div>
             </div>
 
@@ -765,6 +814,77 @@
             <div class="wn-wm-menu-item" id="wn-tbl-convert">${ICONS.tblConvert}<span>Convert Text to Table...</span></div>
             <div class="wn-wm-menu-item">${ICONS.tblExcel}<span>Excel Spreadsheet</span></div>
             <div class="wn-wm-menu-item">${ICONS.insCover}<span>Quick Tables</span><span class="wn-wm-arr">›</span></div>
+          </div>
+
+          <!-- Object Split-Button Dropdown (Matches z8_menu_insert_object.png 1:1) -->
+          <div class="wn-dropdown-object" id="wn-dd-object">
+            <div class="wn-wm-menu-item" id="wn-obj-opt-object">${ICONS.insObjBtn}<span>Object...</span></div>
+            <div class="wn-wm-menu-item" id="wn-obj-opt-text">${ICONS.insTextFromFile}<span>Text from File...</span></div>
+          </div>
+
+          <!-- Insert File Dialog (Matches z9_dialog_insert_file.png & uia-insert-object.json) -->
+          <div class="wn-dlg-insert-file" id="wn-dlg-insert-file">
+            <div class="wn-dlg-titlebar">
+              <span style="display:inline-flex;align-items:center;gap:6px;">${ICONS.wordLogo}<span>Insert File</span></span>
+              <span class="wn-dlg-winbtns"><span>✕</span></span>
+            </div>
+            <div class="wn-if-addrbar">
+              <span class="wn-if-nav">← → ▾ ↑</span>
+              <div class="wn-if-crumb">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13V3.5z" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/></svg>
+                <span>« video-76_Bonus... &gt; <b>01_Bahan_Gabung</b></span>
+              </div>
+              <div class="wn-if-search">Search 01_Bahan...</div>
+            </div>
+            <div class="wn-if-toolbar">
+              <span>Organize ▾</span>
+              <span>New folder</span>
+            </div>
+            <div class="wn-if-main">
+              <div class="wn-if-tree">
+                <div class="wn-if-tree-item"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="vertical-align:-1.5px;margin-right:4px;"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13V3.5z" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/></svg>daily-psychology</div>
+                <div class="wn-if-tree-item"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="vertical-align:-1.5px;margin-right:4px;"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13V3.5z" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/></svg>solo-builder</div>
+                <div class="wn-if-tree-item active"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="vertical-align:-1.5px;margin-right:4px;"><path d="M1.5 3.5h5l1.5 1.5h6.5v7.5h-13V3.5z" fill="#FACC15" stroke="#CA8A04" stroke-width="1"/></svg>01_Bahan_Gabung</div>
+                <div class="wn-if-tree-item" style="margin-top:4px;"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="vertical-align:-1.5px;margin-right:4px;"><rect x="2" y="3" width="12" height="8" rx="1" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1"/><path d="M6 13h4" stroke="#475569" stroke-width="1.2"/></svg>This PC</div>
+                <div class="wn-if-tree-item"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" style="vertical-align:-1.5px;margin-right:4px;"><rect x="2" y="5" width="12" height="6" rx="1" fill="#E2E8F0" stroke="#475569" stroke-width="1"/><circle cx="11.5" cy="8" r="1" fill="#16A34A"/></svg>Local Disk (D:)</div>
+              </div>
+              <div class="wn-if-list">
+                <div class="wn-if-cols">
+                  <div class="wn-if-col name" id="wn-if-col-name"><span>Name</span><span class="wn-if-sort-arr" id="wn-if-sort-arr">^</span></div>
+                  <div class="wn-if-col date">Date modified</div>
+                  <div class="wn-if-col type">Type</div>
+                </div>
+                <div class="wn-if-rows">
+                  <div class="wn-if-row" id="wn-if-row-1">
+                    <span class="wn-if-fn">${ICONS.wordLogo}<span>01_Pendahuluan.docx</span></span>
+                    <span class="wn-if-dt">30/12/26 11.42</span>
+                    <span class="wn-if-tp">Word Doc</span>
+                  </div>
+                  <div class="wn-if-row" id="wn-if-row-2">
+                    <span class="wn-if-fn">${ICONS.wordLogo}<span>02_Isi.docx</span></span>
+                    <span class="wn-if-dt">30/12/26 11.42</span>
+                    <span class="wn-if-tp">Word Doc</span>
+                  </div>
+                  <div class="wn-if-row" id="wn-if-row-3">
+                    <span class="wn-if-fn">${ICONS.wordLogo}<span>03_Penutup.docx</span></span>
+                    <span class="wn-if-dt">30/12/26 11.42</span>
+                    <span class="wn-if-tp">Word Doc</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="wn-if-footer">
+              <div class="wn-if-f-row">
+                <span class="wn-if-lbl">File <u>n</u>ame:</span>
+                <div class="wn-if-fname-box" id="wn-if-fname-val"></div>
+                <div class="wn-if-type-box">All Word Documents (*.docx) ▾</div>
+              </div>
+              <div class="wn-if-btn-row">
+                <span class="wn-if-tools">Tools ▾</span>
+                <div class="wn-if-ins-btn" id="wn-if-btn-insert"><span><u>I</u>nsert</span><span class="wn-if-ins-arr">▾</span></div>
+                <div class="wn-dlg-btn" style="height:22px;min-width:64px;font-size:11px;">Cancel</div>
+              </div>
+            </div>
           </div>
 
           <!-- Convert Text to Table Dialog (263 x 316 native px matching r_dialog_convert_text_to_table.png) -->

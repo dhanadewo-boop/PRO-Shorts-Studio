@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video 76 — Gabung Banyak File Word Tanpa Copy-Paste Manual</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v76-doc-kop {
+      text-align: center;
+      border-bottom: 1.8px solid #185ABD;
+      padding-bottom: 4px;
+      margin-bottom: 7px;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v76-kop-co {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.3px;
+    }
+    .v76-kop-sub {
+      font-size: 7.4px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-top: 1px;
+    }
+
+    .v76-page-scroll {
+      position: relative;
+      transition: none;
+    }
+
+    .v76-chap {
+      margin-bottom: 8px;
+      padding: 4px 5px;
+      border-radius: 3px;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v76-chap.sel-gray {
+      background: #E2E8F0;
+    }
+    .v76-chap.err-box {
+      background: #FEF2F2;
+      outline: 1.2px solid #EF4444;
+    }
+    .v76-chap.ok-flash {
+      background: #ECFDF5;
+      outline: 1.2px solid #16A34A;
+    }
+    .v76-chap-h {
+      font-size: 10.6px;
+      font-weight: 800;
+      color: #185ABD;
+      border-bottom: 1.3px solid #185ABD;
+      padding-bottom: 2px;
+      margin-bottom: 4px;
+    }
+    .v76-chap-h.err {
+      color: #DC2626;
+      border-bottom-color: #DC2626;
+    }
+    .v76-p {
+      font-size: 8.1px;
+      line-height: 1.34;
+      color: #1E293B;
+      margin-bottom: 4px;
+    }
+
+    table.v76-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 7.6px;
+      margin: 4px 0 5px;
+    }
+    table.v76-tbl th {
+      background: #185ABD;
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 3px 4px;
+      border: 1px solid #1E3A8A;
+      text-align: left;
+    }
+    table.v76-tbl td {
+      padding: 2.8px 4px;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+    }
+    table.v76-tbl tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+    table.v76-tbl td.live-edit {
+      background: #FEF3C7;
+      color: #92400E;
+      font-weight: 800;
+      outline: 1.2px solid #D97706;
+    }
+
+    .v76-caret {
+      display: inline-block;
+      width: 1.4px;
+      height: 10px;
+      background: #0F172A;
+      vertical-align: -1.5px;
+      margin-left: 1px;
+    }
+
+    /* Windows Alt + Tab Task Switcher inside Safe Zone (0.00..6.05s Hook) */
+    #v76-alttab-overlay {
+      position: absolute;
+      left: 72px;
+      top: 560px;
+      width: 820px;
+      background: rgba(24, 32, 48, 0.94);
+      border: 2px solid rgba(148, 163, 184, 0.42);
+      border-radius: 20px;
+      padding: 16px 18px 14px;
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48);
+      z-index: 65;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .v76-at-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .v76-at-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #E2E8F0;
+      letter-spacing: 0.3px;
+    }
+    .v76-at-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #FACC15;
+    }
+    .v76-at-kcap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      color: #0F172A;
+      font-size: 17px;
+      font-weight: 900;
+      border: 1.5px solid #CA8A04;
+      box-shadow: 0 3px 0 #854D0E;
+    }
+    .v76-at-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .v76-at-win {
+      background: rgba(30, 41, 59, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      padding: 9px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .v76-at-win.active {
+      background: rgba(37, 99, 235, 0.28);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.75);
+    }
+    .v76-at-wbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .v76-at-thumb {
+      height: 76px;
+      background: #FFFFFF;
+      border-radius: 6px;
+      padding: 7px 9px;
+      color: #0F172A;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .v76-at-th-h {
+      font-size: 13px;
+      font-weight: 800;
+      color: #185ABD;
+      border-bottom: 1.5px solid #185ABD;
+      padding-bottom: 2px;
+    }
+    .v76-at-th-l {
+      height: 5px;
+      border-radius: 2px;
+      background: #CBD5E1;
+      width: 92%;
+    }
+    .v76-at-th-l.short { width: 68%; }
+
+    /* Small Shortcut Action Pill in Hook (Ctrl+C / Ctrl+V) */
+    #v76-hook-action-pill {
+      position: absolute;
+      left: 72px;
+      top: 1210px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2.5px solid #FACC15;
+      border-radius: 14px;
+      padding: 9px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.30);
+      z-index: 64;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Keycap pill for Ctrl + A */
+    #v76-key-pill {
+      position: absolute;
+      left: 530px;
+      top: 865px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #FACC15;
+      border-radius: 18px;
+      padding: 10px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.34);
+      z-index: 64;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .v76-keys-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #FACC15;
+    }
+    .v76-keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      color: #0F172A;
+      font-size: 25px;
+      font-weight: 900;
+      border: 2px solid #94A3B8;
+      box-shadow: 0 5px 0 #475569;
+    }
+    .v76-keycap.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #475569;
+      background: linear-gradient(180deg, #FEF08A 0%, #FACC15 100%);
+      border-color: #CA8A04;
+    }
+    .v76-key-sub {
+      font-size: 18px;
+      font-weight: 700;
+      color: #CBD5E1;
+      text-align: center;
+    }
+
+    /* Honest Caveat & Scroll Proof Callouts */
+    #v76-honest-callout {
+      position: absolute;
+      left: 72px;
+      top: 1210px;
+      width: 820px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #F59E0B;
+      border-radius: 18px;
+      padding: 12px 20px;
+      color: #FFFFFF;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.30);
+      z-index: 64;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .v76-hc-badge {
+      display: inline-block;
+      background: #F59E0B;
+      color: #0F172A;
+      font-size: 17px;
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .v76-hc-line {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #F8FAFC;
+    }
+    .v76-hc-sub {
+      font-size: 18.5px;
+      font-weight: 600;
+      color: #FDE68A;
+      margin-top: 3px;
+    }
+
+    #v76-proof-pill {
+      position: absolute;
+      left: 72px;
+      top: 1270px;
+      background: #16A34A;
+      color: #FFFFFF;
+      border: 2.5px solid #DCFCE7;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(22, 163, 74, 0.35);
+      z-index: 64;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <div id="v76-alttab-overlay" data-qa-ignore="1">
+    <div class="v76-at-header">
+      <span class="v76-at-title">Pindah Jendela Word Bolak-Balik</span>
+      <span class="v76-at-keys"><span class="v76-at-kcap">Alt</span> + <span class="v76-at-kcap">Tab</span></span>
+    </div>
+    <div class="v76-at-grid">
+      <div class="v76-at-win" id="v76-at-w1">
+        <div class="v76-at-wbar">
+          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#185ABD"/><path d="M6.8 8L9 16.5L11.2 10L13.4 16.5L15.6 8" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>01_Pendahuluan.docx</span>
+        </div>
+        <div class="v76-at-thumb">
+          <div class="v76-at-th-h">01. PENDAHULUAN</div>
+          <div class="v76-at-th-l"></div>
+          <div class="v76-at-th-l short"></div>
+        </div>
+      </div>
+      <div class="v76-at-win" id="v76-at-w2">
+        <div class="v76-at-wbar">
+          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#185ABD"/><path d="M6.8 8L9 16.5L11.2 10L13.4 16.5L15.6 8" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>02_Isi.docx</span>
+        </div>
+        <div class="v76-at-thumb">
+          <div class="v76-at-th-h">02. ISI LAPORAN</div>
+          <div class="v76-at-th-l"></div>
+          <div class="v76-at-th-l short"></div>
+        </div>
+      </div>
+      <div class="v76-at-win" id="v76-at-w3">
+        <div class="v76-at-wbar">
+          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#185ABD"/><path d="M6.8 8L9 16.5L11.2 10L13.4 16.5L15.6 8" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>03_Penutup.docx</span>
+        </div>
+        <div class="v76-at-thumb">
+          <div class="v76-at-th-h">03. PENUTUP</div>
+          <div class="v76-at-th-l"></div>
+          <div class="v76-at-th-l short"></div>
+        </div>
+      </div>
+      <div class="v76-at-win" id="v76-at-w0">
+        <div class="v76-at-wbar">
+          <svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#185ABD"/><path d="M6.8 8L9 16.5L11.2 10L13.4 16.5L15.6 8" fill="none" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>00_Dokumen_Utama.docx</span>
+        </div>
+        <div class="v76-at-thumb">
+          <div class="v76-at-th-h" style="color:#0F172A;border-color:#0F172A;">PT. ONE PIECE INDONESIA</div>
+          <div class="v76-at-th-l"></div>
+          <div class="v76-at-th-l short"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="v76-hook-action-pill" data-qa-ignore="1">
+    <span class="v76-at-kcap" id="v76-hap-key">Ctrl + C</span>
+    <span id="v76-hap-txt">Copy dari 01_Pendahuluan.docx</span>
+  </div>
+
+  <div id="v76-key-pill" data-qa-ignore="1">
+    <div class="v76-keys-row" id="v76-keys-row">
+      <span class="v76-keycap" id="v76-k-ctrl">Ctrl</span>
+      <span>+</span>
+      <span class="v76-keycap" id="v76-k-a">A</span>
+    </div>
+    <div class="v76-key-sub">Folder khusus bahan • Blok semua file urut 01–03</div>
+  </div>
+
+  <div id="v76-honest-callout" data-qa-ignore="1">
+    <div class="v76-hc-badge">INFO PENTING</div>
+    <div class="v76-hc-line">Isi file langsung menyambung, tidak otomatis ganti halaman</div>
+    <div class="v76-hc-sub">Tambahkan Page Break (Ctrl + Enter) di akhir tiap file jika ingin tiap bab di halaman baru</div>
+  </div>
+
+  <div id="v76-proof-pill" data-qa-ignore="1">✓ Terhubung Urut 01 → 02 → 03 &amp; Siap Diedit</div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const DURATION = 30.10;
+      const E = window.StudioEngine;
+
+      const pagesHtml = `
+        <div class="wn-a4 portrait" id="v76-page1" style="padding:26px 32px; min-height:760px;">
+          <div class="v76-page-scroll" id="v76-scroll-wrap">
+            <div class="v76-doc-kop" id="v76-doc-kop">
+              <div class="v76-kop-co">PT. ONE PIECE INDONESIA</div>
+              <div class="v76-kop-sub" id="v76-kop-sub">LAPORAN GABUNGAN OPERASIONAL DIVISI</div>
+            </div>
+
+            <div id="v76-doc-hint" style="font-size:8.2px; color:#64748B; font-style:italic; margin-bottom:6px; display:none;">
+              Kursor siap di halaman utama (<span class="v76-caret"></span>)
+            </div>
+
+            <!-- 01. PENDAHULUAN -->
+            <div class="v76-chap" id="v76-c1">
+              <div class="v76-chap-h" id="v76-c1-h">01. PENDAHULUAN — LAPORAN OPERASIONAL</div>
+              <div class="v76-p">
+                Dokumen ini disusun tim administrasi PT. ONE PIECE INDONESIA sebagai ringkasan resmi aktivitas distribusi cabang East Blue dan Grand Line selama bulan berjalan.
+              </div>
+              <div class="v76-p">
+                Seluruh angka pengiriman telah diverifikasi oleh Monkey D. Luffy (Area Manager) dan Nico Robin (Admin Analitik) sebelum digabungkan ke laporan utama pusat.
+              </div>
+            </div>
+
+            <!-- 02. ISI LAPORAN -->
+            <div class="v76-chap" id="v76-c2">
+              <div class="v76-chap-h" id="v76-c2-h">02. ISI LAPORAN — REKAP PENJUALAN &amp; STOK</div>
+              <div class="v76-p" id="v76-c2-intro">
+                Rekapitulasi pengiriman utama yang ditangani tim sales Roronoa Zoro dan Vinsmoke Sanji:
+              </div>
+              <table class="v76-tbl" id="v76-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:28%;">Kode</th>
+                    <th style="width:38%;">Nama Produk</th>
+                    <th style="width:18%;">Area</th>
+                    <th style="width:16%;">Qty</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>048/XI/26/EBL</td>
+                    <td>Gomu Agro Plus 1L</td>
+                    <td>East Blue</td>
+                    <td id="v76-qty1">120 Dus</td>
+                  </tr>
+                  <tr>
+                    <td>049/XI/26/GRL</td>
+                    <td>Mera Nutrisi Max 500ml</td>
+                    <td>Grand Line</td>
+                    <td>85 Dus</td>
+                  </tr>
+                  <tr>
+                    <td>050/XI/26/ALB</td>
+                    <td>Haki Booster 25kg</td>
+                    <td>Alabasta</td>
+                    <td>60 Sak</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 03. PENUTUP -->
+            <div class="v76-chap" id="v76-c3">
+              <div class="v76-chap-h" id="v76-c3-h">03. PENUTUP — KESIMPULAN &amp; TINDAK LANJUT</div>
+              <div class="v76-p">
+                Berdasarkan hasil rekap cabang, seluruh target distribusi PT. ONE PIECE INDONESIA bulan ini berjalan lancar tanpa selisih stok maupun keterlambatan faktur.
+              </div>
+              <div class="v76-p">
+                Penanggung Jawab Verifikasi: Nami (Keuangan) &amp; Usopp (Operator Gudang). Dokumen gabungan siap dicetak atau disimpan ke PDF untuk arsip pimpinan.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const stage = document.getElementById('wn-stage');
+      const api = window.OfficeWordNative.mountWordNative(stage, {
+        filename: '00_Dokumen_Utama_Mulai_Di_Sini.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml,
+      });
+
+      const elCam = document.getElementById('wn-camera');
+      const elTabInsert = document.querySelector('#wn-ribbon-tabs .wn-tab[data-tab="Insert"]');
+      const elBtnObjArrow = document.getElementById('wn-btn-object-arrow');
+      const elBtnObjMain = document.getElementById('wn-btn-object-main');
+      const elDdObject = document.getElementById('wn-dd-object');
+      const elOptObj = document.getElementById('wn-obj-opt-object');
+      const elOptText = document.getElementById('wn-obj-opt-text');
+      const elDlgIf = document.getElementById('wn-dlg-insert-file');
+      const elIfColName = document.getElementById('wn-if-col-name');
+      const elIfRow1 = document.getElementById('wn-if-row-1');
+      const elIfRow2 = document.getElementById('wn-if-row-2');
+      const elIfRow3 = document.getElementById('wn-if-row-3');
+      const elIfFname = document.getElementById('wn-if-fname-val');
+      const elIfBtnIns = document.getElementById('wn-if-btn-insert');
+
+      const elDocTitle = document.querySelector('.wn-doc-title');
+      const elDocKop = document.getElementById('v76-doc-kop');
+      const elScrollWrap = document.getElementById('v76-scroll-wrap');
+      const elDocHint = document.getElementById('v76-doc-hint');
+      const elC1 = document.getElementById('v76-c1');
+      const elC2 = document.getElementById('v76-c2');
+      const elC3 = document.getElementById('v76-c3');
+      const elC2H = document.getElementById('v76-c2-h');
+      const elC3H = document.getElementById('v76-c3-h');
+      const elQty1 = document.getElementById('v76-qty1');
+
+      const elAltTab = document.getElementById('v76-alttab-overlay');
+      const elAtW1 = document.getElementById('v76-at-w1');
+      const elAtW2 = document.getElementById('v76-at-w2');
+      const elAtW3 = document.getElementById('v76-at-w3');
+      const elAtW0 = document.getElementById('v76-at-w0');
+      const elHookActPill = document.getElementById('v76-hook-action-pill');
+      const elHapKey = document.getElementById('v76-hap-key');
+      const elHapTxt = document.getElementById('v76-hap-txt');
+      const elKeyPill = document.getElementById('v76-key-pill');
+      const elKCtrl = document.getElementById('v76-k-ctrl');
+      const elKA = document.getElementById('v76-k-a');
+      const elHonestCallout = document.getElementById('v76-honest-callout');
+      const elProofPill = document.getElementById('v76-proof-pill');
+
+      // Measure native 1x coordinates deterministically (handles CSS display:none & flex ribbon cards!)
+      function pt(el, dx = 0, dy = 0) {
+        if (!el) return { x: 245, y: 380 };
+        const restored = [];
+        let p = el;
+        while (p && p !== elCam) {
+          if (p.style) {
+            const compDisp = window.getComputedStyle(p).display;
+            if (compDisp === 'none' || p.style.display === 'none') {
+              restored.push([p, p.style.display]);
+              p.style.display = p.classList.contains('wn-ribbon-card') ? 'flex' : 'block';
+            }
+          }
+          p = p.parentElement;
+        }
+        const cr = elCam.getBoundingClientRect();
+        const camScale = (cr.width / 1120) || 1.0;
+        const r = el.getBoundingClientRect();
+        const res = {
+          x: Number(((r.left - cr.left + r.width / 2) / camScale + dx).toFixed(1)),
+          y: Number(((r.top - cr.top + r.height / 2) / camScale + dy).toFixed(1)),
+        };
+        for (const [node, d] of restored) node.style.display = d;
+        return res;
+      }
+
+      // Position #wn-dd-object right below Object split button (activate Insert tab during measurement!)
+      const elRibHome = document.getElementById('wn-rib-home');
+      const elRibInsert = document.getElementById('wn-rib-insert');
+      if (elRibHome) elRibHome.style.display = 'none';
+      if (elRibInsert) elRibInsert.style.display = 'flex';
+      const objMainPos = pt(elBtnObjMain, 0, 0);
+      const objArrPos = pt(elBtnObjArrow, 0, 0);
+      elDdObject.style.left = `${Math.round(objMainPos.x - 24)}px`;
+      elDdObject.style.top = `${Math.round(objMainPos.y + 12)}px`;
+      const optTextPos = pt(elOptText, 0, 0);
+      if (elRibInsert) elRibInsert.style.display = 'none';
+      if (elRibHome) elRibHome.style.display = 'flex';
+
+      const PT = {
+        tabInsert: pt(elTabInsert, 0, 0),
+        objArrow: objArrPos,
+        optText: optTextPos,
+        ifColName: pt(elIfColName, -20, 0),
+        ifMidList: pt(elIfRow2, 0, 0),
+        ifBtnInsert: pt(elIfBtnIns, 0, 0),
+        pageCenter: { x: 270, y: 340 },
+        docCenter: pt(elC1, 0, 35),
+        docTop: pt(elC1, 0, -10),
+        docMid: pt(elC2, 0, 12),
+        docQty1: pt(elQty1, 0, 0),
+        docBot: pt(elC3, 0, 10),
+      };
+
+      function camForTarget(target, zoom = 1.45, desiredScreenX = 490, desiredScreenY = 760, maxNativeW = 1120) {
+        const effScale = 2.0 * zoom;
+        let panX = (desiredScreenX - target.x * effScale) / 2.0;
+        let panY = (desiredScreenY - target.y * effScale) / 2.0;
+        const minPanX = -(maxNativeW * zoom - 540);
+        panX = Math.max(minPanX, Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // ── Camera Choreography (100% Safe Zone, NO static > 1.5s, TIGHT ZOOM on Object ▾ arrow!) ──
+      // 0.00..6.08s: Hook — tight zoom on full A4 page inside Safe Zone (x 30..925) & copas fail
+      const camHookA = camForTarget({ x: PT.pageCenter.x, y: PT.docCenter.y - 10 }, 1.08, 470, 740);
+      const camHookB = camForTarget({ x: PT.pageCenter.x, y: PT.docMid.y - 20 }, 1.12, 470, 760);
+      dir.addCamera(0.00, camHookA);
+      dir.addCamera(1.45, camHookB);
+      dir.addCamera(3.10, { ...camHookA, zoom: 1.13 });
+      dir.addCamera(4.65, { ...camHookB, zoom: 1.10 });
+      dir.addCamera(6.05, camHookB);
+
+      // 6.08..8.55s: "Stop copas manual!" -> "Buka dokumen baru,"
+      const camNewDoc = camForTarget({ x: PT.pageCenter.x, y: PT.docTop.y - 10 }, 1.12, 470, 730);
+      dir.addCamera(6.25, camHookA);
+      dir.addCamera(7.35, camNewDoc);
+      dir.addCamera(8.50, camNewDoc);
+
+      // 8.55..11.55s: "klik tab Insert, panah Object, lalu Text from File."
+      // Tight pan & zoom (2.15x!) specifically onto tiny Object dropdown arrow!
+      const camTabIns = { ...camForTarget({ x: PT.tabInsert.x + 25, y: PT.tabInsert.y + 35 }, 1.55, 420, 310), panY: 0 };
+      const camObjZoomA = { ...camForTarget({ x: PT.objArrow.x - 18, y: PT.objArrow.y + 18 }, 2.05, 560, 315, 1180), panY: 0 };
+      const camObjZoomB = { ...camForTarget({ x: PT.objArrow.x - 12, y: PT.objArrow.y + 28 }, 2.15, 540, 345, 1180), panY: 0 };
+      dir.addCamera(8.58, camTabIns);
+      dir.addCamera(9.45, camObjZoomA);
+      dir.addCamera(10.35, camObjZoomB);
+      dir.addCamera(11.45, camObjZoomB);
+
+      // 11.55..16.35s: Insert File dialog (1.28x on file list & Name ^ -> 1.44x on Insert button cleanly inside x<850)
+      const camIfListA = camForTarget({ x: PT.ifColName.x + 15, y: PT.ifMidList.y - 10 }, 1.24, 500, 720);
+      const camIfListB = camForTarget({ x: PT.ifMidList.x - 10, y: PT.ifMidList.y + 5 }, 1.32, 500, 740);
+      const camIfInsBtn = camForTarget({ x: PT.ifBtnInsert.x, y: PT.ifBtnInsert.y }, 1.42, 740, 1080);
+      dir.addCamera(11.65, camIfListA);
+      dir.addCamera(13.10, camIfListB);
+      dir.addCamera(14.55, { ...camIfListB, zoom: 1.35 });
+      dir.addCamera(15.40, camIfInsBtn);
+      dir.addCamera(16.30, camIfInsBtn);
+
+      // 16.35..21.25s: Merged result + Honest caveat ("Catatan jujur, format dan margin bisa ikut dokumen utama.")
+      const camMergedA = camForTarget({ x: PT.pageCenter.x, y: PT.docTop.y + 15 }, 1.09, 470, 700);
+      const camMergedB = camForTarget({ x: PT.pageCenter.x, y: PT.docMid.y - 5 }, 1.12, 470, 715);
+      dir.addCamera(16.45, camMergedA);
+      dir.addCamera(18.00, camMergedB);
+      dir.addCamera(19.65, { ...camMergedA, zoom: 1.11 });
+      dir.addCamera(21.20, camMergedB);
+
+      // 21.25..DURATION: Live Proof — slow smooth scroll from Title 01 -> Title 02 (edit live) -> Title 03!
+      const camProof1 = camForTarget({ x: PT.pageCenter.x, y: PT.docTop.y + 10 }, 1.13, 470, 690);
+      const camProof2 = camForTarget({ x: PT.pageCenter.x, y: PT.docMid.y + 5 }, 1.15, 470, 725);
+      const camProof3 = camForTarget({ x: PT.pageCenter.x, y: PT.docBot.y - 10 }, 1.13, 470, 760);
+      dir.addCamera(21.35, camProof1);
+      dir.addCamera(22.90, camProof2);
+      dir.addCamera(24.55, camProof3);
+      dir.addCamera(26.10, camProof3);
+      dir.addCamera(DURATION, camProof3);
+
+      // ── Cursor Modes ──
+      dir.addCursorMode(0.00, 8.40, 'ibeam');
+      dir.addCursorMode(8.40, 16.40, 'arrow');
+      dir.addCursorMode(16.40, DURATION, 'ibeam');
+
+      // ── Cursor & SFX Timeline (4 SFX inside 0.15..1.90s!) ──
+      dir.addCursorMove(0.00, 1.30, PT.docTop.x - 30, PT.docTop.y + 20, PT.docTop.x + 25, PT.docTop.y + 40);
+      dir.addSfx(0.20, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(0.85, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(1.45, 'office-kit/card-pop_1', 0.20);
+      dir.addSfx(1.85, 'office-kit/key-tap_3', 0.22);
+
+      dir.addCursorMove(2.35, 3.10, PT.docTop.x + 25, PT.docTop.y + 40, PT.docMid.x, PT.docMid.y);
+      dir.addSfx(2.50, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(3.15, 'office-kit/card-pop_2', 0.20);
+      dir.addSfx(3.55, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(4.30, 'office-kit/error-slam_2', 0.24);
+
+      // Stop copas manual! (6.10s)
+      dir.addSfx(6.10, 'office-kit/wrong-alert', 0.24);
+
+      // 1. Click Insert tab (8.85s) -> Click tiny Object dropdown arrow (9.95s) -> Click Text from File... (11.05s)
+      dir.addCursorMove(8.10, 8.75, PT.docTop.x, PT.docTop.y, PT.tabInsert.x, PT.tabInsert.y);
+      dir.addClick(8.85, PT.tabInsert.x, PT.tabInsert.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(9.05, 9.85, PT.tabInsert.x, PT.tabInsert.y, PT.objArrow.x, PT.objArrow.y);
+      dir.addClick(9.95, PT.objArrow.x, PT.objArrow.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+      dir.addSfx(10.02, 'office-kit/menu-open_1', 0.20);
+
+      dir.addCursorMove(10.25, 10.95, PT.objArrow.x, PT.objArrow.y, PT.optText.x, PT.optText.y);
+      dir.addClick(11.05, PT.optText.x, PT.optText.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(11.55, 'office-kit/menu-open_2', 0.20);
+
+      // 2. Inside Insert File dialog: Verify Name sort (12.60s) -> Ctrl + A (14.80s) -> Click Insert (15.85s)
+      dir.addCursorMove(11.95, 12.50, PT.optText.x, PT.optText.y, PT.ifColName.x, PT.ifColName.y);
+      dir.addClick(12.60, PT.ifColName.x, PT.ifColName.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+
+      dir.addSfx(14.80, 'office-kit/key-tap_1', 0.22);
+      dir.addCursorMove(15.05, 15.75, PT.ifColName.x, PT.ifColName.y, PT.ifBtnInsert.x, PT.ifBtnInsert.y);
+      dir.addClick(15.85, PT.ifBtnInsert.x, PT.ifBtnInsert.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addSfx(16.55, 'office-kit/correct-ding', 0.24);
+
+      // 3. Honest caveat + Live Proof slow scroll & edit
+      dir.addSfx(17.90, 'office-kit/card-pop_1', 0.19);
+      dir.addCursorMove(22.35, 22.85, PT.ifBtnInsert.x, PT.ifBtnInsert.y, PT.docQty1.x, PT.docQty1.y);
+      dir.addSfx(23.15, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(24.80, 'office-kit/success-chime', 0.26);
+      dir.addSfx(25.72, 'whoosh-soft', 0.30);
+
+      // ── Tutor Banners (Strict Safe Zone, 2 lines max) ──
+      dir.addBanner(0.10,  6.05, 'Masalah: Gabung banyak file Word masih<br/><mark>buka satu-satu &amp; copas manual</mark> ❌');
+      dir.addBanner(6.08,  7.35, 'Stop copas manual — gabung sekaligus<br/>pakai fitur <mark>Text from File!</mark>');
+      dir.addBanner(7.38, 11.52, '1. Tab <mark>Insert</mark> → klik panah kecil <mark>Object ▾</mark><br/>lalu pilih <mark style="white-space:nowrap;">Text from File</mark>');
+      dir.addBanner(11.55, 14.55, '2. Folder khusus isi <mark style="white-space:nowrap;">01–03</mark><br/>lalu urutkan <mark>by Name</mark>');
+      dir.addBanner(14.58, 16.35, '3. Tekan <mark>Ctrl + A</mark> pilih semua file<br/>lalu klik tombol <mark>Insert</mark>');
+      dir.addBanner(16.38, 17.80, 'Semua bab langsung <mark>gabung jadi satu</mark><br/>sesuai urutan 01 → 02 → 03! ✅');
+      dir.addBanner(17.82, 21.25, 'Catatan jujur: <mark>Style, margin &amp; header</mark><br/>mengikuti dokumen utama');
+      dir.addBanner(21.28, 25.85, 'Live Proof: Scroll dari <mark>01 sampai 03</mark><br/>nyambung urut &amp; langsung bisa diedit ✅');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 1. Document & Titlebar window-switching state across timeline
+        const isHook = t < 6.08;
+        const isNewDocBlank = t >= 6.95 && t < 16.35;
+        const isMerged = t >= 16.35;
+
+        if (elDocTitle) {
+          if (t < 1.85) elDocTitle.textContent = '01_Pendahuluan.docx - Word';
+          else if (t >= 3.35 && t < 3.85) elDocTitle.textContent = '02_Isi.docx - Word';
+          else elDocTitle.textContent = '00_Dokumen_Utama_Mulai_Di_Sini.docx - Word';
+        }
+        if (elDocKop) {
+          const hideKop = t < 1.85 || (t >= 3.35 && t < 3.85);
+          elDocKop.style.display = hideKop ? 'none' : 'block';
+        }
+
+        elDocHint.style.display = isNewDocBlank ? 'block' : 'none';
+        elC1.style.display = isNewDocBlank || (t >= 3.35 && t < 3.85) ? 'none' : 'block';
+        elC2.style.display = (t < 3.35) || isNewDocBlank ? 'none' : 'block';
+        elC3.style.display = (isHook && t < 4.10) || isNewDocBlank ? 'none' : 'block';
+
+        // Hook messy state: 01 selected gray on copy, 02/03 skipped or out-of-order after Alt+Tab!
+        elC1.className = 'v76-chap' + (isHook && t >= 0.45 && t < 1.85 ? ' sel-gray' : '') + (isMerged && t < 17.40 ? ' ok-flash' : '');
+        elC2.className = 'v76-chap' + (t >= 3.35 && t < 3.85 ? ' sel-gray' : (isHook && t >= 4.10 ? ' err-box' : '')) + (isMerged && t < 17.40 ? ' ok-flash' : '');
+        elC3.className = 'v76-chap' + (isHook && t >= 4.10 ? ' err-box' : '') + (isMerged && t < 17.40 ? ' ok-flash' : '');
+
+        if (isHook && t >= 4.10) {
+          elC2H.textContent = '02. ISI LAPORAN (TERTIMPA / KELEWAT!)';
+          elC2H.className = 'v76-chap-h err';
+          elC3H.textContent = '03. PENUTUP (URUTAN SALAH!)';
+          elC3H.className = 'v76-chap-h err';
+        } else {
+          elC2H.textContent = '02. ISI LAPORAN — REKAP PENJUALAN & STOK';
+          elC2H.className = 'v76-chap-h';
+          elC3H.textContent = '03. PENUTUP — KESIMPULAN & TINDAK LANJUT';
+          elC3H.className = 'v76-chap-h';
+        }
+
+        // Live Proof table edit at 23.15s (120 Dus -> 150 Dus)
+        if (isMerged && t >= 23.15) {
+          elQty1.innerHTML = t < 23.60 ? '150 Dus<span class="v76-caret"></span>' : '150 Dus';
+          elQty1.className = t < 24.40 ? 'live-edit' : '';
+        } else {
+          elQty1.textContent = '120 Dus';
+          elQty1.className = '';
+        }
+
+        // Smooth slow scroll during Live Proof (21.35..25.85s) from Judul 01 -> 02 -> 03
+        let scrollOffset = 0;
+        if (t >= 21.35 && t < 25.85) {
+          const p = E.easeInOutCubic(E.prog(t, 21.35, 25.40));
+          scrollOffset = -84 * p;
+        } else if (t >= 25.85) {
+          scrollOffset = -84;
+        }
+        elScrollWrap.style.transform = `translateY(${scrollOffset.toFixed(1)}px)`;
+
+        // 2. Windows Alt + Tab Switcher (1.42..2.32s & 3.12..4.05s) + Hook Action Pill
+        const at1 = t >= 1.42 && t < 2.32
+          ? Math.min(E.easeOutCubic(E.prog(t, 1.42, 1.56)), 1 - E.prog(t, 2.18, 2.32))
+          : 0;
+        const at2 = t >= 3.12 && t < 4.05
+          ? Math.min(E.easeOutCubic(E.prog(t, 3.12, 3.26)), 1 - E.prog(t, 3.90, 4.05))
+          : 0;
+        const atOp = Math.max(at1, at2);
+        elAltTab.style.opacity = atOp.toFixed(3);
+        if (atOp > 0) {
+          const actWin = t < 1.82 ? 'w1'
+            : (t < 2.35 ? 'w0'
+            : (t < 3.45 ? 'w2'
+            : (t < 3.75 ? 'w3' : 'w0')));
+          elAtW1.classList.toggle('active', actWin === 'w1');
+          elAtW2.classList.toggle('active', actWin === 'w2');
+          elAtW3.classList.toggle('active', actWin === 'w3');
+          elAtW0.classList.toggle('active', actWin === 'w0');
+        }
+
+        const hapOp = (t >= 0.35 && t < 1.40) || (t >= 2.35 && t < 3.10) || (t >= 4.10 && t < 6.02)
+          ? 1
+          : 0;
+        elHookActPill.style.opacity = hapOp.toFixed(3);
+        if (hapOp > 0) {
+          if (t < 1.40) {
+            elHapKey.textContent = 'Ctrl + C';
+            elHapTxt.textContent = 'Copy dari 01_Pendahuluan.docx';
+          } else if (t < 3.10) {
+            elHapKey.textContent = 'Ctrl + V';
+            elHapTxt.textContent = 'Tempel ke Dokumen Utama (lalu Alt+Tab lagi)';
+          } else {
+            elHapKey.textContent = 'RAWAN KELEWAT!';
+            elHapTxt.textContent = 'Bolak-balik 3 file bikin urutan kacau ❌';
+          }
+        }
+
+        // 3. STOP Overlay (6.08..7.35s)
+        dir.setStopOverlay(t >= 6.08 && t < 7.35, 'STOP COPAS MANUAL!', E.prog(t, 6.08, 6.36), 540);
+
+        // 4. Ribbon Tab + Object Dropdown Arrow + Dropdown Menu + Insert File Dialog
+        const onInsertRib = t >= 8.85 && t < 16.40;
+        dir.setRibbonTab(onInsertRib ? 'Insert' : 'Home');
+        if (elTabInsert) elTabInsert.classList.toggle('hover', t >= 8.40 && t < 8.85);
+        if (elBtnObjArrow) {
+          elBtnObjArrow.classList.toggle('hover', t >= 9.45 && t < 9.98);
+          elBtnObjArrow.classList.toggle('open', t >= 9.98 && t < 11.40);
+        }
+
+        const ddOpen = t >= 9.98 && t < 11.40;
+        elDdObject.style.display = ddOpen ? 'block' : 'none';
+        if (ddOpen) {
+          elOptObj.classList.remove('hover');
+          elOptText.classList.toggle('hover', t >= 10.55 && t < 11.40);
+        }
+
+        const dlgIfOpen = t >= 11.50 && t < 16.35;
+        elDlgIf.style.display = dlgIfOpen ? 'block' : 'none';
+        if (dlgIfOpen) {
+          elIfColName.classList.toggle('hl', t >= 12.30 && t < 14.50);
+          const allSel = t >= 14.80;
+          elIfRow1.classList.toggle('selected', allSel);
+          elIfRow2.classList.toggle('selected', allSel);
+          elIfRow3.classList.toggle('selected', allSel);
+          elIfFname.textContent = allSel ? '"01_Pendahuluan.docx" "02_Isi.docx" "03_Penutup.docx"' : '';
+          elIfBtnIns.classList.toggle('hover', t >= 15.40 && t < 16.10);
+        }
+
+        // Ctrl + A keycap pill during Insert File selection (14.40..15.70s)
+        const kpOp = t >= 14.40 && t < 15.70
+          ? Math.min(E.easeOutCubic(E.prog(t, 14.40, 14.62)), 1 - E.prog(t, 15.50, 15.70))
+          : 0;
+        elKeyPill.style.opacity = kpOp.toFixed(3);
+        const pressedA = t >= 14.75 && t < 15.12;
+        elKCtrl.classList.toggle('pressed', pressedA);
+        elKA.classList.toggle('pressed', pressedA);
+
+        // 5. Honest Caveat & Live Proof Callout Pills
+        const honestOp = t >= 17.85 && t < 21.15
+          ? Math.min(E.easeOutCubic(E.prog(t, 17.85, 18.08)), 1 - E.prog(t, 20.92, 21.15))
+          : 0;
+        elHonestCallout.style.opacity = honestOp.toFixed(3);
+
+        const proofOp = t >= 24.55 && t < 25.82
+          ? Math.min(E.easeOutCubic(E.prog(t, 24.55, 24.78)), 1 - E.prog(t, 25.62, 25.82))
+          : 0;
+        elProofPill.style.opacity = proofOp.toFixed(3);
+
+        dir.setStatus({
+          page: isMerged ? 'Page 1 of 2' : 'Page 1 of 1',
+          words: isNewDocBlank ? '12 words' : (isHook ? '54 words' : '118 words'),
+          zoom: '140%',
+          thumbLeft: 42,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
