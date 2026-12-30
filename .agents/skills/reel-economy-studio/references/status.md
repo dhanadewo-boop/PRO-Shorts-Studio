@@ -1,12 +1,12 @@
 # Status & Snapshot Audit — Reel Economy Studio
 
-> Diperbarui: **2026-12-30** (Analisis ZIP `reports/2026-12/2026-12-30/Content 2026-09-30_2026-12-29 Reel Economy.zip` + Sync API `30 Des 14:38 WIB`: Ep. 03 `y_qPFk0ofk8` **`41` views**, **`84` impresi**, **CTR `5,95%`**, AVD `1:23` di 28 view ZIP / `3:31` di 7 view awal).
+> Diperbarui: **2026-12-30** (Snapshot YT Studio `30 Des 14:41 WIB` + ZIP `29 Des`: Ep. 03 `y_qPFk0ofk8` **`42` views**, **`152` impresi** naik dari `84`, **CTR `4,0%`** — tepat di batas target gate, diamkan total selama libur kecuali CTR anjlok `< 2,5%` saat impresi `> 250–300+`).
 
 ## Keputusan Libur `31 Des 2026 – 5 Jan 2027` & Gate `7–10 Jan 2027`
 
-* **Cek ZIP `29 Des` & API `30 Des 2026 (14:38 WIB)`:**
+* **Cek YT Studio Live `30 Des 2026 (14:41 WIB)` & ZIP `29 Des`:**
   * **Ep. 03 (`1933 Gold Crisis`, `y_qPFk0ofk8`, `12:14`, tayang `27 Des 21:00 WIB`):**
-    * **CTR `5,95%`** (`84` impresi di ZIP s/d `29 Des`) — tertinggi dari 3 episode (vs Ep. 01 `2,99%`, Ep. 02 `0%`). Kemasan launch (`Double Eagle $20.67 → $35`) **sudah lolos uji klik awal**, jadi **JANGAN diganti** selama CTR bertahan `≥ 3,5%` (hanya trigger `1× Hard Swap` dari HP jika impresi `> 200+` dan CTR turun `< 2,5%`).
+    * **Impresi & CTR:** Impresi naik hampir 2× lipat dalam 1 hari (`84` di ZIP 29 Des → **`152` impresi** per `30 Des 14:41 WIB`), dengan **CTR `4,0%`** (`42` views). Tepat di ambang gate **`≥ 4%`**, jadi **DIAMKAN** (jangan ubah thumbnail/judul hari ini; hanya `1× Hard Swap` dari HP pada `1–2 Jan` bila impresi `> 250–300+` dan CTR turun `< 2,5%`).
     * **Views:** `28` views di ZIP (`27 Des`: `7`, `28 Des`: `21`) → naik ke **`41` views** (`+13`, `1` komen) per `30 Des 14:38 WIB` API.
     * **Sinyal Pantauan Utama untuk `6 Jan`:** Watch time ZIP `0,6481` jam (`38,9` menit / 28 views = AVD **`1:23` / `11,3%`**) vs `3:31` (`28,8%`) pada 7 view awal. Kurva retensi API masih kosong (`0` points karena delay 48–72j), sehingga **cek Traffic Source & kurva retensi Ep. 03** menjadi agenda utama saat kembali ke PC `6 Jan 2027` menuju **Final Gate `7–10 Jan 2027`**.
   * **Ep. 01 (`1929 Crash`):** `402` views (ZIP & API), `1.438` impresi, **CTR `2,99%`**, `63,41` jam watch time (AVD `10:53` / `68,3%`), `3` subs.
