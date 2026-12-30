@@ -92,6 +92,24 @@
     tblConvert: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><path d="M2 4h5M2 8h5M2 12h5" stroke="#185ABD" stroke-width="1.3"/><path d="M8 9l2.5 2L8 13" stroke="#16A34A" stroke-width="1.3" stroke-linecap="round"/><rect x="11.5" y="4" width="5" height="10" fill="#FFF" stroke="#444" stroke-width="1.1"/><path d="M11.5 7.5h5M11.5 11h5M14 4v10" stroke="#555" stroke-width="0.9"/></svg>`,
     tblDraw: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="4" width="10" height="10" fill="#FFF" stroke="#555" stroke-width="1.1"/><path d="M9 13l5-5-2-2-5 5v2h2z" fill="#FDE047" stroke="#444" stroke-width="1"/></svg>`,
     tblExcel: `<svg viewBox="0 0 18 18" width="15" height="15" fill="none"><rect x="3" y="3" width="12" height="12" rx="1" fill="#107C41"/><text x="9" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#FFF" font-family="Segoe UI">X</text></svg>`,
+    tblSelect: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M9 5L9 23L13.5 18.5L16.5 24.5L19 23.2L16 17.2L22 17.2Z" fill="#FFF" stroke="#3B3A39" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+    tblViewGrid: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" fill="#EFF6FF" stroke="#185ABD" stroke-width="1.3"/><path d="M5 12.5h22M5 19h22M12.5 6v20M19.5 6v20" stroke="#185ABD" stroke-width="1.2" stroke-dasharray="2 1.2"/></svg>`,
+    tblProps: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="6" width="20" height="18" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M4 12h20M4 18h20M10.5 6v18M17 6v18" stroke="#555" stroke-width="1.1"/><rect x="17" y="17" width="11" height="10" rx="1.5" fill="#FFF" stroke="#185ABD" stroke-width="1.3"/><path d="M19.5 20.5h6M19.5 23.5h6" stroke="#185ABD" stroke-width="1.2"/></svg>`,
+    tblEraser: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M11 22l10-10 6 6-7 7H14z" fill="#FBCFE8" stroke="#444" stroke-width="1.3"/><path d="M11 22l5-5 4 4" stroke="#444" stroke-width="1.1"/></svg>`,
+    tblDelete: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="18" height="18" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M5 12h18M5 18h18M11 6v18M17 6v18" stroke="#666" stroke-width="1.1"/><path d="M19 18l7 7M26 18l-7 7" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/></svg>`,
+    tblInsAbove: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="7" width="22" height="18" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="5" y="7" width="22" height="6" fill="#93C5FD" stroke="#185ABD" stroke-width="1.2"/><path d="M5 19h22M12.5 7v18M19.5 7v18" stroke="#555" stroke-width="1.1"/><path d="M16 4v5M13.5 6.5L16 4l2.5 2.5" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    tblInsBelow: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="7" width="22" height="18" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="5" y="19" width="22" height="6" fill="#93C5FD" stroke="#185ABD" stroke-width="1.2"/><path d="M5 13h22M12.5 7v18M19.5 7v18" stroke="#555" stroke-width="1.1"/><path d="M16 28v-5M13.5 25.5L16 28l2.5-2.5" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+    tblInsLeft: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="7" y="6" width="19" height="20" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="7" y="6" width="6.5" height="20" fill="#93C5FD" stroke="#185ABD" stroke-width="1.2"/><path d="M7 12.5h19M7 19.5h19M20 6v20" stroke="#555" stroke-width="1.1"/></svg>`,
+    tblInsRight: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="6" width="19" height="20" fill="#FFF" stroke="#444" stroke-width="1.3"/><rect x="18.5" y="6" width="6.5" height="20" fill="#93C5FD" stroke="#185ABD" stroke-width="1.2"/><path d="M6 12.5h19M6 19.5h19M12.5 6v20" stroke="#555" stroke-width="1.1"/></svg>`,
+    tblMerge: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/><path d="M5 13h22M5 20h22" stroke="#9CA3AF" stroke-width="1.1"/></svg>`,
+    tblSplitCell: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="6" width="22" height="20" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M5 16h22M16 6v20" stroke="#185ABD" stroke-width="1.4"/></svg>`,
+    tblSplitTbl: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="5" width="20" height="8" fill="#FFF" stroke="#444" stroke-width="1.2"/><rect x="6" y="19" width="20" height="8" fill="#FFF" stroke="#444" stroke-width="1.2"/><path d="M13 5v8M19 5v8M13 19v8M19 19v8" stroke="#666" stroke-width="1.1"/></svg>`,
+    tblAutoFit: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="5" y="7" width="22" height="18" fill="#FFF" stroke="#444" stroke-width="1.3"/><path d="M5 13h22M5 19h22M12.5 7v18M19.5 7v18" stroke="#555" stroke-width="1.1"/><path d="M8 4h16M10 2l-2 2 2 2M22 2l2 2-2 2" stroke="#185ABD" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    tblSort: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><text x="6" y="14" font-family="Segoe UI" font-size="11" font-weight="700" fill="#185ABD">A</text><text x="6" y="26" font-family="Segoe UI" font-size="11" font-weight="700" fill="#3B3A39">Z</text><path d="M22 7v18M18.5 21.5L22 25l3.5-3.5" stroke="#185ABD" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    tblRepeatHdr: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="6" y="6" width="20" height="20" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.2"/><rect x="6" y="6" width="20" height="6" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1.1"/></svg>`,
+    tblConvertTxt: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><rect x="4" y="6" width="12" height="14" fill="#FFF" stroke="#444" stroke-width="1.2"/><path d="M4 11h12M4 15.5h12M10 6v14" stroke="#666" stroke-width="1"/><path d="M18 14h6l-2-2M24 14l-2 2" stroke="#185ABD" stroke-width="1.5" stroke-linecap="round"/><path d="M18 20h10M18 24h8" stroke="#444" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    tblFormula: `<svg viewBox="0 0 32 32" width="28" height="28" fill="none"><text x="6" y="22" font-family="Georgia, serif" font-style="italic" font-size="19" font-weight="700" fill="#3B3A39">f</text><text x="16" y="22" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="700" fill="#1F1F1F">x</text></svg>`,
+    ctxUpdateField: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9H3V2z" fill="#FFF" stroke="#4B5563" stroke-width="1.2"/><path d="M12.5 4.5v4.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/><circle cx="12.5" cy="11.2" r="1.1" fill="#DC2626"/></svg>`,
   };
 
   function mountWordNative(stageEl, {
@@ -131,7 +149,7 @@
           </div>
 
           <!-- 2. Ribbon Tabs (30px native) -->
-          <div class="wn-ribbon-tabs" id="wn-ribbon-tabs">${tabsHtml}<div class="wn-tab contextual" id="wn-tab-hf" data-tab="Header & Footer" style="display:none;">Header &amp; Footer</div></div>
+          <div class="wn-ribbon-tabs" id="wn-ribbon-tabs">${tabsHtml}<div class="wn-tab contextual" id="wn-tab-hf" data-tab="Header & Footer" style="display:none;">Header &amp; Footer</div><div class="wn-tab contextual" id="wn-tab-table-design" data-tab="Table Design" style="display:none;">Table Design</div><div class="wn-tab contextual" id="wn-tab-table-layout" data-tab="Table Layout" style="display:none;">Table Layout</div></div>
 
           <!-- 3. Ribbon Toolbar Card (100px native) -->
           <div class="wn-ribbon-wrap">
@@ -237,7 +255,7 @@
                     </span>
                   </div>
                 </div>
-                <div class="wn-rib-foot"><span>Paragraph</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+                <div class="wn-rib-foot"><span>Paragraph</span><span class="wn-launcher" id="wn-para-launcher">${ICONS.launcher}</span></div>
               </div>
               <!-- Styles Group (Matches j_tab_home_styles.png) -->
               <div class="wn-rib-group" style="width:366px;">
@@ -541,6 +559,62 @@
                 <div class="wn-rib-foot"><span>Arrange</span></div>
               </div>
             </div>
+
+            <!-- Table Layout Contextual Ribbon (Matches z5_tab_table_layout_formula.png 1:1) -->
+            <div class="wn-ribbon-card" id="wn-rib-table-layout" style="display:none;">
+              <div class="wn-rib-group" style="width:142px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" style="min-width:40px;">${ICONS.tblSelect}<span>Select<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big active" style="min-width:46px;">${ICONS.tblViewGrid}<span>View<br>Gridlines</span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.tblProps}<span>Properties</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Table</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:88px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.insTable}<span>Draw<br>Table</span></div>
+                  <div class="wn-btn-big" style="min-width:36px;">${ICONS.tblEraser}<span>Eraser</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Draw</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:206px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" style="min-width:36px;">${ICONS.tblDelete}<span>Delete<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.tblInsAbove}<span>Insert<br>Above</span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.tblInsBelow}<span>Insert<br>Below</span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.tblInsLeft}<span>Insert<br>Left</span></div>
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.tblInsRight}<span>Insert<br>Right</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Rows &amp; Columns</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:124px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big disabled" style="min-width:36px;">${ICONS.tblMerge}<span>Merge<br>Cells</span></div>
+                  <div class="wn-btn-big" style="min-width:36px;">${ICONS.tblSplitCell}<span>Split<br>Cells</span></div>
+                  <div class="wn-btn-big" style="min-width:36px;">${ICONS.tblSplitTbl}<span>Split<br>Table</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Merge</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:118px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.tblAutoFit}<span>AutoFit<span class="wn-chev-down">${ICONS.chevDown}</span></span></div>
+                  <div class="wn-btn-stack" style="gap:4px;padding-top:4px;">
+                    <div class="wn-spin-row"><span style="font-size:10px;width:30px;">Height:</span><span class="wn-spin-box" style="width:42px;font-size:9.5px;">0,32<span class="wn-spin-arrows">▴▾</span></span></div>
+                    <div class="wn-spin-row"><span style="font-size:10px;width:30px;">Width:</span><span class="wn-spin-box" style="width:42px;font-size:9.5px;">4,4<span class="wn-spin-arrows">▴▾</span></span></div>
+                  </div>
+                </div>
+                <div class="wn-rib-foot"><span>Cell Size</span><span class="wn-launcher">${ICONS.launcher}</span></div>
+              </div>
+              <div class="wn-rib-group" style="width:176px;">
+                <div class="wn-rib-controls">
+                  <div class="wn-btn-big" style="min-width:38px;">${ICONS.tblSort}<span>Sort</span></div>
+                  <div class="wn-btn-big disabled" style="min-width:42px;">${ICONS.tblRepeatHdr}<span>Repeat<br>Header</span></div>
+                  <div class="wn-btn-big" style="min-width:42px;">${ICONS.tblConvertTxt}<span>Convert<br>to Text</span></div>
+                  <div class="wn-btn-big" id="wn-btn-formula" style="min-width:44px;">${ICONS.tblFormula}<span>Formula</span></div>
+                </div>
+                <div class="wn-rib-foot"><span>Data</span></div>
+              </div>
+            </div>
           </div>
 
           <!-- 4. Horizontal Ruler (24px native) -->
@@ -760,6 +834,141 @@
             <div class="wn-wm-menu-item">${ICONS.tocIcon}<span>Custom Table of Contents...</span></div>
             <div class="wn-wm-menu-item">${ICONS.wmRemove}<span>Remove Table of Contents</span></div>
             <div class="wn-wm-menu-item disabled">${ICONS.wmSaveDisabled}<span>Save Selection to Table of Contents Gallery...</span></div>
+          </div>
+
+          <!-- Paragraph Dialog (Matches z4_dialog_paragraph_linebreaks.png 1:1) -->
+          <div class="wn-dlg-paragraph" id="wn-dlg-paragraph">
+            <div class="wn-dlg-titlebar">
+              <span>Paragraph</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-body">
+              <div class="wn-dlg-tabs">
+                <div class="wn-dlg-tab active" id="wn-para-tab-ind">Indents and Spacing</div>
+                <div class="wn-dlg-tab" id="wn-para-tab-lpb">Line and Page Breaks</div>
+              </div>
+              <div id="wn-para-pane-ind">
+                <div class="wn-dlg-sec">
+                  <div class="wn-dlg-sec-hdr">General</div>
+                  <div class="wn-para-dlg-row"><span class="wn-para-dlg-lbl">Alignment:</span><span class="wn-dlg-combo" style="width:94px;"><span>Left</span>${ICONS.chevDown}</span></div>
+                  <div class="wn-para-dlg-row"><span class="wn-para-dlg-lbl">Outline level:</span><span class="wn-dlg-combo" style="width:94px;"><span>Body Text</span>${ICONS.chevDown}</span><span class="wn-chk-wrap disabled" style="margin-left:10px;"><span class="wn-chk"></span><span>Collapsed by default</span></span></div>
+                </div>
+                <div class="wn-dlg-sec">
+                  <div class="wn-dlg-sec-hdr">Indentation</div>
+                  <div class="wn-dlg-margins-grid" style="padding-left:8px; gap:5px 14px;">
+                    <div class="wn-dlg-field"><span>Left:</span><span class="wn-spin-box" style="width:62px;">0 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                    <div class="wn-dlg-field"><span>Special:</span><span class="wn-dlg-combo" style="width:74px;"><span>(none)</span>${ICONS.chevDown}</span></div>
+                    <div class="wn-dlg-field"><span>Right:</span><span class="wn-spin-box" style="width:62px;">0 cm<span class="wn-spin-arrows">▴▾</span></span></div>
+                    <div class="wn-dlg-field"><span>By:</span><span class="wn-spin-box disabled" style="width:74px;"><span class="wn-spin-arrows">▴▾</span></span></div>
+                  </div>
+                  <div style="padding-left:8px; margin-top:4px;"><span class="wn-chk-wrap"><span class="wn-chk"></span><span>Mirror indents</span></span></div>
+                </div>
+                <div class="wn-dlg-sec">
+                  <div class="wn-dlg-sec-hdr">Spacing</div>
+                  <div class="wn-dlg-margins-grid" style="padding-left:8px; gap:5px 14px;">
+                    <div class="wn-dlg-field"><span>Before:</span><span class="wn-spin-box" style="width:62px;">0 pt<span class="wn-spin-arrows">▴▾</span></span></div>
+                    <div class="wn-dlg-field"><span>Line spacing:</span><span class="wn-dlg-combo" style="width:74px;"><span>Multiple</span>${ICONS.chevDown}</span></div>
+                    <div class="wn-dlg-field"><span>After:</span><span class="wn-spin-box" style="width:62px;">2 pt<span class="wn-spin-arrows">▴▾</span></span></div>
+                    <div class="wn-dlg-field"><span>At:</span><span class="wn-spin-box" style="width:74px;">1,15<span class="wn-spin-arrows">▴▾</span></span></div>
+                  </div>
+                  <div style="padding-left:8px; margin-top:4px;"><span class="wn-chk-wrap"><span class="wn-chk"></span><span>Don't add space between paragraphs of the same style</span></span></div>
+                </div>
+              </div>
+              <div id="wn-para-pane-lpb" style="display:none;">
+                <div class="wn-dlg-sec">
+                  <div class="wn-dlg-sec-hdr">Pagination</div>
+                  <div class="wn-para-chk-col">
+                    <div class="wn-para-chk-row"><span class="wn-chk-wrap"><span class="wn-chk checked">✓</span><span>Widow/Orphan control</span></span></div>
+                    <div class="wn-para-chk-row" id="wn-para-row-next"><span class="wn-chk-wrap"><span class="wn-chk" id="wn-para-chk-next"></span><span>Keep with next</span></span></div>
+                    <div class="wn-para-chk-row" id="wn-para-row-lines"><span class="wn-chk-wrap"><span class="wn-chk" id="wn-para-chk-lines"></span><span>Keep lines together</span></span></div>
+                    <div class="wn-para-chk-row"><span class="wn-chk-wrap"><span class="wn-chk"></span><span>Page break before</span></span></div>
+                  </div>
+                </div>
+                <div class="wn-dlg-sec">
+                  <div class="wn-dlg-sec-hdr">Formatting exceptions</div>
+                  <div class="wn-para-chk-col">
+                    <div class="wn-para-chk-row"><span class="wn-chk-wrap"><span class="wn-chk"></span><span>Suppress line numbers</span></span></div>
+                    <div class="wn-para-chk-row"><span class="wn-chk-wrap"><span class="wn-chk"></span><span>Don't hyphenate</span></span></div>
+                  </div>
+                </div>
+                <div class="wn-dlg-sec" style="margin-bottom:26px;">
+                  <div class="wn-dlg-sec-hdr">Textbox options</div>
+                  <div style="padding-left:10px; font-size:11px; color:#555;">Tight wrap:</div>
+                  <div style="padding-left:10px; margin-top:3px;"><span class="wn-dlg-combo disabled" style="width:128px;"><span>None</span>${ICONS.chevDown}</span></div>
+                </div>
+              </div>
+              <div class="wn-dlg-sec" style="margin-bottom:8px;">
+                <div class="wn-dlg-sec-hdr">Preview</div>
+                <div class="wn-para-prev-box">
+                  <div class="wn-para-prev-dim">Previous Paragraph Previous Paragraph Previous Paragraph</div>
+                  <div class="wn-para-prev-cur">Mengetahui, Manajer Operasional Pusat — Monkey D. Luffy</div>
+                  <div class="wn-para-prev-dim">Following Paragraph Following Paragraph Following Paragraph</div>
+                </div>
+              </div>
+              <div class="wn-dlg-footer">
+                <div style="display:flex; gap:8px;">
+                  <div class="wn-dlg-btn" style="min-width:66px;">Tabs...</div>
+                  <div class="wn-dlg-btn">Set As Default</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <div class="wn-dlg-btn primary" id="wn-para-ok">OK</div>
+                  <div class="wn-dlg-btn">Cancel</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formula Dialog (Matches z6_dialog_formula_sum.png 1:1) -->
+          <div class="wn-dlg-formula" id="wn-dlg-formula">
+            <div class="wn-dlg-titlebar">
+              <span>Formula</span>
+              <span class="wn-dlg-winbtns"><span>?</span><span>✕</span></span>
+            </div>
+            <div class="wn-dlg-formula-body">
+              <div class="wn-fml-lbl"><u>F</u>ormula:</div>
+              <div class="wn-fml-input" id="wn-formula-input">=SUM(ABOVE)</div>
+              <div class="wn-fml-lbl" style="margin-top:6px;"><u>N</u>umber format:</div>
+              <div class="wn-dlg-combo wn-fml-combo" id="wn-formula-fmt"><span id="wn-formula-fmt-val"></span><span id="wn-formula-fmt-arr">${ICONS.chevDown}</span></div>
+              <div class="wn-fml-fmt-dd" id="wn-formula-fmt-dd">
+                <div class="wn-fml-fmt-opt" id="wn-fmt-opt-comma">#,##0</div>
+                <div class="wn-fml-fmt-opt" id="wn-fmt-opt-dot">#.##0</div>
+                <div class="wn-fml-fmt-opt">0</div>
+                <div class="wn-fml-fmt-opt">0,00</div>
+                <div class="wn-fml-fmt-opt">0%</div>
+              </div>
+              <div class="wn-fml-row2">
+                <div class="wn-fml-col">
+                  <div class="wn-fml-lbl">Paste <u>f</u>unction:</div>
+                  <div class="wn-dlg-combo" style="width:100%;"><span></span>${ICONS.chevDown}</div>
+                </div>
+                <div class="wn-fml-col">
+                  <div class="wn-fml-lbl disabled">Paste bookmark:</div>
+                  <div class="wn-dlg-combo disabled" style="width:100%;"><span></span>${ICONS.chevDown}</div>
+                </div>
+              </div>
+              <div class="wn-dlg-footer" style="justify-content:flex-end; gap:8px; margin-top:11px;">
+                <div class="wn-dlg-btn primary" id="wn-formula-ok">OK</div>
+                <div class="wn-dlg-btn">Cancel</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Field Right-Click Context Menu (Matches z7_ctx_update_field.png 1:1) -->
+          <div class="wn-ctx-field" id="wn-ctx-field">
+            <div class="wn-ctx-search">Search the menus</div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="4.5" cy="11.5" r="2.2" stroke="#185ABD" stroke-width="1.2"/><circle cx="11.5" cy="11.5" r="2.2" stroke="#185ABD" stroke-width="1.2"/><path d="M6 10 L11.5 2.5 M10 10 L4.5 2.5" stroke="#4B5563" stroke-width="1.2"/></svg></span><span><u>C</u>ut</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="5" y="2" width="8" height="10" rx="1" stroke="#4B5563" stroke-width="1.2"/><path d="M3 5 V13 H10" stroke="#4B5563" stroke-width="1.2"/></svg></span><span><u>C</u>opy</span></div>
+            <div class="wn-wm-menu-item disabled"><span class="wn-ctx-ico"></span><span>Copy as Markdown</span></div>
+            <div class="wn-ctx-paste-row"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="11" rx="1" stroke="#D97706" stroke-width="1.2"/><rect x="5.5" y="1.5" width="5" height="2.5" rx="0.5" fill="#FDE68A" stroke="#D97706" stroke-width="1"/></svg></span><span>Paste Options:</span><span class="wn-ctx-pbtn" style="font-weight:700;font-size:8.5px;color:#1F1F1F;">A</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5 L9.5 6.5 M4.5 11.5 L3.2 12.8 A2.2 2.2 0 0 1 6.3 9.7 M11.5 4.5 L12.8 3.2 A2.2 2.2 0 0 1 9.7 6.3" stroke="#185ABD" stroke-width="1.25"/></svg></span><span>Copy Link to Location...</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item" id="wn-ctx-update-field"><span class="wn-ctx-ico">${ICONS.ctxUpdateField}</span><span><u>U</u>pdate Field</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span><u>E</u>dit Field...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span><u>T</u>oggle Field Codes</span></div>
+            <div class="wn-wm-menu-sep"></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico" style="font-size:10px;font-weight:600;">A</span><span><u>F</u>ont...</span></div>
+            <div class="wn-wm-menu-item"><span class="wn-ctx-ico"></span><span><u>P</u>aragraph...</span></div>
           </div>
 
           <!-- Update Table of Contents Dialog (Matches l_menu_toc.png) -->
@@ -1247,8 +1456,11 @@
     const elRibRef = document.getElementById('wn-rib-references');
     const elRibDev = document.getElementById('wn-rib-developer');
     const elRibHf = document.getElementById('wn-rib-hf');
+    const elRibTableLayout = document.getElementById('wn-rib-table-layout');
     const elTabDev = document.getElementById('wn-tab-dev');
     const elTabHf = document.getElementById('wn-tab-hf');
+    const elTabTblDesign = document.getElementById('wn-tab-table-design');
+    const elTabTblLayout = document.getElementById('wn-tab-table-layout');
     const elRulerStrip = document.getElementById('wn-ruler-strip');
     const elRulerNums = Array.from(document.querySelectorAll('#wn-ruler-ticks .wn-rnum'));
     const elSbPage = document.getElementById('wn-sb-page');
@@ -1365,6 +1577,11 @@
         if (elTabDev) elTabDev.style.display = visible ? 'inline-flex' : 'none';
       }
 
+      function setTableTabs(visible) {
+        if (elTabTblDesign) elTabTblDesign.style.display = visible ? 'inline-flex' : 'none';
+        if (elTabTblLayout) elTabTblLayout.style.display = visible ? 'inline-flex' : 'none';
+      }
+
       function setRibbonTab(name) {
         elTabs.forEach((el) => el.classList.toggle('active', el.dataset.tab === name));
         elRibHome.style.display = name === 'Home' ? 'flex' : 'none';
@@ -1374,6 +1591,7 @@
         if (elRibRef) elRibRef.style.display = name === 'References' ? 'flex' : 'none';
         if (elRibDev) elRibDev.style.display = name === 'Developer' ? 'flex' : 'none';
         if (elRibHf) elRibHf.style.display = name === 'Header & Footer' ? 'flex' : 'none';
+        if (elRibTableLayout) elRibTableLayout.style.display = name === 'Table Layout' ? 'flex' : 'none';
       }
 
       function setRulerOrientation(landscape) {
@@ -1481,6 +1699,7 @@
         setStopOverlay,
         setDeveloperTab,
         setHeaderFooterTab,
+        setTableTabs,
         setRibbonTab,
         setRulerOrientation,
         setStatus,

@@ -2931,3 +2931,261 @@ html, body {
   background: #E5F0FA;
   outline: 1px solid #95C2EC;
 }
+
+/* ==========================================================================
+   5G. PARAGRAPH DIALOG (V75+, z4_dialog_paragraph_linebreaks.png)
+   ========================================================================== */
+.wn-dlg-paragraph {
+  position: absolute;
+  left: 92px;
+  top: 108px;
+  width: 356px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+  z-index: 52;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dlg-paragraph .wn-dlg-titlebar {
+  height: 30px;
+  font-size: 12px;
+}
+
+.wn-dlg-paragraph .wn-dlg-btn {
+  white-space: nowrap;
+  padding: 0 10px;
+}
+
+.wn-dlg-paragraph .wn-dlg-body {
+  padding: 8px 12px 10px;
+}
+
+.wn-dlg-paragraph .wn-dlg-tabs {
+  margin-bottom: 7px;
+}
+
+.wn-dlg-paragraph .wn-dlg-tab {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.wn-dlg-paragraph .wn-dlg-sec {
+  margin-bottom: 7px;
+}
+
+.wn-dlg-paragraph .wn-dlg-sec-hdr {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.wn-dlg-paragraph .wn-dlg-tab.hover {
+  background: #E5F0FA;
+  color: #185ABD;
+}
+
+.wn-para-dlg-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 6px;
+  margin-bottom: 4px;
+  font-size: 10.5px;
+}
+
+.wn-para-dlg-lbl {
+  width: 64px;
+  color: #1F1F1F;
+}
+
+.wn-para-chk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 4px;
+}
+
+.wn-para-chk-row {
+  padding: 1.5px 4px;
+  border-radius: 3px;
+}
+
+.wn-para-chk-row.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+.wn-para-prev-box {
+  height: 46px;
+  background: #FFFFFF;
+  border: 1px solid #9CA3AF;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.wn-para-prev-dim {
+  font-size: 7px;
+  color: #B6B6B6;
+  white-space: nowrap;
+}
+
+.wn-para-prev-cur {
+  font-size: 8px;
+  font-weight: 600;
+  color: #1F1F1F;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   5H. FORMULA DIALOG & FIELD CONTEXT MENU (V75+, z6_dialog_formula_sum.png & z7_ctx_update_field.png)
+   ========================================================================== */
+.wn-btn-big.active {
+  background: #DCE8F6;
+  outline: 1px solid #8BB6E8;
+}
+
+.wn-dlg-formula {
+  position: absolute;
+  left: 120px;
+  top: 230px;
+  width: 296px;
+  background: var(--wn-dlg-body);
+  border: 1px solid #9EA4AA;
+  border-radius: 8px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+  z-index: 54;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-dlg-formula .wn-dlg-titlebar {
+  height: 29px;
+  font-size: 12px;
+}
+
+.wn-dlg-formula-body {
+  padding: 9px 12px 11px;
+  position: relative;
+}
+
+.wn-fml-lbl {
+  font-size: 11px;
+  color: #1F1F1F;
+  margin-bottom: 3px;
+}
+
+.wn-fml-lbl.disabled {
+  color: #9CA3AF;
+}
+
+.wn-fml-input {
+  width: 100%;
+  height: 22px;
+  background: #FFFFFF;
+  border: 1px solid #8A8A8A;
+  border-radius: 2px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-family: var(--wn-font-ui);
+  color: #111827;
+}
+
+.wn-fml-input.focus {
+  border-color: #0078D4;
+  box-shadow: inset 0 0 0 1px #0078D4;
+}
+
+.wn-fml-combo {
+  width: 100%;
+  height: 22px;
+  justify-content: space-between;
+}
+
+.wn-fml-combo.open {
+  border-color: #0078D4;
+  box-shadow: inset 0 0 0 1px #0078D4;
+}
+
+.wn-fml-fmt-dd {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 97px;
+  background: #FFFFFF;
+  border: 1px solid #B6BBBE;
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  padding: 2px 0;
+  z-index: 60;
+  display: none;
+}
+
+.wn-fml-fmt-opt {
+  height: 21px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: #1F1F1F;
+}
+
+.wn-fml-fmt-opt.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}
+
+.wn-fml-row2 {
+  display: flex;
+  gap: 12px;
+  margin-top: 7px;
+}
+
+.wn-fml-col {
+  flex: 1;
+}
+
+.wn-ctx-field {
+  position: absolute;
+  left: 280px;
+  top: 290px;
+  width: 178px;
+  background: #FFFFFF;
+  border: 1px solid #C8C8C8;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+  padding: 5px 0 4px;
+  z-index: 56;
+  display: none;
+  font-family: var(--wn-font-ui);
+}
+
+.wn-ctx-search {
+  margin: 0 8px 5px;
+  height: 20px;
+  border: 1px solid #9CA3AF;
+  border-radius: 2px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  color: #6B7280;
+}
+
+.wn-ctx-field .wn-wm-menu-item u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 1.5px;
+}
+
+.wn-ctx-field .wn-wm-menu-item.hover {
+  background: #E5F0FA;
+  outline: 1px solid #95C2EC;
+}

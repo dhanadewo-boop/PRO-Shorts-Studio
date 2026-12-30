@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video 75 — Hitung Total Otomatis Tabel Word (=SUM ABOVE)</title>
+  <link rel="stylesheet" href="_lib/office/office-word-native.css" />
+  <style>
+    .v75-kop-wrap {
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+    }
+    .v75-kop-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .v75-kop-logo {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .v75-kop-txt {
+      flex: 1;
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+    }
+    .v75-kop-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.35px;
+      line-height: 1.1;
+    }
+    .v75-kop-sub {
+      font-size: 7.8px;
+      font-weight: 700;
+      color: #185ABD;
+      margin-top: 1px;
+    }
+    .v75-kop-addr {
+      font-size: 6.8px;
+      color: #475569;
+      margin-top: 1px;
+    }
+    .v75-doc-title {
+      text-align: center;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 10.2px;
+      font-weight: 800;
+      color: #185ABD;
+      margin: 4px 0 2px;
+    }
+    .v75-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 7.6px;
+      color: #334155;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 0.7px dashed #CBD5E1;
+    }
+    .v75-tbl-wrap {
+      position: relative;
+      margin-top: 2px;
+    }
+    .v75-tbl-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 11px;
+      height: 11px;
+      border: 1px solid #94A3B8;
+      background: #F8FAFC;
+      font-size: 8px;
+      color: #475569;
+      margin-bottom: 1px;
+      opacity: 0;
+    }
+    .v75-tbl-handle.visible {
+      opacity: 1;
+    }
+    table.v75-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 9.4px;
+      color: #0F172A;
+    }
+    table.v75-tbl th,
+    table.v75-tbl td {
+      border: 1px solid #334155;
+      padding: 5.5px 7px;
+      line-height: 1.2;
+      vertical-align: middle;
+    }
+    table.v75-tbl th {
+      background: #1B365D;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+      font-size: 9.2px;
+    }
+    table.v75-tbl td.c-no {
+      width: 10%;
+      text-align: center;
+    }
+    table.v75-tbl td.c-item {
+      width: 44%;
+    }
+    table.v75-tbl td.c-qty {
+      width: 18%;
+      text-align: center;
+    }
+    table.v75-tbl td.c-amt {
+      width: 28%;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    table.v75-tbl td.amt-edited {
+      background: #FEF3C7;
+      color: #92400E;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1.4px #D97706;
+    }
+    table.v75-tbl tr.row-total td {
+      background: #F1F5F9;
+      font-weight: 800;
+      font-size: 9.8px;
+    }
+    table.v75-tbl tr.row-total.ok td {
+      background: #E8F5E9;
+    }
+    table.v75-tbl tr.row-total.err td {
+      background: #FEF2F2;
+    }
+    table.v75-tbl td.total-lbl {
+      text-align: right;
+      padding-right: 9px;
+      color: #0F172A;
+    }
+    table.v75-tbl td.total-val {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+    }
+    .v75-fld-shaded {
+      background: #D1D5DB;
+      padding: 1px 3px;
+      border-radius: 1px;
+    }
+    .v75-fld-green {
+      color: #15803D;
+      font-weight: 800;
+    }
+    .v75-fld-stale {
+      background: #FEE2E2;
+      color: #B91C1C;
+      padding: 1px 3px;
+      border-radius: 2px;
+      font-weight: 800;
+    }
+    .v75-caret {
+      display: inline-block;
+      width: 1.3px;
+      height: 10px;
+      background: #0F172A;
+      vertical-align: -1.5px;
+      margin-left: 1px;
+    }
+    .v75-note-foot {
+      margin-top: 9px;
+      font-family: Calibri, 'Segoe UI', sans-serif;
+      font-size: 7.8px;
+      color: #475569;
+      line-height: 1.35;
+      border-top: 0.7px dashed #CBD5E1;
+      padding-top: 5px;
+    }
+
+    /* Extend wide ribbon backdrop cleanly for panX across contextual tabs */
+    .wn-titlebar,
+    .wn-ribbon-tabs,
+    .wn-ribbon-wrap {
+      min-width: 1020px;
+    }
+
+    /* Tutor Floating Overlays in Strict Safe Zone (above #office-banner-layer) */
+    #v75-calc-card {
+      position: absolute;
+      left: 50%;
+      top: 1055px;
+      transform: translateX(-50%);
+      width: 560px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2.5px solid #F87171;
+      border-radius: 18px;
+      padding: 13px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.42);
+      color: #F8FAFC;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      opacity: 0;
+    }
+    .v75-calc-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #FCA5A5;
+      margin-bottom: 6px;
+    }
+    .v75-calc-screen {
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: 'Consolas', monospace;
+      font-size: 20.5px;
+      font-weight: 700;
+      color: #FDE047;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .v75-calc-res {
+      margin-top: 6px;
+      font-size: 21px;
+      font-weight: 800;
+      color: #FCA5A5;
+      text-align: right;
+    }
+
+    #v75-honest-callout,
+    #v75-stale-callout,
+    #v75-proof-callout {
+      position: absolute;
+      left: 50%;
+      top: 1220px;
+      transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 16px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    #v75-honest-callout {
+      background: rgba(15, 23, 42, 0.96);
+      border: 2.5px solid #FACC15;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.36);
+      color: #FFFFFF;
+    }
+    #v75-honest-callout span {
+      color: #FDE047;
+    }
+    #v75-stale-callout {
+      background: rgba(180, 83, 9, 0.96);
+      border: 2.5px solid #FDE047;
+      box-shadow: 0 14px 32px rgba(120, 53, 15, 0.38);
+      color: #FFFFFF;
+    }
+    #v75-proof-callout {
+      background: rgba(21, 128, 61, 0.96);
+      border: 3px solid #86EFAC;
+      box-shadow: 0 16px 36px rgba(20, 83, 45, 0.38);
+      color: #FFFFFF;
+    }
+
+    /* 3D Keycap Pill for F9 / Fn + F9 */
+    #v75-key-pill {
+      position: absolute;
+      left: 50%;
+      top: 1185px;
+      transform: translateX(-50%);
+      padding: 12px 22px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.38);
+      color: #F8FAFC;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    .v75-keys-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .v75-keycap {
+      padding: 5px 16px;
+      border-radius: 9px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 23px;
+      font-weight: 900;
+      border-bottom: 4px solid #94A3B8;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    }
+    .v75-keycap.fn {
+      background: #FACC15;
+      color: #0F172A;
+      border-bottom-color: #CA8A04;
+    }
+    .v75-keycap.pressed {
+      transform: translateY(2px);
+      background: #DBEAFE;
+      border-bottom-width: 2px;
+    }
+    .v75-key-sub {
+      font-size: 19px;
+      font-weight: 700;
+      color: #93C5FD;
+    }
+  </style>
+</head>
+<body>
+  <div id="wn-stage"></div>
+
+  <script src="_lib/engine.js"></script>
+  <script src="_lib/office/office-word-native.js"></script>
+  <script>
+    (function initV75Scene() {
+      const E = window.StudioEngine;
+      const N = window.OfficeWordNative;
+      const DURATION = 26.80;
+
+      const PAGES_HTML = `
+        <div class="wn-a4 portrait" id="pg-1" style="height:560px; min-height:560px; padding: 20px 30px;">
+          <div class="v75-kop-wrap">
+            <div class="v75-kop-row">
+              <img class="v75-kop-logo" src="_assets/op-indonesia-logo.png" alt="Logo PT. ONE PIECE INDONESIA" />
+              <div class="v75-kop-txt">
+                <div class="v75-kop-title">PT. ONE PIECE INDONESIA</div>
+                <div class="v75-kop-sub">DIVISI ADMINISTRASI &amp; OPERASIONAL PUSAT</div>
+                <div class="v75-kop-addr">Jl. Pelabuhan East Blue No. 48, Surabaya • Dokumen Resmi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="v75-doc-title">RINCIAN PENGELUARAN OPERASIONAL CABANG</div>
+          <div class="v75-meta-row">
+            <span><b>Nomor:</b> 075/RAB/OP-ID/I/2027</span>
+            <span><b>PIC:</b> Monkey D. Luffy</span>
+          </div>
+
+          <div class="v75-tbl-wrap">
+            <div class="v75-tbl-handle" id="v75-tbl-handle">✥</div>
+            <table class="v75-tbl" id="v75-tbl">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Uraian Kebutuhan</th>
+                  <th>Jumlah</th>
+                  <th>Biaya (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="c-no">1</td>
+                  <td class="c-item">Kertas HVS A4 &amp; F4</td>
+                  <td class="c-qty">2 Rim</td>
+                  <td class="c-amt" id="v75-cell-r1">25.000</td>
+                </tr>
+                <tr>
+                  <td class="c-no">2</td>
+                  <td class="c-item">Tinta Printer Hitam</td>
+                  <td class="c-qty">1 Botol</td>
+                  <td class="c-amt">40.000</td>
+                </tr>
+                <tr>
+                  <td class="c-no">3</td>
+                  <td class="c-item">Map Arsip &amp; Klip</td>
+                  <td class="c-qty">1 Paket</td>
+                  <td class="c-amt">15.000</td>
+                </tr>
+                <tr>
+                  <td class="c-no">4</td>
+                  <td class="c-item">Pengiriman Dokumen</td>
+                  <td class="c-qty">1 Kali</td>
+                  <td class="c-amt">20.000</td>
+                </tr>
+                <tr class="row-total" id="v75-row-total">
+                  <td colspan="3" class="total-lbl">TOTAL BIAYA (Rp)</td>
+                  <td class="total-val" id="v75-cell-total"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="v75-note-foot" id="v75-note-foot">
+            * Pastikan tidak ada sel kosong di kolom Biaya (Rp) agar rumus =SUM(ABOVE) menghitung akurat.
+          </div>
+        </div>
+      `;
+
+      const api = N.mountWordNative('#wn-stage', {
+        filename: '01_Latihan_Tabel_Rincian_Manual.docx - Word',
+        baseScale: 2.0,
+        watermark: 'Tutor by Dhana',
+        pagesHtml: PAGES_HTML,
+      });
+
+      const elTutorLayer = document.getElementById('wn-tutor-layer');
+      elTutorLayer.insertAdjacentHTML('beforeend', `
+        <div id="v75-calc-card">
+          <div class="v75-calc-hdr"><span>KALKULATOR MANUAL</span><span>RIBET &amp; RAWAN SALAH!</span></div>
+          <div class="v75-calc-screen" id="v75-calc-expr">25.000 + 40.000 + 15.000 + 20.000</div>
+          <div class="v75-calc-res" id="v75-calc-res">= 95.000 (SALAH KETIK!)</div>
+        </div>
+        <div id="v75-honest-callout">Jujur: <span>Word ≠ Excel</span> — tidak update otomatis!</div>
+        <div id="v75-stale-callout">Harga jadi 35.000 → Total masih 100.000!</div>
+        <div id="v75-key-pill">
+          <div class="v75-keys-row" id="v75-keys-row"></div>
+          <div class="v75-key-sub" id="v75-key-sub"></div>
+        </div>
+        <div id="v75-proof-callout">✅ Update Field / F9 — Total Akurat 110.000!</div>
+      `);
+
+      const elTblHandle = document.getElementById('v75-tbl-handle');
+      const elCellR1 = document.getElementById('v75-cell-r1');
+      const elRowTotal = document.getElementById('v75-row-total');
+      const elCellTotal = document.getElementById('v75-cell-total');
+      const elCalcCard = document.getElementById('v75-calc-card');
+      const elCalcExpr = document.getElementById('v75-calc-expr');
+      const elCalcRes = document.getElementById('v75-calc-res');
+      const elHonestCallout = document.getElementById('v75-honest-callout');
+      const elStaleCallout = document.getElementById('v75-stale-callout');
+      const elKeyPill = document.getElementById('v75-key-pill');
+      const elKeysRow = document.getElementById('v75-keys-row');
+      const elKeySub = document.getElementById('v75-key-sub');
+      const elProofCallout = document.getElementById('v75-proof-callout');
+
+      const elTabTblLayout = document.getElementById('wn-tab-table-layout');
+      const elBtnFormula = document.getElementById('wn-btn-formula');
+      const elDlgFormula = document.getElementById('wn-dlg-formula');
+      const elFmlFmt = document.getElementById('wn-formula-fmt');
+      const elFmlFmtVal = document.getElementById('wn-formula-fmt-val');
+      const elFmlFmtDd = document.getElementById('wn-formula-fmt-dd');
+      const elFmlFmtDot = document.getElementById('wn-fmt-opt-dot');
+      const elFmlOk = document.getElementById('wn-formula-ok');
+      const elCtxField = document.getElementById('wn-ctx-field');
+      const elCtxUpdate = document.getElementById('wn-ctx-update-field');
+
+      // Show contextual Table Layout tab & Formula dialog temporarily for exact bounding measurements
+      elTabTblLayout.style.display = 'inline-flex';
+      document.getElementById('wn-tab-table-design').style.display = 'inline-flex';
+      document.getElementById('wn-rib-home').style.display = 'none';
+      document.getElementById('wn-rib-table-layout').style.display = 'flex';
+      elDlgFormula.style.display = 'block';
+      elFmlFmtDd.style.display = 'block';
+      elCtxField.style.display = 'block';
+
+      function measureNativeCenter(el) {
+        const cam = document.getElementById('wn-camera');
+        const prev = cam.style.transform;
+        cam.style.transform = 'scale(2)';
+        const r = el.getBoundingClientRect();
+        cam.style.transform = prev;
+        return { x: (r.left + r.width / 2) / 2, y: (r.top + r.height / 2) / 2 };
+      }
+
+      const PT = {
+        cellR1:      measureNativeCenter(elCellR1),
+        cellTotal:   measureNativeCenter(elCellTotal),
+        tabLayout:   measureNativeCenter(elTabTblLayout),
+        btnFormula:  measureNativeCenter(elBtnFormula),
+        dlgCenter:   measureNativeCenter(elDlgFormula),
+        fmlFmt:      measureNativeCenter(elFmlFmt),
+        fmlFmtDot:   measureNativeCenter(elFmlFmtDot),
+        fmlOk:       measureNativeCenter(elFmlOk),
+        ctxUpdate:   measureNativeCenter(elCtxUpdate),
+        tblMid:      measureNativeCenter(document.getElementById('v75-tbl')),
+      };
+
+      // Reset temporary visibility before timeline starts
+      elDlgFormula.style.display = 'none';
+      elFmlFmtDd.style.display = 'none';
+      elCtxField.style.display = 'none';
+      elTabTblLayout.style.display = 'none';
+      document.getElementById('wn-tab-table-design').style.display = 'none';
+      document.getElementById('wn-rib-table-layout').style.display = 'none';
+      document.getElementById('wn-rib-home').style.display = 'flex';
+
+      function camForTarget(pt, zoom, desiredSx, desiredSy, maxNativeW = 540) {
+        const eff = 2.0 * zoom;
+        let panX = (desiredSx - pt.x * eff) / 2.0;
+        let panY = (desiredSy - pt.y * eff) / 2.0;
+        const minPanX = -(maxNativeW * zoom - 540);
+        panX = Math.max(minPanX, Math.min(0, panX));
+        panY = Math.max(-960 * (zoom - 1), Math.min(0, panY));
+        return { panX: Number(panX.toFixed(1)), panY: Number(panY.toFixed(1)), zoom };
+      }
+
+      const dir = api.createDirector({ duration: DURATION });
+
+      // ── Camera Choreography (100% Safe Zone x 70..930, NO static > 1.5s, >= 150% zoom on Formula & Total!) ──
+      // 0.00..3.05s: Tight hook zoom on full table & Biaya (Rp) column + Calculator manual fail
+      const camHookA = camForTarget({ x: 270, y: PT.tblMid.y - 8 }, 1.22, 500, 775);
+      const camHookB = camForTarget({ x: 295, y: PT.cellTotal.y - 36 }, 1.30, 500, 790);
+      dir.addCamera(0.00, camHookA);
+      dir.addCamera(1.40, camHookB);
+      dir.addCamera(2.85, { ...camHookB, zoom: 1.33 });
+
+      // 3.05..6.35s: Harga berubah (25.000 -> 30.000) -> recalc fail -> STOP overlay (5.18s)
+      const camEditFailA = camForTarget({ x: 315, y: PT.tblMid.y - 6 }, 1.35, 510, 780);
+      const camEditFailB = camForTarget({ x: 315, y: PT.cellTotal.y - 32 }, 1.38, 510, 790);
+      dir.addCamera(3.25, camEditFailA);
+      dir.addCamera(4.45, camEditFailB);
+      dir.addCamera(5.55, camEditFailA);
+      dir.addCamera(6.32, camEditFailB);
+
+      // 6.35..7.95s: "Taruh kursor di sel total," -> Click Total cell @ 6.80s (Zoom 1.54x on Total cell!)
+      const camSelTotalA = camForTarget({ x: PT.cellTotal.x - 15, y: PT.cellTotal.y - 10 }, 1.52, 520, 795);
+      const camSelTotalB = camForTarget({ x: PT.cellTotal.x - 15, y: PT.cellTotal.y - 10 }, 1.56, 520, 795);
+      dir.addCamera(6.50, camSelTotalA);
+      dir.addCamera(7.85, camSelTotalB);
+
+      // 7.95..10.35s: "buka tab Table Layout, klik Formula." (Pan smoothly right to contextual Table Layout & fx Formula!)
+      const camTabLayout = { ...camForTarget({ x: PT.tabLayout.x - 20, y: PT.tabLayout.y + 45 }, 1.50, 520, 310, 920), panY: 0 };
+      const camBtnFormulaA = { ...camForTarget({ x: PT.btnFormula.x - 35, y: PT.btnFormula.y }, 1.52, 540, 330, 920), panY: 0 };
+      const camBtnFormulaB = { ...camForTarget({ x: PT.btnFormula.x - 35, y: PT.btnFormula.y }, 1.56, 540, 335, 920), panY: 0 };
+      dir.addCamera(8.05, camTabLayout);
+      dir.addCamera(8.95, camBtnFormulaA);
+      dir.addCamera(9.95, camBtnFormulaB);
+
+      // 10.35..14.35s: Dialog Formula >= 150% zoom (1.42..1.55x) cleanly centered in Safe Zone x 70..930!
+      const camDlgA = camForTarget({ x: PT.dlgCenter.x, y: PT.dlgCenter.y + 6 }, 1.42, 500, 780);
+      const camDlgSum = camForTarget({ x: PT.dlgCenter.x, y: PT.dlgCenter.y - 16 }, 1.52, 500, 760);
+      const camDlgFmt = camForTarget({ x: PT.fmlFmtDot.x, y: PT.fmlFmtDot.y }, 1.55, 500, 810);
+      const camDlgOk = camForTarget({ x: PT.fmlOk.x - 42, y: PT.fmlOk.y - 45 }, 1.55, 530, 830);
+      dir.addCamera(10.38, camDlgA);
+      dir.addCamera(11.35, camDlgSum);
+      dir.addCamera(12.35, camDlgFmt);
+      dir.addCamera(13.45, camDlgOk);
+      dir.addCamera(14.32, camDlgOk);
+
+      // 14.35..19.50s: Reveal Total 100.000 (>165% zoom!) -> Honest Word != Excel -> Edit 25.000 -> 35.000 (Total still 100.000!)
+      const camTotalHeroA = camForTarget({ x: PT.cellTotal.x - 45, y: PT.cellTotal.y - 45 }, 1.65, 520, 740);
+      const camTotalHeroB = camForTarget({ x: PT.cellTotal.x - 45, y: PT.cellTotal.y - 40 }, 1.68, 520, 745);
+      const camLiveEditA  = camForTarget({ x: PT.cellR1.x - 45, y: PT.cellR1.y + 38 }, 1.55, 520, 710);
+      const camLiveEditB  = camForTarget({ x: PT.cellR1.x - 45, y: PT.cellTotal.y - 36 }, 1.56, 520, 725);
+      dir.addCamera(14.42, camTotalHeroA);
+      dir.addCamera(15.70, camTotalHeroB);
+      dir.addCamera(16.95, camTotalHeroA);
+      dir.addCamera(18.10, camLiveEditA);
+      dir.addCamera(19.35, camLiveEditB);
+
+      // 19.50..21.80s: Right-click Total -> Context menu Update Field (1.50x zoom) -> 110.000!
+      const camCtxA = camForTarget({ x: PT.ctxUpdate.x - 35, y: PT.ctxUpdate.y + 10 }, 1.50, 520, 810);
+      const camCtxB = camForTarget({ x: PT.ctxUpdate.x - 35, y: PT.ctxUpdate.y + 8 }, 1.54, 520, 815);
+      dir.addCamera(19.65, camCtxA);
+      dir.addCamera(21.00, camCtxB);
+
+      // 21.80..DURATION: Zoom hero 1.68x -> 1.62x showing updated 110.000 + F9 / Fn+F9 keycaps!
+      const camFinalA = camForTarget({ x: PT.cellTotal.x - 50, y: PT.cellTotal.y - 45 }, 1.66, 520, 720);
+      const camFinalB = camForTarget({ x: PT.cellTotal.x - 45, y: PT.cellTotal.y - 42 }, 1.62, 520, 710);
+      const camFinalC = camForTarget({ x: PT.cellTotal.x - 50, y: PT.cellTotal.y - 45 }, 1.68, 520, 720);
+      dir.addCamera(21.85, camFinalA);
+      dir.addCamera(23.25, camFinalB);
+      dir.addCamera(24.65, camFinalC);
+      dir.addCamera(25.90, camFinalB);
+      dir.addCamera(DURATION, camFinalC);
+
+      // ── Cursor Modes ──
+      dir.addCursorMode(0.00, 6.95, 'ibeam');
+      dir.addCursorMode(6.95, 17.85, 'arrow');
+      dir.addCursorMode(17.85, 19.35, 'ibeam');
+      dir.addCursorMode(19.35, DURATION, 'arrow');
+
+      // ── Cursor & SFX Timeline (4 SFX inside 0.15..1.90s!) ──
+      dir.addCursorMove(0.00, 1.40, PT.cellTotal.x - 35, PT.cellTotal.y, PT.cellTotal.x, PT.cellTotal.y);
+      dir.addSfx(0.22, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(0.76, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(1.30, 'office-kit/key-tap_3', 0.20);
+      dir.addSfx(1.85, 'office-kit/error-slam_1', 0.24);
+
+      // Recalc confusion (3.20..4.80s)
+      dir.addCursorMove(3.15, 3.85, PT.cellTotal.x, PT.cellTotal.y, PT.cellR1.x, PT.cellR1.y);
+      dir.addSfx(3.32, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(4.25, 'office-kit/error-slam_2', 0.23);
+
+      // Stop hitung manual! (5.18s)
+      dir.addSfx(5.20, 'office-kit/wrong-alert', 0.24);
+
+      // 1. Click Total cell (6.80s) -> Table Layout tab (8.55s) -> Formula btn (9.70s)
+      dir.addCursorMove(6.35, 6.72, PT.cellR1.x, PT.cellR1.y, PT.cellTotal.x, PT.cellTotal.y);
+      dir.addClick(6.80, PT.cellTotal.x, PT.cellTotal.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+
+      dir.addCursorMove(7.85, 8.45, PT.cellTotal.x, PT.cellTotal.y, PT.tabLayout.x, PT.tabLayout.y);
+      dir.addClick(8.55, PT.tabLayout.x, PT.tabLayout.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      dir.addCursorMove(8.85, 9.58, PT.tabLayout.x, PT.tabLayout.y, PT.btnFormula.x, PT.btnFormula.y);
+      dir.addClick(9.70, PT.btnFormula.x, PT.btnFormula.y, { sfx: 'office-kit/mouse-click_3', vol: 0.22 });
+      dir.addSfx(9.78, 'office-kit/menu-open_1', 0.20);
+
+      // 2. Inside Formula Dialog: Number format combo (12.20s) -> #.##0 (12.95s) -> OK (13.68s)
+      dir.addCursorMove(11.65, 12.10, PT.btnFormula.x, PT.btnFormula.y, PT.fmlFmt.x, PT.fmlFmt.y);
+      dir.addClick(12.20, PT.fmlFmt.x, PT.fmlFmt.y, { sfx: 'office-kit/mouse-click_1', vol: 0.21 });
+
+      dir.addCursorMove(12.40, 12.85, PT.fmlFmt.x, PT.fmlFmt.y, PT.fmlFmtDot.x, PT.fmlFmtDot.y);
+      dir.addClick(12.95, PT.fmlFmtDot.x, PT.fmlFmtDot.y, { sfx: 'office-kit/mouse-click_2', vol: 0.22 });
+
+      dir.addCursorMove(13.20, 13.60, PT.fmlFmtDot.x, PT.fmlFmtDot.y, PT.fmlOk.x, PT.fmlOk.y);
+      dir.addClick(13.68, PT.fmlOk.x, PT.fmlOk.y, { sfx: 'office-kit/mouse-click_1', vol: 0.23 });
+      dir.addSfx(14.45, 'office-kit/correct-ding', 0.24);
+
+      // 3. Honest caveat + Edit 25.000 -> 35.000 (18.00..18.70s) showing stale 100.000
+      dir.addSfx(16.05, 'office-kit/card-pop_1', 0.19);
+      dir.addCursorMove(17.75, 18.05, PT.fmlOk.x, PT.fmlOk.y, PT.cellR1.x, PT.cellR1.y);
+      dir.addSfx(18.15, 'office-kit/key-tap_1', 0.20);
+      dir.addSfx(18.45, 'office-kit/key-tap_2', 0.20);
+      dir.addSfx(18.95, 'office-kit/card-pop_2', 0.19);
+
+      // 4. Right-click Total -> Update Field (19.55s -> 20.88s) -> 110.000!
+      dir.addCursorMove(19.20, 19.50, PT.cellR1.x, PT.cellR1.y, PT.cellTotal.x, PT.cellTotal.y);
+      dir.addClick(19.55, PT.cellTotal.x, PT.cellTotal.y, { sfx: 'office-kit/mouse-click_1', vol: 0.22 });
+      dir.addSfx(19.62, 'office-kit/menu-open_2', 0.20);
+
+      dir.addCursorMove(19.95, 20.75, PT.cellTotal.x, PT.cellTotal.y, PT.ctxUpdate.x, PT.ctxUpdate.y);
+      dir.addClick(20.88, PT.ctxUpdate.x, PT.ctxUpdate.y, { sfx: 'office-kit/mouse-click_2', vol: 0.23 });
+      dir.addSfx(21.00, 'office-kit/correct-ding', 0.24);
+
+      // 5. F9 & Fn + F9 keycaps + Victory chime + CTA Whoosh
+      dir.addSfx(22.25, 'office-kit/key-tap_1', 0.21);
+      dir.addSfx(23.55, 'office-kit/key-tap_2', 0.21);
+      dir.addSfx(25.75, 'office-kit/success-chime', 0.26);
+      dir.addSfx(26.60, 'whoosh-soft', 0.30);
+
+      // ── Tutor Banners (Strict Safe Zone, 2 lines max) ──
+      dir.addBanner(0.10,  5.12, 'Masalah: Hitung tabel Word pakai<br/><mark>kalkulator manual</mark> rawan salah! ❌');
+      dir.addBanner(5.15,  6.38, 'Stop hitung manual — Word punya<br/><mark>rumus otomatis =SUM(ABOVE)!</mark>');
+      dir.addBanner(6.40, 10.38, '1. Klik sel total → tab <mark>Table Layout</mark><br/>→ klik tombol <mark>fx Formula</mark>');
+      dir.addBanner(10.42, 14.32, '2. Pastikan <mark>=SUM(ABOVE)</mark> → pilih<br/>format angka <mark>#.##0</mark> → klik <mark>OK</mark>');
+      dir.addBanner(14.35, 15.85, 'Hasil langsung muncul: <mark>100.000</mark><br/>akurat dalam 1 detik! ✅');
+      dir.addBanner(15.88, 19.48, 'Catatan jujur: Jika harga diedit,<br/><mark>total belum update otomatis</mark>');
+      dir.addBanner(19.50, 21.85, '3. Klik kanan total → <mark>Update Field</mark><br/>Total otomatis jadi <mark>110.000</mark> ✅');
+      dir.addBanner(21.88, 26.75, 'Shortcut cepat: tekan <mark>F9</mark> atau<br/><mark>Fn + F9</mark> jika tombol fungsi terkunci');
+
+      dir.commitSfx();
+
+      window.renderFrame = function renderFrame(t) {
+        dir.update(t);
+
+        // 1. Table cell values across timeline
+        let r1Val = '25.000';
+        let r1Edited = false;
+        if (t >= 3.30 && t < 6.38) {
+          r1Val = t < 3.65 ? '30.000<span class="v75-caret"></span>' : '30.000';
+          r1Edited = true;
+        } else if (t >= 18.12) {
+          r1Val = t < 18.60 ? '35.000<span class="v75-caret"></span>' : '35.000';
+          r1Edited = t < 20.92;
+        }
+        elCellR1.innerHTML = r1Val;
+        elCellR1.classList.toggle('amt-edited', r1Edited);
+
+        elRowTotal.className = 'row-total';
+        if (t < 1.80) {
+          elCellTotal.innerHTML = '<span class="v75-caret"></span>';
+        } else if (t < 3.40) {
+          elCellTotal.innerHTML = '<span style="color:#DC2626;">95.000</span>';
+          elRowTotal.classList.add('err');
+        } else if (t < 6.38) {
+          elCellTotal.innerHTML = '<span style="color:#DC2626;">???</span>';
+          elRowTotal.classList.add('err');
+        } else if (t < 14.35) {
+          elCellTotal.innerHTML = t >= 6.80 ? '<span class="v75-caret"></span>' : '';
+        } else if (t < 18.20) {
+          elCellTotal.innerHTML = '<span class="v75-fld-shaded v75-fld-green">100.000</span>';
+          elRowTotal.classList.add('ok');
+        } else if (t < 20.92) {
+          elCellTotal.innerHTML = '<span class="v75-fld-stale">100.000</span>';
+        } else {
+          elCellTotal.innerHTML = '<span class="v75-fld-shaded v75-fld-green">110.000</span>';
+          elRowTotal.classList.add('ok');
+        }
+
+        // 2. Calculator card + STOP overlay + Callout Pills + Keycaps
+        const calcOp = t >= 0.45 && t < 5.12
+          ? Math.min(E.easeOutCubic(E.prog(t, 0.45, 0.70)), 1 - E.prog(t, 4.92, 5.12))
+          : 0;
+        elCalcCard.style.opacity = calcOp.toFixed(3);
+        if (calcOp > 0) {
+          if (t < 3.30) {
+            elCalcExpr.textContent = '25.000 + 40.000 + 15.000 + 20.000';
+            elCalcRes.textContent = t < 1.80 ? '= Menghitung...' : '= 95.000 (SALAH KETIK!)';
+          } else {
+            elCalcExpr.textContent = '30.000 + 40.000 + ... NGITUNG ULANG?';
+            elCalcRes.textContent = '= 105.000? CEK LAGI!';
+          }
+        }
+
+        dir.setStopOverlay(t >= 5.15 && t < 6.38, 'STOP HITUNG MANUAL!', E.prog(t, 5.15, 5.45), 540);
+
+        const honestOp = t >= 15.90 && t < 18.08
+          ? Math.min(E.easeOutCubic(E.prog(t, 15.90, 16.12)), 1 - E.prog(t, 17.85, 18.08))
+          : 0;
+        elHonestCallout.style.opacity = honestOp.toFixed(3);
+
+        const staleOp = t >= 18.35 && t < 20.85
+          ? Math.min(E.easeOutCubic(E.prog(t, 18.35, 18.58)), 1 - E.prog(t, 20.65, 20.85))
+          : 0;
+        elStaleCallout.style.opacity = staleOp.toFixed(3);
+
+        const keyOp = t >= 21.85 && t < 25.55
+          ? Math.min(E.easeOutCubic(E.prog(t, 21.85, 22.08)), 1 - E.prog(t, 25.32, 25.55))
+          : 0;
+        elKeyPill.style.opacity = keyOp.toFixed(3);
+        if (keyOp > 0) {
+          const showFn = t >= 23.20;
+          const pressed = (t >= 22.15 && t < 22.50) || (t >= 23.45 && t < 23.85);
+          const clsP = pressed ? ' pressed' : '';
+          if (showFn) {
+            elKeysRow.innerHTML =
+              `<span class="v75-keycap fn${clsP}">Fn</span><span>+</span>` +
+              `<span class="v75-keycap${clsP}">F9</span>`;
+            elKeySub.textContent = 'Pengaman jika tombol fungsi F1–F12 terkunci';
+          } else {
+            elKeysRow.innerHTML = `<span class="v75-keycap${clsP}">F9</span>`;
+            elKeySub.textContent = 'Atau klik kanan → Update Field untuk refresh total';
+          }
+        }
+
+        const proofOp = t >= 25.60 && t < 26.78
+          ? Math.min(E.easeOutCubic(E.prog(t, 25.60, 25.82)), 1 - E.prog(t, 26.58, 26.78))
+          : 0;
+        elProofCallout.style.opacity = proofOp.toFixed(3);
+
+        // 3. Contextual Table Tabs & Ribbon Switching (Tab Table Layout appears ONLY when cursor inside table!)
+        const inTable = t >= 6.80;
+        elTblHandle.classList.toggle('visible', inTable);
+        dir.setTableTabs(inTable);
+
+        const onTableLayoutRib = t >= 8.55 && t < 17.75;
+        dir.setRibbonTab(onTableLayoutRib ? 'Table Layout' : 'Home');
+        if (elTabTblLayout) elTabTblLayout.classList.toggle('hover', t >= 8.15 && t < 8.55);
+        if (elBtnFormula) elBtnFormula.classList.toggle('hover', t >= 9.20 && t < 9.72);
+
+        // 4. Formula Dialog (#wn-dlg-formula)
+        const dlgOpen = t >= 9.75 && t < 14.32;
+        elDlgFormula.style.display = dlgOpen ? 'block' : 'none';
+        if (dlgOpen) {
+          const ddOpen = t >= 12.22 && t < 13.00;
+          elFmlFmtDd.style.display = ddOpen ? 'block' : 'none';
+          elFmlFmt.classList.toggle('open', ddOpen || (t >= 11.95 && t < 12.22));
+          elFmlFmtDot.classList.toggle('hover', t >= 12.55 && t < 13.00);
+          elFmlFmtVal.textContent = t >= 12.95 ? '#.##0' : '';
+          elFmlOk.classList.toggle('hover', t >= 13.35 && t < 13.85);
+        }
+
+        // 5. Right-click Field Context Menu (#wn-ctx-field)
+        const ctxOpen = t >= 19.58 && t < 20.92;
+        elCtxField.style.display = ctxOpen ? 'block' : 'none';
+        if (ctxOpen) {
+          elCtxUpdate.classList.toggle('hover', t >= 20.30 && t < 20.92);
+        }
+
+        dir.setStatus({
+          page: 'Page 1 of 1',
+          words: '42 words',
+          zoom: '150%',
+          thumbLeft: 44,
+        });
+      };
+
+      window.__duration = DURATION;
+    })();
+  </script>
+</body>
+</html>
